@@ -274,6 +274,11 @@ const SONGS=[
 const LET={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
 SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const [nt,b]=x.trim().split(' ');const m=/^([A-G])([#b]?)(\d)$/.exec(nt);
   return {d:LET[m[1]]+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,b:+b}}));
+// beam groups: eighths and sixteenths that sit inside the same beat are joined
+let grpId=0;
+SONGS.forEach(s=>{let pos=0,cur=null;const close=()=>{if(cur&&cur.length>1){const id=++grpId,up=cur.reduce((a,n)=>a+n.d,0)/cur.length<6;cur.forEach(n=>{n.grp=id;n.up=up})}cur=null};
+  s.notes.forEach(n=>{const beat=Math.floor(pos+1e-6),inBeat=n.b<1&&Math.floor(pos+n.b-1e-6)===beat;
+    if(inBeat){if(cur&&cur.beat===beat)cur.push(n);else{close();cur=[n];cur.beat=beat}}else close();pos+=n.b});close()});
 let song=null,songPos=0;
 const roundLen=()=>song?song.notes.length:TOTAL;
 const travel=()=>song?7.5:9-3.5*F;                      // seconds to cross; faster as fluency grows
@@ -331,7 +336,7 @@ let nextSpawnAt=0;
 const songBeat=()=>Math.max(1.1,60/song.bpm*2.2);   // seconds per beat while learning: about half the real tempo
 function spawn(){const n=song?song.notes[songPos++]:pick();last=n;const x=W-gap*1.4;lastSpawnX=x;
   if(song)nextSpawnAt=now+n.b*songBeat();
-  active.push({d:n.d,a:n.a,b:song?n.b:0,x,v:(x-charX-gap*2.2)/travel(),st:'',answered:false,landed:false,arrivedAt:0,rt:0,wait:waitT(),born:now})}
+  active.push({d:n.d,a:n.a,b:song?n.b:0,grp:song?n.grp:0,up:n.up,x,v:(x-charX-gap*2.2)/travel(),st:'',answered:false,landed:false,arrivedAt:0,rt:0,wait:waitT(),born:now})}
 function unlock(){sinceUnlock=0;L++;save()}   // quietly: the new key simply lights up on the keyboard
 function finish(c){active.shift();c.answered=true;c.rt=now;sel=-1;showSel();leaving.push(c);done++;total++}
 function answer(p){
@@ -480,6 +485,14 @@ function update(dt){
   leaving=leaving.filter(c=>{if(c.landed&&c.x<charX-gap*2.5){old.push(c);return false}return true});
   if(done>=roundLen()&&!active.length&&!leaving.length&&st==='play')(song?songEnd():endRound());
 }
+function drawStem(n,x,col){const d=n.d,y=yOf(n.d),rx=gap*.62,ry=gap*.44,b=n.b||1,base=b>=4?4:b>=2?2:b>=1?1:b>=.5?.5:.25;
+  g.strokeStyle=col;g.fillStyle=col;g.lineWidth=Math.max(2,gap*.07);
+  if(base<4){const up=n.grp?n.up:d<6,sx2=up?x+rx*.92:x-rx*.92,ey=up?y-gap*3.3:y+gap*3.3;
+    g.beginPath();g.moveTo(sx2,up?y-ry*.2:y+ry*.2);g.lineTo(sx2,ey);g.stroke();
+    const flags=base===.5?1:base===.25?2:0;
+    const dir=up?1:-1;g.save();g.lineWidth=Math.max(2,gap*.13);g.lineCap='round';
+    for(let k=0;k<flags;k++){const fy=ey+dir*k*gap*.6;g.beginPath();g.moveTo(sx2,fy);
+      g.bezierCurveTo(sx2+gap*.1,fy+dir*gap*.45,sx2+gap*.95,fy+dir*gap*.7,sx2+gap*.55,fy+dir*gap*1.55);g.stroke()}g.restore()}}
 function drawNote(n,x,state,alpha,shake){
   const d=n.d,y=yOf(d),rx=gap*.62,ry=gap*.44;x+=shake;
   g.save();g.globalAlpha=alpha;
@@ -490,12 +503,7 @@ function drawNote(n,x,state,alpha,shake){
   const b=n.b||1,base=b>=4?4:b>=2?2:b>=1?1:b>=.5?.5:.25,dotted=Math.abs(b-base*1.5)<.01;
   g.beginPath();g.ellipse(x,y,rx,ry,-.35,0,7);
   if(base>=2){g.save();g.lineWidth=Math.max(2,gap*.11);g.stroke();g.restore()}else g.fill();
-  if(base<4){const up=d<6,sx2=up?x+rx*.92:x-rx*.92,ey=up?y-gap*3.3:y+gap*3.3;
-    g.beginPath();g.moveTo(sx2,up?y-ry*.2:y+ry*.2);g.lineTo(sx2,ey);g.stroke();
-    const flags=base===.5?1:base===.25?2:0;
-    const dir=up?1:-1;g.save();g.lineWidth=Math.max(2,gap*.13);g.lineCap='round';
-    for(let k=0;k<flags;k++){const fy=ey+dir*k*gap*.6;g.beginPath();g.moveTo(sx2,fy);
-      g.bezierCurveTo(sx2+gap*.1,fy+dir*gap*.45,sx2+gap*.95,fy+dir*gap*.7,sx2+gap*.55,fy+dir*gap*1.55);g.stroke()}g.restore()}
+  if(!n.grp)drawStem(n,x,col);
   if(dotted){g.beginPath();g.arc(x+rx*1.6,y-(d%2?gap*.25:0),gap*.13,0,7);g.fill()}
   if(n.a){g.font=`${gap*1.5}px "Noto Music","Apple Symbols","Segoe UI Symbol",serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(n.a<0?'♭':'♯',x-gap*1.25,y-(n.a<0?gap*.3:0))}
   if(state){g.font=`800 ${gap*.62}px Rubik,system-ui,sans-serif`;g.textAlign='left';g.textBaseline='middle';g.fillText(nm(n),x+gap*1.3,y)}
@@ -517,6 +525,20 @@ function draw(){
     g.lineWidth=Math.max(3,gap*.12);g.lineCap='round';g.strokeStyle='rgba(255,201,40,.35)';g.beginPath();g.arc(cur.x,y,gap*1.15,0,7);g.stroke();
     g.strokeStyle=p>.7?'#e8453c':'#ffc928';g.beginPath();g.arc(cur.x,y,gap*1.15,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-p));g.stroke();g.lineCap='butt'}
   if(cur)drawNote(cur,cur.x,'',fin(cur),0);
+  // stems and beams for joined eighths/sixteenths
+  const groups={};[...old,...leaving,...active].forEach(n=>{if(n.grp)(groups[n.grp]=groups[n.grp]||[]).push(n)});
+  Object.values(groups).forEach(ns=>{ns.sort((a,b)=>a.x-b.x);
+    const al=Math.min(...ns.map(n=>Math.min(fade(n.x),n.answered?1:Math.min(1,(now-n.born)/.35))));
+    g.save();g.globalAlpha=al;
+    if(ns.length<2){drawStem({...ns[0],grp:0},ns[0].x,P.ink);g.restore();return}
+    const up=ns[0].up,rx=gap*.62,ys=ns.map(n=>yOf(n.d)),by=up?Math.min(...ys)-gap*3.1:Math.max(...ys)+gap*3.1,th=gap*.42;
+    g.strokeStyle=P.ink;g.fillStyle=P.ink;g.lineWidth=Math.max(2,gap*.07);
+    const sxs=ns.map(n=>up?n.x+rx*.92:n.x-rx*.92);
+    ns.forEach((n,i)=>{g.beginPath();g.moveTo(sxs[i],ys[i]+(up?-1:1)*gap*.1);g.lineTo(sxs[i],by);g.stroke()});
+    const beam=(x1,x2,off)=>{const y0=by+(up?1:-1)*off;g.fillRect(Math.min(x1,x2)-1,up?y0:y0-th,Math.abs(x2-x1)+2,th)};
+    beam(sxs[0],sxs[sxs.length-1],0);
+    for(let i=0;i<ns.length-1;i++)if(ns[i].b<.5&&ns[i+1].b<.5)beam(sxs[i],sxs[i+1],th*1.6);
+    g.restore()});
   let fy=feetY(ch.lane),bob=0;
   if(ch.jump){const p=Math.min(1,(now-ch.jump.t0)/ch.jump.dur);fy=ch.jump.from+(ch.jump.to-ch.jump.from)*ease(p)-Math.sin(Math.PI*p)*gap*ch.jump.h;if(p>=1)ch.jump=null}
   ch.fy=fy;
