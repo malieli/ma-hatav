@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://malieli.github.io/ma-hatav/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#bfe2ff">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","LearningResource"],"name":"מה התו?","url":"https://malieli.github.io/ma-hatav/","inLanguage":"he","description":"משחק חינמי ללימוד קריאת תווים במפתח סול, עם רמה שמתאימה את עצמה לכל ילד.","genre":"משחק לימודי","learningResourceType":"משחק","teaches":"קריאת תווים במפתח סול","educationalLevel":"מתחילים","isAccessibleForFree":true,"gamePlatform":["Web browser","Mobile"],"applicationCategory":"Game","operatingSystem":"Any"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -92,22 +92,17 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .trophy{position:fixed;bottom:calc(var(--kbh) + 46px);inset-inline-start:max(12px,env(safe-area-inset-left));z-index:3}
 .only-touch{display:none}
 @media (hover:none) and (pointer:coarse){.only-touch{display:inline}.only-desk{display:none}}
-.instWrap{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;font-size:14px}
 .insts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .insts button{border:2px solid var(--mute);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;min-height:38px;font:600 14px Rubik,system-ui,sans-serif;cursor:pointer;transition:background .25s ease,border-color .25s ease}
 .insts button.on{background:var(--sun);border-color:var(--sun);color:#1f2340}
-.podium{margin-top:16px}
-.podTop{width:100%;background:var(--mute);border:0;border-radius:20px;padding:10px 10px 0;color:var(--ink);cursor:pointer;font:inherit}
-.podTop:disabled{cursor:default}
-.podTitle{display:block;font:800 18px Rubik,system-ui,sans-serif;margin-bottom:6px}
-.podRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:6px}
-.pod{display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:12px 12px 0 0;padding:6px 4px 0;min-width:0}
-.pod b{font-size:28px;line-height:1.1}.pod i{font-style:normal;font-weight:700;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pod small{font-size:12px;opacity:.75}
-.pod em{font-style:normal;font-weight:800;width:100%;text-align:center;background:var(--sun);color:#1f2340;border-radius:10px 10px 0 0;margin-top:4px}
-.pod.p1 em{padding:16px 0}.pod.p2 em{padding:9px 0;background:#d6dbe6}.pod.p3 em{padding:4px 0;background:#f0c9a6}
-.pod.me i{color:var(--accent)}
-#podList{margin-top:8px}
+.podium{margin-top:16px;border-top:2px dashed var(--mute);padding-top:12px}
+.podium h2{font:800 20px/1.2 Rubik,system-ui,sans-serif;margin:0 0 8px}
+.more{background:none;border:0;color:inherit;text-decoration:underline;font:600 14px Rubik,system-ui,sans-serif;cursor:pointer;min-height:40px;opacity:.75}
+.gear{pointer-events:auto;flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--card);color:var(--ink);box-shadow:0 4px 14px #0002;display:grid;place-items:center;cursor:pointer;align-self:flex-start}
+.gear svg{width:24px;height:24px;transition:transform .5s cubic-bezier(.45,0,.2,1)}.gear[aria-expanded=true] svg{transform:rotate(60deg)}
+.gear:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.gearPop{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 58px);inset-inline-end:max(12px,env(safe-area-inset-right));z-index:5;background:var(--card);border-radius:20px;padding:12px 14px;box-shadow:0 12px 34px #0003;width:min(320px,calc(100vw - 24px));text-align:center}
+.gearPop b{display:block;margin-bottom:8px}
 .prog{background:var(--card);border-radius:20px;padding:8px 16px 10px;box-shadow:0 4px 14px #0002;width:min(560px,100%)}
 .prog .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;font-size:15px;margin-bottom:6px;white-space:nowrap}
 .prog .row span:last-child{font-weight:500;opacity:.7;font-size:14px}
@@ -122,11 +117,13 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 <body>
 <canvas id="cv" aria-label="לוח המשחק"></canvas>
 <div class="top">
+  <button class="gear" id="gearBtn" aria-label="הגדרות: בחירת צליל" aria-expanded="false" aria-controls="gearPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <div class="prog" aria-live="polite">
     <div class="row"><span id="lvl">3 צלילים</span><span id="score">0 נכונים</span></div>
     <div class="track"><div class="fill" id="fill"></div><div class="ticks" id="ticks"></div></div>
   </div>
 </div>
+<div class="gearPop" id="gearPop" hidden><b>הצליל של התווים</b><div class="insts" role="group" aria-label="בחירת כלי נגינה"></div></div>
 <div class="kb"><div class="keys" id="kb" aria-label="מקלדת תווים"></div></div>
 <div class="toast" id="toast"><img id="toastImg" alt=""><div id="toastTxt"></div></div>
 
@@ -135,12 +132,12 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
     <img id="startImg" alt="דמות התו">
     <h1>מה התו?</h1>
     <p>סבב של 20 תווים. מה שם התו?<br><span id="resume">מתחילים ב־3 צלילים, וכל מי שמצליח מתקדם מהר.</span><br><span class="only-touch">מקישים על הקליד של התו.<br>הקלידים השחורים הם דיאז ♯ ובמול ♭.</span><span class="only-desk">מקלדת: מספרים 1–7 או C D E F G A B.<br>‏Shift + מספר = דיאז ♯ · ‏Alt + מספר = במול ♭<br>או חצים ↑↓ ורווח. אפשר גם ללחוץ על הקלידים.</span></p>
-    <div class="instWrap"><span>הצליל:</span><div class="insts" role="group" aria-label="בחירת כלי נגינה"></div></div>
     <button class="go" id="goBtn">מתחילים</button>
     <div class="podium" id="podium" hidden>
-      <button type="button" class="podTop" id="podBtn" aria-expanded="false" aria-controls="podList"><span class="podTitle">היכל התהילה</span><span class="podRow" id="podRow"></span></button>
+      <h2>היכל התהילה</h2>
+      <ol class="board" id="podList"></ol>
       <p class="hint" id="podMe"></p>
-      <ol class="board" id="podList" hidden></ol>
+      <button type="button" class="more" id="podBtn" aria-expanded="false">לכל הטבלה</button>
     </div><br><button id="resetBtn" style="margin-top:12px;background:none;border:0;color:inherit;opacity:.65;font:500 14px Rubik,system-ui,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px">להתחיל מההתחלה</button>
   </div>
 </div>
@@ -150,7 +147,6 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
     <div class="stars" id="stars"></div>
     <h1 id="endTitle">סיימת סבב!</h1>
     <p id="endTxt"></p>
-    <div class="instWrap"><span>הצליל:</span><div class="insts" role="group" aria-label="בחירת כלי נגינה"></div></div>
     <button class="go" id="againBtn">עוד סבב</button>
     <div class="hof" id="hofBox" hidden>
       <div id="hofJoin">
@@ -324,19 +320,19 @@ function fillList(ol,data){ol.innerHTML='';data.slice(0,10).forEach((r,i)=>ol.ap
 const rankTxt=mi=>!me?'':mi<0?'המקום שלך: מעבר ל־50':`המקום שלך: ${mi+1}`;
 async function showBoard(listId,hintId){try{const data=await fetchBoard();const mi=fillList($(listId),data);$(hintId).textContent=mi>=10||mi<0?rankTxt(mi):''}
   catch(e){$(listId).innerHTML='';$(hintId).textContent='לא הצלחנו לטעון את הטבלה כרגע.'}}
-async function showPodium(){try{const r=await myRow();if(r)me=r.user_id;const data=await fetchBoard();
-  if(!data.length){$('podRow').innerHTML='';$('podMe').textContent='עוד אין אף אחד בהיכל התהילה. מסיימים סבב ונרשמים ראשונים!';$('podBtn').disabled=true;$('podium').hidden=false;return}
-  $('podBtn').disabled=false;
-  $('podRow').innerHTML='';[1,0,2].forEach(i=>{const r=data[i];const d=document.createElement('span');d.className='pod p'+(i+1)+(r&&r.user_id===me?' me':'');
-    if(r){const a=document.createElement('b');a.textContent=r.avatar;const n=document.createElement('i');n.textContent=r.nickname;const l=document.createElement('small');l.textContent='רמה '+r.level;
-      const s=document.createElement('em');s.textContent=i+1;d.append(a,n,l,s)}$('podRow').appendChild(d)});
-  const mi=fillList($('podList'),data);$('podMe').textContent=rankTxt(mi);$('podium').hidden=false}catch(e){$('podium').hidden=true}}
+let podAll=false,podData=[];
+function renderPodium(){const ol=$('podList');ol.innerHTML='';const n=podAll?10:3;podData.slice(0,n).forEach((r,i)=>ol.appendChild(rowHtml(r,i)));
+  const mi=podData.findIndex(r=>r.user_id===me);if(mi>=n)ol.appendChild(rowHtml(podData[mi],mi));
+  $('podMe').textContent=mi>=n||mi<0?rankTxt(mi):'';$('podBtn').hidden=podData.length<=3;$('podBtn').textContent=podAll?'רק 3 הראשונים':'לכל הטבלה';$('podBtn').setAttribute('aria-expanded',podAll)}
+async function showPodium(){try{const r=await myRow();if(r)me=r.user_id;podData=await fetchBoard();
+  if(!podData.length){$('podList').innerHTML='';$('podMe').textContent='עוד אין אף אחד בהיכל התהילה. מסיימים סבב ונרשמים ראשונים!';$('podBtn').hidden=true}else renderPodium();
+  $('podium').hidden=false}catch(e){$('podium').hidden=true}}
 async function hofAfterRound(){if(!HOF_ON)return;$('hofBox').hidden=false;$('hofForm').hidden=true;$('hofBoard').hidden=true;$('hofJoin').hidden=true;
   try{const r=await myRow();if(r){me=r.user_id;await pushScore();$('hofBoard').hidden=false;await showBoard('board','myRank')}else $('hofJoin').hidden=false}
   catch(e){$('hofBox').hidden=true}}
 if(HOF_ON){
   showPodium();
-  $('podBtn').addEventListener('click',()=>{const o=$('podList').hidden;$('podList').hidden=!o;$('podBtn').setAttribute('aria-expanded',o)});
+  $('podBtn').addEventListener('click',()=>{podAll=!podAll;renderPodium()});
   $('avs').innerHTML=AVATARS.map((a,i)=>`<button type="button" role="radio" aria-checked="${i===0}" class="${i===0?'on':''}">${a}</button>`).join('');
   [...$('avs').children].forEach((b,i)=>b.addEventListener('click',()=>{myAvatar=AVATARS[i];[...$('avs').children].forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-checked',j===i)})}));
   $('joinBtn').addEventListener('click',()=>{$('hofJoin').hidden=true;$('hofForm').hidden=false;$('nick').focus()});
@@ -438,7 +434,10 @@ let lastT=performance.now();
 function frame(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;now+=dt;update(dt);draw();requestAnimationFrame(frame)}
 ch.fy=feetY(6);
 function resumeText(){const ps=pool();$('resume').textContent=L>0?`ממשיכים מרמה ${L+1}.`:'מתחילים ב־3 צלילים, וכל מי שמצליח מתקדם מהר.';$('resetBtn').style.display=L>0?'':'none'}
-restore();resumeText();paintInsts();$('startImg').src=SPR.hiding;hud();requestAnimationFrame(frame);
+restore();resumeText();paintInsts();
+$('gearBtn').addEventListener('click',e=>{e.stopPropagation();const o=$('gearPop').hidden;$('gearPop').hidden=!o;$('gearBtn').setAttribute('aria-expanded',o)});
+document.addEventListener('pointerdown',e=>{if(!$('gearPop').hidden&&!e.target.closest('#gearPop,#gearBtn')){$('gearPop').hidden=true;$('gearBtn').setAttribute('aria-expanded','false')}});
+$('startImg').src=SPR.hiding;hud();requestAnimationFrame(frame);
 }
 </script>
 </body>
