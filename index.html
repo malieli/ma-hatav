@@ -66,7 +66,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .bk{position:absolute;top:0;width:9%;height:56%;z-index:2;background:#23263f;color:#fff;border:0;border-radius:0 0 8px 8px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 7px;font:700 clamp(11px,2.6vw,15px)/1 Rubik,system-ui,sans-serif;cursor:pointer;transition:background .25s ease,opacity .4s ease,transform .12s ease}
 .key:active,.bk:active{transform:translateY(2px)}
 .keys[data-pend=sharp] .bk,.keys[data-pend=flat] .bk{outline:3px solid var(--sun);outline-offset:-3px}
-.key.dim{opacity:.5}.bk.dim{opacity:.55}
+.key.dim{opacity:.4;cursor:default}.bk.dim{background:#c9ccd8;color:transparent;cursor:default;box-shadow:none}
 .key.sel{background:#fff1b8}.bk.sel{background:#7a6a1c}
 .key.ok,.bk.ok{background:#7fd6a5;color:#1f2340}.key.bad,.bk.bad{background:#f59a95;color:#1f2340}
 .key:focus-visible,.bk:focus-visible{outline:3px solid var(--sun);outline-offset:-5px}
@@ -288,6 +288,7 @@ function spawn(){const n=pick();last=n;const x=W-gap*1.4;lastSpawnX=x;
 function unlock(){L++;save()}   // quietly: the new key simply lights up on the keyboard
 function finish(c){active.shift();c.answered=true;c.rt=now;sel=-1;showSel();leaving.push(c);done++;total++}
 function answer(p){
+  if(keyOf(p).classList.contains('dim'))return;   // a sound that is not open yet does nothing
   if(st!=='play'||!active.length)return;const c=active[0];finish(c);
   const quick=!c.arrivedAt||now-c.arrivedAt<c.wait*.45;
   if(p===pc(c)){c.st='yes';score++;hot=quick?hot+1:0;learn(c,true,quick);play(midi(c));flash(p,'ok');jumpTo(c.d);
