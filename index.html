@@ -58,6 +58,25 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .key:focus-visible,.bk:focus-visible{outline:3px solid var(--sun);outline-offset:-5px}
 .top{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;justify-content:center;gap:10px;pointer-events:none}
 .stars .lvlnum{display:inline-grid;place-items:center;width:92px;height:92px;border-radius:50%;background:var(--sun);color:#1f2340;font:800 48px/1 Rubik,system-ui,sans-serif;box-shadow:0 6px 0 #d9a514;letter-spacing:0;margin:4px 0 6px}
+.panel{max-height:calc(100dvh - 32px);overflow:auto}
+.hof{margin-top:16px;border-top:2px dashed var(--mute);padding-top:14px;text-align:center}
+.hof[hidden]{display:none}
+.hof h2{font:800 22px/1.2 Rubik,system-ui,sans-serif;margin:0 0 10px}
+.ghost{background:none;border:2px solid var(--ink);color:var(--ink);border-radius:999px;padding:10px 22px;min-height:46px;font:700 17px Rubik,system-ui,sans-serif;cursor:pointer}
+.nick{width:100%;font:600 18px Rubik,system-ui,sans-serif;padding:10px 14px;border-radius:14px;border:2px solid var(--mute);background:transparent;color:var(--ink);text-align:center;margin:4px 0 10px}
+.nick:focus{outline:3px solid var(--sun);outline-offset:1px}
+.avs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:12px}
+.avs button{width:46px;height:46px;border-radius:50%;border:2px solid transparent;background:var(--mute);font-size:24px;cursor:pointer}
+.avs button.on{border-color:var(--accent);background:#fff1b8}
+.hint{font-size:13px;opacity:.7;margin:0 0 10px}
+.err{color:var(--accent);font-size:14px;min-height:1.2em;margin:0 0 6px}
+.board{list-style:none;margin:0;padding:0;text-align:start}
+.board li{display:grid;grid-template-columns:2em 1.8em minmax(0,1fr) auto;gap:6px;align-items:center;padding:7px 10px;border-radius:12px}
+.board li:nth-child(odd){background:var(--mute)}
+.board li.me{background:#fff1b8;color:#1f2340;font-weight:700}
+.board .rk{font-weight:800;text-align:center}.board .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .lv{white-space:nowrap;font-size:14px}
+.trophy{position:fixed;bottom:calc(var(--kbh) + 46px);inset-inline-start:max(12px,env(safe-area-inset-left));z-index:3}
 .prog{background:var(--card);border-radius:20px;padding:8px 16px 10px;box-shadow:0 4px 14px #0002;width:min(560px,100%)}
 .prog .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;font-size:15px;margin-bottom:6px;white-space:nowrap}
 .prog .row span:last-child{font-weight:500;opacity:.7;font-size:14px}
@@ -85,7 +104,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
     <img id="startImg" alt="דמות התו">
     <h1>מה התו?</h1>
     <p>סבב של 20 תווים. מה שם התו?<br><span id="resume">מתחילים ב־3 צלילים, וכל מי שמצליח מתקדם מהר.</span><br>במחשב: מספרים 1–7 או C D E F G A B.<br>‏Shift + מספר = דיאז ♯ · ‏Alt + מספר = במול ♭<br>או חצים ↑↓ ורווח.</p>
-    <button class="go" id="goBtn">מתחילים</button><br><button id="resetBtn" style="margin-top:12px;background:none;border:0;color:inherit;opacity:.65;font:500 14px Rubik,system-ui,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px">להתחיל מההתחלה</button>
+    <button class="go" id="goBtn">מתחילים</button><br><button id="viewHof" class="ghost" style="margin-top:12px" hidden>היכל התהילה</button><br><button id="resetBtn" style="margin-top:12px;background:none;border:0;color:inherit;opacity:.65;font:500 14px Rubik,system-ui,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px">להתחיל מההתחלה</button>
   </div>
 </div>
 <div class="overlay hide" id="end">
@@ -95,7 +114,24 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
     <h1 id="endTitle">סיימת סבב!</h1>
     <p id="endTxt"></p>
     <button class="go" id="againBtn">עוד סבב</button>
+    <div class="hof" id="hofBox" hidden>
+      <div id="hofJoin">
+        <button class="ghost" id="joinBtn">להיכנס להיכל התהילה</button>
+      </div>
+      <form id="hofForm" hidden>
+        <h2>היכל התהילה</h2>
+        <p class="hint">בוחרים כינוי ודמות. בלי שם מלא.</p>
+        <input class="nick" id="nick" maxlength="14" autocomplete="off" placeholder="הכינוי שלי" aria-label="כינוי">
+        <div class="avs" id="avs" role="radiogroup" aria-label="דמות"></div>
+        <p class="err" id="hofErr"></p>
+        <button class="go" type="submit">שמירה</button>
+      </form>
+      <div id="hofBoard" hidden><h2>היכל התהילה</h2><ol class="board" id="board"></ol><p class="hint" id="myRank"></p></div>
+    </div>
   </div>
+</div>
+<div class="overlay hide" id="hofView">
+  <div class="panel"><h1>היכל התהילה</h1><ol class="board" id="board2"></ol><p class="hint" id="board2Hint"></p><button class="go" id="hofClose">חזרה</button></div>
 </div>
 
 <script>
@@ -216,13 +252,56 @@ function answer(p){
 function miss(){const c=active[0];finish(c);c.st='no';hot=0;learn(c,false);play(midi(c),.85);flash(pc(c),'ok');setPose('confused',1.6);pauseUntil=Math.max(pauseUntil,now+1.2);save();hud()}
 function burst(x,y){for(let i=0;i<18;i++){const a=Math.random()*Math.PI*2,v=gap*(2+Math.random()*4);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-gap*3,life:1,r:gap*(.08+Math.random()*.1)})}}
 
+// ---------- hall of fame (Supabase) ----------
+// fill these two after creating the Supabase project; while empty, the hall of fame stays hidden
+const SB_URL='__SB_URL__',SB_KEY='__SB_KEY__';
+const HOF_ON=SB_URL.startsWith('https://')&&SB_KEY.length>20;
+const AVATARS=['🎵','🎹','🎻','🎺','🥁','🎸','🎷','🦄','🐱','🚀'];
+const BAD=['זונה','שרמוטה','מניאק','חרא','זין','כוס','fuck','shit','bitch','dick','sex'];
+let sb=null,me=null,myAvatar=AVATARS[0];
+function loadSB(){return new Promise((ok,no)=>{if(window.supabase)return ok();const s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function client(){if(sb)return sb;await loadSB();sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:'ma-hatav-auth'}});return sb}
+async function myRow(){const c=await client();const {data:{session}}=await c.auth.getSession();if(!session)return null;
+  const {data}=await c.from('hall_of_fame').select('*').eq('user_id',session.user.id).maybeSingle();return data}
+async function pushScore(nick,av){const c=await client();let {data:{session}}=await c.auth.getSession();
+  if(!session){const r=await c.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
+  const row={user_id:session.user.id,level:L+1,practiced:total};if(nick){row.nickname=nick;row.avatar=av}
+  const q=nick?c.from('hall_of_fame').upsert(row):c.from('hall_of_fame').update({level:row.level,practiced:row.practiced}).eq('user_id',row.user_id);
+  const {error}=await q;if(error)throw error;me=session.user.id}
+function rowHtml(r,i){const li=document.createElement('li');if(r.user_id===me)li.className='me';
+  [['rk',i+1],['av',r.avatar],['nm',r.nickname],['lv',`רמה ${r.level} · ${r.practiced} תווים`]].forEach(([c,v])=>{const s=document.createElement('span');s.className=c;s.textContent=v;li.appendChild(s)});return li}
+async function showBoard(listId,hintId){const c=await client();
+  const {data,error}=await c.from('hall_of_fame').select('user_id,nickname,avatar,level,practiced').order('level',{ascending:false}).order('practiced',{ascending:false}).limit(50);
+  const ol=$(listId);ol.innerHTML='';if(error){$(hintId).textContent='לא הצלחנו לטעון את הטבלה כרגע.';return}
+  data.slice(0,10).forEach((r,i)=>ol.appendChild(rowHtml(r,i)));
+  const mi=data.findIndex(r=>r.user_id===me);
+  $(hintId).textContent=!me?'':mi>=10?`המקום שלך: ${mi+1}`:mi<0?'המקום שלך: מעבר ל־50':'';
+  if(mi>=10)ol.appendChild(rowHtml(data[mi],mi))}
+async function hofAfterRound(){if(!HOF_ON)return;$('hofBox').hidden=false;$('hofForm').hidden=true;$('hofBoard').hidden=true;$('hofJoin').hidden=true;
+  try{const r=await myRow();if(r){me=r.user_id;await pushScore();$('hofBoard').hidden=false;await showBoard('board','myRank')}else $('hofJoin').hidden=false}
+  catch(e){$('hofBox').hidden=true}}
+if(HOF_ON){
+  $('viewHof').hidden=false;
+  $('avs').innerHTML=AVATARS.map((a,i)=>`<button type="button" role="radio" aria-checked="${i===0}" class="${i===0?'on':''}">${a}</button>`).join('');
+  [...$('avs').children].forEach((b,i)=>b.addEventListener('click',()=>{myAvatar=AVATARS[i];[...$('avs').children].forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-checked',j===i)})}));
+  $('joinBtn').addEventListener('click',()=>{$('hofJoin').hidden=true;$('hofForm').hidden=false;$('nick').focus()});
+  $('hofForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('nick').value.trim().replace(/\s+/g,' ');
+    if(n.length<2){$('hofErr').textContent='כינוי של 2 אותיות לפחות';return}
+    if(BAD.some(w=>n.toLowerCase().includes(w))){$('hofErr').textContent='בואו נבחר כינוי אחר';return}
+    $('hofErr').textContent='שומרים…';
+    try{await pushScore(n,myAvatar);$('hofForm').hidden=true;$('hofBoard').hidden=false;$('hofErr').textContent='';await showBoard('board','myRank')}
+    catch(err){$('hofErr').textContent='לא הצלחנו לשמור. נסו שוב בעוד רגע.'}});
+  $('viewHof').addEventListener('click',async()=>{$('hofView').classList.remove('hide');try{await myRow().then(r=>{if(r)me=r.user_id});await showBoard('board2','board2Hint')}catch(e){$('board2Hint').textContent='לא הצלחנו לטעון את הטבלה כרגע.'}});
+  $('hofClose').addEventListener('click',()=>$('hofView').classList.add('hide'));
+}
 // end of round: a level and a practice count, nothing that grades the child
 function endRound(){st='end';hud();save();const lv=L+1,up=L-startL;
   $('stars').innerHTML=`<span class="lvlnum">${lv}</span>`;
   $('endImg').src=up>0?SPR.happy:SPR.idea;
   $('endTitle').textContent=`הגעת לרמה ${lv}!`;
   $('endTxt').textContent=(up>1?`עלית ${up} רמות בסבב הזה. `:up===1?'עלית רמה בסבב הזה. ':'עוד סבב שמחזק את הרמה. ')+`עד היום תרגלת ${total} תווים.`;
-  fanfare();$('end').classList.remove('hide');setTimeout(()=>$('againBtn').focus(),300)}
+  fanfare();$('end').classList.remove('hide');setTimeout(()=>$('againBtn').focus(),300);hofAfterRound()}
 function start(){ac();startL=L;score=0;done=0;hot=0;F=Math.min(F,.5);active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
   $('start').classList.add('hide');$('end').classList.add('hide');hud()}
 
@@ -230,6 +309,7 @@ function start(){ac();startL=L;score=0;done=0;hot=0;F=Math.min(F,.5);active=[];l
 keyEls.forEach(el=>el.addEventListener('pointerdown',e=>{e.preventDefault();const p=+el.dataset.pc;if(st!=='play'||!active.length){play(60+p,.6);return}answer(p)}));
 $('goBtn').addEventListener('click',start);$('resetBtn').addEventListener('click',()=>{L=0;S={};F=.4;save();resumeText();start()});$('againBtn').addEventListener('click',start);
 addEventListener('keydown',e=>{
+  if(e.target&&e.target.tagName==='INPUT')return;
   if(st!=='play'){if((e.key==='Enter'||e.key===' ')&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();start()}return}
   // numbers 1–7 = דו..סי; with Shift = דיאז (♯), with Alt / Option = במול (♭)
   const acc=e.shiftKey?1:e.altKey?-1:0;
