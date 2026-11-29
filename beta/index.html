@@ -117,6 +117,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .top{z-index:5}
 .prog{background:var(--card);border-radius:20px;padding:8px 16px 10px;box-shadow:0 4px 14px #0002;width:min(560px,100%)}
 .prog .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;font-size:15px;margin-bottom:6px;white-space:nowrap}
+.prog .row>span{min-width:0;overflow:hidden;text-overflow:ellipsis}.prog .row>span:last-child{flex:none}
 .prog .row span:last-child{font-weight:500;opacity:.7;font-size:14px}
 .track{height:14px;border-radius:99px;background:var(--mute);overflow:hidden;position:relative}
 .fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffc928,#ff9f2e);transition:width .9s cubic-bezier(.45,0,.2,1)}
@@ -296,7 +297,7 @@ function paintKeys(){const ps=song?song.notes:pool();const on=new Set(ps.map(pc)
 $('ticks').innerHTML='<i></i>'.repeat(MAXL);
 function hud(){
   const ps=pool(),accs=ps.filter(n=>n.a),names=new Set(ps.filter(n=>!n.a).map(n=>mod(n.d,7))).size;
-  $('lvl').textContent=`רמה ${L+1} · ${names} צלילים`+(accs.length?' + '+accs.map(nm).join(' '):'')+(ps.filter(n=>!n.a).length>names?' · גם גבוהים':'');
+  $('lvl').textContent=`רמה ${L+1} · ${ps.length} תווים`;
   if(song)$('lvl').textContent=`${song.t} · ${song.c}`;
   $('score').textContent=`תו ${Math.min(done+1,roundLen())} / ${roundLen()}`;
   $('fill').style.width=(song?done/roundLen()*100:L>=MAXL?100:Math.min(100,(L+toNext())/MAXL*100))+'%';
