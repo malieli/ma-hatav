@@ -77,6 +77,8 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .board .rk{font-weight:800;text-align:center}.board .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board .lv{white-space:nowrap;font-size:14px}
 .trophy{position:fixed;bottom:calc(var(--kbh) + 46px);inset-inline-start:max(12px,env(safe-area-inset-left));z-index:3}
+.only-touch{display:none}
+@media (hover:none) and (pointer:coarse){.only-touch{display:inline}.only-desk{display:none}}
 .prog{background:var(--card);border-radius:20px;padding:8px 16px 10px;box-shadow:0 4px 14px #0002;width:min(560px,100%)}
 .prog .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;font-size:15px;margin-bottom:6px;white-space:nowrap}
 .prog .row span:last-child{font-weight:500;opacity:.7;font-size:14px}
@@ -103,7 +105,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
   <div class="panel">
     <img id="startImg" alt="דמות התו">
     <h1>מה התו?</h1>
-    <p>סבב של 20 תווים. מה שם התו?<br><span id="resume">מתחילים ב־3 צלילים, וכל מי שמצליח מתקדם מהר.</span><br>במחשב: מספרים 1–7 או C D E F G A B.<br>‏Shift + מספר = דיאז ♯ · ‏Alt + מספר = במול ♭<br>או חצים ↑↓ ורווח.</p>
+    <p>סבב של 20 תווים. מה שם התו?<br><span id="resume">מתחילים ב־3 צלילים, וכל מי שמצליח מתקדם מהר.</span><br><span class="only-touch">מקישים על הקליד של התו.<br>הקלידים השחורים הם דיאז ♯ ובמול ♭.</span><span class="only-desk">מקלדת: מספרים 1–7 או C D E F G A B.<br>‏Shift + מספר = דיאז ♯ · ‏Alt + מספר = במול ♭<br>או חצים ↑↓ ורווח. אפשר גם ללחוץ על הקלידים.</span></p>
     <button class="go" id="goBtn">מתחילים</button><br><button id="viewHof" class="ghost" style="margin-top:12px" hidden>היכל התהילה</button><br><button id="resetBtn" style="margin-top:12px;background:none;border:0;color:inherit;opacity:.65;font:500 14px Rubik,system-ui,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px">להתחיל מההתחלה</button>
   </div>
 </div>
@@ -209,7 +211,7 @@ function restore(){try{const o=JSON.parse(localStorage.getItem('ma-hatav')||'nul
 
 // keyboard: 7 white + 5 black keys, each by pitch class
 const BLACK=[[1,0],[3,1],[6,3],[8,4],[10,5]]; // [pc, after white index]
-$('kb').innerHTML=NAMES.map((n,k)=>`<button class="key" data-pc="${WHITE_PC[k]}" aria-label="${n}">${n}<small>${'CDEFGAB'[k]} · ${k+1}</small></button>`).join('')
+$('kb').innerHTML=NAMES.map((n,k)=>`<button class="key" data-pc="${WHITE_PC[k]}" aria-label="${n}">${n}<small>${'CDEFGAB'[k]}<span class="only-desk"> · ${k+1}</span></small></button>`).join('')
   +BLACK.map(([p,k])=>`<button class="bk" data-pc="${p}" style="left:calc(${(k+1)*100/7}% - 4.5%)"></button>`).join('');
 const keyEls=[...document.querySelectorAll('[data-pc]')];
 const keyOf=p=>keyEls.find(el=>+el.dataset.pc===p);
