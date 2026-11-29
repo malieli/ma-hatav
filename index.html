@@ -100,6 +100,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .podium h2{font:800 20px/1.2 Rubik,system-ui,sans-serif;margin:0 0 8px}
 .more{background:none;border:0;color:inherit;text-decoration:underline;font:600 14px Rubik,system-ui,sans-serif;cursor:pointer;min-height:40px;opacity:.75}
 .gear{pointer-events:auto;flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--card);color:var(--ink);box-shadow:0 4px 14px #0002;display:grid;place-items:center;cursor:pointer;align-self:flex-start}
+.gear[hidden]{display:none}
 .gear svg{width:24px;height:24px;transition:transform .5s cubic-bezier(.45,0,.2,1)}#gearBtn[aria-expanded=true] svg{transform:rotate(60deg)}
 .gear:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .overlay{z-index:4}
@@ -121,6 +122,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 <body>
 <canvas id="cv" aria-label="לוח המשחק"></canvas>
 <div class="top">
+  <button class="gear" id="pauseBtn" aria-label="הפסקה" hidden><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
   <button class="gear" id="gearBtn" aria-label="הגדרות: בחירת צליל" aria-expanded="false" aria-controls="gearPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <div class="prog" aria-live="polite">
     <div class="row"><span id="lvl">3 צלילים</span><span id="score">0 נכונים</span></div>
@@ -143,6 +145,15 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
       <p class="hint" id="podMe"></p>
       <button type="button" class="more" id="podBtn" aria-expanded="false">לכל הטבלה</button>
     </div><br><button id="resetBtn" style="margin-top:12px;background:none;border:0;color:inherit;opacity:.65;font:500 14px Rubik,system-ui,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px">להתחיל מההתחלה</button>
+  </div>
+</div>
+<div class="overlay hide" id="pause">
+  <div class="panel">
+    <img id="pauseImg" alt="">
+    <h1>הפסקה</h1>
+    <p>ההתקדמות שמורה. אפשר להמשיך מאותו מקום, או לצאת ולחזור אחר כך.</p>
+    <button class="go" id="resumeBtn">ממשיכים</button><br>
+    <button class="ghost" id="quitBtn" style="margin-top:12px">לצאת למסך הראשי</button>
   </div>
 </div>
 <div class="overlay hide" id="end">
@@ -364,10 +375,12 @@ function start(){ac();startL=L;score=0;done=0;hot=0;F=Math.min(F,.5);active=[];l
   $('start').classList.add('hide');$('end').classList.add('hide');hud()}
 
 // ---------- input ----------
-keyEls.forEach(el=>el.addEventListener('pointerdown',e=>{e.preventDefault();const p=+el.dataset.pc;if(st!=='play'||!active.length){play(60+p,.6);return}answer(p)}));
+keyEls.forEach(el=>el.addEventListener('pointerdown',e=>{e.preventDefault();if(paused)return;const p=+el.dataset.pc;if(st!=='play'||!active.length){play(60+p,.6);return}answer(p)}));
 $('goBtn').addEventListener('click',start);$('resetBtn').addEventListener('click',()=>{L=0;S={};F=.4;save();resumeText();start()});$('againBtn').addEventListener('click',start);
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
+  if(e.key==='Escape'||e.code==='KeyP'){if(paused)resumeGame();else if(st==='play'){e.preventDefault();pauseGame()}return}
+  if(paused)return;
   if(st!=='play'){if((e.key==='Enter'||e.key===' ')&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();start()}return}
   // numbers 1–7 = דו..סי; with Shift = דיאז (♯), with Alt / Option = במול (♭)
   // + / # before a number = דיאז, - before a number = במול (handy on the numeric keypad, where Shift+number does not work)
@@ -443,7 +456,15 @@ function draw(){
   parts.forEach(p=>{g.globalAlpha=Math.max(0,p.life);g.fillStyle='#ffc928';g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()});g.globalAlpha=1;
 }
 let lastT=performance.now();
-function frame(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;now+=dt;update(dt);draw();requestAnimationFrame(frame)}
+let paused=false;
+function frame(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;if(!paused){now+=dt;update(dt)}draw();
+  const show=st==='play'&&!paused;if($('pauseBtn').hidden===show)$('pauseBtn').hidden=!show;requestAnimationFrame(frame)}
+function pauseGame(){if(st!=='play'||paused)return;paused=true;$('pauseImg').src=SPR.thinking;$('pause').classList.remove('hide');setTimeout(()=>$('resumeBtn').focus(),200)}
+function resumeGame(){if(!paused)return;paused=false;$('pause').classList.add('hide')}
+function quitGame(){paused=false;$('pause').classList.add('hide');st='menu';active=[];leaving=[];old=[];save();resumeText();hud();$('start').classList.remove('hide')}
+$('pauseBtn').addEventListener('click',e=>{e.stopPropagation();pauseGame()});
+$('resumeBtn').addEventListener('click',resumeGame);$('quitBtn').addEventListener('click',quitGame);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});   // leaving the tab pauses the game
 ch.fy=feetY(6);
 function resumeText(){const ps=pool();$('resume').textContent=L>0?`ממשיכים מרמה ${L+1}.`:'מתחילים ב־3 צלילים, וכל מי שמצליח מתקדם מהר.';$('resetBtn').style.display=L>0?'':'none'}
 restore();resumeText();paintInsts();
