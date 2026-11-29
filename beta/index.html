@@ -238,7 +238,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const fanfare=()=>[60,64,67,72].forEach((m,k)=>play(m,.7,k*.16));
 
 // ---------- state ----------
-let st='menu',sel=-1,L=0,total=0,startL=0,score=0,done=0,hot=0,active=[],leaving=[],old=[],parts=[],now=0,pauseUntil=0,last=null,finished=false,lastSpawnX=0;
+let sinceUnlock=5,st='menu',sel=-1,L=0,total=0,startL=0,score=0,done=0,hot=0,active=[],leaving=[],old=[],parts=[],now=0,pauseUntil=0,last=null,finished=false,lastSpawnX=0;
 // background learner model: per-note accuracy (EMA), attempts and speed; F = overall fluency
 const key=n=>n.d+':'+n.a;
 let S={},F=.4;
@@ -262,18 +262,20 @@ SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const [nt,b]=x.trim().split(' ')
   return {d:LET[m[1]]+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,b:+b}}));
 let song=null,songPos=0;
 const roundLen=()=>song?song.notes.length:TOTAL;
-const travel=()=>song?7.5:8.5-4*F;                      // seconds to cross; faster as fluency grows
+const travel=()=>song?7.5:9-3.5*F;                      // seconds to cross; faster as fluency grows
 const waitT=()=>song?5:4.6-2*F;                     // thinking time once the note stops
-const maxOnScreen=()=>song?(F<.6?1:2):F<.5?1:F<.75?2:3;       // more notes in a row when answers are good
+const maxOnScreen=()=>song?(F<.6?1:2):F<.65?1:F<.85?2:3;       // more notes in a row when answers are good
 const spacing=()=>gap*(6-2.5*F);
 function learn(n,ok,quick){const s=stat(n);s.n++;if(ok)s.ok++;
   const target=ok?(quick?1:.8):0;s.m+=(target-s.m)*.35;F+=((ok?(quick?1:.85):0)-F)*.18;F=Math.max(0,Math.min(1,F))}
-function readyForNew(){const ps=pool();if(L>=MAXL)return false;
-  const nw=stat(ps[ps.length-1]);if(hot>=2&&nw.ok>=1)return true;   // fast lane: someone who already knows moves on quickly
-  if(!ps.every(n=>stat(n).n>=2))return false;
+// a new sound opens only when the current ones are solid, and never sooner than 5 answers after the last one
+function readyForNew(){const ps=pool();if(L>=MAXL||sinceUnlock<5)return false;
+  const nw=stat(ps[ps.length-1]);
+  if(hot>=5&&nw.ok>=2&&nw.m>=.7)return true;   // fast lane: five quick right answers in a row, the newest sound included
+  if(!ps.every(n=>stat(n).n>=3))return false;
   const avg=ps.reduce((a,n)=>a+stat(n).m,0)/ps.length;
-  return avg>=.7&&nw.n>=2&&nw.m>=.6&&Math.min(...ps.map(n=>stat(n).m))>=.45}
-function toNext(){const ps=pool(),avg=ps.reduce((a,n)=>a+stat(n).m,0)/ps.length;return Math.max(0,Math.min(1,Math.max((avg-.45)/(.7-.45),hot/2)))}
+  return avg>=.8&&nw.n>=4&&nw.m>=.75&&Math.min(...ps.map(n=>stat(n).m))>=.6}
+function toNext(){const ps=pool(),avg=ps.reduce((a,n)=>a+stat(n).m,0)/ps.length;return Math.max(0,Math.min(.95,Math.max((avg-.45)/(.8-.45),hot/5)))}
 // remember the child's level between rounds (this browser only)
 function save(){try{localStorage.setItem('ma-hatav-beta',JSON.stringify({L,S,F,total}))}catch(e){}}
 function restore(){try{const o=JSON.parse(localStorage.getItem('ma-hatav-beta')||'null');if(o&&typeof o.L==='number'){L=Math.min(MAXL,Math.max(0,o.L|0));S=o.S||{};total=+o.total||0;F=Math.min(.6,Math.max(.3,+o.F||.4));return true}}catch(e){}return false}
@@ -312,12 +314,12 @@ function pick(){
   let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let k=0;k<ps.length;k++){r-=w[k];if(r<=0)return ps[k]}return ps[0]}
 function spawn(){const n=song?song.notes[songPos++]:pick();last=n;const x=W-gap*1.4;lastSpawnX=x;
   active.push({d:n.d,a:n.a,x,v:(x-charX-gap*2.2)/travel(),st:'',answered:false,landed:false,arrivedAt:0,rt:0,wait:waitT(),born:now})}
-function unlock(){L++;save()}   // quietly: the new key simply lights up on the keyboard
+function unlock(){sinceUnlock=0;L++;save()}   // quietly: the new key simply lights up on the keyboard
 function finish(c){active.shift();c.answered=true;c.rt=now;sel=-1;showSel();leaving.push(c);done++;total++}
 function answer(p){
   if(keyOf(p).classList.contains('dim'))return;   // a sound that is not open yet does nothing
   if(st!=='play'||!active.length)return;const c=active[0];finish(c);
-  const quick=!c.arrivedAt||now-c.arrivedAt<c.wait*.45;
+  const quick=!c.arrivedAt||now-c.arrivedAt<c.wait*.35;sinceUnlock++;
   if(p===pc(c)){c.st='yes';score++;hot=quick?hot+1:0;learn(c,true,quick);play(midi(c));flash(p,'ok');jumpTo(c.d);
     if(!song&&readyForNew()){hot=0;unlock()}
     if(!active.length&&done<roundLen())spawn()}
