@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://malieli.github.io/ma-hatav/sitemap.xml
