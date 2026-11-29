@@ -65,6 +65,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .key small{font:500 12px Rubik,system-ui,sans-serif;opacity:.55;margin-top:2px}
 .bk{position:absolute;top:0;width:9%;height:56%;z-index:2;background:#23263f;color:#fff;border:0;border-radius:0 0 8px 8px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 7px;font:700 clamp(11px,2.6vw,15px)/1 Rubik,system-ui,sans-serif;cursor:pointer;transition:background .25s ease,opacity .4s ease,transform .12s ease}
 .key:active,.bk:active{transform:translateY(2px)}
+.keys[data-pend=sharp] .bk,.keys[data-pend=flat] .bk{outline:3px solid var(--sun);outline-offset:-3px}
 .key.dim{opacity:.5}.bk.dim{opacity:.55}
 .key.sel{background:#fff1b8}.bk.sel{background:#7a6a1c}
 .key.ok,.bk.ok{background:#7fd6a5;color:#1f2340}.key.bad,.bk.bad{background:#f59a95;color:#1f2340}
@@ -131,7 +132,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
   <div class="panel">
     <img id="startImg" alt="דמות התו">
     <h1>מה התו?</h1>
-    <p>סבב של 20 תווים. מה שם התו?<br><span id="resume">מתחילים ב־3 צלילים, וכל מי שמצליח מתקדם מהר.</span><br><span class="only-touch">מקישים על הקליד של התו.<br>הקלידים השחורים הם דיאז ♯ ובמול ♭.</span><span class="only-desk">מקלדת: מספרים 1–7 או C D E F G A B.<br>‏Shift + מספר = דיאז ♯ · ‏Alt + מספר = במול ♭<br>או חצים ↑↓ ורווח. אפשר גם ללחוץ על הקלידים.</span></p>
+    <p>סבב של 20 תווים. מה שם התו?<br><span id="resume">מתחילים ב־3 צלילים, וכל מי שמצליח מתקדם מהר.</span><br><span class="only-touch">מקישים על הקליד של התו.<br>הקלידים השחורים הם דיאז ♯ ובמול ♭.</span><span class="only-desk">מקלדת: מספרים 1–7 או C D E F G A B.<br>‏Shift + מספר = דיאז ♯ · ‏Alt + מספר = במול ♭<br>במקלדת המספרים: + ואז מספר = דיאז · − ואז מספר = במול<br>או חצים ↑↓ ורווח. אפשר גם ללחוץ על הקלידים.</span></p>
     <button class="go" id="goBtn">מתחילים</button>
     <div class="podium" id="podium" hidden>
       <h2>היכל התהילה</h2>
@@ -254,6 +255,8 @@ $('kb').innerHTML=NAMES.map((n,k)=>`<button class="key" data-pc="${WHITE_PC[k]}"
   +BLACK.map(([p,k])=>`<button class="bk" data-pc="${p}" style="left:calc(${(k+1)*100/7}% - 4.5%)"></button>`).join('');
 const keyEls=[...document.querySelectorAll('[data-pc]')];
 const keyOf=p=>keyEls.find(el=>+el.dataset.pc===p);
+let pend=0,pendT=0;
+function setPend(v){pend=v;clearTimeout(pendT);$('kb').dataset.pend=v>0?'sharp':v<0?'flat':'';if(v)pendT=setTimeout(()=>setPend(0),3000)}
 function flash(p,cls){const el=keyOf(p);el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),750)}
 function showSel(){keyEls.forEach(el=>el.classList.toggle('sel',+el.dataset.pc===sel))}
 function paintKeys(){const ps=pool();const on=new Set(ps.map(pc));
@@ -360,11 +363,14 @@ addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
   if(st!=='play'){if((e.key==='Enter'||e.key===' ')&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();start()}return}
   // numbers 1–7 = דו..סי; with Shift = דיאז (♯), with Alt / Option = במול (♭)
-  const acc=e.shiftKey?1:e.altKey?-1:0;
-  const dg=/^Digit([1-7])$/.exec(e.code||'')||(/^[1-7]$/.test(e.key)?[0,e.key]:null);
-  if(dg&&!e.ctrlKey&&!e.metaKey){e.preventDefault();answer(mod(WHITE_PC[+dg[1]-1]+acc,12));return}
+  // + / # before a number = דיאז, - before a number = במול (handy on the numeric keypad, where Shift+number does not work)
+  if(['+','=','#'].includes(e.key)||e.code==='NumpadAdd'){e.preventDefault();setPend(1);return}
+  if(e.key==='-'||e.code==='NumpadSubtract'){e.preventDefault();setPend(-1);return}
+  const acc=e.shiftKey?1:e.altKey?-1:pend;
+  const dg=/^(?:Digit|Numpad)([1-7])$/.exec(e.code||'')||(/^[1-7]$/.test(e.key)?[0,e.key]:null);
+  if(dg&&!e.ctrlKey&&!e.metaKey){e.preventDefault();setPend(0);answer(mod(WHITE_PC[+dg[1]-1]+acc,12));return}
   const code=(e.code||'').replace(/^Key/,''),Li='CDEFGAB'.indexOf(code);
-  if((e.code||'').startsWith('Key')&&Li>=0&&!e.ctrlKey&&!e.metaKey){e.preventDefault();answer(mod(WHITE_PC[Li]+acc,12));return}
+  if((e.code||'').startsWith('Key')&&Li>=0&&!e.ctrlKey&&!e.metaKey){e.preventDefault();setPend(0);answer(mod(WHITE_PC[Li]+acc,12));return}
   const up=e.key==='ArrowUp'||e.key==='ArrowRight',down=e.key==='ArrowDown'||e.key==='ArrowLeft';
   if(up||down){e.preventDefault();sel=sel<0?(up?0:11):Math.max(0,Math.min(11,sel+(up?1:-1)));showSel()}
   else if((e.key===' '||e.key==='Enter')&&sel>=0){e.preventDefault();answer(sel)}
