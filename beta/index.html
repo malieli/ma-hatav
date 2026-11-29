@@ -239,7 +239,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const fanfare=()=>[60,64,67,72].forEach((m,k)=>play(m,.7,k*.16));
 
 // ---------- state ----------
-let sinceUnlock=5,st='menu',sel=-1,L=0,total=0,startL=0,score=0,done=0,hot=0,active=[],leaving=[],old=[],parts=[],now=0,pauseUntil=0,last=null,finished=false,lastSpawnX=0;
+let sinceUnlock=10,st='menu',sel=-1,L=0,total=0,startL=0,score=0,done=0,hot=0,active=[],leaving=[],old=[],parts=[],now=0,pauseUntil=0,last=null,finished=false,lastSpawnX=0;
 // background learner model: per-note accuracy (EMA), attempts and speed; F = overall fluency
 const key=n=>n.d+':'+n.a;
 let S={},F=.4;
@@ -269,14 +269,14 @@ const maxOnScreen=()=>song?(F<.6?1:2):F<.65?1:F<.85?2:3;       // more notes in 
 const spacing=()=>gap*(6-2.5*F);
 function learn(n,ok,quick){const s=stat(n);s.n++;if(ok)s.ok++;
   const target=ok?(quick?1:.8):0;s.m+=(target-s.m)*.35;F+=((ok?(quick?1:.85):0)-F)*.18;F=Math.max(0,Math.min(1,F))}
-// a new sound opens only when the current ones are solid, and never sooner than 5 answers after the last one
-function readyForNew(){const ps=pool();if(L>=MAXL||sinceUnlock<5)return false;
+// a new sound opens only when the current ones are solid, and never sooner than 10 answers after the last one (at most 2 per round)
+function readyForNew(){const ps=pool();if(L>=MAXL||sinceUnlock<10)return false;
   const nw=stat(ps[ps.length-1]);
-  if(hot>=5&&nw.ok>=2&&nw.m>=.7)return true;   // fast lane: five quick right answers in a row, the newest sound included
-  if(!ps.every(n=>stat(n).n>=3))return false;
+  if(hot>=8&&nw.ok>=3&&nw.m>=.75)return true;   // fast lane: eight quick right answers in a row, the newest sound included
+  if(!ps.every(n=>stat(n).n>=4))return false;
   const avg=ps.reduce((a,n)=>a+stat(n).m,0)/ps.length;
-  return avg>=.8&&nw.n>=4&&nw.m>=.75&&Math.min(...ps.map(n=>stat(n).m))>=.6}
-function toNext(){const ps=pool(),avg=ps.reduce((a,n)=>a+stat(n).m,0)/ps.length;return Math.max(0,Math.min(.95,Math.max((avg-.45)/(.8-.45),hot/5)))}
+  return avg>=.85&&nw.n>=6&&nw.m>=.8&&Math.min(...ps.map(n=>stat(n).m))>=.7}
+function toNext(){const ps=pool(),avg=ps.reduce((a,n)=>a+stat(n).m,0)/ps.length;return Math.max(0,Math.min(.95,Math.max((avg-.45)/(.85-.45),hot/8)))}
 // remember the child's level between rounds (this browser only)
 function save(){try{localStorage.setItem('ma-hatav-beta',JSON.stringify({L,S,F,total}))}catch(e){}}
 function restore(){try{const o=JSON.parse(localStorage.getItem('ma-hatav-beta')||'null');if(o&&typeof o.L==='number'){L=Math.min(MAXL,Math.max(0,o.L|0));S=o.S||{};total=+o.total||0;F=Math.min(.6,Math.max(.3,+o.F||.4));return true}}catch(e){}return false}
