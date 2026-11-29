@@ -101,6 +101,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .podium h2{font:800 20px/1.2 Rubik,system-ui,sans-serif;margin:0 0 8px}
 .more{background:none;border:0;color:inherit;text-decoration:underline;font:600 14px Rubik,system-ui,sans-serif;cursor:pointer;min-height:40px;opacity:.75}
 .gear{pointer-events:auto;flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--card);color:var(--ink);box-shadow:0 4px 14px #0002;display:grid;place-items:center;cursor:pointer;align-self:flex-start}
+.gear[hidden]{display:none}
 .gear svg{width:24px;height:24px;transition:transform .5s cubic-bezier(.45,0,.2,1)}#gearBtn[aria-expanded=true] svg{transform:rotate(60deg)}
 .gear:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .overlay{z-index:4}
@@ -137,6 +138,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 <body>
 <canvas id="cv" aria-label="לוח המשחק"></canvas>
 <div class="top">
+  <button class="gear" id="hearBtn" aria-label="להאזין למנגינה" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
   <button class="gear" id="songBtn" aria-label="בחירת מנגינה" aria-expanded="false" aria-controls="songPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
   <button class="gear" id="gearBtn" aria-label="הגדרות: בחירת צליל" aria-expanded="false" aria-controls="gearPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <div class="prog" aria-live="polite">
@@ -310,6 +312,7 @@ function hud(){
   const ps=pool(),accs=ps.filter(n=>n.a),names=new Set(ps.filter(n=>!n.a).map(n=>mod(n.d,7))).size;
   $('lvl').textContent=`רמה ${L+1} · ${ps.length} תווים`;
   if(song)$('lvl').textContent=`${song.t} · ${song.c}`;
+  $('hearBtn').hidden=!(song&&st==='play');
   $('score').textContent=`תו ${Math.min(done+1,roundLen())} / ${roundLen()}`;
   $('fill').style.width=(song?done/roundLen()*100:L>=MAXL?100:Math.min(100,(L+toNext())/MAXL*100))+'%';
   paintKeys();
@@ -324,8 +327,11 @@ function pick(){
   const w=ps.map(n=>{const s=stat(n);let x=(1.15-s.m)**2+.06;if(n===nw&&s.n<6)x*=1.8;if(s.n===0)x*=1.5;
     if(taken.has(pc(n))||(last&&pc(n)===pc(last)))x*=.05;return x});
   let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let k=0;k<ps.length;k++){r-=w[k];if(r<=0)return ps[k]}return ps[0]}
+let nextSpawnAt=0;
+const songBeat=()=>Math.max(1.1,60/song.bpm*2.2);   // seconds per beat while learning: about half the real tempo
 function spawn(){const n=song?song.notes[songPos++]:pick();last=n;const x=W-gap*1.4;lastSpawnX=x;
-  active.push({d:n.d,a:n.a,x,v:(x-charX-gap*2.2)/travel(),st:'',answered:false,landed:false,arrivedAt:0,rt:0,wait:waitT(),born:now})}
+  if(song)nextSpawnAt=now+n.b*songBeat();
+  active.push({d:n.d,a:n.a,b:song?n.b:0,x,v:(x-charX-gap*2.2)/travel(),st:'',answered:false,landed:false,arrivedAt:0,rt:0,wait:waitT(),born:now})}
 function unlock(){sinceUnlock=0;L++;save()}   // quietly: the new key simply lights up on the keyboard
 function finish(c){active.shift();c.answered=true;c.rt=now;sel=-1;showSel();leaving.push(c);done++;total++}
 function answer(p){
@@ -334,7 +340,7 @@ function answer(p){
   const quick=!c.arrivedAt||now-c.arrivedAt<c.wait*.35;sinceUnlock++;
   if(p===pc(c)){c.st='yes';score++;hot=quick?hot+1:0;learn(c,true,quick);play(midi(c));flash(p,'ok');jumpTo(c.d);
     if(!song&&readyForNew()){hot=0;unlock()}
-    if(!active.length&&done<roundLen())spawn()}
+    if(!song&&!active.length&&done<roundLen())spawn()}
   else{c.st='no';hot=0;learn(c,false);play(60+p,.7);flash(p,'bad');setTimeout(()=>flash(pc(c),'ok'),450);play(midi(c),.85,.55);setPose('sad',1.6);pauseUntil=Math.max(pauseUntil,now+1.2)}
   save();hud();
 }
@@ -414,9 +420,9 @@ const playSvg='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColo
 function renderSongs(){$('songList').innerHTML=SONGS.map((s,i)=>{const open=L>=s.need;
   return `<li class="${open?'':'locked'}"><button type="button" class="hear" data-hear="${i}" aria-label="להאזין ל${s.t}">${previewing===i?stopSvg:playSvg}</button>`+
   `<button type="button" class="pick" data-song="${i}" ${open?'':'disabled'}><span>${s.t}<small>${s.c}</small></span>${open?'':`<em>${lockSvg} רמה ${s.need+1}</em>`}</button></li>`}).join('')}
-function startSong(s){ac();closePops();song=s;songPos=0;score=0;done=0;hot=0;active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
+function startSong(s){ac();closePops();stopSong();song=s;songPos=0;nextSpawnAt=0;score=0;done=0;hot=0;active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
   $('start').classList.add('hide');$('end').classList.add('hide');hud()}
-function songEnd(){st='end';save();hud();const s=song,len=playSong(s);setPose('happy',len);$('fill').style.width='100%';
+function songEnd(){stopSong();hearing=false;$('hearBtn').hidden=true;st='end';save();hud();const s=song,len=playSong(s);setPose('happy',len);$('fill').style.width='100%';
   setTimeout(()=>{$('stars').innerHTML='';$('endImg').src=SPR.happy;$('endTitle').textContent=`ניגנת את ${s.t}!`;
     $('endTxt').textContent=`${s.c} · ${score} מתוך ${s.notes.length} תווים זוהו בדרך.`;$('songEndBtns').hidden=false;$('hofBox').hidden=true;
     $('end').classList.remove('hide')},Math.min(len,8)*1000+300)}
@@ -424,6 +430,10 @@ renderSongs();
 $('songList').addEventListener('click',e=>{const h=e.target.closest('[data-hear]');
   if(h){ac();const i=+h.dataset.hear;if(previewing===i){stopSong();renderSongs();return}const len=playSong(SONGS[i]);previewing=i;renderSongs();previewT=setTimeout(()=>{previewing=-1;renderSongs()},len*1000+400);return}
   const b=e.target.closest('[data-song]');if(b&&!b.disabled){stopSong();startSong(SONGS[+b.dataset.song])}});
+$('hearBtn').addEventListener('click',e=>{e.stopPropagation();if(!song)return;ac();
+  if(songSrc.length&&hearing){stopSong();hearing=false;$('hearBtn').innerHTML=playSvg;return}
+  const len=playSong(song);hearing=true;$('hearBtn').innerHTML=stopSvg;previewT=setTimeout(()=>{hearing=false;$('hearBtn').innerHTML=playSvg},len*1000+300)});
+let hearing=false;
 $('replayBtn').addEventListener('click',()=>{if(song){ac();setPose('happy',playSong(song))}});
 $('otherSong').addEventListener('click',e=>{e.stopPropagation();openPop('songPop','songBtn')});
 function closePops(){if(previewing>=0){stopSong();renderSongs()}['gearPop','songPop'].forEach(id=>$(id).hidden=true);$('gearBtn').setAttribute('aria-expanded','false');$('songBtn').setAttribute('aria-expanded','false')}
@@ -457,10 +467,11 @@ function update(dt){
   parts=parts.filter(p=>(p.life-=dt*1.4)>0);parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=gap*14*dt});
   old.forEach(n=>n.x-=n.v*dt);old=old.filter(n=>n.x>-gap*4);
   if(st!=='play')return;
-  if(done+active.length<roundLen()&&now>=pauseUntil&&active.length<maxOnScreen()&&(!active.length||active[active.length-1].x<W-gap*1.4-spacing()))spawn();
+  if(song){if(done+active.length<roundLen()&&now>=pauseUntil&&now>=nextSpawnAt&&active.length<8)spawn()}
+  else if(done+active.length<roundLen()&&now>=pauseUntil&&active.length<maxOnScreen()&&(!active.length||active[active.length-1].x<W-gap*1.4-spacing()))spawn();
   const sx=charX+gap*2.2;
   active.forEach((c,k)=>{
-    const minX=k===0?sx:active[k-1].x+gap*3.2;c.x=Math.max(minX,c.x-c.v*dt);
+    const minX=k===0?sx:active[k-1].x+gap*(song?1.7:3.2);c.x=Math.max(minX,c.x-c.v*dt);
     if(k===0){if(c.x<=sx&&!c.arrivedAt)c.arrivedAt=now}else c.arrivedAt=0});
   if(active.length&&active[0].arrivedAt&&now-active[0].arrivedAt>=active[0].wait)miss();
   leaving.forEach(c=>{
@@ -476,8 +487,16 @@ function drawNote(n,x,state,alpha,shake){
   if(d<=0||d>=12){g.beginPath();g.moveTo(x-rx*1.6,yOf(d<=0?0:12));g.lineTo(x+rx*1.6,yOf(d<=0?0:12));g.stroke()}
   const col=state==='yes'?'#2fa86a':state==='no'?'#e8453c':P.ink;
   g.fillStyle=col;g.strokeStyle=col;g.lineWidth=Math.max(2,gap*.07);
-  g.beginPath();g.ellipse(x,y,rx,ry,-.35,0,7);g.fill();
-  g.beginPath();if(d<6){g.moveTo(x+rx*.92,y-ry*.2);g.lineTo(x+rx*.92,y-gap*3.3)}else{g.moveTo(x-rx*.92,y+ry*.2);g.lineTo(x-rx*.92,y+gap*3.3)}g.stroke();
+  const b=n.b||1,base=b>=4?4:b>=2?2:b>=1?1:b>=.5?.5:.25,dotted=Math.abs(b-base*1.5)<.01;
+  g.beginPath();g.ellipse(x,y,rx,ry,-.35,0,7);
+  if(base>=2){g.save();g.lineWidth=Math.max(2,gap*.11);g.stroke();g.restore()}else g.fill();
+  if(base<4){const up=d<6,sx2=up?x+rx*.92:x-rx*.92,ey=up?y-gap*3.3:y+gap*3.3;
+    g.beginPath();g.moveTo(sx2,up?y-ry*.2:y+ry*.2);g.lineTo(sx2,ey);g.stroke();
+    const flags=base===.5?1:base===.25?2:0;
+    const dir=up?1:-1;g.save();g.lineWidth=Math.max(2,gap*.13);g.lineCap='round';
+    for(let k=0;k<flags;k++){const fy=ey+dir*k*gap*.6;g.beginPath();g.moveTo(sx2,fy);
+      g.bezierCurveTo(sx2+gap*.1,fy+dir*gap*.45,sx2+gap*.95,fy+dir*gap*.7,sx2+gap*.55,fy+dir*gap*1.55);g.stroke()}g.restore()}
+  if(dotted){g.beginPath();g.arc(x+rx*1.6,y-(d%2?gap*.25:0),gap*.13,0,7);g.fill()}
   if(n.a){g.font=`${gap*1.5}px "Noto Music","Apple Symbols","Segoe UI Symbol",serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(n.a<0?'♭':'♯',x-gap*1.25,y-(n.a<0?gap*.3:0))}
   if(state){g.font=`800 ${gap*.62}px Rubik,system-ui,sans-serif`;g.textAlign='left';g.textBaseline='middle';g.fillText(nm(n),x+gap*1.3,y)}
   g.restore();
