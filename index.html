@@ -254,13 +254,14 @@ function burst(x,y){for(let i=0;i<18;i++){const a=Math.random()*Math.PI*2,v=gap*
 
 // ---------- hall of fame (Supabase) ----------
 // fill these two after creating the Supabase project; while empty, the hall of fame stays hidden
-const SB_URL='__SB_URL__',SB_KEY='__SB_KEY__';
-const HOF_ON=SB_URL.startsWith('https://')&&SB_KEY.length>20;
+const SB_URL='https://orxehylrjaegqfxiurzd.supabase.co',SB_KEY='sb_publishable_-zf5H0Z4Gzu2qb8bM8q5qw_B8cmSLuo';
+// the hall of fame runs on the real site (GitHub Pages); inside Claude's preview the database is unreachable
+const HOF_ON=SB_URL.startsWith('https://')&&SB_KEY.length>20&&/github\.io$|^localhost$|^$/.test(location.hostname);
 const AVATARS=['🎵','🎹','🎻','🎺','🥁','🎸','🎷','🦄','🐱','🚀'];
 const BAD=['זונה','שרמוטה','מניאק','חרא','זין','כוס','fuck','shit','bitch','dick','sex'];
 let sb=null,me=null,myAvatar=AVATARS[0];
 function loadSB(){return new Promise((ok,no)=>{if(window.supabase)return ok();const s=document.createElement('script');
-  s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+  s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function client(){if(sb)return sb;await loadSB();sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:'ma-hatav-auth'}});return sb}
 async function myRow(){const c=await client();const {data:{session}}=await c.auth.getSession();if(!session)return null;
   const {data}=await c.from('hall_of_fame').select('*').eq('user_id',session.user.id).maybeSingle();return data}
