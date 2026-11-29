@@ -109,9 +109,16 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .songPop{inset-inline-end:auto;inset-inline-start:max(12px,env(safe-area-inset-left));text-align:start}
 .songPop b{text-align:center}.songPop .hint{text-align:center}
 .songs{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.songs button{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:10px;background:transparent;border:0;border-bottom:1px solid var(--mute);color:var(--ink);padding:10px 4px;min-height:44px;font:600 16px Rubik,system-ui,sans-serif;cursor:pointer;text-align:start}
-.songs button:hover,.songs button:focus-visible{background:var(--mute);border-radius:10px}
-.songs small{font-weight:400;opacity:.65;font-size:13px;white-space:nowrap}
+.songs li{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--mute)}
+.songs .hear{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--mute);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.songs .pick{flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px;background:transparent;border:0;color:var(--ink);padding:8px 4px;min-height:48px;font:600 16px Rubik,system-ui,sans-serif;cursor:pointer;text-align:start;border-radius:10px}
+.songs .pick span{display:flex;flex-direction:column;min-width:0}
+.songs .pick:hover:not(:disabled),.songs .pick:focus-visible{background:var(--mute)}
+.songs small{font-weight:400;opacity:.65;font-size:13px}
+.songs em{font-style:normal;font-size:12px;opacity:.7;display:flex;align-items:center;gap:3px;white-space:nowrap}
+.songs li.locked .pick{cursor:default;opacity:.55}
+.songPop{max-height:calc(100dvh - 160px);overflow:auto}
+.gearPop{background:light-dark(#fff,#232a4d)}
 .betaTag{font:700 11px Rubik,system-ui,sans-serif;background:var(--accent);color:#fff;border-radius:6px;padding:1px 6px;vertical-align:2px}
 .songEnd{margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .top{z-index:5}
@@ -137,7 +144,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
     <div class="track"><div class="fill" id="fill"></div><div class="ticks" id="ticks"></div></div>
   </div>
 </div>
-<div class="gearPop songPop" id="songPop" hidden><b>מנגינות</b><p class="hint">התווים של המנגינה מגיעים לפי הסדר, ובסוף שומעים אותה.</p><ul class="songs" id="songList"></ul></div>
+<div class="gearPop songPop" id="songPop" hidden><b>מנגינות</b><p class="hint">התווים של המנגינה מגיעים לפי הסדר, ובסוף שומעים אותה. מנגינה נפתחת כשכל הצלילים שלה פתוחים.</p><ul class="songs" id="songList"></ul></div>
 <div class="gearPop" id="gearPop" hidden><b>הצליל של התווים</b><div class="insts" role="group" aria-label="בחירת כלי נגינה"></div></div>
 <div class="kb"><div class="keys" id="kb" aria-label="מקלדת תווים"></div></div>
 <div class="toast" id="toast"><img id="toastImg" alt=""><div id="toastTxt"></div></div>
@@ -229,9 +236,9 @@ function loadInst(name){if(loading[name])return loading[name];
   return loading[name]}
 function play(m,vol=.9,delay=0){const a=ac();if(!a)return;const t=a.currentTime+delay,gn=a.createGain();gn.connect(a.destination);
   const b=(BUFS[inst]&&BUFS[inst][m-60])||(BUFS.piano&&BUFS.piano[m-60]);const sus=b&&BUFS[inst]&&BUFS[inst][m-60]&&SUSTAIN[inst];
-  if(b){const s=a.createBufferSource();s.buffer=b;s.connect(gn);gn.gain.setValueAtTime(vol*(sus?.8:1),t);gn.gain.setTargetAtTime(0,t+(sus?.7:1.1),sus?.15:.25);s.start(t);s.stop(t+2.4);return}
+  if(b){const s=a.createBufferSource();s.buffer=b;s.connect(gn);gn.gain.setValueAtTime(vol*(sus?.8:1),t);gn.gain.setTargetAtTime(0,t+(sus?.7:1.1),sus?.15:.25);s.start(t);s.stop(t+2.4);return s}
   gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(.25*vol,t+.02);gn.gain.exponentialRampToValueAtTime(.0008,t+1.4);
-  const o=a.createOscillator();o.type='sine';o.frequency.value=440*2**((m-69)/12);o.connect(gn);o.start(t);o.stop(t+1.5)}
+  const o=a.createOscillator();o.type='sine';o.frequency.value=440*2**((m-69)/12);o.connect(gn);o.start(t);o.stop(t+1.5);return o}
 function paintInsts(){document.querySelectorAll('.insts').forEach(box=>{box.innerHTML=INSTS.map(([k,n])=>`<button type="button" data-inst="${k}" class="${k===inst?'on':''}" aria-pressed="${k===inst}">${n}</button>`).join('')})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-inst]');if(!b)return;const k=b.dataset.inst;ac();
   inst=k;try{localStorage.setItem('ma-hatav-beta-inst',k)}catch(err){}paintInsts();
@@ -256,7 +263,11 @@ const SONGS=[
  {t:'מינואט בסול',c:'באך',bpm:120,n:'D5 1,G4 .5,A4 .5,B4 .5,C5 .5,D5 1,G4 1,G4 1,E5 1,C5 .5,D5 .5,E5 .5,F#5 .5,G5 1,G4 1,G4 1,C5 1,D5 .5,C5 .5,B4 .5,A4 .5,B4 1,C5 .5,B4 .5,A4 .5,G4 .5,F#4 1,G4 .5,A4 .5,B4 .5,G4 .5,A4 3'},
  {t:'מוזיקה לילית קטנה',c:'מוצרט',bpm:120,n:'G4 1,D4 .5,G4 1,D4 .5,G4 .5,D4 .5,G4 .5,B4 .5,D5 2,C5 1,A4 .5,C5 1,A4 .5,C5 .5,A4 .5,F#4 .5,A4 .5,D4 2'},
  {t:'גרינסליבס',c:'מנגינה אנגלית עתיקה',bpm:130,n:'A4 1,C5 2,D5 1,E5 1.5,F5 .5,E5 1,D5 2,B4 1,G4 1.5,A4 .5,B4 1,C5 2,A4 1,A4 1.5,G#4 .5,A4 1,B4 2,G#4 1,E4 2'},
- {t:'הקנון',c:'פכלבל',bpm:70,n:'E5 2,D5 2,C5 2,B4 2,A4 2,G4 2,A4 2,B4 2,C5 2,B4 2,A4 2,G4 2,F4 2,E4 2,F4 2,G4 2'}
+ {t:'הקנון',c:'פכלבל',bpm:70,n:'E5 2,D5 2,C5 2,B4 2,A4 2,G4 2,A4 2,B4 2,C5 2,B4 2,A4 2,G4 2,F4 2,E4 2,F4 2,G4 2'},
+ {t:'בוקר',c:'גריג · פר גינט',bpm:100,n:'G4 1,E4 .5,D4 .5,C4 .5,D4 .5,E4 1,G4 .5,E4 .5,D4 .5,C4 .5,D4 .5,E4 .5,D4 .5,E4 .5,G4 .5,E4 .5,G4 .5,A4 .5,E4 .5,A4 .5,G4 .5,E4 .5,D4 1,C4 2'},
+ {t:'בהיכלו של מלך ההרים',c:'גריג · פר גינט',bpm:110,n:'A4 .5,B4 .5,C5 .5,D5 .5,E5 .5,C5 .5,E5 1,D#5 .5,B4 .5,D#5 1,D5 .5,Bb4 .5,D5 1,A4 .5,B4 .5,C5 .5,D5 .5,E5 .5,C5 .5,E5 .5,A5 .5,G5 .5,E5 .5,C5 .5,E5 .5,G5 2'},
+ {t:'קאנקאן',c:'אופנבך',bpm:130,n:'C4 1,D4 .5,F4 .5,E4 .5,D4 .5,G4 1,G4 1,G4 .5,A4 .5,E4 .5,F4 .5,D4 1,D4 1,D4 .5,F4 .5,E4 .5,D4 .5,C4 .5,C5 .5,B4 .5,A4 .5,G4 .5,F4 .5,E4 .5,D4 .5,C4 2'},
+ {t:'האביב',c:'ויוואלדי · ארבע העונות',bpm:100,n:'C5 1,E5 .5,E5 .5,E5 .5,D5 .25,C5 .25,G5 1.5,G5 .25,F5 .25,E5 .5,E5 .5,E5 .5,D5 .25,C5 .25,G5 1.5,G5 .25,F5 .25,E5 .5,F5 .5,G5 .5,F5 .5,E5 1,D5 1,C5 2'}
 ];
 const LET={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
 SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const [nt,b]=x.trim().split(' ');const m=/^([A-G])([#b]?)(\d)$/.exec(nt);
@@ -391,19 +402,32 @@ function start(){ac();song=null;startL=L;score=0;done=0;hot=0;F=Math.min(F,.5);a
   $('start').classList.add('hide');$('end').classList.add('hide');hud()}
 
 // ---------- songs ----------
-function playSong(s){const beat=60/s.bpm;let t0=.15;s.notes.forEach(n=>{play(midi(n),.85,t0);t0+=n.b*beat});return t0}
+let songSrc=[],previewT=0,previewing=-1;
+function stopSong(){songSrc.forEach(s=>{try{s.stop()}catch(e){}});songSrc=[];clearTimeout(previewT);previewing=-1}
+function playSong(s){stopSong();const beat=60/s.bpm;let t0=.15;s.notes.forEach(n=>{const src=play(midi(n),.85,t0);if(src)songSrc.push(src);t0+=n.b*beat});return t0}
+// a song is open when every note's line/space is open and its sharp/flat (by sound) is open too
+function openWith(lv,n){const ps=ITEMS.slice(0,3+lv);return ps.some(p=>!p.a&&p.d===n.d)&&(!n.a||ps.some(p=>p.a&&pc(p)===pc(n)))}
+SONGS.forEach(s=>{s.need=MAXL+1;for(let lv=0;lv<=MAXL;lv++)if(s.notes.every(n=>openWith(lv,n))){s.need=lv;break}});
+SONGS.sort((a,b)=>a.need-b.need);
+const lockSvg='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const playSvg='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',stopSvg='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+function renderSongs(){$('songList').innerHTML=SONGS.map((s,i)=>{const open=L>=s.need;
+  return `<li class="${open?'':'locked'}"><button type="button" class="hear" data-hear="${i}" aria-label="להאזין ל${s.t}">${previewing===i?stopSvg:playSvg}</button>`+
+  `<button type="button" class="pick" data-song="${i}" ${open?'':'disabled'}><span>${s.t}<small>${s.c}</small></span>${open?'':`<em>${lockSvg} רמה ${s.need+1}</em>`}</button></li>`}).join('')}
 function startSong(s){ac();closePops();song=s;songPos=0;score=0;done=0;hot=0;active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
   $('start').classList.add('hide');$('end').classList.add('hide');hud()}
 function songEnd(){st='end';save();hud();const s=song,len=playSong(s);setPose('happy',len);$('fill').style.width='100%';
   setTimeout(()=>{$('stars').innerHTML='';$('endImg').src=SPR.happy;$('endTitle').textContent=`ניגנת את ${s.t}!`;
     $('endTxt').textContent=`${s.c} · ${score} מתוך ${s.notes.length} תווים זוהו בדרך.`;$('songEndBtns').hidden=false;$('hofBox').hidden=true;
     $('end').classList.remove('hide')},Math.min(len,8)*1000+300)}
-$('songList').innerHTML=SONGS.map((s,i)=>`<li><button type="button" data-song="${i}">${s.t}<small>${s.c}</small></button></li>`).join('');
-$('songList').addEventListener('click',e=>{const b=e.target.closest('[data-song]');if(b)startSong(SONGS[+b.dataset.song])});
+renderSongs();
+$('songList').addEventListener('click',e=>{const h=e.target.closest('[data-hear]');
+  if(h){ac();const i=+h.dataset.hear;if(previewing===i){stopSong();renderSongs();return}const len=playSong(SONGS[i]);previewing=i;renderSongs();previewT=setTimeout(()=>{previewing=-1;renderSongs()},len*1000+400);return}
+  const b=e.target.closest('[data-song]');if(b&&!b.disabled){stopSong();startSong(SONGS[+b.dataset.song])}});
 $('replayBtn').addEventListener('click',()=>{if(song){ac();setPose('happy',playSong(song))}});
 $('otherSong').addEventListener('click',e=>{e.stopPropagation();openPop('songPop','songBtn')});
-function closePops(){['gearPop','songPop'].forEach(id=>$(id).hidden=true);$('gearBtn').setAttribute('aria-expanded','false');$('songBtn').setAttribute('aria-expanded','false')}
-function openPop(id,btn){const o=$(id).hidden;closePops();if(o){$(id).hidden=false;$(btn).setAttribute('aria-expanded','true')}}
+function closePops(){if(previewing>=0){stopSong();renderSongs()}['gearPop','songPop'].forEach(id=>$(id).hidden=true);$('gearBtn').setAttribute('aria-expanded','false');$('songBtn').setAttribute('aria-expanded','false')}
+function openPop(id,btn){const o=$(id).hidden;closePops();if(id==='songPop')renderSongs();if(o){$(id).hidden=false;$(btn).setAttribute('aria-expanded','true')}}
 
 // ---------- input ----------
 keyEls.forEach(el=>el.addEventListener('pointerdown',e=>{e.preventDefault();const p=+el.dataset.pc;if(st!=='play'||!active.length){play(60+p,.6);return}answer(p)}));
