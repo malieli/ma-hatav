@@ -197,6 +197,7 @@ function resize(){const r=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHe
   kbh=Math.round(Math.max(84,Math.min(H*.17,140)));document.documentElement.style.setProperty('--kbh',kbh+'px');
   const A=H-kbh;gap=Math.max(22,Math.min(A*.075,W*.09,58));midY=Math.max(110+gap*6.5,A*.6);if(midY+gap*3.5>A)midY=A-gap*3.5;charX=Math.max(W*.3,gap*4.2)}
 addEventListener('resize',resize);resize();
+const CLEF=new Path2D('M434 2Q464 -103 464 -170Q464 -223 427.0 -257.0Q390 -291 337 -291Q287 -291 250.0 -261.5Q213 -232 213 -190Q213 -160 233.5 -133.5Q254 -107 283.5 -107.0Q313 -107 331.5 -128.5Q350 -150 350 -178Q350 -240 280 -240Q298 -268 338 -268Q353 -268 368.5 -263.5Q384 -259 401.0 -248.0Q418 -237 428.5 -213.5Q439 -190 439 -157Q439 -136 411 -6Q389 -12 356 -12Q259 -12 189.5 60.0Q120 132 120 232Q120 267 131.5 303.0Q143 339 157.5 366.5Q172 394 200.5 428.5Q229 463 248.5 483.5Q268 504 303 539Q280 621 280 689Q280 779 313.0 839.5Q346 900 379 900Q389 900 401.5 887.0Q414 874 426.0 851.0Q438 828 446.5 790.5Q455 753 455 710Q455 551 342 447L368 329Q384 332 397 332Q458 332 500.0 282.5Q542 233 542 162Q542 44 434 2ZM426 746Q426 801 394 801Q358 801 333.0 748.0Q308 695 308 630Q308 588 321 557Q359 580 392.5 639.5Q426 699 426 746ZM498 128Q498 183 466.0 216.0Q434 249 383 249L428 23Q498 52 498 128ZM407 17 361 247Q334 241 311.5 214.0Q289 187 289 158Q289 143 295.0 128.5Q301 114 309.5 104.0Q318 94 327.0 86.0Q336 78 342.0 74.5Q348 71 348 71L340 66Q307 75 277.5 106.0Q248 137 248 184Q248 231 277.5 270.5Q307 310 343 323L325 430Q168 299 168 177Q168 104 223.0 55.0Q278 6 348 6Q365 6 407 17Z'); // treble clef outline (FreeSerif, GPL font exception); curl centre at y=190, 161 units per staff space
 const yOf=d=>midY-(d-6)*gap/2;
 const feetY=d=>yOf(d)+gap*.06;
 
@@ -415,8 +416,7 @@ function draw(){
   g.fillStyle=P.deco;g.textAlign='center';g.textBaseline='middle';deco.forEach(d=>{g.font=`${gap*1.1*d.s}px serif`;g.fillText(d.c,d.x*W,d.y*H)});
   g.strokeStyle=P.line;g.lineWidth=Math.max(1.5,gap*.05);g.globalAlpha=.85;
   for(let k=0;k<5;k++){const y=yOf(2+k*2);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
-  g.globalAlpha=.9;g.fillStyle=P.line;g.font=`${gap*4.6}px "Noto Music","Apple Symbols","Segoe UI Symbol",serif`;g.textAlign='left';g.textBaseline='alphabetic';
-  g.fillText('𝄞',gap*.45,yOf(2)+gap*1.2);g.globalAlpha=1;
+  g.globalAlpha=.9;g.fillStyle=P.line;g.save();g.translate(gap*.45,yOf(4));g.scale(gap/161,-gap/161);g.translate(-120,-190);g.fill(CLEF);g.restore();g.globalAlpha=1;
   const fade=x=>Math.max(0,Math.min(1,(x-charX+gap*7)/(gap*5)));
   old.forEach(n=>drawNote(n,n.x,n.st,fade(n.x),0));
   const cur=active[0];leaving.forEach(c=>drawNote(c,c.x,c.st,1,c.st==='no'&&now-c.rt<.45?Math.sin(now*55)*gap*.08:0));
