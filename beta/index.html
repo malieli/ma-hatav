@@ -67,6 +67,10 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .bk{position:absolute;top:0;width:9%;height:56%;z-index:2;background:#23263f;color:#fff;border:0;border-radius:0 0 8px 8px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 7px;font:700 clamp(11px,2.6vw,15px)/1 Rubik,system-ui,sans-serif;cursor:pointer;transition:background .25s ease,opacity .4s ease,transform .12s ease}
 .key:active,.bk:active{transform:translateY(2px)}
 .keys[data-pend=sharp] .bk,.keys[data-pend=flat] .bk{outline:3px solid var(--sun);outline-offset:-3px}
+@keyframes nope{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.key.nope,.bk.nope{animation:nope .3s ease-in-out 2}
+.lockHint{position:fixed;left:50%;bottom:calc(var(--kbh) + max(6px,env(safe-area-inset-bottom)) + 14px);transform:translate(-50%,8px);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font:600 15px Rubik,system-ui,sans-serif;box-shadow:0 6px 18px #0002;opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;white-space:nowrap;z-index:3}
+.lockHint.on{opacity:1;transform:translate(-50%,0)}
 .key.dim{opacity:.4;cursor:default}.bk.dim{background:#c9ccd8;color:transparent;cursor:default;box-shadow:none}
 .key.sel{background:#fff1b8}.bk.sel{background:#7a6a1c}
 .key.ok,.bk.ok{background:#7fd6a5;color:#1f2340}.key.bad,.bk.bad{background:#f59a95;color:#1f2340}
@@ -149,6 +153,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 </div>
 <div class="gearPop songPop" id="songPop" hidden><b>מנגינות</b><p class="hint">התווים של המנגינה מגיעים לפי הסדר, ובסוף שומעים אותה. מנגינה נפתחת כשכל הצלילים שלה פתוחים.</p><ul class="songs" id="songList"></ul></div>
 <div class="gearPop" id="gearPop" hidden><b>הצליל של התווים</b><div class="insts" role="group" aria-label="בחירת כלי נגינה"></div></div>
+<div class="lockHint" id="lockHint" aria-live="polite"></div>
 <div class="kb"><div class="keys" id="kb" aria-label="מקלדת תווים"></div></div>
 <div class="toast" id="toast"><img id="toastImg" alt=""><div id="toastTxt"></div></div>
 
@@ -317,6 +322,9 @@ const keyEls=[...document.querySelectorAll('[data-pc]')];
 const keyOf=p=>keyEls.find(el=>+el.dataset.pc===p);
 let pend=0,pendT=0;
 function setPend(v){pend=v;clearTimeout(pendT);$('kb').dataset.pend=v>0?'sharp':v<0?'flat':'';if(v)pendT=setTimeout(()=>setPend(0),3000)}
+let nopeT=0;
+function nope(p){const el=keyOf(p);el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope');
+  const h=$('lockHint');h.textContent=(p===1||p===3||p===6||p===8||p===10)?'הדיאזים והבמולים עוד לא נפתחו':'הצליל הזה עוד לא נפתח';h.classList.add('on');clearTimeout(nopeT);nopeT=setTimeout(()=>h.classList.remove('on'),1600)}
 function flash(p,cls){const el=keyOf(p);el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),750)}
 function showSel(){keyEls.forEach(el=>el.classList.toggle('sel',+el.dataset.pc===sel))}
 function paintKeys(){const ps=song?song.notes:pool();const on=new Set(ps.map(pc));
@@ -350,7 +358,7 @@ function spawn(){const n=song?song.notes[songPos++]:pick();last=n;const x=W-gap*
 function unlock(){sinceUnlock=0;L++;save()}   // quietly: the new key simply lights up on the keyboard
 function finish(c){active.shift();c.answered=true;c.rt=now;sel=-1;showSel();leaving.push(c);done++;total++}
 function answer(p){
-  if(keyOf(p).classList.contains('dim'))return;   // a sound that is not open yet does nothing
+  if(keyOf(p).classList.contains('dim')){nope(p);return}   // a sound that is not open yet: gentle 'not yet' instead of an answer
   if(st!=='play'||!active.length)return;const c=active[0];finish(c);
   const quick=!c.arrivedAt||now-c.arrivedAt<c.wait*.35;sinceUnlock++;
   if(p===pc(c)){c.st='yes';score++;hot=quick?hot+1:0;learn(c,true,quick);play(midi(c));flash(p,'ok');jumpTo(c.d);
