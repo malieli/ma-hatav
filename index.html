@@ -122,7 +122,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .gear svg{width:24px;height:24px;transition:transform .5s cubic-bezier(.45,0,.2,1)}#gearBtn[aria-expanded=true] svg{transform:rotate(60deg)}
 .gear{transition:opacity .35s ease}
 .gear[aria-disabled=true]{opacity:.38;cursor:default;box-shadow:none}
-#pauseBtn .ic-play,#pauseBtn.paused .ic-pause{display:none}#pauseBtn.paused .ic-play{display:inline}
+#pauseBtn svg .ic-play,#pauseBtn.paused svg .ic-pause{display:none}#pauseBtn.paused svg .ic-play{display:inline}
 .gear:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .overlay{z-index:4}
 .gearPop{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 58px);inset-inline-end:max(12px,env(safe-area-inset-right));z-index:5;background:var(--card);border-radius:20px;padding:12px 14px;box-shadow:0 12px 34px #0003;width:min(320px,calc(100vw - 24px));text-align:center}
@@ -166,18 +166,31 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .ticks i{flex:1;border-right:2px solid light-dark(#ffffffaa,#232a4daa)}.ticks i:last-child{border:0}
 .streak{display:flex;gap:5px;justify-content:center;margin-top:6px}
 .streak b{width:9px;height:9px;border-radius:50%;background:var(--mute);transition:background .3s ease,transform .3s ease}.streak b.on{background:var(--yes);transform:scale(1.2)}
+
+/* one clear toolbar: progress on the right, then a tidy row of tools in the same bar (labels under the icons on wide screens) */
+.top{background:var(--card);border-radius:22px;box-shadow:0 4px 16px #0002;padding:6px 8px 6px 6px;width:min(780px,calc(100% - 24px));left:50%!important;right:auto!important;transform:translateX(-50%);align-items:center;gap:0!important;pointer-events:auto}
+.top .prog{background:none;box-shadow:none;flex:1;width:auto;padding:4px 10px 6px}
+.tools{display:flex;align-items:stretch;gap:2px;padding-inline-start:8px;margin-inline-start:4px;border-inline-start:1.5px solid var(--mute)}
+.tools .gear{box-shadow:none;background:transparent;border-radius:14px;width:44px;height:44px;align-self:center;transition:background .2s ease,opacity .35s ease}
+.tools .gear:not([aria-disabled=true]):hover,.tools .gear[aria-expanded=true]{background:light-dark(#0000000d,#ffffff14)}
+.gear .lbl{display:none}
+@media (min-width:760px){.tools .gear{width:auto;min-width:62px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 8px}
+  .gear .lbl{display:block;font:600 12px Rubik,system-ui,sans-serif}#pauseBtn .lbl.ic-play{display:none}#pauseBtn.paused .lbl.ic-pause{display:none}#pauseBtn.paused .lbl.ic-play{display:block}}
+@media (max-width:440px){.top{width:calc(100% - 16px);padding:4px;border-radius:18px}.tools{padding-inline-start:4px;gap:0}.tools .gear{width:38px;height:40px}.top .prog{padding:3px 8px 5px}}
 </style>
 </head>
 <body>
 <canvas id="cv" aria-label="לוח המשחק"></canvas>
 <div class="top">
-  <button class="gear" id="pauseBtn" aria-label="הפסקה" aria-disabled="true"><svg viewBox="0 0 24 24" fill="currentColor"><g class="ic-pause"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></g><path class="ic-play" d="M8 5v14l11-7z"/></svg></button>
-  <button class="gear" id="hearBtn" aria-label="להאזין למנגינה" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="1.5" fill="currentColor"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.5" fill="currentColor"/></svg></button>
-  <button class="gear" id="songBtn" aria-label="בחירת מנגינה" aria-expanded="false" aria-controls="songPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
-  <button class="gear" id="gearBtn" aria-label="הגדרות: בחירת צליל" aria-expanded="false" aria-controls="gearPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <div class="prog" aria-live="polite">
     <div class="row"><span id="lvl">3 צלילים</span><span id="score">0 נכונים</span></div>
     <div class="track"><div class="fill" id="fill"></div><div class="ticks" id="ticks"></div></div>
+  </div>
+  <div class="tools">
+    <button class="gear" id="pauseBtn" aria-label="הפסקה" aria-disabled="true"><svg viewBox="0 0 24 24" fill="currentColor"><g class="ic-pause"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></g><path class="ic-play" d="M8 5v14l11-7z"/></svg><span class="lbl ic-pause">הפסקה</span><span class="lbl ic-play">המשך</span></button>
+    <button class="gear" id="hearBtn" aria-label="להאזין למנגינה" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="1.5" fill="currentColor"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.5" fill="currentColor"/></svg><span class="lbl">האזנה</span></button>
+    <button class="gear" id="songBtn" aria-label="בחירת מנגינה" aria-expanded="false" aria-controls="songPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span class="lbl">מנגינות</span></button>
+    <button class="gear" id="gearBtn" aria-label="הגדרות: בחירת צליל" aria-expanded="false" aria-controls="gearPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">הגדרות</span></button>
   </div>
 </div>
 <div class="gearPop songPop" id="songPop" hidden><b>מנגינות</b><p class="hint">התווים של המנגינה מגיעים לפי הסדר, ובסוף שומעים אותה. מנגינה נפתחת כשכל הצלילים שלה פתוחים.</p><ul class="songs" id="songList"></ul></div>
@@ -285,7 +298,7 @@ const feetY=d=>yOf(d)+gap*.06;
 
 // ---------- audio: piano built in, other instruments loaded from sounds/*.json ----------
 const INSTS=[['piano','פסנתר'],['xylophone','קסילופון'],['accordion','אקורדיון'],['music-box','תיבת נגינה'],['guitar','גיטרה'],['flute','חליל'],['violin','כינור']];
-const SUSTAIN={accordion:1,flute:1,violin:1},LOUD={'piano-soft':1.6,'piano-warm':1.7};
+const SUSTAIN={accordion:1,flute:1,violin:1},LOUD={};
 let AC=null,BUFS={},inst='piano',loading={};
 try{const v=localStorage.getItem('ma-hatav-inst');if(INSTS.some(x=>x[0]===v))inst=v}catch(e){}
 function ac(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();loadInst('piano');if(inst!=='piano')loadInst(inst)}if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
