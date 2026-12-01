@@ -111,6 +111,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 @media (hover:none) and (pointer:coarse){.only-touch{display:inline}.only-desk{display:none}}
 .insts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .insts button{border:2px solid var(--mute);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;min-height:38px;font:600 14px Rubik,system-ui,sans-serif;cursor:pointer;transition:background .25s ease,border-color .25s ease}
+.instBr{flex-basis:100%;height:4px}
 .insts button.on{background:var(--sun);border-color:var(--sun);color:#1f2340}
 .podium{margin-top:16px;border-top:2px dashed var(--mute);padding-top:12px}
 .podium h2{font:800 20px/1.2 Rubik,system-ui,sans-serif;margin:0 0 8px}
@@ -282,8 +283,8 @@ const yOf=d=>midY-(d-6)*gap/2;
 const feetY=d=>yOf(d)+gap*.06;
 
 // ---------- audio: piano built in, other instruments loaded from sounds/*.json ----------
-const INSTS=[['piano','פסנתר'],['xylophone','קסילופון'],['accordion','אקורדיון'],['music-box','תיבת נגינה'],['guitar','גיטרה'],['flute','חליל'],['violin','כינור']];
-const SUSTAIN={accordion:1,flute:1,violin:1};
+const INSTS=[['piano','פסנתר'],['piano-soft','פסנתר רך'],['piano-warm','פסנתר עמוק'],['piano-bright','פסנתר בהיר'],['piano-electric','פסנתר חשמלי'],['xylophone','קסילופון'],['marimba','מרימבה'],['vibraphone','ויברפון'],['celesta','צ׳לסטה'],['harp','נבל'],['accordion','אקורדיון'],['music-box','תיבת נגינה'],['guitar','גיטרה'],['flute','חליל'],['violin','כינור']];
+const SUSTAIN={accordion:1,flute:1,violin:1},LOUD={'piano-soft':1.6,'piano-warm':1.7};
 let AC=null,BUFS={},inst='piano',loading={};
 try{const v=localStorage.getItem('ma-hatav-beta-inst');if(INSTS.some(x=>x[0]===v))inst=v}catch(e){}
 function ac(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();loadInst('piano');if(inst!=='piano')loadInst(inst)}if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
@@ -294,10 +295,10 @@ function loadInst(name){if(loading[name])return loading[name];
   return loading[name]}
 function play(m,vol=.9,delay=0){const a=ac();if(!a)return;const t=a.currentTime+delay,gn=a.createGain();gn.connect(a.destination);
   const b=(BUFS[inst]&&BUFS[inst][m-60])||(BUFS.piano&&BUFS.piano[m-60]);const sus=b&&BUFS[inst]&&BUFS[inst][m-60]&&SUSTAIN[inst];
-  if(b){const s=a.createBufferSource();s.buffer=b;s.connect(gn);gn.gain.setValueAtTime(vol*(sus?.8:1),t);gn.gain.setTargetAtTime(0,t+(sus?.7:1.1),sus?.15:.25);s.start(t);s.stop(t+2.4);return s}
+  if(b){const s=a.createBufferSource();s.buffer=b;s.connect(gn);const lo=(BUFS[inst]&&b===BUFS[inst][m-60]&&LOUD[inst])||1;gn.gain.setValueAtTime(vol*lo*(sus?.8:1),t);gn.gain.setTargetAtTime(0,t+(sus?.7:1.1),sus?.15:.25);s.start(t);s.stop(t+2.4);return s}
   gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(.25*vol,t+.02);gn.gain.exponentialRampToValueAtTime(.0008,t+1.4);
   const o=a.createOscillator();o.type='sine';o.frequency.value=440*2**((m-69)/12);o.connect(gn);o.start(t);o.stop(t+1.5);return o}
-function paintInsts(){document.querySelectorAll('.insts:not(.speeds)').forEach(box=>{box.innerHTML=INSTS.map(([k,n])=>`<button type="button" data-inst="${k}" class="${k===inst?'on':''}" aria-pressed="${k===inst}">${n}</button>`).join('')})}
+function paintInsts(){document.querySelectorAll('.insts:not(.speeds)').forEach(box=>{box.innerHTML=INSTS.map(([k,n],i)=>(i===5?'<i class="instBr"></i>':'')+`<button type="button" data-inst="${k}" class="${k===inst?'on':''}" aria-pressed="${k===inst}">${n}</button>`).join('')})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-inst]');if(!b)return;const k=b.dataset.inst;ac();
   inst=k;try{localStorage.setItem('ma-hatav-beta-inst',k)}catch(err){}paintInsts();
   loadInst(k).then(()=>{if(inst===k)[60,64,67].forEach((m,i)=>play(m,.7,i*.12))}).catch(()=>{inst='piano';paintInsts();[60,64,67].forEach((m,i)=>play(m,.7,i*.12))})});
