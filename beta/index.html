@@ -125,6 +125,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .intro.on{opacity:1;transform:translate(-50%,0)}
 .intro div{font:800 clamp(22px,4.6vw,30px)/1.2 Rubik,system-ui,sans-serif}
 .intro{min-width:min(300px,calc(100vw - 32px))}.intro div{white-space:nowrap}
+.introHint{margin:8px 0 0;font:700 17px Rubik,system-ui,sans-serif}.introHint:empty{display:none}.introHint b{color:#e5483f}
 .intro small{display:block;font:500 16px/1.4 Rubik,system-ui,sans-serif;opacity:.75;margin-top:4px}
 .tog{display:flex;align-items:center;gap:10px;justify-content:flex-start;padding:8px 4px;font:600 15px Rubik,system-ui,sans-serif;cursor:pointer;min-height:44px}
 .tog input{width:22px;height:22px;accent-color:#e8453c}
@@ -179,7 +180,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
   <div class="dbg"><button type="button" id="dbgAll">לפתוח הכל</button><button type="button" id="dbgReset">לאפס</button></div>
 </div>
 <div class="lockHint" id="lockHint" aria-live="polite"></div>
-<div class="intro" id="intro" aria-live="polite"><div id="introTitle"></div><small id="introSub"></small></div>
+<div class="intro" id="intro" aria-live="polite"><div id="introTitle"></div><small id="introSub"></small><p class="introHint" id="introHint"></p></div>
 <div class="lockHint readyHint" id="readyHint">לחצו על <b>דו</b> כדי להתחיל</div>
 <div class="kb" id="kbWrap"><div class="keys" id="kb" aria-label="מקלדת תווים"></div></div>
 <div class="toast" id="toast"><img id="toastImg" alt=""><div id="toastTxt"></div></div>
@@ -406,29 +407,44 @@ const songBeat=()=>Math.max(1.1,60/song.bpm*2.2);   // seconds per beat while le
 function spawn(){const n=song?song.notes[songPos++]:pick();last=n;const x=W-gap*1.4;lastSpawnX=x;
   if(song)nextSpawnAt=now+n.b*songBeat();
   active.push({d:n.d,a:n.a,b:song?n.b:0,grp:song?n.grp:0,up:n.up,x,v:(x-charX-gap*2.2)/travel(),st:'',answered:false,landed:false,arrivedAt:0,rt:0,wait:waitT(),born:now})}
-function unlock(quiet){sinceUnlock=0;L++;save();if(!quiet&&st==='play')startIntro(pool()[pool().length-1])}
+// level up: wait for a quiet moment (no notes on screen), celebrate, introduce the new sound, and continue only when the child plays it
+let pendingIntro=null;
+function unlock(quiet){sinceUnlock=0;L++;save();if(!quiet&&st==='play'){pendingIntro=pool()[pool().length-1];kbHold=true}}   // the new key waits for its moment
 const ORD=['הראשון','השני','השלישי','הרביעי','החמישי'];
 function whereText(n){const d=n.d;
   if(n.a)return n.a>0?`הקליד השחור שמימין ל${NAMES[mod(d,7)]}`:`הקליד השחור שמשמאל ל${NAMES[mod(d,7)]}`;
   if(d===0)return 'על קו עזר קטן, מתחת לחמשה';if(d===1)return 'מתחת לחמשה, צמוד לקו התחתון';
   if(d===11)return 'מעל החמשה, צמוד לקו העליון';if(d===12)return 'על קו עזר קטן, מעל החמשה';
   return d%2===0?`על הקו ${ORD[(d-2)/2]} מלמטה`:`ברווח ${ORD[(d-3)/2]} מלמטה`}
-function startIntro(n){intro={n,t0:now,released:false,played:0};kbHold=true;
-  $('introTitle').textContent='צליל חדש: '+longName(n)+(n.d>=7&&!n.a?' (גבוה)':'');$('introSub').textContent=whereText(n);$('intro').classList.add('on')}
+const introKeys=()=>{const n=intro.n,k=EXACT?keyAt(midi(n)):null;return k?[k]:keysOf(pc(n))};
+function setCard(title,sub,hint){$('introTitle').textContent=title;$('introSub').textContent=sub||'';$('introHint').innerHTML=hint||''}
+function startIntro(n){intro={n,t0:now,phase:0,out:0};kbHold=true;
+  setCard(`כל הכבוד! עלית לרמה ${L+1}`,'נפתח צליל חדש');$('intro').classList.add('on');
+  fanfare();confetti()}
 function introStep(){if(!intro)return;const t=now-intro.t0,n=intro.n;
-  if(t>.55&&intro.played<1){intro.played=1;play(midi(n),.85)}
-  if(t>1.75&&!intro.released){intro.released=true;kbHold=false;hud()}
-  if(t>2.3&&intro.played<2){intro.played=2;const k=EXACT?keyAt(midi(n)):null;k?flashEl(k,'ok'):flash(pc(n),'ok');play(midi(n),.7)}
-  if(t>3.4){$('intro').classList.remove('on');const dt=t;active.forEach(c=>{if(c.arrivedAt)c.arrivedAt+=dt;c.born+=dt});pauseUntil=Math.max(pauseUntil,now+.7);intro=null}}
+  if(intro.phase===0&&t>1.6){intro.phase=1;setCard('צליל חדש: '+longName(n)+(n.d>=7&&!n.a?' (גבוה)':''),whereText(n))}
+  if(intro.phase===1&&t>1.85){intro.phase=2;play(midi(n),.85)}
+  if(intro.phase===2&&t>3.3){intro.phase=3;kbHold=false;hud()}
+  if(intro.phase===3&&t>3.9){intro.phase=4;introKeys().forEach(k=>k.classList.add('startHint'));
+    setCard('צליל חדש: '+longName(n),whereText(n),`לחצו על <b>${nm(n)}</b> כדי להמשיך`)}
+  if(intro.out&&now-intro.out>.45){const dt=now-intro.t0;active.forEach(c=>{if(c.arrivedAt)c.arrivedAt+=dt;c.born+=dt});pauseUntil=now+.6;intro=null}}
+function introKey(p,o){const n=intro.n,el=o==null?null:keyEls.find(e=>+e.dataset.pc===p&&(+e.dataset.oct||0)===o);
+  const right=el&&EXACT?keyMidi(el)===midi(n):p===pc(n);
+  if(intro.phase<4||!right||intro.out){play(el?keyMidi(el):60+p,.6);return}
+  play(midi(n),.9);introKeys().forEach(k=>{k.classList.remove('startHint');flashEl(k,'ok')});learn(n,true,true);
+  intro.out=now;$('intro').classList.remove('on')}
+function confetti(){for(let i=0;i<44;i++){const a=-Math.PI/2+(Math.random()-.5)*2.4,v=gap*(4+Math.random()*6);
+  parts.push({x:W/2,y:H*.42,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1.6,r:gap*(.09+Math.random()*.12),c:NOTE_COL[i%7]})}}
 function drawIntro(){if(!intro)return;const t=now-intro.t0,n=intro.n,ease2=p=>p<.5?2*p*p:1-(-2*p+2)**2/2;
-  const veil=Math.min(1,t/.4)*(t>3?Math.max(0,1-(t-3)/.4):1);g.save();g.globalAlpha=.6*veil;g.fillStyle=P.s2;g.fillRect(0,0,W,H-kbh);g.restore();
-  const cx=W*.5,cy=yOf(n.d),appear=ease2(Math.min(1,Math.max(0,(t-.25)/.6))),fly=ease2(Math.min(1,Math.max(0,(t-1.15)/.7)));
-  if(fly>=1)return;
-  const ty=H-kbh*.55,x=cx,y=cy+(ty-cy)*fly-Math.sin(Math.PI*fly)*gap*2,sc=(.6+.4*appear)*(1-.5*fly)*1.6;
-  g.save();g.globalAlpha=appear*(1-fly*.6);g.translate(x,y);g.scale(sc,sc);g.translate(-x,-y);drawNote({d:n.d,a:n.a,b:1},x,'',1,0);g.restore()}
+  const veil=Math.min(1,t/.45)*(intro.out?Math.max(0,1-(now-intro.out)/.45):1);g.save();g.globalAlpha=.62*veil;g.fillStyle=P.s2;g.fillRect(0,0,W,H-kbh);g.restore();
+  const appear=ease2(Math.min(1,Math.max(0,(t-1.6)/.6))),fly=ease2(Math.min(1,Math.max(0,(t-2.7)/.75)));
+  if(appear<=0||fly>=1)return;
+  const cx=W*.5,cy=yOf(n.d),ty=H-kbh*.55,y=cy+(ty-cy)*fly-Math.sin(Math.PI*fly)*gap*2,sc=(.6+.4*appear)*(1-.5*fly)*1.6;
+  g.save();g.globalAlpha=appear*(1-fly*.6);g.translate(cx,y);g.scale(sc,sc);g.translate(-cx,-y);drawNote({d:n.d,a:n.a,b:1},cx,'',1,0);g.restore()}
 function finish(c){active.shift();c.answered=true;c.rt=now;sel=-1;showSel();leaving.push(c);done++;total++}
 // o = the octave of the key pressed on screen (undefined for computer-keyboard shortcuts, which go by the note name)
 function answer(p,o){
+  if(intro){introKey(p,o);return}
   const pressed=o==null?null:keyEls.find(el=>+el.dataset.pc===p&&(+el.dataset.oct||0)===o);
   if(pressed?pressed.classList.contains('dim'):keysOf(p).every(el=>el.classList.contains('dim'))){if(pressed){pressed.classList.remove('nope');void pressed.offsetWidth;pressed.classList.add('nope')}nope(p);return}
   if(st!=='play'||!active.length)return;const c=active[0];
@@ -439,7 +455,7 @@ function answer(p,o){
   const quick=!c.arrivedAt||now-c.arrivedAt<c.wait*.35;sinceUnlock++;
   if(right){c.st='yes';score++;hot=quick?hot+1:0;learn(c,true,quick);play(midi(c));okFlash();jumpTo(c.d);
     if(!song&&readyForNew()){hot=0;unlock()}
-    if(!song&&!active.length&&done<roundLen())spawn()}
+    if(!song&&!pendingIntro&&!active.length&&done<roundLen())spawn()}
   else{c.st='no';hot=0;learn(c,false);play(pm,.7);pressed?flashEl(pressed,'bad'):flash(p,'bad');setTimeout(okFlash,450);play(midi(c),.85,.55);setPose('sad',1.6);pauseUntil=Math.max(pauseUntil,now+1.2)}
   save();hud();
 }
@@ -540,6 +556,7 @@ function openPop(id,btn){const o=$(id).hidden;closePops();if(id==='songPop')rend
 
 // ---------- input ----------
 $('kb').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-pc]');if(!el)return;e.preventDefault();if(paused)return;const p=+el.dataset.pc,o=+el.dataset.oct||0;
+  if(intro){introKey(p,EXACT?o:undefined);return}
   if(st!=='play'||!active.length){play(60+p+12*o,.6);return}answer(p,EXACT?o:undefined)});
 let firstWait=false;
 function toReady(){start();firstWait=true;pauseUntil=Infinity;   // nothing else arrives until DO is pressed
@@ -570,14 +587,16 @@ addEventListener('keydown',e=>{
 const still=()=>firstWait||st==='menu'||!!intro;
 function update(dt){
   introStep();
-  if(still()){parts=intro?parts:[];return}
+  if(still()){if(intro){parts=parts.filter(p=>(p.life-=dt*.9)>0);parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=gap*9*dt})}else parts=[];return}
   const speed=st==='play'?(W*.8)/travel():gap*1.2;
   clouds.forEach(c=>{c.x-=speed*.06*c.s*dt/W;if(c.x<-.2)c.x=1.2});
   deco.forEach(d=>{d.x-=speed*.18*d.s*dt/W;if(d.x<-.05){d.x=1.05;d.y=.2+Math.random()*.5}});
   parts=parts.filter(p=>(p.life-=dt*1.4)>0);parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=gap*14*dt});
   old.forEach(n=>n.x-=n.v*dt);old=old.filter(n=>n.x>-gap*4);
   if(st!=='play')return;
-  if(song){if(done+active.length<roundLen()&&now>=pauseUntil&&now>=nextSpawnAt&&active.length<8)spawn()}
+  if(pendingIntro&&!intro&&!active.length&&!leaving.length){startIntro(pendingIntro);pendingIntro=null}
+  if(pendingIntro||intro){}
+  else if(song){if(done+active.length<roundLen()&&now>=pauseUntil&&now>=nextSpawnAt&&active.length<8)spawn()}
   else if(done+active.length<roundLen()&&now>=pauseUntil&&active.length<maxOnScreen()&&(!active.length||active[active.length-1].x<W-gap*1.4-spacing()))spawn();
   const sx=charX+gap*2.2;
   active.forEach((c,k)=>{
@@ -587,7 +606,7 @@ function update(dt){
   // an answered note shows its result where it is, then fades away (no pile-up at the left)
   leaving.forEach(c=>{c.x-=c.v*dt*.4;if(!c.landed){c.landed=true;if(c.st==='yes'){burst(c.x,yOf(c.d));setPose('happy',1.2)}}});
   leaving=leaving.filter(c=>now-c.rt<.95);
-  if(done>=roundLen()&&!active.length&&!leaving.length&&st==='play')(song?songEnd():endRound());
+  if(!pendingIntro&&!intro&&done>=roundLen()&&!active.length&&!leaving.length&&st==='play')(song?songEnd():endRound());
 }
 function drawStem(n,x,col){const d=n.d,y=yOf(n.d),rx=gap*.62,ry=gap*.44,b=n.b||1,base=b>=4?4:b>=2?2:b>=1?1:b>=.5?.5:.25;
   g.strokeStyle=col;g.fillStyle=col;g.lineWidth=Math.max(2,gap*.07);
@@ -656,13 +675,13 @@ function draw(){
   const img=OPT.char?IM[pose]:null;
   if(img&&img.complete&&img.naturalWidth){const h=charH,w=h*img.naturalWidth/img.naturalHeight;   // above the staff, over the spot where notes arrive
     g.drawImage(img,charX-w*.45,yOf(12)-gap*.9-h+bob*.5,w,h)}
-  parts.forEach(p=>{g.globalAlpha=Math.max(0,p.life);g.fillStyle='#ffc928';g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()});g.globalAlpha=1;
+  parts.forEach(p=>{g.globalAlpha=Math.max(0,Math.min(1,p.life));g.fillStyle=p.c||'#ffc928';g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()});g.globalAlpha=1;
   drawIntro();
 }
 let lastT=performance.now();
 let paused=false;
 function frame(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;if(!paused){now+=dt;update(dt)}draw();
-  const show=st==='play'&&!paused&&!firstWait;if($('pauseBtn').hidden===show)$('pauseBtn').hidden=!show;requestAnimationFrame(frame)}
+  const show=st==='play'&&!paused&&!firstWait&&!intro;if($('pauseBtn').hidden===show)$('pauseBtn').hidden=!show;requestAnimationFrame(frame)}
 function pauseGame(){if(st!=='play'||paused)return;paused=true;stopSong();hearing=false;$('pauseImg').src=SPR.thinking;$('pause').classList.remove('hide');setTimeout(()=>$('resumeBtn').focus(),200)}
 function resumeGame(){if(!paused)return;paused=false;$('pause').classList.add('hide')}
 function quitGame(){paused=false;$('pause').classList.add('hide');st='menu';song=null;active=[];leaving=[];old=[];save();resumeText();hud();$('start').classList.remove('hide')}
