@@ -509,7 +509,9 @@ addEventListener('keydown',e=>{
 });
 
 // ---------- loop ----------
+const still=()=>firstWait||st==='menu';
 function update(dt){
+  if(still()){parts=[];return}
   const speed=st==='play'?(W*.8)/travel():gap*1.2;
   clouds.forEach(c=>{c.x-=speed*.06*c.s*dt/W;if(c.x<-.2)c.x=1.2});
   deco.forEach(d=>{d.x-=speed*.18*d.s*dt/W;if(d.x<-.05){d.x=1.05;d.y=.2+Math.random()*.5}});
@@ -591,7 +593,7 @@ function draw(){
   if(ch.jump){const p=Math.min(1,(now-ch.jump.t0)/ch.jump.dur);fy=ch.jump.from+(ch.jump.to-ch.jump.from)*ease(p)-Math.sin(Math.PI*p)*gap*ch.jump.h;if(p>=1)ch.jump=null}
   ch.fy=fy;
   let pose=now<ch.poseUntil?ch.pose:(st==='play'&&cur&&cur.x<W?'thinking':'happy');
-  if(!ch.jump&&(pose==='happy'||pose==='thinking'))bob=-Math.abs(Math.sin(now*(pose==='happy'?7:3.5)))*gap*(pose==='happy'?.16:.06);
+  if(!still()&&!ch.jump&&(pose==='happy'||pose==='thinking'))bob=-Math.abs(Math.sin(now*(pose==='happy'?7:3.5)))*gap*(pose==='happy'?.16:.06);
   if(cur&&cur.arrivedAt)bob=0;
   const img=OPT.char?IM[pose]:null;
   if(img&&img.complete&&img.naturalWidth){const h=charH,w=h*img.naturalWidth/img.naturalHeight;   // above the staff, over the spot where notes arrive
