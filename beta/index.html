@@ -126,6 +126,13 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .overlay{z-index:4}
 .gearPop{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 58px);inset-inline-end:max(12px,env(safe-area-inset-right));z-index:5;background:var(--card);border-radius:20px;padding:12px 14px;box-shadow:0 12px 34px #0003;width:min(320px,calc(100vw - 24px));text-align:center}
 .gearPop b{display:block;margin-bottom:8px}
+/* the popup opens from its button: placed right under it, with a small pointer, growing out of that spot */
+.gearPop{overflow:auto;transform-origin:var(--ox,50%) -10px}
+.gearPop:not([hidden]){animation:popIn .32s cubic-bezier(.2,.8,.25,1) both}
+@keyframes popIn{from{opacity:0;transform:translateY(-6px) scale(.86)}to{opacity:1;transform:none}}
+.popWrap{position:fixed;inset:0;pointer-events:none;z-index:5}
+.popArrow{position:fixed;width:16px;height:16px;background:light-dark(#fff,#232a4d);transform:rotate(45deg);border-radius:3px;z-index:6;pointer-events:none;animation:popIn .32s cubic-bezier(.2,.8,.25,1) both}
+@media (prefers-reduced-motion:reduce){.gearPop:not([hidden]),.popArrow{animation:none}}
 @media (max-width:440px){.top{gap:5px}.gear{width:37px;height:37px}.gear svg{width:20px;height:20px}.prog{padding:6px 10px 8px}.prog .row{font-size:13px}.betaTag{display:none}}
 .dbg{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
 .dbg button{border:2px solid var(--mute);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;min-height:40px;font:600 14px Rubik,system-ui,sans-serif;cursor:pointer}
@@ -568,8 +575,14 @@ $('hearBtn').addEventListener('click',e=>{e.stopPropagation();if(!song)return;ac
 let hearing=false;
 $('replayBtn').addEventListener('click',()=>{if(song){ac();setPose('happy',playSong(song))}});
 $('otherSong').addEventListener('click',e=>{e.stopPropagation();openPop('songPop','songBtn')});
-function closePops(){if(previewing>=0){stopSong();renderSongs()}['gearPop','songPop'].forEach(id=>$(id).hidden=true);$('gearBtn').setAttribute('aria-expanded','false');$('songBtn').setAttribute('aria-expanded','false')}
-function openPop(id,btn){const o=$(id).hidden;closePops();if(id==='songPop')renderSongs();if(o){$(id).hidden=false;$(btn).setAttribute('aria-expanded','true')}}
+function closePops(){if($('popArrow'))$('popArrow').style.display='none';if(previewing>=0){stopSong();renderSongs()}['gearPop','songPop'].forEach(id=>$(id).hidden=true);$('gearBtn').setAttribute('aria-expanded','false');$('songBtn').setAttribute('aria-expanded','false')}
+function placePop(id,btn){const p=$(id),r=$(btn).getBoundingClientRect(),w=p.offsetWidth,m=10,cx=r.left+r.width/2;
+  const left=Math.max(m,Math.min(innerWidth-w-m,cx-w/2)),top=r.bottom+12;
+  Object.assign(p.style,{left:left+'px',right:'auto',top:top+'px',maxHeight:`calc(100dvh - ${top+m}px)`});p.style.setProperty('--ox',(cx-left)+'px');
+  let a=$('popArrow');if(!a){a=document.createElement('div');a.id='popArrow';a.className='popArrow';document.body.appendChild(a)}
+  Object.assign(a.style,{left:(cx-8)+'px',top:(top-7)+'px',display:''})}
+function openPop(id,btn){const o=$(id).hidden;closePops();if(id==='songPop')renderSongs();if(o){$(id).hidden=false;placePop(id,btn);$(btn).setAttribute('aria-expanded','true')}}
+addEventListener('resize',()=>{for(const[id,btn]of[['gearPop','gearBtn'],['songPop','songBtn']])if(!$(id).hidden)placePop(id,btn)});
 
 // ---------- input ----------
 $('kb').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-pc]');if(!el)return;e.preventDefault();if(paused)return;const p=+el.dataset.pc,o=+el.dataset.oct||0;
