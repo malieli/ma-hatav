@@ -574,8 +574,6 @@ function draw(){
   if(cur&&cur.arrivedAt&&cur.wait<99){const p=Math.min(1,(now-cur.arrivedAt)/cur.wait),y=yOf(cur.d);
     g.lineWidth=Math.max(3,gap*.12);g.lineCap='round';g.strokeStyle='rgba(255,201,40,.35)';g.beginPath();g.arc(cur.x,y,gap*1.15,0,7);g.stroke();
     g.strokeStyle=p>.7?'#e8453c':'#ffc928';g.beginPath();g.arc(cur.x,y,gap*1.15,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-p));g.stroke();g.lineCap='butt'}
-  if(cur&&cur.opening&&firstWait){const y=yOf(0);g.save();const rg=g.createRadialGradient(cur.x,y,gap*.3,cur.x,y,gap*2.2);rg.addColorStop(0,'rgba(255,226,122,.9)');rg.addColorStop(1,'rgba(255,226,122,0)');g.fillStyle=rg;g.beginPath();g.arc(cur.x,y,gap*2.2,0,7);g.fill();
-    g.fillStyle=P.ink;g.font=`800 ${gap*.7}px Rubik,system-ui,sans-serif`;g.textAlign='left';g.textBaseline='middle';g.fillText('דו',cur.x+gap*1.4,y);g.restore()}
   if(cur)drawNote(cur,cur.x,'',fin(cur),0);
   // stems and beams for joined eighths/sixteenths
   const groups={};[...old,...leaving,...active].forEach(n=>{if(n.grp)(groups[n.grp]=groups[n.grp]||[]).push(n)});
