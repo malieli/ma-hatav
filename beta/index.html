@@ -62,11 +62,16 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .toast small{display:block;font:500 15px Rubik,system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){.overlay,.panel,.toast,.ask{transition:none}}
 .kb{position:fixed;left:0;right:0;bottom:0;padding:0 max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-bottom))}
-.keys{position:relative;height:var(--kbh);direction:ltr;display:grid;grid-template-columns:repeat(var(--nw,7),minmax(0,1fr));max-width:calc(var(--nw,7) * 110px);margin-inline:auto;transition:max-width .7s cubic-bezier(.45,0,.2,1)}
-@keyframes keyIn{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
-.keys .enter{animation:keyIn .6s cubic-bezier(.45,0,.2,1) both}
+.keys{position:relative;height:var(--kbh);direction:ltr;display:flex;max-width:calc(var(--nw,7) * 110px);margin-inline:auto;transition:max-width .7s cubic-bezier(.45,0,.2,1)}
+/* each white key lives in a slot; a new slot opens from zero width so the other keys make room smoothly, then the key fades in */
+.slot{flex:1 1 0;min-width:0;position:relative;display:flex}
+.slot>.key{flex:1;min-width:0}
+@keyframes slotIn{from{flex-grow:0}to{flex-grow:1}}
+@keyframes keyFade{0%,35%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+.slot.enter{animation:slotIn .9s cubic-bezier(.45,0,.2,1) both}
+.slot.enter>.key,.slot.enter>.bk{animation:keyFade 1.3s cubic-bezier(.45,0,.2,1) both}
 .key{position:relative;background:light-dark(#fffdf6,#f4efe2);color:#1f2340;border:2px solid #3a3f63;border-top:0;margin-left:-2px;border-radius:0 0 14px 14px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 0 8px;font:800 clamp(17px,3.8vw,24px)/1.1 Rubik,system-ui,sans-serif;cursor:pointer;box-shadow:inset 0 -7px 0 #0000001c;transition:background .25s ease,opacity .4s ease,transform .12s ease}
-.key:first-child{margin-left:0}
+.slot:first-child>.key{margin-left:0}
 .key small{font:500 12px Rubik,system-ui,sans-serif;opacity:.55;margin-top:2px}
 .bk{position:absolute;top:0;width:9%;height:56%;z-index:2;background:#23263f;color:#fff;border:0;border-radius:0 0 8px 8px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 7px;font:700 clamp(11px,2.6vw,15px)/1 Rubik,system-ui,sans-serif;cursor:pointer;transition:background .25s ease,opacity .4s ease,transform .12s ease}
 .key:active,.bk:active{transform:translateY(2px)}
@@ -353,14 +358,18 @@ let keyEls=[],OCTS=1,intro=null,kbHold=false;
 // and each newly opened key slides in. On a computer every key is an exact pitch; on a phone it is one octave by note name.
 let EXACT=false,NW=0;
 function wantWhites(){const ps=song?song.notes:pool();const top=Math.max(2,...ps.map(n=>n.d));EXACT=innerWidth>=1000;return EXACT?Math.min(top+1,14):Math.min(top+1,7)}
-function buildKb(){if(kbHold)return;const nw=wantWhites();if(nw===NW&&EXACT===(+$('kb').dataset.exact===1))return;const prev=kbInit?NW:nw;NW=nw;OCTS=EXACT?2:1;
-  const kb=$('kb');kb.style.setProperty('--nw',nw);kb.dataset.exact=EXACT?1:0;
-  let h='';for(let i=0;i<nw;i++){const k=i%7,q=Math.floor(i/7);
-    h+=`<button class="key${i>=prev?' enter':''}" data-pc="${WHITE_PC[k]}" data-oct="${q}" data-i="${i}" aria-label="${NAMES[k]}">${NAMES[k]}<small>${'CDEFGAB'[k]}${q?'':`<span class="only-desk"> · ${k+1}</span>`}</small></button>`}
-  for(let i=0;i<nw-1;i++){const k=i%7,q=Math.floor(i/7),b=BLACK.find(x=>x[1]===k);if(!b)continue;
-    h+=`<button class="bk${i+1>=prev?' enter':''}" data-pc="${b[0]}" data-oct="${q}" data-i="${i}" style="left:calc(${(i+1)*100/nw}% - ${Math.min(4.5*7/nw,16)}%);width:${Math.min(9*7/nw,32)}%"></button>`}
-  kb.innerHTML=h;keyEls=[...kb.querySelectorAll('[data-pc]')];
-  kb.querySelectorAll('.enter').forEach(el=>{el.style.animationDelay=((+el.dataset.i-prev)*.12+.15)+'s';el.addEventListener('animationend',()=>{el.classList.remove('enter');el.style.animationDelay=''},{once:true})});
+function slotHtml(i,enter){const k=i%7,q=Math.floor(i/7);
+  let h=`<div class="slot${enter?' enter':''}"><button class="key" data-pc="${WHITE_PC[k]}" data-oct="${q}" data-i="${i}" aria-label="${NAMES[k]}">${NAMES[k]}<small>${'CDEFGAB'[k]}${q?'':`<span class="only-desk"> · ${k+1}</span>`}</small></button>`;
+  // the black key between this white key and the one below it belongs to this slot, so it arrives together with it
+  if(i>0){const j=i-1,b=BLACK.find(x=>x[1]===j%7);if(b)h+=`<button class="bk" data-pc="${b[0]}" data-oct="${Math.floor(j/7)}" data-i="${j}" style="left:-31%;width:62%"></button>`}
+  return h+'</div>'}
+function buildKb(){if(kbHold)return;const nw=wantWhites();const ex=EXACT?1:0,kb=$('kb');if(nw===NW&&ex===+kb.dataset.exact)return;
+  const grow=kbInit&&nw>NW&&ex===+kb.dataset.exact,prev=NW;NW=nw;OCTS=EXACT?2:1;kb.style.setProperty('--nw',nw);kb.dataset.exact=ex;
+  if(grow){let h='';for(let i=prev;i<nw;i++)h+=slotHtml(i,true);kb.insertAdjacentHTML('beforeend',h);
+    kb.querySelectorAll('.slot.enter').forEach((s,n)=>{s.style.animationDelay=n*.35+'s';s.querySelectorAll('button').forEach(b=>b.style.animationDelay=n*.35+'s');
+      s.lastElementChild.addEventListener('animationend',e=>{s.classList.remove('enter');s.style.animationDelay='';s.querySelectorAll('button').forEach(b=>b.style.animationDelay='')},{once:true})})}
+  else{let h='';for(let i=0;i<nw;i++)h+=slotHtml(i,false);kb.innerHTML=h}
+  keyEls=[...kb.querySelectorAll('[data-pc]')];
   if(kbInit){applyOpt();paintKeys();showSel()}}
 let kbInit=false;
 buildKb();addEventListener('resize',buildKb);
@@ -425,7 +434,7 @@ function introStep(){if(!intro)return;const t=now-intro.t0,n=intro.n;
   if(intro.phase===0&&t>1.6){intro.phase=1;setCard('צליל חדש: '+longName(n)+(n.d>=7&&!n.a?' (גבוה)':''),whereText(n))}
   if(intro.phase===1&&t>1.85){intro.phase=2;play(midi(n),.85)}
   if(intro.phase===2&&t>3.3){intro.phase=3;kbHold=false;hud()}
-  if(intro.phase===3&&t>3.9){intro.phase=4;introKeys().forEach(k=>k.classList.add('startHint'));
+  if(intro.phase===3&&t>4.7){intro.phase=4;introKeys().forEach(k=>k.classList.add('startHint'));
     setCard('צליל חדש: '+longName(n),whereText(n),`לחצו על <b>${nm(n)}</b> כדי להמשיך`)}
   if(intro.out&&now-intro.out>.45){const dt=now-intro.t0;active.forEach(c=>{if(c.arrivedAt)c.arrivedAt+=dt;c.born+=dt});pauseUntil=now+.6;intro=null}}
 function introKey(p,o){const n=intro.n,el=o==null?null:keyEls.find(e=>+e.dataset.pc===p&&(+e.dataset.oct||0)===o);
