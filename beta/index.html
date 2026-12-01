@@ -118,6 +118,9 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .gearPop{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 58px);inset-inline-end:max(12px,env(safe-area-inset-right));z-index:5;background:var(--card);border-radius:20px;padding:12px 14px;box-shadow:0 12px 34px #0003;width:min(320px,calc(100vw - 24px));text-align:center}
 .gearPop b{display:block;margin-bottom:8px}
 @media (max-width:440px){.top{gap:6px}.gear{width:40px;height:40px}.gear svg{width:20px;height:20px}.prog{padding:6px 10px 8px}.prog .row{font-size:13px}.betaTag{display:none}}
+.dbg{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
+.dbg button{border:2px solid var(--mute);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;min-height:40px;font:600 14px Rubik,system-ui,sans-serif;cursor:pointer}
+.dbg span{min-width:56px;text-align:center;font-weight:700}
 .tog{display:flex;align-items:center;gap:10px;justify-content:flex-start;padding:8px 4px;font:600 15px Rubik,system-ui,sans-serif;cursor:pointer;min-height:44px}
 .tog input{width:22px;height:22px;accent-color:#e8453c}
 .songPop{inset-inline-end:auto;inset-inline-start:max(12px,env(safe-area-inset-left));text-align:start}
@@ -166,6 +169,9 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
   <b style="margin-top:14px">תצוגה</b>
   <label class="tog"><input type="checkbox" id="optChar"> הדמות על המסך</label>
   <label class="tog"><input type="checkbox" id="optColor"> תווים צבעוניים</label>
+  <b style="margin-top:14px">בדיקה (רק בבטא)</b>
+  <div class="dbg"><button type="button" id="dbgDown">רמה −1</button><span id="dbgLv"></span><button type="button" id="dbgUp">רמה +1</button></div>
+  <div class="dbg"><button type="button" id="dbgAll">לפתוח הכל</button><button type="button" id="dbgReset">לאפס</button></div>
 </div>
 <div class="lockHint" id="lockHint" aria-live="polite"></div>
 <div class="lockHint readyHint" id="readyHint">לחצו על <b>דו</b> כדי להתחיל</div>
@@ -342,7 +348,7 @@ function buildKb(){const o=wantOcts();if(o===OCTS)return;const grow=kbInit&&OCTS
   let h='';for(let q=0;q<o;q++)h+=NAMES.map((n,k)=>`<button class="key" data-pc="${WHITE_PC[k]}" data-oct="${q}" aria-label="${n}">${n}<small>${'CDEFGAB'[k]}${q?'':`<span class="only-desk"> · ${k+1}</span>`}</small></button>`).join('');
   for(let q=0;q<o;q++)h+=BLACK.map(([p,k])=>`<button class="bk" data-pc="${p}" data-oct="${q}" style="left:calc(${(q*7+k+1)*100/nw}% - ${4.5*7/nw}%);width:${9*7/nw}%"></button>`).join('');
   kb.innerHTML=h;keyEls=[...kb.querySelectorAll('[data-pc]')];
-  if(grow){kb.querySelectorAll('[data-oct="1"]').forEach(el=>{const k=WHITE_PC.indexOf(+el.dataset.pc);el.style.animationDelay=(.25+(k<0?BLACK.findIndex(b=>b[0]===+el.dataset.pc)+.5:k)*.07)+'s';el.classList.add('enter')});
+  if(grow){kb.querySelectorAll('[data-oct="1"]').forEach(el=>{const k=WHITE_PC.indexOf(+el.dataset.pc);el.style.animationDelay=(.25+(k<0?BLACK.findIndex(b=>b[0]===+el.dataset.pc)+.5:k)*.07)+'s';el.classList.add('enter');el.addEventListener('animationend',()=>{el.classList.remove('enter');el.style.animationDelay=''},{once:true})});
     showMsg('נפתחו התווים הגבוהים!')}
   if(kbInit){applyOpt();paintKeys();showSel()}}
 let kbInit=false;
@@ -640,6 +646,13 @@ function applyOpt(){$('optChar').checked=OPT.char;$('optColor').checked=OPT.colo
 $('optChar').addEventListener('change',e=>{OPT.char=e.target.checked;saveOpt();applyOpt()});
 $('optColor').addEventListener('change',e=>{OPT.color=e.target.checked;saveOpt();applyOpt()});
 applyOpt();kbInit=true;
+// test controls (beta only): jump levels to see openings, songs and the keyboard growing
+function dbgShow(){$('dbgLv').textContent='רמה '+(L+1)}
+$('dbgUp').addEventListener('click',e=>{e.stopPropagation();if(L<MAXL){unlock();hud();resumeText()}dbgShow()});
+$('dbgDown').addEventListener('click',e=>{e.stopPropagation();if(L>0){L--;save();hud();resumeText()}dbgShow()});
+$('dbgAll').addEventListener('click',e=>{e.stopPropagation();while(L<MAXL)unlock();hud();resumeText();dbgShow()});
+$('dbgReset').addEventListener('click',e=>{e.stopPropagation();L=0;S={};F=.4;save();hud();resumeText();dbgShow()});
+$('gearBtn').addEventListener('click',dbgShow);dbgShow();
 setInterval(()=>{keyOf(0).classList.toggle('startHint',firstWait)},300);
 $('gearBtn').addEventListener('click',e=>{e.stopPropagation();openPop('gearPop','gearBtn')});
 $('songBtn').addEventListener('click',e=>{e.stopPropagation();openPop('songPop','songBtn')});
