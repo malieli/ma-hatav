@@ -133,6 +133,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .songPop{max-height:calc(100dvh - 160px);overflow:auto}
 .gearPop{background:light-dark(#fff,#232a4d)}
 .betaTag{font:700 11px Rubik,system-ui,sans-serif;background:var(--accent);color:#fff;border-radius:6px;padding:1px 6px;vertical-align:2px}
+.songEnd[hidden]{display:none}
 .songEnd{margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .top{z-index:5}
 .prog{background:var(--card);border-radius:20px;padding:8px 16px 10px;box-shadow:0 4px 14px #0002;width:min(560px,100%)}
@@ -525,10 +526,9 @@ function update(dt){
     const minX=k===0?sx:active[k-1].x+gap*(song?1.7:3.2);c.x=Math.max(minX,c.x-c.v*dt);
     if(k===0){if(c.x<=sx&&!c.arrivedAt)c.arrivedAt=now}else c.arrivedAt=0});
   if(active.length&&active[0].arrivedAt&&now-active[0].arrivedAt>=active[0].wait)miss();
-  leaving.forEach(c=>{
-    if(!c.landed){c.x=Math.max(charX,c.x-c.v*3*dt);if(c.x<=charX){c.landed=true;if(c.st==='yes'){jumpTo(ch.lane,.75,.42);burst(charX,yOf(c.d));setPose('happy',1.2)}}}
-    else c.x-=c.v*dt});
-  leaving=leaving.filter(c=>{if(c.landed&&c.x<charX-gap*2.5){old.push(c);return false}return true});
+  // an answered note shows its result where it is, then fades away (no pile-up at the left)
+  leaving.forEach(c=>{c.x-=c.v*dt*.4;if(!c.landed){c.landed=true;if(c.st==='yes'){burst(c.x,yOf(c.d));setPose('happy',1.2)}}});
+  leaving=leaving.filter(c=>now-c.rt<.95);
   if(done>=roundLen()&&!active.length&&!leaving.length&&st==='play')(song?songEnd():endRound());
 }
 function drawStem(n,x,col){const d=n.d,y=yOf(n.d),rx=gap*.62,ry=gap*.44,b=n.b||1,base=b>=4?4:b>=2?2:b>=1?1:b>=.5?.5:.25;
@@ -568,7 +568,7 @@ function draw(){
   g.globalAlpha=.9;g.fillStyle=P.line;g.save();g.translate(gap*.45,yOf(4));g.scale(gap/161,-gap/161);g.translate(-120,-190);g.fill(CLEF);g.restore();g.globalAlpha=1;
   const fade=x=>Math.max(0,Math.min(1,(x-charX+gap*7)/(gap*5)));
   old.forEach(n=>drawNote(n,n.x,n.st,fade(n.x),0));
-  const cur=active[0];leaving.forEach(c=>drawNote(c,c.x,c.st,1,c.st==='no'&&now-c.rt<.45?Math.sin(now*55)*gap*.08:0));
+  const cur=active[0];leaving.forEach(c=>drawNote(c,c.x,c.st,Math.max(0,Math.min(1,1-(now-c.rt-.5)/.45)),c.st==='no'&&now-c.rt<.45?Math.sin(now*55)*gap*.08:0));
   const fin=c=>Math.min(1,(now-c.born)/.35);
   active.slice(1).forEach(c=>drawNote(c,c.x,'',fin(c),0));
   if(cur&&cur.arrivedAt&&cur.wait<99){const p=Math.min(1,(now-cur.arrivedAt)/cur.wait),y=yOf(cur.d);
