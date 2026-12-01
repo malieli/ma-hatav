@@ -43,7 +43,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .dots i{width:11px;height:11px;border-radius:50%;background:var(--mute);transition:background .4s ease,transform .4s ease}
 .dots i.ok{background:var(--yes)}.dots i.bad{background:var(--accent)}.dots i.cur{transform:scale(1.35);background:var(--sun)}
 .overlay{position:fixed;inset:0;display:grid;place-items:center;padding:20px;transition:opacity .6s ease}
-#start{pointer-events:none;padding-bottom:calc(var(--kbh) + 24px)}#start .panel{pointer-events:auto}#start.hide .panel{pointer-events:none}
+#start{padding-bottom:calc(var(--kbh) + 24px)}
 @keyframes doPulse{0%,100%{box-shadow:inset 0 0 0 0 #ffc928}50%{box-shadow:inset 0 0 0 999px #ffe27a}}
 .key.startHint{animation:doPulse 1.4s ease-in-out infinite}
 .overlay.hide{opacity:0;pointer-events:none}
@@ -74,6 +74,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .key.nope,.bk.nope{animation:nope .3s ease-in-out 2}
 .lockHint{position:fixed;left:50%;bottom:calc(var(--kbh) + max(6px,env(safe-area-inset-bottom)) + 14px);transform:translate(-50%,8px);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font:600 15px Rubik,system-ui,sans-serif;box-shadow:0 6px 18px #0002;opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;white-space:nowrap;z-index:3}
 .lockHint.on{opacity:1;transform:translate(-50%,0)}
+.readyHint{font-size:19px;padding:12px 22px}.readyHint b{color:#e5483f}
 .kb.colored .key{box-shadow:inset 0 -9px 0 var(--nc)}
 .key.dim{opacity:.4;cursor:default}.bk.dim{background:#c9ccd8;color:transparent;cursor:default;box-shadow:none}
 .key.sel{background:#fff1b8}.bk.sel{background:#7a6a1c}
@@ -165,6 +166,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
   <label class="tog"><input type="checkbox" id="optColor"> תווים צבעוניים</label>
 </div>
 <div class="lockHint" id="lockHint" aria-live="polite"></div>
+<div class="lockHint readyHint" id="readyHint">לחצו על <b>דו</b> כדי להתחיל</div>
 <div class="kb" id="kbWrap"><div class="keys" id="kb" aria-label="מקלדת תווים"></div></div>
 <div class="toast" id="toast"><img id="toastImg" alt=""><div id="toastTxt"></div></div>
 
@@ -173,7 +175,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
     <img id="startImg" alt="דמות התו">
     <h1>מה התו?</h1>
     <p>סבב של 20 תווים. מה שם התו?<br><span id="resume">מתחילים ב־3 צלילים, וכל מי שמצליח מתקדם מהר.</span><br><span class="only-touch">מקישים על הקליד של התו.<br>הקלידים השחורים הם דיאז ♯ ובמול ♭.</span><span class="only-desk">מקלדת: מספרים 1–7 או C D E F G A B.<br>‏Shift + מספר = דיאז ♯ · ‏Alt + מספר = במול ♭<br>במקלדת המספרים: + ואז מספר = דיאז · − ואז מספר = במול<br>או חצים ↑↓ ורווח. אפשר גם ללחוץ על הקלידים.</span></p>
-    <button class="go" id="goBtn">לחצו על דו להתחלה</button>
+    <button class="go" id="goBtn">הבנתי</button>
     <div class="podium" id="podium" hidden>
       <h2>היכל התהילה</h2>
       <ol class="board" id="podList"></ol>
@@ -438,7 +440,7 @@ function endRound(){st='end';hud();save();$('songEndBtns').hidden=true;const lv=
   $('endTitle').textContent=`הגעת לרמה ${lv}!`;
   $('endTxt').textContent=(up>1?`עלית ${up} רמות בסבב הזה. `:up===1?'עלית רמה בסבב הזה. ':'עוד סבב שמחזק את הרמה. ')+`עד היום תרגלת ${total} תווים.`;
   fanfare();$('end').classList.remove('hide');setTimeout(()=>$('againBtn').focus(),300);hofAfterRound()}
-function start(){ac();song=null;startL=L;score=0;done=0;hot=0;F=Math.min(F,.5);active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
+function start(){ac();$('readyHint').classList.remove('on');song=null;startL=L;score=0;done=0;hot=0;F=Math.min(F,.5);active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
   $('start').classList.add('hide');$('end').classList.add('hide');hud()}
 
 // ---------- songs ----------
@@ -475,13 +477,14 @@ function openPop(id,btn){const o=$(id).hidden;closePops();if(id==='songPop')rend
 
 // ---------- input ----------
 keyEls.forEach(el=>el.addEventListener('pointerdown',e=>{e.preventDefault();if(paused)return;const p=+el.dataset.pc;
-  if(st==='menu'&&!$('start').classList.contains('hide')){play(60+p,.7);if(p===0)start();return}if(st!=='play'||!active.length){play(60+p,.6);return}answer(p)}));
-$('goBtn').addEventListener('click',start);$('resetBtn').addEventListener('click',()=>{L=0;S={};F=.4;save();resumeText();start()});$('againBtn').addEventListener('click',start);
+  if(st==='ready'){play(60+p,.7);if(p===0)start();return}if(st!=='play'||!active.length){play(60+p,.6);return}answer(p)}));
+function toReady(){song=null;st='ready';$('start').classList.add('hide');$('end').classList.add('hide');hud();$('readyHint').classList.add('on')}
+$('goBtn').addEventListener('click',toReady);$('resetBtn').addEventListener('click',()=>{L=0;S={};F=.4;save();resumeText();toReady()});$('againBtn').addEventListener('click',toReady);
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
   if(e.key==='Escape'||e.code==='KeyP'){if(paused)resumeGame();else if(st==='play'){e.preventDefault();pauseGame()}return}
   if(paused)return;
-  if(st!=='play'){if(st==='menu'&&!$('start').classList.contains('hide')&&(e.code==='KeyC'||e.code==='Digit1'||e.code==='Numpad1')){e.preventDefault();play(60,.7);start();return}
+  if(st!=='play'){if(st==='ready'){if(e.code==='KeyC'||e.code==='Digit1'||e.code==='Numpad1'){e.preventDefault();play(60,.7);start()}return}
     if((e.key==='Enter'||e.key===' ')&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();start()}return}
   // numbers 1–7 = דו..סי; with Shift = דיאז (♯), with Alt / Option = במול (♭)
   // + / # before a number = דיאז, - before a number = במול (handy on the numeric keypad, where Shift+number does not work)
@@ -583,7 +586,8 @@ function draw(){
   if(!ch.jump&&(pose==='happy'||pose==='thinking'))bob=-Math.abs(Math.sin(now*(pose==='happy'?7:3.5)))*gap*(pose==='happy'?.16:.06);
   if(cur&&cur.arrivedAt)bob=0;
   const img=OPT.char?IM[pose]:null;
-  if(img&&img.complete&&img.naturalWidth){const h=gap*3.4,w=h*img.naturalWidth/img.naturalHeight;g.drawImage(img,charX-w*.45,fy+bob-h,w,h)}
+  if(img&&img.complete&&img.naturalWidth){const h=Math.max(70,Math.min(gap*2.3,120)),w=h*img.naturalWidth/img.naturalHeight,tb=document.querySelector('.top').getBoundingClientRect().bottom+6;
+    g.drawImage(img,10,tb+8+bob*.4,w,h)}
   parts.forEach(p=>{g.globalAlpha=Math.max(0,p.life);g.fillStyle='#ffc928';g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()});g.globalAlpha=1;
 }
 let lastT=performance.now();
@@ -604,7 +608,7 @@ function applyOpt(){$('optChar').checked=OPT.char;$('optColor').checked=OPT.colo
 $('optChar').addEventListener('change',e=>{OPT.char=e.target.checked;saveOpt();applyOpt()});
 $('optColor').addEventListener('change',e=>{OPT.color=e.target.checked;saveOpt();applyOpt()});
 applyOpt();
-setInterval(()=>{keyOf(0).classList.toggle('startHint',st==='menu'&&!$('start').classList.contains('hide'))},300);
+setInterval(()=>{keyOf(0).classList.toggle('startHint',st==='ready')},300);
 $('gearBtn').addEventListener('click',e=>{e.stopPropagation();openPop('gearPop','gearBtn')});
 $('songBtn').addEventListener('click',e=>{e.stopPropagation();openPop('songPop','songBtn')});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.gearPop,.gear,#otherSong'))closePops()});
