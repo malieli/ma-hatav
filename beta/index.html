@@ -182,7 +182,9 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .gear .lbl{display:none}
 @media (min-width:760px){.tools .gear{width:auto;min-width:62px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 8px}
   .gear .lbl{display:block;font:600 12px Rubik,system-ui,sans-serif}#pauseBtn .lbl.ic-play{display:none}#pauseBtn.paused .lbl.ic-pause{display:none}#pauseBtn.paused .lbl.ic-play{display:block}}
-@media (max-width:440px){.top{width:calc(100% - 16px);padding:4px;border-radius:18px}.tools{padding-inline-start:4px;gap:0}.tools .gear{width:38px;height:40px}.top .prog{padding:3px 8px 5px}}
+@media (max-width:440px){.top{width:calc(100% - 16px);padding:4px;border-radius:18px}.tools{padding-inline-start:4px;gap:0}.tools .gear{width:34px;height:40px}.tools .gear svg{width:19px;height:19px}.top .prog{padding:3px 6px 5px}.prog .row{gap:6px}}
+#muteBtn .ic-off,#muteBtn.muted .ic-on{display:none}#muteBtn.muted svg .ic-off{display:inline}
+@media (min-width:760px){#muteBtn.muted .lbl.ic-off{display:block}}
 </style>
 </head>
 <body>
@@ -194,6 +196,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
   </div>
   <div class="tools">
     <button class="gear" id="pauseBtn" aria-label="הפסקה" aria-disabled="true"><svg viewBox="0 0 24 24" fill="currentColor"><g class="ic-pause"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></g><path class="ic-play" d="M8 5v14l11-7z"/></svg><span class="lbl ic-pause">הפסקה</span><span class="lbl ic-play">המשך</span></button>
+    <button class="gear" id="muteBtn" aria-label="צליל: פועל" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path class="ic-on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="ic-off" d="m16 9 6 6M22 9l-6 6"/></svg><span class="lbl ic-on">צליל</span><span class="lbl ic-off">ללא צליל</span></button>
     <button class="gear" id="hearBtn" aria-label="להאזין למנגינה" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="1.5" fill="currentColor"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.5" fill="currentColor"/></svg><span class="lbl">האזנה</span></button>
     <button class="gear" id="songBtn" aria-label="בחירת מנגינה" aria-expanded="false" aria-controls="songPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span class="lbl">מנגינות</span></button>
     <button class="gear" id="gearBtn" aria-label="הגדרות: בחירת צליל" aria-expanded="false" aria-controls="gearPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">הגדרות</span></button>
@@ -313,7 +316,10 @@ function decodeAll(name,list){const arr=BUFS[name]=[];return Promise.all(list.ma
 function loadInst(name){if(loading[name])return loading[name];
   loading[name]=name==='piano'?decodeAll('piano',PIANO):fetch('../sounds/'+name+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(l=>decodeAll(name,l)).catch(()=>{delete loading[name];throw 0});
   return loading[name]}
-function play(m,vol=.9,delay=0){const a=ac();if(!a)return;const t=a.currentTime+delay,gn=a.createGain();gn.connect(a.destination);
+let MASTER=null;function master(a){if(!MASTER){MASTER=a.createGain();MASTER.gain.value=OPT.mute?0:1;MASTER.connect(a.destination)}return MASTER}
+function applyMute(){const b=$('muteBtn');b.classList.toggle('muted',!!OPT.mute);b.setAttribute('aria-pressed',!!OPT.mute);b.setAttribute('aria-label',OPT.mute?'צליל: כבוי':'צליל: פועל');
+  if(MASTER&&AC)MASTER.gain.setTargetAtTime(OPT.mute?0:1,AC.currentTime,.05)}
+function play(m,vol=.9,delay=0){const a=ac();if(!a)return;const t=a.currentTime+delay,gn=a.createGain();gn.connect(master(a));
   const b=(BUFS[inst]&&BUFS[inst][m-60])||(BUFS.piano&&BUFS.piano[m-60]);const sus=b&&BUFS[inst]&&BUFS[inst][m-60]&&SUSTAIN[inst];
   if(b){const s=a.createBufferSource();s.buffer=b;s.connect(gn);const lo=(BUFS[inst]&&b===BUFS[inst][m-60]&&LOUD[inst])||1;gn.gain.setValueAtTime(vol*lo*(sus?.8:1),t);gn.gain.setTargetAtTime(0,t+(sus?.7:1.1),sus?.15:.25);s.start(t);s.stop(t+2.4);return s}
   gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(.25*vol,t+.02);gn.gain.exponentialRampToValueAtTime(.0008,t+1.4);
@@ -660,7 +666,7 @@ function drawStem(n,x,col){const d=n.d,y=yOf(n.d),rx=gap*.62,ry=gap*.44,b=n.b||1
     for(let k=0;k<flags;k++){const fy=ey+dir*k*gap*.6;g.beginPath();g.moveTo(sx2,fy);
       g.bezierCurveTo(sx2+gap*.1,fy+dir*gap*.45,sx2+gap*.95,fy+dir*gap*.7,sx2+gap*.55,fy+dir*gap*1.55);g.stroke()}g.restore()}}
 const NOTE_COL=['#e5483f','#f28c28','#f2c21b','#3fae5a','#2fa6d8','#7e57c2','#e35d9c'];
-let OPT={char:false,color:true,speed:'mid'};try{Object.assign(OPT,JSON.parse(localStorage.getItem('ma-hatav-beta-opt2')||'{}'))}catch(e){}
+let OPT={char:false,color:true,speed:'mid',mute:false};try{Object.assign(OPT,JSON.parse(localStorage.getItem('ma-hatav-beta-opt2')||'{}'))}catch(e){}
 function saveOpt(){try{localStorage.setItem('ma-hatav-beta-opt2',JSON.stringify(OPT))}catch(e){}}
 function drawNote(n,x,state,alpha,shake){
   const d=n.d,y=yOf(d),rx=gap*.62,ry=gap*.44;x+=shake;
@@ -740,6 +746,7 @@ function applyOpt(){document.querySelectorAll('[data-spd]').forEach(b=>{const on
 $('optChar').addEventListener('change',e=>{OPT.char=e.target.checked;saveOpt();applyOpt()});
 // changing speed mid-game also eases the notes already on the way to the new pace
 document.querySelectorAll('[data-spd]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const r=SPD[b.dataset.spd]/spd();OPT.speed=b.dataset.spd;saveOpt();applyOpt();active.forEach(n=>{n.v*=r;if(isFinite(n.wait))n.wait/=r})}));
+$('muteBtn').addEventListener('click',e=>{e.stopPropagation();OPT.mute=!OPT.mute;saveOpt();applyMute();if(!OPT.mute)play(72,.6)});applyMute();
 $('optColor').addEventListener('change',e=>{OPT.color=e.target.checked;saveOpt();applyOpt()});
 applyOpt();kbInit=true;
 // test controls (beta only): jump levels to see openings, songs and the keyboard growing
