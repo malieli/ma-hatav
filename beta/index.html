@@ -62,7 +62,9 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .toast small{display:block;font:500 15px Rubik,system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){.overlay,.panel,.toast,.ask{transition:none}}
 .kb{position:fixed;left:0;right:0;bottom:0;padding:0 max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-bottom))}
-.keys{position:relative;height:var(--kbh);direction:ltr;display:grid;grid-template-columns:repeat(var(--nw,7),minmax(0,1fr));max-width:calc(var(--nw,7) * 104px);margin-inline:auto}
+.keys{position:relative;height:var(--kbh);direction:ltr;display:grid;grid-template-columns:repeat(var(--nw,7),minmax(0,1fr));max-width:calc(var(--nw,7) * 104px);margin-inline:auto;transition:max-width .9s cubic-bezier(.45,0,.2,1)}
+@keyframes keyIn{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.keys .enter{animation:keyIn .6s cubic-bezier(.45,0,.2,1) both}
 .key{position:relative;background:light-dark(#fffdf6,#f4efe2);color:#1f2340;border:2px solid #3a3f63;border-top:0;margin-left:-2px;border-radius:0 0 14px 14px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 0 8px;font:800 clamp(17px,3.8vw,24px)/1.1 Rubik,system-ui,sans-serif;cursor:pointer;box-shadow:inset 0 -7px 0 #0000001c;transition:background .25s ease,opacity .4s ease,transform .12s ease}
 .key:first-child{margin-left:0}
 .key small{font:500 12px Rubik,system-ui,sans-serif;opacity:.55;margin-top:2px}
@@ -334,11 +336,15 @@ function restore(){try{const o=JSON.parse(localStorage.getItem('ma-hatav-beta')|
 const BLACK=[[1,0],[3,1],[6,3],[8,4],[10,5]]; // [pc, after white index]
 // on a wide screen the keyboard shows two octaves (narrower keys, centred); on a phone one octave
 let keyEls=[],OCTS=0;
-function buildKb(){const o=innerWidth>=1000?2:1;if(o===OCTS)return;OCTS=o;const nw=7*o,kb=$('kb');kb.style.setProperty('--nw',nw);
+// one octave, centred; on a wide screen the upper octave joins (with a short animation) once its notes open
+function wantOcts(){if(innerWidth<1000)return 1;const ps=song?song.notes:pool();return ps.some(n=>midi(n)>=72)?2:1}
+function buildKb(){const o=wantOcts();if(o===OCTS)return;const grow=kbInit&&OCTS===1&&o===2;OCTS=o;const nw=7*o,kb=$('kb');kb.style.setProperty('--nw',nw);
   let h='';for(let q=0;q<o;q++)h+=NAMES.map((n,k)=>`<button class="key" data-pc="${WHITE_PC[k]}" data-oct="${q}" aria-label="${n}">${n}<small>${'CDEFGAB'[k]}${q?'':`<span class="only-desk"> · ${k+1}</span>`}</small></button>`).join('');
   for(let q=0;q<o;q++)h+=BLACK.map(([p,k])=>`<button class="bk" data-pc="${p}" data-oct="${q}" style="left:calc(${(q*7+k+1)*100/nw}% - ${4.5*7/nw}%);width:${9*7/nw}%"></button>`).join('');
   kb.innerHTML=h;keyEls=[...kb.querySelectorAll('[data-pc]')];
-  if(kbInit){applyOpt();hud();showSel()}}
+  if(grow){kb.querySelectorAll('[data-oct="1"]').forEach(el=>{const k=WHITE_PC.indexOf(+el.dataset.pc);el.style.animationDelay=(.25+(k<0?BLACK.findIndex(b=>b[0]===+el.dataset.pc)+.5:k)*.07)+'s';el.classList.add('enter')});
+    showMsg('נפתחו התווים הגבוהים!')}
+  if(kbInit){applyOpt();paintKeys();showSel()}}
 let kbInit=false;
 buildKb();addEventListener('resize',buildKb);
 const keysOf=p=>keyEls.filter(el=>+el.dataset.pc===p);
@@ -351,6 +357,8 @@ function setPend(v){pend=v;clearTimeout(pendT);$('kb').dataset.pend=v>0?'sharp':
 let nopeT=0;
 function nope(p){keysOf(p).forEach(el=>{el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope')});
   const h=$('lockHint');h.textContent=(p===1||p===3||p===6||p===8||p===10)?'הדיאזים והבמולים עוד לא נפתחו':'הצליל הזה עוד לא נפתח';h.classList.add('on');clearTimeout(nopeT);nopeT=setTimeout(()=>h.classList.remove('on'),1600)}
+let msgT=0;
+function showMsg(txt){const h=$('lockHint');h.textContent=txt;h.classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>h.classList.remove('on'),2400)}
 function flash(p,cls){keysOf(p).forEach(el=>{el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),750)})}
 function showSel(){keyEls.forEach(el=>el.classList.toggle('sel',+el.dataset.pc===sel))}
 function paintKeys(){const ps=song?song.notes:pool();const on=new Set(ps.map(pc)),onM=new Set(ps.map(midi));
@@ -358,6 +366,7 @@ function paintKeys(){const ps=song?song.notes:pool();const on=new Set(ps.map(pc)
     if(el.classList.contains('bk')){const it=ps.find(n=>n.a&&(OCTS>1?midi(n)===keyMidi(el):pc(n)===p));el.textContent=it?nm(it):'';el.setAttribute('aria-label',it?longName(it):'קליד שחור')}})}
 $('ticks').innerHTML='<i></i>'.repeat(MAXL);
 function hud(){
+  buildKb();
   const ps=pool(),accs=ps.filter(n=>n.a),names=new Set(ps.filter(n=>!n.a).map(n=>mod(n.d,7))).size;
   $('lvl').textContent=`רמה ${L+1} · ${ps.length} תווים`;
   if(song)$('lvl').textContent=`${song.t} · ${song.c}`;
