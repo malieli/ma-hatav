@@ -62,7 +62,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .toast small{display:block;font:500 15px Rubik,system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){.overlay,.panel,.toast,.ask{transition:none}}
 .kb{position:fixed;left:0;right:0;bottom:0;padding:0 max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-bottom))}
-.keys{position:relative;height:var(--kbh);direction:ltr;display:grid;grid-template-columns:repeat(var(--nw,7),minmax(0,1fr));max-width:calc(var(--nw,7) * 92px);margin-inline:auto}
+.keys{position:relative;height:var(--kbh);direction:ltr;display:grid;grid-template-columns:repeat(var(--nw,7),minmax(0,1fr));max-width:calc(var(--nw,7) * 104px);margin-inline:auto}
 .key{position:relative;background:light-dark(#fffdf6,#f4efe2);color:#1f2340;border:2px solid #3a3f63;border-top:0;margin-left:-2px;border-radius:0 0 14px 14px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 0 8px;font:800 clamp(17px,3.8vw,24px)/1.1 Rubik,system-ui,sans-serif;cursor:pointer;box-shadow:inset 0 -7px 0 #0000001c;transition:background .25s ease,opacity .4s ease,transform .12s ease}
 .key:first-child{margin-left:0}
 .key small{font:500 12px Rubik,system-ui,sans-serif;opacity:.55;margin-top:2px}
@@ -246,7 +246,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',theme);
 
 let W,H,gap,midY,charX,kbh;
 function resize(){const r=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);
-  kbh=Math.round(Math.max(84,Math.min(H*.17,140)));document.documentElement.style.setProperty('--kbh',kbh+'px');
+  kbh=Math.round(W>=1000?Math.max(120,Math.min(H*.24,200)):Math.max(84,Math.min(H*.17,140)));document.documentElement.style.setProperty('--kbh',kbh+'px');
   const A=H-kbh;gap=Math.max(22,Math.min(A*.075,W*.09,58));midY=Math.max(110+gap*6.5,A*.6);if(midY+gap*3.5>A)midY=A-gap*3.5;charX=Math.max(W*.3,gap*4.2);
   const tb=(document.querySelector('.top')||{getBoundingClientRect:()=>({bottom:76})}).getBoundingClientRect().bottom||76;
   charH=Math.max(64,Math.min(gap*2.3,120));const need=tb+8+charH+gap*3.9;if(need>midY&&need+gap*3.3<A)midY=need}
@@ -342,6 +342,9 @@ function buildKb(){const o=innerWidth>=1000?2:1;if(o===OCTS)return;OCTS=o;const 
 let kbInit=false;
 buildKb();addEventListener('resize',buildKb);
 const keysOf=p=>keyEls.filter(el=>+el.dataset.pc===p);
+const keyMidi=el=>60+(+el.dataset.pc)+12*(+el.dataset.oct||0);
+const keyAt=m=>keyEls.find(el=>keyMidi(el)===m);
+const flashEl=(el,cls)=>{if(!el)return;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),750)};
 const keyOf=p=>keyEls.find(el=>+el.dataset.pc===p);   // the first (lower) key of that sound
 let pend=0,pendT=0;
 function setPend(v){pend=v;clearTimeout(pendT);$('kb').dataset.pend=v>0?'sharp':v<0?'flat':'';if(v)pendT=setTimeout(()=>setPend(0),3000)}
@@ -350,9 +353,9 @@ function nope(p){keysOf(p).forEach(el=>{el.classList.remove('nope');void el.offs
   const h=$('lockHint');h.textContent=(p===1||p===3||p===6||p===8||p===10)?'הדיאזים והבמולים עוד לא נפתחו':'הצליל הזה עוד לא נפתח';h.classList.add('on');clearTimeout(nopeT);nopeT=setTimeout(()=>h.classList.remove('on'),1600)}
 function flash(p,cls){keysOf(p).forEach(el=>{el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),750)})}
 function showSel(){keyEls.forEach(el=>el.classList.toggle('sel',+el.dataset.pc===sel))}
-function paintKeys(){const ps=song?song.notes:pool();const on=new Set(ps.map(pc));
-  keyEls.forEach(el=>{const p=+el.dataset.pc;el.classList.toggle('dim',!on.has(p));
-    if(el.classList.contains('bk')){const it=ps.find(n=>n.a&&pc(n)===p);el.textContent=it?nm(it):'';el.setAttribute('aria-label',it?longName(it):'קליד שחור')}})}
+function paintKeys(){const ps=song?song.notes:pool();const on=new Set(ps.map(pc)),onM=new Set(ps.map(midi));
+  keyEls.forEach(el=>{const p=+el.dataset.pc;el.classList.toggle('dim',OCTS>1?!onM.has(keyMidi(el)):!on.has(p));   // two octaves: only the keys of open notes, in their own octave
+    if(el.classList.contains('bk')){const it=ps.find(n=>n.a&&(OCTS>1?midi(n)===keyMidi(el):pc(n)===p));el.textContent=it?nm(it):'';el.setAttribute('aria-label',it?longName(it):'קליד שחור')}})}
 $('ticks').innerHTML='<i></i>'.repeat(MAXL);
 function hud(){
   const ps=pool(),accs=ps.filter(n=>n.a),names=new Set(ps.filter(n=>!n.a).map(n=>mod(n.d,7))).size;
@@ -380,19 +383,23 @@ function spawn(){const n=song?song.notes[songPos++]:pick();last=n;const x=W-gap*
   active.push({d:n.d,a:n.a,b:song?n.b:0,grp:song?n.grp:0,up:n.up,x,v:(x-charX-gap*2.2)/travel(),st:'',answered:false,landed:false,arrivedAt:0,rt:0,wait:waitT(),born:now})}
 function unlock(){sinceUnlock=0;L++;save()}   // quietly: the new key simply lights up on the keyboard
 function finish(c){active.shift();c.answered=true;c.rt=now;sel=-1;showSel();leaving.push(c);done++;total++}
-function answer(p){
-  if(keyOf(p).classList.contains('dim')){nope(p);return}   // a sound that is not open yet: gentle 'not yet' instead of an answer
+// o = the octave of the key pressed on screen (undefined for computer-keyboard shortcuts, which go by the note name)
+function answer(p,o){
+  const pressed=o==null?null:keyEls.find(el=>+el.dataset.pc===p&&(+el.dataset.oct||0)===o);
+  if(pressed?pressed.classList.contains('dim'):keysOf(p).every(el=>el.classList.contains('dim'))){if(pressed){pressed.classList.remove('nope');void pressed.offsetWidth;pressed.classList.add('nope')}nope(p);return}
   if(st!=='play'||!active.length)return;const c=active[0];
-  if(firstWait){if(p!==pc(c)){play(60+p,.6);return}firstWait=false;$('readyHint').classList.remove('on');pauseUntil=now+.6}   // before the start, other keys only sound
+  const pm=pressed?keyMidi(pressed):60+p,right=pressed&&OCTS>1?pm===midi(c):p===pc(c);
+  const target=OCTS>1?keyAt(midi(c)):null,okFlash=()=>target?flashEl(target,'ok'):flash(pc(c),'ok');
+  if(firstWait){if(!right){play(pm,.6);return}firstWait=false;$('readyHint').classList.remove('on');pauseUntil=now+.6}   // before the start, other keys only sound
   finish(c);
   const quick=!c.arrivedAt||now-c.arrivedAt<c.wait*.35;sinceUnlock++;
-  if(p===pc(c)){c.st='yes';score++;hot=quick?hot+1:0;learn(c,true,quick);play(midi(c));flash(p,'ok');jumpTo(c.d);
+  if(right){c.st='yes';score++;hot=quick?hot+1:0;learn(c,true,quick);play(midi(c));okFlash();jumpTo(c.d);
     if(!song&&readyForNew()){hot=0;unlock()}
     if(!song&&!active.length&&done<roundLen())spawn()}
-  else{c.st='no';hot=0;learn(c,false);play(60+p,.7);flash(p,'bad');setTimeout(()=>flash(pc(c),'ok'),450);play(midi(c),.85,.55);setPose('sad',1.6);pauseUntil=Math.max(pauseUntil,now+1.2)}
+  else{c.st='no';hot=0;learn(c,false);play(pm,.7);pressed?flashEl(pressed,'bad'):flash(p,'bad');setTimeout(okFlash,450);play(midi(c),.85,.55);setPose('sad',1.6);pauseUntil=Math.max(pauseUntil,now+1.2)}
   save();hud();
 }
-function miss(){const c=active[0];finish(c);c.st='no';hot=0;learn(c,false);play(midi(c),.85);flash(pc(c),'ok');setPose('confused',1.6);pauseUntil=Math.max(pauseUntil,now+1.2);save();hud()}
+function miss(){const c=active[0];finish(c);c.st='no';hot=0;learn(c,false);play(midi(c),.85);const tk=OCTS>1?keyAt(midi(c)):null;tk?flashEl(tk,'ok'):flash(pc(c),'ok');setPose('confused',1.6);pauseUntil=Math.max(pauseUntil,now+1.2);save();hud()}
 function burst(x,y){for(let i=0;i<18;i++){const a=Math.random()*Math.PI*2,v=gap*(2+Math.random()*4);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-gap*3,life:1,r:gap*(.08+Math.random()*.1)})}}
 
 // ---------- hall of fame (Supabase) ----------
@@ -489,7 +496,7 @@ function openPop(id,btn){const o=$(id).hidden;closePops();if(id==='songPop')rend
 
 // ---------- input ----------
 $('kb').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-pc]');if(!el)return;e.preventDefault();if(paused)return;const p=+el.dataset.pc,o=+el.dataset.oct||0;
-  if(st!=='play'||!active.length){play(60+p+12*o,.6);return}answer(p)});
+  if(st!=='play'||!active.length){play(60+p+12*o,.6);return}answer(p,OCTS>1?o:undefined)});
 let firstWait=false;
 function toReady(){start();firstWait=true;pauseUntil=Infinity;   // nothing else arrives until DO is pressed
   active.push({d:0,a:0,b:0,x:Math.max(W*.55,charX+gap*4),v:(W-gap*1.4-charX-gap*2.2)/travel(),st:'',answered:false,landed:false,arrivedAt:now,rt:0,wait:Infinity,born:now-1,opening:true});
