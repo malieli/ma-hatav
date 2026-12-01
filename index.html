@@ -72,6 +72,9 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .lockHint.on{opacity:1;transform:translate(-50%,0)}
 .readyHint{font-size:19px;padding:12px 22px;bottom:auto;top:calc(max(12px,env(safe-area-inset-top)) + 76px)}.readyHint b{color:#e8453c}
 .key.startHint{outline:3px solid #e8453c;outline-offset:-3px;z-index:1}
+.kb.colored .key{box-shadow:inset 0 -9px 0 var(--nc)}
+.tog{display:flex;align-items:center;gap:10px;justify-content:flex-start;padding:8px 4px;font:600 15px Rubik,system-ui,sans-serif;cursor:pointer;min-height:44px}
+.tog input{width:22px;height:22px;accent-color:#e8453c}
 .key.dim{opacity:.4;cursor:default}.bk.dim{background:#c9ccd8;color:transparent;cursor:default;box-shadow:none}
 .key.sel{background:#fff1b8}.bk.sel{background:#7a6a1c}
 .key.ok,.bk.ok{background:#7fd6a5;color:#1f2340}.key.bad,.bk.bad{background:#f59a95;color:#1f2340}
@@ -135,10 +138,13 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
     <div class="track"><div class="fill" id="fill"></div><div class="ticks" id="ticks"></div></div>
   </div>
 </div>
-<div class="gearPop" id="gearPop" hidden><b>הצליל של התווים</b><div class="insts" role="group" aria-label="בחירת כלי נגינה"></div></div>
+<div class="gearPop" id="gearPop" hidden><b>הצליל של התווים</b><div class="insts" role="group" aria-label="בחירת כלי נגינה"></div>
+  <b style="margin-top:14px">תצוגה</b>
+  <label class="tog"><input type="checkbox" id="optColor"> תווים צבעוניים</label>
+</div>
 <div class="lockHint" id="lockHint" aria-live="polite"></div>
 <div class="lockHint readyHint" id="readyHint">לחצו על <b>דו</b> כדי להתחיל</div>
-<div class="kb"><div class="keys" id="kb" aria-label="מקלדת תווים"></div></div>
+<div class="kb" id="kbWrap"><div class="keys" id="kb" aria-label="מקלדת תווים"></div></div>
 <div class="toast" id="toast"><img id="toastImg" alt=""><div id="toastTxt"></div></div>
 
 <div class="overlay" id="start">
@@ -434,17 +440,22 @@ function update(dt){
   leaving=leaving.filter(c=>now-c.rt<.95);
   if(done>=TOTAL&&!active.length&&!leaving.length&&st==='play')endRound();
 }
+// colour per note (do red, re orange, mi yellow, fa green, sol light blue, la purple, si pink); can be turned off in the gear menu
+const NOTE_COL=['#e5483f','#f28c28','#f2c21b','#3fae5a','#2fa6d8','#7e57c2','#e35d9c'];
+let OPT={color:true};try{Object.assign(OPT,JSON.parse(localStorage.getItem('ma-hatav-opt')||'{}'))}catch(e){}
+function saveOpt(){try{localStorage.setItem('ma-hatav-opt',JSON.stringify(OPT))}catch(e){}}
 function drawNote(n,x,state,alpha,shake){
   const d=n.d,y=yOf(d),rx=gap*.62,ry=gap*.44;x+=shake;
   g.save();g.globalAlpha=alpha;
   g.strokeStyle=P.line;g.lineWidth=Math.max(1.5,gap*.05);
   if(d<=0||d>=12){g.beginPath();g.moveTo(x-rx*1.6,yOf(d<=0?0:12));g.lineTo(x+rx*1.6,yOf(d<=0?0:12));g.stroke()}
-  const col=state==='yes'?'#2fa86a':state==='no'?'#e8453c':P.ink;
+  const col=OPT.color?(n.a?P.ink:NOTE_COL[mod(d,7)]):state==='yes'?'#2fa86a':state==='no'?'#e8453c':P.ink;
+  if(OPT.color&&state){g.save();g.lineWidth=Math.max(3,gap*.14);g.strokeStyle=state==='yes'?'#2fa86a':'#e8453c';g.beginPath();g.ellipse(x,y,rx*1.45,ry*1.75,-.35,0,7);g.stroke();g.restore()}
   g.fillStyle=col;g.strokeStyle=col;g.lineWidth=Math.max(2,gap*.07);
   g.beginPath();g.ellipse(x,y,rx,ry,-.35,0,7);g.fill();
   g.beginPath();if(d<6){g.moveTo(x+rx*.92,y-ry*.2);g.lineTo(x+rx*.92,y-gap*3.3)}else{g.moveTo(x-rx*.92,y+ry*.2);g.lineTo(x-rx*.92,y+gap*3.3)}g.stroke();
   if(n.a){g.font=`${gap*1.5}px "Noto Music","Apple Symbols","Segoe UI Symbol",serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(n.a<0?'♭':'♯',x-gap*1.25,y-(n.a<0?gap*.3:0))}
-  if(state){g.font=`800 ${gap*.62}px Rubik,system-ui,sans-serif`;g.textAlign='left';g.textBaseline='middle';g.fillText(nm(n),x+gap*1.3,y)}
+  if(state){g.fillStyle=OPT.color?(state==='yes'?'#2fa86a':'#e8453c'):col;g.font=`800 ${gap*.62}px Rubik,system-ui,sans-serif`;g.textAlign='left';g.textBaseline='middle';g.fillText(nm(n),x+gap*1.3,y)}
   g.restore();
 }
 function draw(){
@@ -487,6 +498,10 @@ ch.fy=feetY(6);
 function resumeText(){const ps=pool();$('resume').textContent=L>0?`ממשיכים מרמה ${L+1}.`:'מתחילים ב־3 צלילים, וכל מי שמצליח מתקדם מהר.';$('resetBtn').style.display=L>0?'':'none'}
 restore();resumeText();paintInsts();
 setInterval(()=>{keyOf(0).classList.toggle('startHint',firstWait)},300);
+function applyOpt(){$('optColor').checked=OPT.color;$('kbWrap').classList.toggle('colored',OPT.color);
+  keyEls.forEach(el=>{const k=WHITE_PC.indexOf(+el.dataset.pc);if(k>=0)el.style.setProperty('--nc',NOTE_COL[k])})}
+$('optColor').addEventListener('change',e=>{OPT.color=e.target.checked;saveOpt();applyOpt()});
+applyOpt();
 $('gearBtn').addEventListener('click',e=>{e.stopPropagation();const o=$('gearPop').hidden;$('gearPop').hidden=!o;$('gearBtn').setAttribute('aria-expanded',o)});
 document.addEventListener('pointerdown',e=>{if(!$('gearPop').hidden&&!e.target.closest('#gearPop,#gearBtn')){$('gearPop').hidden=true;$('gearBtn').setAttribute('aria-expanded','false')}});
 $('startImg').src=SPR.hiding;hud();requestAnimationFrame(frame);
