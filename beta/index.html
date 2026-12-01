@@ -118,11 +118,14 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .gear{pointer-events:auto;flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--card);color:var(--ink);box-shadow:0 4px 14px #0002;display:grid;place-items:center;cursor:pointer;align-self:flex-start}
 .gear[hidden]{display:none}
 .gear svg{width:24px;height:24px;transition:transform .5s cubic-bezier(.45,0,.2,1)}#gearBtn[aria-expanded=true] svg{transform:rotate(60deg)}
+.gear{transition:opacity .35s ease}
+.gear[aria-disabled=true]{opacity:.38;cursor:default;box-shadow:none}
+#pauseBtn .ic-play,#pauseBtn.paused .ic-pause{display:none}#pauseBtn.paused .ic-play{display:inline}
 .gear:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .overlay{z-index:4}
 .gearPop{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 58px);inset-inline-end:max(12px,env(safe-area-inset-right));z-index:5;background:var(--card);border-radius:20px;padding:12px 14px;box-shadow:0 12px 34px #0003;width:min(320px,calc(100vw - 24px));text-align:center}
 .gearPop b{display:block;margin-bottom:8px}
-@media (max-width:440px){.top{gap:6px}.gear{width:40px;height:40px}.gear svg{width:20px;height:20px}.prog{padding:6px 10px 8px}.prog .row{font-size:13px}.betaTag{display:none}}
+@media (max-width:440px){.top{gap:5px}.gear{width:37px;height:37px}.gear svg{width:20px;height:20px}.prog{padding:6px 10px 8px}.prog .row{font-size:13px}.betaTag{display:none}}
 .dbg{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
 .dbg button{border:2px solid var(--mute);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;min-height:40px;font:600 14px Rubik,system-ui,sans-serif;cursor:pointer}
 .dbg span{min-width:56px;text-align:center;font-weight:700}
@@ -166,8 +169,8 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 <body>
 <canvas id="cv" aria-label="לוח המשחק"></canvas>
 <div class="top">
-  <button class="gear" id="pauseBtn" aria-label="הפסקה" hidden><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
-  <button class="gear" id="hearBtn" aria-label="להאזין למנגינה" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+  <button class="gear" id="pauseBtn" aria-label="הפסקה" aria-disabled="true"><svg viewBox="0 0 24 24" fill="currentColor"><g class="ic-pause"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></g><path class="ic-play" d="M8 5v14l11-7z"/></svg></button>
+  <button class="gear" id="hearBtn" aria-label="להאזין למנגינה" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
   <button class="gear" id="songBtn" aria-label="בחירת מנגינה" aria-expanded="false" aria-controls="songPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
   <button class="gear" id="gearBtn" aria-label="הגדרות: בחירת צליל" aria-expanded="false" aria-controls="gearPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <div class="prog" aria-live="polite">
@@ -399,7 +402,7 @@ function hud(){
   const ps=pool(),accs=ps.filter(n=>n.a),names=new Set(ps.filter(n=>!n.a).map(n=>mod(n.d,7))).size;
   $('lvl').textContent=`רמה ${L+1} · ${ps.length} תווים`;
   if(song)$('lvl').textContent=`${song.t} · ${song.c}`;
-  $('hearBtn').hidden=!(song&&st==='play');
+  $('hearBtn').setAttribute('aria-disabled',!(song&&st==='play'));
   $('score').textContent=`תו ${Math.min(done+1,roundLen())} / ${roundLen()}`;
   $('fill').style.width=(song?done/roundLen()*100:L>=MAXL?100:Math.min(100,(L+toNext())/MAXL*100))+'%';
   paintKeys();
@@ -549,7 +552,7 @@ function renderSongs(){$('songList').innerHTML=SONGS.map((s,i)=>{const open=L>=s
   `<button type="button" class="pick" data-song="${i}" ${open?'':'disabled'}><span>${s.t}<small>${s.c}</small></span>${open?'':`<em>${lockSvg} רמה ${s.need+1}</em>`}</button></li>`}).join('')}
 function startSong(s){ac();closePops();firstWait=false;$('readyHint').classList.remove('on');stopSong();song=s;songPos=0;nextSpawnAt=0;score=0;done=0;hot=0;active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
   $('start').classList.add('hide');$('end').classList.add('hide');hud()}
-function songEnd(){stopSong();hearing=false;$('hearBtn').hidden=true;st='end';save();hud();const s=song,len=playSong(s);setPose('happy',len);$('fill').style.width='100%';
+function songEnd(){stopSong();hearing=false;$('hearBtn').setAttribute('aria-disabled',true);st='end';save();hud();const s=song,len=playSong(s);setPose('happy',len);$('fill').style.width='100%';
   setTimeout(()=>{$('stars').innerHTML='';$('endImg').src=SPR.happy;$('endTitle').textContent=`ניגנת את ${s.t}!`;
     $('endTxt').textContent=`${s.c} · ${score} מתוך ${s.notes.length} תווים זוהו בדרך.`;$('songEndBtns').hidden=false;$('hofBox').hidden=true;
     $('end').classList.remove('hide')},Math.min(len,8)*1000+300)}
@@ -693,11 +696,12 @@ function draw(){
 let lastT=performance.now();
 let paused=false;
 function frame(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;if(!paused){now+=dt;update(dt)}draw();
-  const show=st==='play'&&!paused&&!firstWait&&!intro;if($('pauseBtn').hidden===show)$('pauseBtn').hidden=!show;requestAnimationFrame(frame)}
+  const pb=$('pauseBtn'),can=st==='play'&&!firstWait&&!intro,dis=String(!can);   // the button never disappears: pause while playing, play while paused, faded when it can't be used
+  if(pb.getAttribute('aria-disabled')!==dis)pb.setAttribute('aria-disabled',dis);if(pb.classList.contains('paused')!==paused){pb.classList.toggle('paused',paused);pb.setAttribute('aria-label',paused?'להמשיך':'הפסקה')}requestAnimationFrame(frame)}
 function pauseGame(){if(st!=='play'||paused)return;paused=true;stopSong();hearing=false;$('pauseImg').src=SPR.thinking;$('pause').classList.remove('hide');setTimeout(()=>$('resumeBtn').focus(),200)}
 function resumeGame(){if(!paused)return;paused=false;$('pause').classList.add('hide')}
 function quitGame(){paused=false;$('pause').classList.add('hide');st='menu';song=null;active=[];leaving=[];old=[];save();resumeText();hud();$('start').classList.remove('hide')}
-$('pauseBtn').addEventListener('click',e=>{e.stopPropagation();pauseGame()});
+$('pauseBtn').addEventListener('click',e=>{e.stopPropagation();if(e.currentTarget.getAttribute('aria-disabled')==='true')return;paused?resumeGame():pauseGame()});
 $('resumeBtn').addEventListener('click',resumeGame);$('quitBtn').addEventListener('click',quitGame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});   // leaving the tab pauses the game
 ch.fy=feetY(6);
