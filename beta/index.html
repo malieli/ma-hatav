@@ -177,6 +177,8 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 </div>
 <div class="gearPop songPop" id="songPop" hidden><b>מנגינות</b><p class="hint">התווים של המנגינה מגיעים לפי הסדר, ובסוף שומעים אותה. מנגינה נפתחת כשכל הצלילים שלה פתוחים.</p><ul class="songs" id="songList"></ul></div>
 <div class="gearPop" id="gearPop" hidden><b>הצליל של התווים</b><div class="insts" role="group" aria-label="בחירת כלי נגינה"></div>
+  <b style="margin-top:14px">מהירות</b>
+  <div class="insts speeds" role="group" aria-label="מהירות התווים"><button type="button" data-spd="slow">איטי</button><button type="button" data-spd="mid">רגיל</button><button type="button" data-spd="fast">מהיר</button></div>
   <b style="margin-top:14px">תצוגה</b>
   <label class="tog"><input type="checkbox" id="optChar"> הדמות על המסך</label>
   <label class="tog"><input type="checkbox" id="optColor"> תווים צבעוניים</label>
@@ -292,7 +294,7 @@ function play(m,vol=.9,delay=0){const a=ac();if(!a)return;const t=a.currentTime+
   if(b){const s=a.createBufferSource();s.buffer=b;s.connect(gn);gn.gain.setValueAtTime(vol*(sus?.8:1),t);gn.gain.setTargetAtTime(0,t+(sus?.7:1.1),sus?.15:.25);s.start(t);s.stop(t+2.4);return s}
   gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(.25*vol,t+.02);gn.gain.exponentialRampToValueAtTime(.0008,t+1.4);
   const o=a.createOscillator();o.type='sine';o.frequency.value=440*2**((m-69)/12);o.connect(gn);o.start(t);o.stop(t+1.5);return o}
-function paintInsts(){document.querySelectorAll('.insts').forEach(box=>{box.innerHTML=INSTS.map(([k,n])=>`<button type="button" data-inst="${k}" class="${k===inst?'on':''}" aria-pressed="${k===inst}">${n}</button>`).join('')})}
+function paintInsts(){document.querySelectorAll('.insts:not(.speeds)').forEach(box=>{box.innerHTML=INSTS.map(([k,n])=>`<button type="button" data-inst="${k}" class="${k===inst?'on':''}" aria-pressed="${k===inst}">${n}</button>`).join('')})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-inst]');if(!b)return;const k=b.dataset.inst;ac();
   inst=k;try{localStorage.setItem('ma-hatav-beta-inst',k)}catch(err){}paintInsts();
   loadInst(k).then(()=>{if(inst===k)[60,64,67].forEach((m,i)=>play(m,.7,i*.12))}).catch(()=>{inst='piano';paintInsts();[60,64,67].forEach((m,i)=>play(m,.7,i*.12))})});
@@ -332,8 +334,9 @@ SONGS.forEach(s=>{let pos=0,cur=null;const close=()=>{if(cur&&cur.length>1){cons
     if(inBeat){if(cur&&cur.beat===beat)cur.push(n);else{close();cur=[n];cur.beat=beat}}else close();pos+=n.b});close()});
 let song=null,songPos=0;
 const roundLen=()=>song?song.notes.length:TOTAL;
-const travel=()=>song?7.5:9-3.5*F;                      // seconds to cross; faster as fluency grows
-const waitT=()=>song?5:4.6-2*F;                     // thinking time once the note stops
+const SPD={slow:.7,mid:1,fast:1.4},spd=()=>SPD[OPT.speed]||1;   // speed chosen in the gear menu, on top of the adaptive pace
+const travel=()=>(song?7.5:9-3.5*F)/spd();                      // seconds to cross; faster as fluency grows
+const waitT=()=>(song?5:4.6-2*F)/spd();                     // thinking time once the note stops
 const maxOnScreen=()=>song?(F<.6?1:2):F<.65?1:F<.85?2:3;       // more notes in a row when answers are good
 const spacing=()=>gap*(6-2.5*F);
 function learn(n,ok,quick){const s=stat(n);s.n++;if(ok)s.ok++;
@@ -412,7 +415,7 @@ function pick(){
     if(taken.has(pc(n))||(last&&pc(n)===pc(last)))x*=.05;return x});
   let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let k=0;k<ps.length;k++){r-=w[k];if(r<=0)return ps[k]}return ps[0]}
 let nextSpawnAt=0;
-const songBeat=()=>Math.max(1.1,60/song.bpm*2.2);   // seconds per beat while learning: about half the real tempo
+const songBeat=()=>Math.max(1.1,60/song.bpm*2.2)/spd();   // seconds per beat while learning: about half the real tempo
 function spawn(){const n=song?song.notes[songPos++]:pick();last=n;const x=W-gap*1.4;lastSpawnX=x;
   if(song)nextSpawnAt=now+n.b*songBeat();
   active.push({d:n.d,a:n.a,b:song?n.b:0,grp:song?n.grp:0,up:n.up,x,v:(x-charX-gap*2.2)/travel(),st:'',answered:false,landed:false,arrivedAt:0,rt:0,wait:waitT(),born:now})}
@@ -626,7 +629,7 @@ function drawStem(n,x,col){const d=n.d,y=yOf(n.d),rx=gap*.62,ry=gap*.44,b=n.b||1
     for(let k=0;k<flags;k++){const fy=ey+dir*k*gap*.6;g.beginPath();g.moveTo(sx2,fy);
       g.bezierCurveTo(sx2+gap*.1,fy+dir*gap*.45,sx2+gap*.95,fy+dir*gap*.7,sx2+gap*.55,fy+dir*gap*1.55);g.stroke()}g.restore()}}
 const NOTE_COL=['#e5483f','#f28c28','#f2c21b','#3fae5a','#2fa6d8','#7e57c2','#e35d9c'];
-let OPT={char:false,color:true};try{Object.assign(OPT,JSON.parse(localStorage.getItem('ma-hatav-beta-opt2')||'{}'))}catch(e){}
+let OPT={char:false,color:true,speed:'mid'};try{Object.assign(OPT,JSON.parse(localStorage.getItem('ma-hatav-beta-opt2')||'{}'))}catch(e){}
 function saveOpt(){try{localStorage.setItem('ma-hatav-beta-opt2',JSON.stringify(OPT))}catch(e){}}
 function drawNote(n,x,state,alpha,shake){
   const d=n.d,y=yOf(d),rx=gap*.62,ry=gap*.44;x+=shake;
@@ -700,9 +703,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()
 ch.fy=feetY(6);
 function resumeText(){const ps=pool();$('resume').textContent=L>0?`ממשיכים מרמה ${L+1}.`:'מתחילים ב־3 צלילים, וכל מי שמצליח מתקדם מהר.';$('resetBtn').style.display=L>0?'':'none'}
 restore();resumeText();paintInsts();
-function applyOpt(){$('optChar').checked=OPT.char;$('optColor').checked=OPT.color;$('kbWrap').classList.toggle('colored',OPT.color);
+function applyOpt(){document.querySelectorAll('[data-spd]').forEach(b=>{const on=b.dataset.spd===OPT.speed;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('optChar').checked=OPT.char;$('optColor').checked=OPT.color;$('kbWrap').classList.toggle('colored',OPT.color);
   keyEls.forEach(el=>{const p=+el.dataset.pc,k=WHITE_PC.indexOf(p);if(k>=0)el.style.setProperty('--nc',NOTE_COL[k])})}
 $('optChar').addEventListener('change',e=>{OPT.char=e.target.checked;saveOpt();applyOpt()});
+// changing speed mid-game also eases the notes already on the way to the new pace
+document.querySelectorAll('[data-spd]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const r=SPD[b.dataset.spd]/spd();OPT.speed=b.dataset.spd;saveOpt();applyOpt();active.forEach(n=>{n.v*=r;if(isFinite(n.wait))n.wait/=r})}));
 $('optColor').addEventListener('change',e=>{OPT.color=e.target.checked;saveOpt();applyOpt()});
 applyOpt();kbInit=true;
 // test controls (beta only): jump levels to see openings, songs and the keyboard growing
