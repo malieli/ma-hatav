@@ -485,7 +485,7 @@ keyEls.forEach(el=>el.addEventListener('pointerdown',e=>{e.preventDefault();if(p
   if(st!=='play'||!active.length){play(60+p,.6);return}answer(p)}));
 let firstWait=false;
 function toReady(){start();firstWait=true;pauseUntil=Infinity;   // nothing else arrives until DO is pressed
-  active.push({d:0,a:0,b:0,x:charX+gap*2.2,v:(W-gap*1.4-charX-gap*2.2)/travel(),st:'',answered:false,landed:false,arrivedAt:now,rt:0,wait:Infinity,born:now});
+  active.push({d:0,a:0,b:0,x:Math.max(W*.55,charX+gap*4),v:(W-gap*1.4-charX-gap*2.2)/travel(),st:'',answered:false,landed:false,arrivedAt:now,rt:0,wait:Infinity,born:now-1,opening:true});
   last=ITEMS[0];$('readyHint').classList.add('on')}
 $('goBtn').addEventListener('click',toReady);$('resetBtn').addEventListener('click',()=>{L=0;S={};F=.4;save();resumeText();toReady()});$('againBtn').addEventListener('click',toReady);
 addEventListener('keydown',e=>{
@@ -540,8 +540,8 @@ function drawStem(n,x,col){const d=n.d,y=yOf(n.d),rx=gap*.62,ry=gap*.44,b=n.b||1
     for(let k=0;k<flags;k++){const fy=ey+dir*k*gap*.6;g.beginPath();g.moveTo(sx2,fy);
       g.bezierCurveTo(sx2+gap*.1,fy+dir*gap*.45,sx2+gap*.95,fy+dir*gap*.7,sx2+gap*.55,fy+dir*gap*1.55);g.stroke()}g.restore()}}
 const NOTE_COL=['#e5483f','#f28c28','#f2c21b','#3fae5a','#2fa6d8','#7e57c2','#e35d9c'];
-let OPT={char:true,color:true};try{Object.assign(OPT,JSON.parse(localStorage.getItem('ma-hatav-beta-opt')||'{}'))}catch(e){}
-function saveOpt(){try{localStorage.setItem('ma-hatav-beta-opt',JSON.stringify(OPT))}catch(e){}}
+let OPT={char:false,color:true};try{Object.assign(OPT,JSON.parse(localStorage.getItem('ma-hatav-beta-opt2')||'{}'))}catch(e){}
+function saveOpt(){try{localStorage.setItem('ma-hatav-beta-opt2',JSON.stringify(OPT))}catch(e){}}
 function drawNote(n,x,state,alpha,shake){
   const d=n.d,y=yOf(d),rx=gap*.62,ry=gap*.44;x+=shake;
   g.save();g.globalAlpha=alpha;
@@ -574,6 +574,8 @@ function draw(){
   if(cur&&cur.arrivedAt&&cur.wait<99){const p=Math.min(1,(now-cur.arrivedAt)/cur.wait),y=yOf(cur.d);
     g.lineWidth=Math.max(3,gap*.12);g.lineCap='round';g.strokeStyle='rgba(255,201,40,.35)';g.beginPath();g.arc(cur.x,y,gap*1.15,0,7);g.stroke();
     g.strokeStyle=p>.7?'#e8453c':'#ffc928';g.beginPath();g.arc(cur.x,y,gap*1.15,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-p));g.stroke();g.lineCap='butt'}
+  if(cur&&cur.opening&&firstWait){const y=yOf(0);g.save();const rg=g.createRadialGradient(cur.x,y,gap*.3,cur.x,y,gap*2.2);rg.addColorStop(0,'rgba(255,226,122,.9)');rg.addColorStop(1,'rgba(255,226,122,0)');g.fillStyle=rg;g.beginPath();g.arc(cur.x,y,gap*2.2,0,7);g.fill();
+    g.fillStyle=P.ink;g.font=`800 ${gap*.7}px Rubik,system-ui,sans-serif`;g.textAlign='left';g.textBaseline='middle';g.fillText('דו',cur.x+gap*1.4,y);g.restore()}
   if(cur)drawNote(cur,cur.x,'',fin(cur),0);
   // stems and beams for joined eighths/sixteenths
   const groups={};[...old,...leaving,...active].forEach(n=>{if(n.grp)(groups[n.grp]=groups[n.grp]||[]).push(n)});
