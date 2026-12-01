@@ -74,7 +74,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .key.nope,.bk.nope{animation:nope .3s ease-in-out 2}
 .lockHint{position:fixed;left:50%;bottom:calc(var(--kbh) + max(6px,env(safe-area-inset-bottom)) + 14px);transform:translate(-50%,8px);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font:600 15px Rubik,system-ui,sans-serif;box-shadow:0 6px 18px #0002;opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;white-space:nowrap;z-index:3}
 .lockHint.on{opacity:1;transform:translate(-50%,0)}
-.readyHint{font-size:19px;padding:12px 22px}.readyHint b{color:#e5483f}
+.readyHint{font-size:19px;padding:12px 22px;bottom:auto;top:calc(max(12px,env(safe-area-inset-top)) + 76px)}.readyHint b{color:#e5483f}
 .kb.colored .key{box-shadow:inset 0 -9px 0 var(--nc)}
 .key.dim{opacity:.4;cursor:default}.bk.dim{background:#c9ccd8;color:transparent;cursor:default;box-shadow:none}
 .key.sel{background:#fff1b8}.bk.sel{background:#7a6a1c}
@@ -247,7 +247,10 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',theme);
 let W,H,gap,midY,charX,kbh;
 function resize(){const r=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);
   kbh=Math.round(Math.max(84,Math.min(H*.17,140)));document.documentElement.style.setProperty('--kbh',kbh+'px');
-  const A=H-kbh;gap=Math.max(22,Math.min(A*.075,W*.09,58));midY=Math.max(110+gap*6.5,A*.6);if(midY+gap*3.5>A)midY=A-gap*3.5;charX=Math.max(W*.3,gap*4.2)}
+  const A=H-kbh;gap=Math.max(22,Math.min(A*.075,W*.09,58));midY=Math.max(110+gap*6.5,A*.6);if(midY+gap*3.5>A)midY=A-gap*3.5;charX=Math.max(W*.3,gap*4.2);
+  const tb=(document.querySelector('.top')||{getBoundingClientRect:()=>({bottom:76})}).getBoundingClientRect().bottom||76;
+  charH=Math.max(64,Math.min(gap*2.3,120));const need=tb+8+charH+gap*3.9;if(need>midY&&need+gap*3.3<A)midY=need}
+let charH=90;
 addEventListener('resize',resize);resize();
 const CLEF=new Path2D('M434 2Q464 -103 464 -170Q464 -223 427.0 -257.0Q390 -291 337 -291Q287 -291 250.0 -261.5Q213 -232 213 -190Q213 -160 233.5 -133.5Q254 -107 283.5 -107.0Q313 -107 331.5 -128.5Q350 -150 350 -178Q350 -240 280 -240Q298 -268 338 -268Q353 -268 368.5 -263.5Q384 -259 401.0 -248.0Q418 -237 428.5 -213.5Q439 -190 439 -157Q439 -136 411 -6Q389 -12 356 -12Q259 -12 189.5 60.0Q120 132 120 232Q120 267 131.5 303.0Q143 339 157.5 366.5Q172 394 200.5 428.5Q229 463 248.5 483.5Q268 504 303 539Q280 621 280 689Q280 779 313.0 839.5Q346 900 379 900Q389 900 401.5 887.0Q414 874 426.0 851.0Q438 828 446.5 790.5Q455 753 455 710Q455 551 342 447L368 329Q384 332 397 332Q458 332 500.0 282.5Q542 233 542 162Q542 44 434 2ZM426 746Q426 801 394 801Q358 801 333.0 748.0Q308 695 308 630Q308 588 321 557Q359 580 392.5 639.5Q426 699 426 746ZM498 128Q498 183 466.0 216.0Q434 249 383 249L428 23Q498 52 498 128ZM407 17 361 247Q334 241 311.5 214.0Q289 187 289 158Q289 143 295.0 128.5Q301 114 309.5 104.0Q318 94 327.0 86.0Q336 78 342.0 74.5Q348 71 348 71L340 66Q307 75 277.5 106.0Q248 137 248 184Q248 231 277.5 270.5Q307 310 343 323L325 430Q168 299 168 177Q168 104 223.0 55.0Q278 6 348 6Q365 6 407 17Z'); // treble clef outline (FreeSerif, GPL font exception); curl centre at y=190, 161 units per staff space
 const yOf=d=>midY-(d-6)*gap/2;
@@ -372,7 +375,9 @@ function unlock(){sinceUnlock=0;L++;save()}   // quietly: the new key simply lig
 function finish(c){active.shift();c.answered=true;c.rt=now;sel=-1;showSel();leaving.push(c);done++;total++}
 function answer(p){
   if(keyOf(p).classList.contains('dim')){nope(p);return}   // a sound that is not open yet: gentle 'not yet' instead of an answer
-  if(st!=='play'||!active.length)return;const c=active[0];finish(c);
+  if(st!=='play'||!active.length)return;const c=active[0];
+  if(firstWait){if(p!==pc(c)){play(60+p,.6);return}firstWait=false;$('readyHint').classList.remove('on');pauseUntil=now+.6}   // before the start, other keys only sound
+  finish(c);
   const quick=!c.arrivedAt||now-c.arrivedAt<c.wait*.35;sinceUnlock++;
   if(p===pc(c)){c.st='yes';score++;hot=quick?hot+1:0;learn(c,true,quick);play(midi(c));flash(p,'ok');jumpTo(c.d);
     if(!song&&readyForNew()){hot=0;unlock()}
@@ -440,7 +445,7 @@ function endRound(){st='end';hud();save();$('songEndBtns').hidden=true;const lv=
   $('endTitle').textContent=`הגעת לרמה ${lv}!`;
   $('endTxt').textContent=(up>1?`עלית ${up} רמות בסבב הזה. `:up===1?'עלית רמה בסבב הזה. ':'עוד סבב שמחזק את הרמה. ')+`עד היום תרגלת ${total} תווים.`;
   fanfare();$('end').classList.remove('hide');setTimeout(()=>$('againBtn').focus(),300);hofAfterRound()}
-function start(){ac();$('readyHint').classList.remove('on');song=null;startL=L;score=0;done=0;hot=0;F=Math.min(F,.5);active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
+function start(){ac();firstWait=false;$('readyHint').classList.remove('on');song=null;startL=L;score=0;done=0;hot=0;F=Math.min(F,.5);active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
   $('start').classList.add('hide');$('end').classList.add('hide');hud()}
 
 // ---------- songs ----------
@@ -456,7 +461,7 @@ const playSvg='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColo
 function renderSongs(){$('songList').innerHTML=SONGS.map((s,i)=>{const open=L>=s.need;
   return `<li class="${open?'':'locked'}"><button type="button" class="hear" data-hear="${i}" aria-label="להאזין ל${s.t}">${previewing===i?stopSvg:playSvg}</button>`+
   `<button type="button" class="pick" data-song="${i}" ${open?'':'disabled'}><span>${s.t}<small>${s.c}</small></span>${open?'':`<em>${lockSvg} רמה ${s.need+1}</em>`}</button></li>`}).join('')}
-function startSong(s){ac();closePops();stopSong();song=s;songPos=0;nextSpawnAt=0;score=0;done=0;hot=0;active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
+function startSong(s){ac();closePops();firstWait=false;$('readyHint').classList.remove('on');stopSong();song=s;songPos=0;nextSpawnAt=0;score=0;done=0;hot=0;active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
   $('start').classList.add('hide');$('end').classList.add('hide');hud()}
 function songEnd(){stopSong();hearing=false;$('hearBtn').hidden=true;st='end';save();hud();const s=song,len=playSong(s);setPose('happy',len);$('fill').style.width='100%';
   setTimeout(()=>{$('stars').innerHTML='';$('endImg').src=SPR.happy;$('endTitle').textContent=`ניגנת את ${s.t}!`;
@@ -477,15 +482,18 @@ function openPop(id,btn){const o=$(id).hidden;closePops();if(id==='songPop')rend
 
 // ---------- input ----------
 keyEls.forEach(el=>el.addEventListener('pointerdown',e=>{e.preventDefault();if(paused)return;const p=+el.dataset.pc;
-  if(st==='ready'){play(60+p,.7);if(p===0)start();return}if(st!=='play'||!active.length){play(60+p,.6);return}answer(p)}));
-function toReady(){song=null;st='ready';$('start').classList.add('hide');$('end').classList.add('hide');hud();$('readyHint').classList.add('on')}
+  if(st!=='play'||!active.length){play(60+p,.6);return}answer(p)}));
+let firstWait=false;
+function toReady(){start();firstWait=true;pauseUntil=Infinity;   // nothing else arrives until DO is pressed
+  active.push({d:0,a:0,b:0,x:charX+gap*2.2,v:(W-gap*1.4-charX-gap*2.2)/travel(),st:'',answered:false,landed:false,arrivedAt:now,rt:0,wait:Infinity,born:now});
+  last=ITEMS[0];$('readyHint').classList.add('on')}
 $('goBtn').addEventListener('click',toReady);$('resetBtn').addEventListener('click',()=>{L=0;S={};F=.4;save();resumeText();toReady()});$('againBtn').addEventListener('click',toReady);
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
   if(e.key==='Escape'||e.code==='KeyP'){if(paused)resumeGame();else if(st==='play'){e.preventDefault();pauseGame()}return}
   if(paused)return;
-  if(st!=='play'){if(st==='ready'){if(e.code==='KeyC'||e.code==='Digit1'||e.code==='Numpad1'){e.preventDefault();play(60,.7);start()}return}
-    if((e.key==='Enter'||e.key===' ')&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();start()}return}
+  if(st!=='play'){
+    if((e.key==='Enter'||e.key===' ')&&document.activeElement.tagName!=='BUTTON'&&st!=='end'){e.preventDefault();toReady()}return}
   // numbers 1–7 = דו..סי; with Shift = דיאז (♯), with Alt / Option = במול (♭)
   // + / # before a number = דיאז, - before a number = במול (handy on the numeric keypad, where Shift+number does not work)
   if(['+','=','#'].includes(e.key)||e.code==='NumpadAdd'){e.preventDefault();setPend(1);return}
@@ -561,7 +569,7 @@ function draw(){
   const cur=active[0];leaving.forEach(c=>drawNote(c,c.x,c.st,1,c.st==='no'&&now-c.rt<.45?Math.sin(now*55)*gap*.08:0));
   const fin=c=>Math.min(1,(now-c.born)/.35);
   active.slice(1).forEach(c=>drawNote(c,c.x,'',fin(c),0));
-  if(cur&&cur.arrivedAt){const p=Math.min(1,(now-cur.arrivedAt)/cur.wait),y=yOf(cur.d);
+  if(cur&&cur.arrivedAt&&cur.wait<99){const p=Math.min(1,(now-cur.arrivedAt)/cur.wait),y=yOf(cur.d);
     g.lineWidth=Math.max(3,gap*.12);g.lineCap='round';g.strokeStyle='rgba(255,201,40,.35)';g.beginPath();g.arc(cur.x,y,gap*1.15,0,7);g.stroke();
     g.strokeStyle=p>.7?'#e8453c':'#ffc928';g.beginPath();g.arc(cur.x,y,gap*1.15,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-p));g.stroke();g.lineCap='butt'}
   if(cur)drawNote(cur,cur.x,'',fin(cur),0);
@@ -586,14 +594,14 @@ function draw(){
   if(!ch.jump&&(pose==='happy'||pose==='thinking'))bob=-Math.abs(Math.sin(now*(pose==='happy'?7:3.5)))*gap*(pose==='happy'?.16:.06);
   if(cur&&cur.arrivedAt)bob=0;
   const img=OPT.char?IM[pose]:null;
-  if(img&&img.complete&&img.naturalWidth){const h=Math.max(70,Math.min(gap*2.3,120)),w=h*img.naturalWidth/img.naturalHeight,tb=document.querySelector('.top').getBoundingClientRect().bottom+6;
-    g.drawImage(img,10,tb+8+bob*.4,w,h)}
+  if(img&&img.complete&&img.naturalWidth){const h=charH,w=h*img.naturalWidth/img.naturalHeight;   // above the staff, over the spot where notes arrive
+    g.drawImage(img,charX-w*.45,yOf(12)-gap*.9-h+bob*.5,w,h)}
   parts.forEach(p=>{g.globalAlpha=Math.max(0,p.life);g.fillStyle='#ffc928';g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()});g.globalAlpha=1;
 }
 let lastT=performance.now();
 let paused=false;
 function frame(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;if(!paused){now+=dt;update(dt)}draw();
-  const show=st==='play'&&!paused;if($('pauseBtn').hidden===show)$('pauseBtn').hidden=!show;requestAnimationFrame(frame)}
+  const show=st==='play'&&!paused&&!firstWait;if($('pauseBtn').hidden===show)$('pauseBtn').hidden=!show;requestAnimationFrame(frame)}
 function pauseGame(){if(st!=='play'||paused)return;paused=true;stopSong();hearing=false;$('pauseImg').src=SPR.thinking;$('pause').classList.remove('hide');setTimeout(()=>$('resumeBtn').focus(),200)}
 function resumeGame(){if(!paused)return;paused=false;$('pause').classList.add('hide')}
 function quitGame(){paused=false;$('pause').classList.add('hide');st='menu';song=null;active=[];leaving=[];old=[];save();resumeText();hud();$('start').classList.remove('hide')}
@@ -608,7 +616,7 @@ function applyOpt(){$('optChar').checked=OPT.char;$('optColor').checked=OPT.colo
 $('optChar').addEventListener('change',e=>{OPT.char=e.target.checked;saveOpt();applyOpt()});
 $('optColor').addEventListener('change',e=>{OPT.color=e.target.checked;saveOpt();applyOpt()});
 applyOpt();
-setInterval(()=>{keyOf(0).classList.toggle('startHint',st==='ready')},300);
+setInterval(()=>{keyOf(0).classList.toggle('startHint',firstWait)},300);
 $('gearBtn').addEventListener('click',e=>{e.stopPropagation();openPop('gearPop','gearBtn')});
 $('songBtn').addEventListener('click',e=>{e.stopPropagation();openPop('songPop','songBtn')});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.gearPop,.gear,#otherSong'))closePops()});
