@@ -43,6 +43,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .dots i{width:11px;height:11px;border-radius:50%;background:var(--mute);transition:background .4s ease,transform .4s ease}
 .dots i.ok{background:var(--yes)}.dots i.bad{background:var(--accent)}.dots i.cur{transform:scale(1.35);background:var(--sun)}
 .overlay{position:fixed;inset:0;display:grid;place-items:center;padding:20px;transition:opacity .6s ease}
+#start{pointer-events:none;padding-bottom:calc(var(--kbh) + 24px)}#start .panel{pointer-events:auto}#start.hide .panel{pointer-events:none}
+@keyframes doPulse{0%,100%{box-shadow:inset 0 0 0 0 #ffc928}50%{box-shadow:inset 0 0 0 999px #ffe27a}}
+.key.startHint{animation:doPulse 1.4s ease-in-out infinite}
 .overlay.hide{opacity:0;pointer-events:none}
 .panel{background:var(--card);border-radius:28px;padding:22px 26px 26px;max-width:440px;width:100%;text-align:center;box-shadow:0 18px 50px #0003;transition:transform .6s cubic-bezier(.45,0,.2,1)}
 .overlay.hide .panel{transform:translateY(16px) scale(.97)}
@@ -71,6 +74,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .key.nope,.bk.nope{animation:nope .3s ease-in-out 2}
 .lockHint{position:fixed;left:50%;bottom:calc(var(--kbh) + max(6px,env(safe-area-inset-bottom)) + 14px);transform:translate(-50%,8px);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font:600 15px Rubik,system-ui,sans-serif;box-shadow:0 6px 18px #0002;opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;white-space:nowrap;z-index:3}
 .lockHint.on{opacity:1;transform:translate(-50%,0)}
+.kb.colored .key{box-shadow:inset 0 -9px 0 var(--nc)}
 .key.dim{opacity:.4;cursor:default}.bk.dim{background:#c9ccd8;color:transparent;cursor:default;box-shadow:none}
 .key.sel{background:#fff1b8}.bk.sel{background:#7a6a1c}
 .key.ok,.bk.ok{background:#7fd6a5;color:#1f2340}.key.bad,.bk.bad{background:#f59a95;color:#1f2340}
@@ -111,6 +115,9 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .overlay{z-index:4}
 .gearPop{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 58px);inset-inline-end:max(12px,env(safe-area-inset-right));z-index:5;background:var(--card);border-radius:20px;padding:12px 14px;box-shadow:0 12px 34px #0003;width:min(320px,calc(100vw - 24px));text-align:center}
 .gearPop b{display:block;margin-bottom:8px}
+@media (max-width:440px){.top{gap:6px}.gear{width:40px;height:40px}.gear svg{width:20px;height:20px}.prog{padding:6px 10px 8px}.prog .row{font-size:13px}.betaTag{display:none}}
+.tog{display:flex;align-items:center;gap:10px;justify-content:flex-start;padding:8px 4px;font:600 15px Rubik,system-ui,sans-serif;cursor:pointer;min-height:44px}
+.tog input{width:22px;height:22px;accent-color:#e8453c}
 .songPop{inset-inline-end:auto;inset-inline-start:max(12px,env(safe-area-inset-left));text-align:start}
 .songPop b{text-align:center}.songPop .hint{text-align:center}
 .songs{list-style:none;margin:0;padding:0;display:grid;gap:4px}
@@ -152,9 +159,13 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
   </div>
 </div>
 <div class="gearPop songPop" id="songPop" hidden><b>מנגינות</b><p class="hint">התווים של המנגינה מגיעים לפי הסדר, ובסוף שומעים אותה. מנגינה נפתחת כשכל הצלילים שלה פתוחים.</p><ul class="songs" id="songList"></ul></div>
-<div class="gearPop" id="gearPop" hidden><b>הצליל של התווים</b><div class="insts" role="group" aria-label="בחירת כלי נגינה"></div></div>
+<div class="gearPop" id="gearPop" hidden><b>הצליל של התווים</b><div class="insts" role="group" aria-label="בחירת כלי נגינה"></div>
+  <b style="margin-top:14px">תצוגה</b>
+  <label class="tog"><input type="checkbox" id="optChar"> הדמות על המסך</label>
+  <label class="tog"><input type="checkbox" id="optColor"> תווים צבעוניים</label>
+</div>
 <div class="lockHint" id="lockHint" aria-live="polite"></div>
-<div class="kb"><div class="keys" id="kb" aria-label="מקלדת תווים"></div></div>
+<div class="kb" id="kbWrap"><div class="keys" id="kb" aria-label="מקלדת תווים"></div></div>
 <div class="toast" id="toast"><img id="toastImg" alt=""><div id="toastTxt"></div></div>
 
 <div class="overlay" id="start">
@@ -162,7 +173,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
     <img id="startImg" alt="דמות התו">
     <h1>מה התו?</h1>
     <p>סבב של 20 תווים. מה שם התו?<br><span id="resume">מתחילים ב־3 צלילים, וכל מי שמצליח מתקדם מהר.</span><br><span class="only-touch">מקישים על הקליד של התו.<br>הקלידים השחורים הם דיאז ♯ ובמול ♭.</span><span class="only-desk">מקלדת: מספרים 1–7 או C D E F G A B.<br>‏Shift + מספר = דיאז ♯ · ‏Alt + מספר = במול ♭<br>במקלדת המספרים: + ואז מספר = דיאז · − ואז מספר = במול<br>או חצים ↑↓ ורווח. אפשר גם ללחוץ על הקלידים.</span></p>
-    <button class="go" id="goBtn">מתחילים</button>
+    <button class="go" id="goBtn">לחצו על דו להתחלה</button>
     <div class="podium" id="podium" hidden>
       <h2>היכל התהילה</h2>
       <ol class="board" id="podList"></ol>
@@ -463,13 +474,15 @@ function closePops(){if(previewing>=0){stopSong();renderSongs()}['gearPop','song
 function openPop(id,btn){const o=$(id).hidden;closePops();if(id==='songPop')renderSongs();if(o){$(id).hidden=false;$(btn).setAttribute('aria-expanded','true')}}
 
 // ---------- input ----------
-keyEls.forEach(el=>el.addEventListener('pointerdown',e=>{e.preventDefault();if(paused)return;const p=+el.dataset.pc;if(st!=='play'||!active.length){play(60+p,.6);return}answer(p)}));
+keyEls.forEach(el=>el.addEventListener('pointerdown',e=>{e.preventDefault();if(paused)return;const p=+el.dataset.pc;
+  if(st==='menu'&&!$('start').classList.contains('hide')){play(60+p,.7);if(p===0)start();return}if(st!=='play'||!active.length){play(60+p,.6);return}answer(p)}));
 $('goBtn').addEventListener('click',start);$('resetBtn').addEventListener('click',()=>{L=0;S={};F=.4;save();resumeText();start()});$('againBtn').addEventListener('click',start);
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
   if(e.key==='Escape'||e.code==='KeyP'){if(paused)resumeGame();else if(st==='play'){e.preventDefault();pauseGame()}return}
   if(paused)return;
-  if(st!=='play'){if((e.key==='Enter'||e.key===' ')&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();start()}return}
+  if(st!=='play'){if(st==='menu'&&!$('start').classList.contains('hide')&&(e.code==='KeyC'||e.code==='Digit1'||e.code==='Numpad1')){e.preventDefault();play(60,.7);start();return}
+    if((e.key==='Enter'||e.key===' ')&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();start()}return}
   // numbers 1–7 = דו..סי; with Shift = דיאז (♯), with Alt / Option = במול (♭)
   // + / # before a number = דיאז, - before a number = במול (handy on the numeric keypad, where Shift+number does not work)
   if(['+','=','#'].includes(e.key)||e.code==='NumpadAdd'){e.preventDefault();setPend(1);return}
@@ -513,12 +526,16 @@ function drawStem(n,x,col){const d=n.d,y=yOf(n.d),rx=gap*.62,ry=gap*.44,b=n.b||1
     const dir=up?1:-1;g.save();g.lineWidth=Math.max(2,gap*.13);g.lineCap='round';
     for(let k=0;k<flags;k++){const fy=ey+dir*k*gap*.6;g.beginPath();g.moveTo(sx2,fy);
       g.bezierCurveTo(sx2+gap*.1,fy+dir*gap*.45,sx2+gap*.95,fy+dir*gap*.7,sx2+gap*.55,fy+dir*gap*1.55);g.stroke()}g.restore()}}
+const NOTE_COL=['#e5483f','#f28c28','#f2c21b','#3fae5a','#2fa6d8','#7e57c2','#e35d9c'];
+let OPT={char:true,color:true};try{Object.assign(OPT,JSON.parse(localStorage.getItem('ma-hatav-beta-opt')||'{}'))}catch(e){}
+function saveOpt(){try{localStorage.setItem('ma-hatav-beta-opt',JSON.stringify(OPT))}catch(e){}}
 function drawNote(n,x,state,alpha,shake){
   const d=n.d,y=yOf(d),rx=gap*.62,ry=gap*.44;x+=shake;
   g.save();g.globalAlpha=alpha;
   g.strokeStyle=P.line;g.lineWidth=Math.max(1.5,gap*.05);
   if(d<=0||d>=12){g.beginPath();g.moveTo(x-rx*1.6,yOf(d<=0?0:12));g.lineTo(x+rx*1.6,yOf(d<=0?0:12));g.stroke()}
-  const col=state==='yes'?'#2fa86a':state==='no'?'#e8453c':P.ink;
+  const col=OPT.color?(n.a?P.ink:NOTE_COL[mod(d,7)]):state==='yes'?'#2fa86a':state==='no'?'#e8453c':P.ink;
+  if(OPT.color&&state){g.save();g.lineWidth=Math.max(3,gap*.14);g.strokeStyle=state==='yes'?'#2fa86a':'#e8453c';g.beginPath();g.ellipse(x,y,rx*1.45,ry*1.75,-.35,0,7);g.stroke();g.restore()}
   g.fillStyle=col;g.strokeStyle=col;g.lineWidth=Math.max(2,gap*.07);
   const b=n.b||1,base=b>=4?4:b>=2?2:b>=1?1:b>=.5?.5:.25,dotted=Math.abs(b-base*1.5)<.01;
   g.beginPath();g.ellipse(x,y,rx,ry,-.35,0,7);
@@ -526,7 +543,7 @@ function drawNote(n,x,state,alpha,shake){
   if(!n.grp)drawStem(n,x,col);
   if(dotted){g.beginPath();g.arc(x+rx*1.6,y-(d%2?gap*.25:0),gap*.13,0,7);g.fill()}
   if(n.a){g.font=`${gap*1.5}px "Noto Music","Apple Symbols","Segoe UI Symbol",serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(n.a<0?'♭':'♯',x-gap*1.25,y-(n.a<0?gap*.3:0))}
-  if(state){g.font=`800 ${gap*.62}px Rubik,system-ui,sans-serif`;g.textAlign='left';g.textBaseline='middle';g.fillText(nm(n),x+gap*1.3,y)}
+  if(state){g.fillStyle=OPT.color?(state==='yes'?'#2fa86a':'#e8453c'):col;g.font=`800 ${gap*.62}px Rubik,system-ui,sans-serif`;g.textAlign='left';g.textBaseline='middle';g.fillText(nm(n),x+gap*1.3,y)}
   g.restore();
 }
 function draw(){
@@ -565,7 +582,7 @@ function draw(){
   let pose=now<ch.poseUntil?ch.pose:(st==='play'&&cur&&cur.x<W?'thinking':'happy');
   if(!ch.jump&&(pose==='happy'||pose==='thinking'))bob=-Math.abs(Math.sin(now*(pose==='happy'?7:3.5)))*gap*(pose==='happy'?.16:.06);
   if(cur&&cur.arrivedAt)bob=0;
-  const img=IM[pose];
+  const img=OPT.char?IM[pose]:null;
   if(img&&img.complete&&img.naturalWidth){const h=gap*3.4,w=h*img.naturalWidth/img.naturalHeight;g.drawImage(img,charX-w*.45,fy+bob-h,w,h)}
   parts.forEach(p=>{g.globalAlpha=Math.max(0,p.life);g.fillStyle='#ffc928';g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()});g.globalAlpha=1;
 }
@@ -582,6 +599,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()
 ch.fy=feetY(6);
 function resumeText(){const ps=pool();$('resume').textContent=L>0?`ממשיכים מרמה ${L+1}.`:'מתחילים ב־3 צלילים, וכל מי שמצליח מתקדם מהר.';$('resetBtn').style.display=L>0?'':'none'}
 restore();resumeText();paintInsts();
+function applyOpt(){$('optChar').checked=OPT.char;$('optColor').checked=OPT.color;$('kbWrap').classList.toggle('colored',OPT.color);
+  keyEls.forEach(el=>{const p=+el.dataset.pc,k=WHITE_PC.indexOf(p);if(k>=0)el.style.setProperty('--nc',NOTE_COL[k])})}
+$('optChar').addEventListener('change',e=>{OPT.char=e.target.checked;saveOpt();applyOpt()});
+$('optColor').addEventListener('change',e=>{OPT.color=e.target.checked;saveOpt();applyOpt()});
+applyOpt();
+setInterval(()=>{keyOf(0).classList.toggle('startHint',st==='menu'&&!$('start').classList.contains('hide'))},300);
 $('gearBtn').addEventListener('click',e=>{e.stopPropagation();openPop('gearPop','gearBtn')});
 $('songBtn').addEventListener('click',e=>{e.stopPropagation();openPop('songPop','songBtn')});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.gearPop,.gear,#otherSong'))closePops()});
