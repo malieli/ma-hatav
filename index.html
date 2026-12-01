@@ -70,6 +70,8 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .key.nope,.bk.nope{animation:nope .3s ease-in-out 2}
 .lockHint{position:fixed;left:50%;bottom:calc(var(--kbh) + max(6px,env(safe-area-inset-bottom)) + 14px);transform:translate(-50%,8px);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font:600 15px Rubik,system-ui,sans-serif;box-shadow:0 6px 18px #0002;opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;white-space:nowrap;z-index:3}
 .lockHint.on{opacity:1;transform:translate(-50%,0)}
+.readyHint{font-size:19px;padding:12px 22px;bottom:auto;top:calc(max(12px,env(safe-area-inset-top)) + 76px)}.readyHint b{color:#e8453c}
+.key.startHint{outline:3px solid #e8453c;outline-offset:-3px;z-index:1}
 .key.dim{opacity:.4;cursor:default}.bk.dim{background:#c9ccd8;color:transparent;cursor:default;box-shadow:none}
 .key.sel{background:#fff1b8}.bk.sel{background:#7a6a1c}
 .key.ok,.bk.ok{background:#7fd6a5;color:#1f2340}.key.bad,.bk.bad{background:#f59a95;color:#1f2340}
@@ -135,6 +137,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 </div>
 <div class="gearPop" id="gearPop" hidden><b>הצליל של התווים</b><div class="insts" role="group" aria-label="בחירת כלי נגינה"></div></div>
 <div class="lockHint" id="lockHint" aria-live="polite"></div>
+<div class="lockHint readyHint" id="readyHint">לחצו על <b>דו</b> כדי להתחיל</div>
 <div class="kb"><div class="keys" id="kb" aria-label="מקלדת תווים"></div></div>
 <div class="toast" id="toast"><img id="toastImg" alt=""><div id="toastTxt"></div></div>
 
@@ -143,7 +146,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
     <img id="startImg" alt="דמות התו">
     <h1>מה התו?</h1>
     <p>סבב של 20 תווים. מה שם התו?<br><span id="resume">מתחילים ב־3 צלילים, וכל מי שמצליח מתקדם מהר.</span><br><span class="only-touch">מקישים על הקליד של התו.<br>הקלידים השחורים הם דיאז ♯ ובמול ♭.</span><span class="only-desk">מקלדת: מספרים 1–7 או C D E F G A B.<br>‏Shift + מספר = דיאז ♯ · ‏Alt + מספר = במול ♭<br>במקלדת המספרים: + ואז מספר = דיאז · − ואז מספר = במול<br>או חצים ↑↓ ורווח. אפשר גם ללחוץ על הקלידים.</span></p>
-    <button class="go" id="goBtn">מתחילים</button>
+    <button class="go" id="goBtn">הבנתי</button>
     <div class="podium" id="podium" hidden>
       <h2>היכל התהילה</h2>
       <ol class="board" id="podList"></ol>
@@ -311,7 +314,9 @@ function unlock(){sinceUnlock=0;L++;save()}   // quietly: the new key simply lig
 function finish(c){active.shift();c.answered=true;c.rt=now;sel=-1;showSel();leaving.push(c);done++;total++}
 function answer(p){
   if(keyOf(p).classList.contains('dim')){nope(p);return}   // a sound that is not open yet: gentle 'not yet' instead of an answer
-  if(st!=='play'||!active.length)return;const c=active[0];finish(c);
+  if(st!=='play'||!active.length)return;const c=active[0];
+  if(firstWait){if(p!==pc(c)){play(60+p,.6);return}firstWait=false;$('readyHint').classList.remove('on');pauseUntil=now+.6}   // before the start, other keys only sound
+  finish(c);
   const quick=!c.arrivedAt||now-c.arrivedAt<c.wait*.35;sinceUnlock++;
   if(p===pc(c)){c.st='yes';score++;hot=quick?hot+1:0;learn(c,true,quick);play(midi(c));flash(p,'ok');jumpTo(c.d);
     if(readyForNew()){hot=0;unlock()}
@@ -379,17 +384,21 @@ function endRound(){st='end';hud();save();const lv=L+1,up=L-startL;
   $('endTitle').textContent=`הגעת לרמה ${lv}!`;
   $('endTxt').textContent=(up>1?`עלית ${up} רמות בסבב הזה. `:up===1?'עלית רמה בסבב הזה. ':'עוד סבב שמחזק את הרמה. ')+`עד היום תרגלת ${total} תווים.`;
   fanfare();$('end').classList.remove('hide');setTimeout(()=>$('againBtn').focus(),300);hofAfterRound()}
-function start(){ac();startL=L;score=0;done=0;hot=0;F=Math.min(F,.5);active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
+function start(){ac();firstWait=false;$('readyHint').classList.remove('on');startL=L;score=0;done=0;hot=0;F=Math.min(F,.5);active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
   $('start').classList.add('hide');$('end').classList.add('hide');hud()}
 
 // ---------- input ----------
 keyEls.forEach(el=>el.addEventListener('pointerdown',e=>{e.preventDefault();if(paused)return;const p=+el.dataset.pc;if(st!=='play'||!active.length){play(60+p,.6);return}answer(p)}));
-$('goBtn').addEventListener('click',start);$('resetBtn').addEventListener('click',()=>{L=0;S={};F=.4;save();resumeText();start()});$('againBtn').addEventListener('click',start);
+let firstWait=false;
+function toReady(){start();firstWait=true;pauseUntil=Infinity;   // nothing else arrives until DO is pressed
+  active.push({d:0,a:0,b:0,x:Math.max(W*.55,charX+gap*4),v:(W-gap*1.4-charX-gap*2.2)/travel(),st:'',answered:false,landed:false,arrivedAt:now,rt:0,wait:Infinity,born:now-1});
+  last=ITEMS[0];$('readyHint').classList.add('on')}
+$('goBtn').addEventListener('click',toReady);$('resetBtn').addEventListener('click',()=>{L=0;S={};F=.4;save();resumeText();toReady()});$('againBtn').addEventListener('click',toReady);
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
   if(e.key==='Escape'||e.code==='KeyP'){if(paused)resumeGame();else if(st==='play'){e.preventDefault();pauseGame()}return}
   if(paused)return;
-  if(st!=='play'){if((e.key==='Enter'||e.key===' ')&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();start()}return}
+  if(st!=='play'){if((e.key==='Enter'||e.key===' ')&&document.activeElement.tagName!=='BUTTON'&&st!=='end'){e.preventDefault();toReady()}return}
   // numbers 1–7 = דו..סי; with Shift = דיאז (♯), with Alt / Option = במול (♭)
   // + / # before a number = דיאז, - before a number = במול (handy on the numeric keypad, where Shift+number does not work)
   if(['+','=','#'].includes(e.key)||e.code==='NumpadAdd'){e.preventDefault();setPend(1);return}
@@ -405,7 +414,9 @@ addEventListener('keydown',e=>{
 });
 
 // ---------- loop ----------
+const still=()=>firstWait||st==='menu';
 function update(dt){
+  if(still()){parts=[];return}
   const speed=st==='play'?(W*.8)/travel():gap*1.2;
   clouds.forEach(c=>{c.x-=speed*.06*c.s*dt/W;if(c.x<-.2)c.x=1.2});
   deco.forEach(d=>{d.x-=speed*.18*d.s*dt/W;if(d.x<-.05){d.x=1.05;d.y=.2+Math.random()*.5}});
@@ -448,7 +459,7 @@ function draw(){
   const cur=active[0];leaving.forEach(c=>drawNote(c,c.x,c.st,Math.max(0,Math.min(1,1-(now-c.rt-.5)/.45)),c.st==='no'&&now-c.rt<.45?Math.sin(now*55)*gap*.08:0));
   const fin=c=>Math.min(1,(now-c.born)/.35);
   active.slice(1).forEach(c=>drawNote(c,c.x,'',fin(c),0));
-  if(cur&&cur.arrivedAt){const p=Math.min(1,(now-cur.arrivedAt)/cur.wait),y=yOf(cur.d);
+  if(cur&&cur.arrivedAt&&cur.wait<99){const p=Math.min(1,(now-cur.arrivedAt)/cur.wait),y=yOf(cur.d);
     g.lineWidth=Math.max(3,gap*.12);g.lineCap='round';g.strokeStyle='rgba(255,201,40,.35)';g.beginPath();g.arc(cur.x,y,gap*1.15,0,7);g.stroke();
     g.strokeStyle=p>.7?'#e8453c':'#ffc928';g.beginPath();g.arc(cur.x,y,gap*1.15,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-p));g.stroke();g.lineCap='butt'}
   if(cur)drawNote(cur,cur.x,'',fin(cur),0);
@@ -456,7 +467,7 @@ function draw(){
   if(ch.jump){const p=Math.min(1,(now-ch.jump.t0)/ch.jump.dur);fy=ch.jump.from+(ch.jump.to-ch.jump.from)*ease(p)-Math.sin(Math.PI*p)*gap*ch.jump.h;if(p>=1)ch.jump=null}
   ch.fy=fy;
   let pose=now<ch.poseUntil?ch.pose:(st==='play'&&cur&&cur.x<W?'thinking':'happy');
-  if(!ch.jump&&(pose==='happy'||pose==='thinking'))bob=-Math.abs(Math.sin(now*(pose==='happy'?7:3.5)))*gap*(pose==='happy'?.16:.06);
+  if(!still()&&!ch.jump&&(pose==='happy'||pose==='thinking'))bob=-Math.abs(Math.sin(now*(pose==='happy'?7:3.5)))*gap*(pose==='happy'?.16:.06);
   if(cur&&cur.arrivedAt)bob=0;
   const img=IM[pose];
   if(img&&img.complete&&img.naturalWidth){const h=gap*3.4,w=h*img.naturalWidth/img.naturalHeight;g.drawImage(img,charX-w*.45,fy+bob-h,w,h)}
@@ -465,7 +476,7 @@ function draw(){
 let lastT=performance.now();
 let paused=false;
 function frame(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;if(!paused){now+=dt;update(dt)}draw();
-  const show=st==='play'&&!paused;if($('pauseBtn').hidden===show)$('pauseBtn').hidden=!show;requestAnimationFrame(frame)}
+  const show=st==='play'&&!paused&&!firstWait;if($('pauseBtn').hidden===show)$('pauseBtn').hidden=!show;requestAnimationFrame(frame)}
 function pauseGame(){if(st!=='play'||paused)return;paused=true;$('pauseImg').src=SPR.thinking;$('pause').classList.remove('hide');setTimeout(()=>$('resumeBtn').focus(),200)}
 function resumeGame(){if(!paused)return;paused=false;$('pause').classList.add('hide')}
 function quitGame(){paused=false;$('pause').classList.add('hide');st='menu';active=[];leaving=[];old=[];save();resumeText();hud();$('start').classList.remove('hide')}
@@ -475,6 +486,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()
 ch.fy=feetY(6);
 function resumeText(){const ps=pool();$('resume').textContent=L>0?`ממשיכים מרמה ${L+1}.`:'מתחילים ב־3 צלילים, וכל מי שמצליח מתקדם מהר.';$('resetBtn').style.display=L>0?'':'none'}
 restore();resumeText();paintInsts();
+setInterval(()=>{keyOf(0).classList.toggle('startHint',firstWait)},300);
 $('gearBtn').addEventListener('click',e=>{e.stopPropagation();const o=$('gearPop').hidden;$('gearPop').hidden=!o;$('gearBtn').setAttribute('aria-expanded',o)});
 document.addEventListener('pointerdown',e=>{if(!$('gearPop').hidden&&!e.target.closest('#gearPop,#gearBtn')){$('gearPop').hidden=true;$('gearBtn').setAttribute('aria-expanded','false')}});
 $('startImg').src=SPR.hiding;hud();requestAnimationFrame(frame);
