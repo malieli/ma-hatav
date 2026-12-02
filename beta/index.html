@@ -774,7 +774,7 @@ addEventListener('error',e=>showErr(e.error||e.message));addEventListener('unhan
 function endRoundBody(){pendingIntro=null;kbHold=false;if(!song&&readyForNew()){hot=0;unlock(true);roundNew.push(pool()[pool().length-1])}hud();save();PROF.rounds++;if(done>=20&&score>=done)PROF.perfect++;PROF.hist.unshift({t:Date.now(),ok:score,n:done,L:L+1});PROF.hist=PROF.hist.slice(0,8);saveProf();const fresh=achCheck();$('songEndBtns').hidden=true;const lv=L+1,up=L-startL;
 
   const nw=roundNew.filter((n,k,a)=>a.indexOf(n)===k),pct=done?score/done:0;
-  $('endImg').src=pct>=.8||up>0?SPR.happy:SPR.idea;
+  const sc20=done?score*20/done:0;$('endImg').src=sc20>=16?SPR.happy:sc20>=8?SPR.idea:SPR.sad;
   $('endTitle').textContent='סיכום הסבב';
   $('stars').innerHTML=`<div class="sumRow">
     <div class="sum"><b>${score}<small> / ${done}</small></b><span>✅ נכונים</span></div>
