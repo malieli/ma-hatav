@@ -315,6 +315,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .profCard,.profCard *{box-sizing:border-box}.gearPop.sheet,.gearPop.profPop{overflow-x:hidden}
 .profCard .fld{grid-template-columns:auto minmax(0,1fr)}.profCard .fld input{width:100%}
 input,select,textarea{font-size:max(16px,1em)}
+.errNote{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:8px;right:8px;z-index:20;background:#fff3f2;color:#8a1c14;border:1.5px solid #f3b4ae;border-radius:12px;padding:8px 12px;font:500 13px/1.4 Rubik,system-ui,sans-serif;direction:ltr;text-align:left}.errNote[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -736,7 +737,11 @@ if(HOF_ON){
     catch(err){$('hofErr').textContent='לא הצלחנו לשמור. נסו שוב בעוד רגע.'}});
 }
 // end of round: a level and a practice count, nothing that grades the child
-function endRound(){st='end';hud();save();PROF.rounds++;if(done>=20&&score>=done)PROF.perfect++;PROF.hist.unshift({t:Date.now(),ok:score,n:done,L:L+1});PROF.hist=PROF.hist.slice(0,8);saveProf();const fresh=achCheck();$('songEndBtns').hidden=true;const lv=L+1,up=L-startL;
+function endRound(){st='end';try{endRoundBody()}catch(e){showErr(e)}$('end').classList.remove('hide')}
+function showErr(e){try{const m=(e&&(e.message||e.reason&&e.reason.message||e.reason))||String(e);let b=$('errNote');
+  if(!b){b=document.createElement('div');b.id='errNote';b.className='errNote';document.body.appendChild(b)}b.textContent='תקלה: '+m;b.hidden=false;setTimeout(()=>b.hidden=true,12000)}catch(_){}}
+addEventListener('error',e=>showErr(e.error||e.message));addEventListener('unhandledrejection',e=>showErr(e.reason));
+function endRoundBody(){hud();save();PROF.rounds++;if(done>=20&&score>=done)PROF.perfect++;PROF.hist.unshift({t:Date.now(),ok:score,n:done,L:L+1});PROF.hist=PROF.hist.slice(0,8);saveProf();const fresh=achCheck();$('songEndBtns').hidden=true;const lv=L+1,up=L-startL;
   $('stars').innerHTML=`<span class="lvlnum">${lv}</span>`;
   $('endImg').src=up>0?SPR.happy:SPR.idea;
   $('endTitle').textContent=`הגעת לרמה ${lv}!`;
@@ -876,6 +881,7 @@ function update(dt){
   leaving.forEach(c=>{c.x-=c.v*dt*.4;if(!c.landed){c.landed=true;if(c.st==='yes'){burst(c.x,yOf(c.d));setPose('happy',1.2)}}});
   leaving=leaving.filter(c=>now-c.rt<.95);
   if(!pendingIntro&&!intro&&done>=roundLen()&&!active.length&&!leaving.length&&st==='play')(song?songEnd():endRound());
+  if(st==='play'&&!song&&!intro&&done>=roundLen()){endWait=endWait||now;if(now-endWait>2){pendingIntro=null;active=[];leaving=[];endRound()}}else endWait=0;
 }
 function drawStem(n,x,col){const d=n.d,y=yOf(n.d),rx=gap*.62,ry=gap*.44,b=n.b||1,base=b>=4?4:b>=2?2:b>=1?1:b>=.5?.5:.25;
   g.strokeStyle=col;g.fillStyle=col;g.lineWidth=Math.max(2,gap*.07);
@@ -948,7 +954,7 @@ function draw(){
   drawIntro();
 }
 let lastT=performance.now();
-let paused=false;
+let paused=false,endWait=0;
 function frame(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;if(!paused&&!menuOpen()){now+=dt;update(dt)}draw();
   const pb=$('pauseBtn'),can=st==='play'&&!firstWait&&!intro,dis=String(!can);   // the button never disappears: pause while playing, play while paused, faded when it can't be used
   if(pb.getAttribute('aria-disabled')!==dis)pb.setAttribute('aria-disabled',dis);if(pb.classList.contains('paused')!==paused){pb.classList.toggle('paused',paused);pb.setAttribute('aria-label',paused?'להמשיך':'הפסקה')}requestAnimationFrame(frame)}
