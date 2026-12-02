@@ -285,6 +285,29 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .menuCard>b:first-of-type{font:800 20px/1.2 Rubik,system-ui,sans-serif;margin:4px 48px 12px}
 .menuCard .profClose{top:14px;inset-inline-end:14px}
 @media (max-width:520px){.menuCard{width:100%!important;padding-top:max(20px,env(safe-area-inset-top))!important}}
+/* character picker */
+.avPick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:6px}
+.avPick button{width:54px;height:54px;border-radius:50%;border:3px solid transparent;background:#ffc928;padding:0;overflow:hidden;cursor:pointer;display:grid;place-items:center;font:800 22px Rubik,system-ui,sans-serif;color:#1f2340;transition:transform .2s ease,border-color .2s ease}
+.avPick button svg{width:30px;height:30px}.avPick button img{width:100%;height:100%;object-fit:cover}
+.avPick button:hover{transform:translateY(-2px)}.avPick button[aria-checked=true]{border-color:#2f86d8;box-shadow:0 0 0 3px light-dark(#fff,#232a4d) inset}
+.profCard .profBanner{height:210px;place-items:end center}
+.profCard .profBanner .avatar{align-self:center}
+.profCard .profBanner .avatar.full{width:auto;height:196px;border-radius:0;background:none;box-shadow:none;align-self:end;overflow:visible}
+.profCard .profBanner .avatar.full img{height:100%;width:auto;margin:0}
+.av.pic{overflow:hidden;background:#ffc928}.av.pic img{width:100%;height:100%;object-fit:cover}
+@media (max-width:520px){.profCard .profBanner{height:190px}.profCard .profBanner .avatar.full{height:178px}}
+/* banner: name and details on the right, the whole character on the left */
+.profCard .profBanner{display:flex!important;align-items:center;justify-content:space-between;gap:12px;height:auto!important;min-height:200px;padding:16px 20px 0;place-items:initial}
+.profBanner .who{flex:1;min-width:0;padding-bottom:16px;align-self:center}
+.profBanner .who b{display:block;font:800 28px/1.15 Rubik,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profBanner .who small{display:block;font-size:14.5px;opacity:.7;margin-top:4px}
+.profBanner .editBtn{position:static!important;width:auto!important;height:auto!important;display:inline-flex!important;align-items:center;gap:6px;margin-top:12px;padding:7px 12px;font:600 14px Rubik,system-ui,sans-serif}
+.profCard .profBanner .avatar{align-self:center;margin-bottom:16px;flex:none}
+.profCard .profBanner .avatar.full{height:auto!important;width:auto;align-self:flex-end;margin:0}
+.profCard .profBanner .avatar.full img{height:auto!important;max-height:270px;width:auto;max-width:250px;display:block;margin:0 0 -2px!important}
+.profCard .profClose{top:14px!important;inset-inline-end:14px!important;background:light-dark(#f4f5fa,#1a1f3a)!important}
+.profCard>.profBanner{margin-top:44px}
+@media (max-width:520px){.profBanner .who b{font-size:23px}.profCard .profBanner .avatar.full img{max-height:220px;max-width:175px}.profCard .profBanner{padding:12px 14px 0}}
 </style>
 </head>
 <body>
@@ -307,10 +330,13 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 <div class="gearPop songPop" id="songPop" hidden><b>מנגינות</b><p class="hint">התווים של המנגינה מגיעים לפי הסדר, ובסוף שומעים אותה. מנגינה נפתחת כשכל הצלילים שלה פתוחים.</p><ul class="songs" id="songList"></ul></div>
 <div class="gearPop profPop" id="profPop" hidden role="dialog" aria-label="הפרופיל שלי"><div class="profCard">
   <button class="profClose" id="profClose" aria-label="סגירה">✕</button>
-  <div class="profBanner"><div class="avatar" id="profAv"></div>
-    <button class="editBtn" id="profEdit" aria-label="עריכת שם ומייל" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 17.3V20h2.7l8-8-2.7-2.7-8 8zM19.7 7.3a1 1 0 0 0 0-1.4l-1.6-1.6a1 1 0 0 0-1.4 0l-1.3 1.3 2.9 2.9z"/></svg></button></div>
-  <div class="profHead"><div class="who"><b id="profWho"></b><small id="profSince"></small></div></div>
+  <div class="profBanner">
+    <div class="who"><b id="profWho"></b><small id="profSince"></small>
+      <button class="editBtn" id="profEdit" aria-label="עריכת שם, מייל ודמות" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 17.3V20h2.7l8-8-2.7-2.7-8 8zM19.7 7.3a1 1 0 0 0 0-1.4l-1.6-1.6a1 1 0 0 0-1.4 0l-1.3 1.3 2.9 2.9z"/></svg><span>עריכה</span></button></div>
+    <div class="avatar" id="profAv"></div>
+  </div>
   <div class="fields" id="profFields" hidden>
+    <div class="avPick" id="avPick" role="radiogroup" aria-label="בחירת דמות"></div>
     <label class="fld"><span>שם</span><input id="profName" maxlength="24" autocomplete="nickname" placeholder="איך קוראים לך?"></label>
     <label class="fld"><span>מייל</span><input id="profMail" type="email" maxlength="80" autocomplete="email" placeholder="לא חובה" dir="ltr"></label>
     <p class="hint">נשמר רק במכשיר הזה, לא נשלח לשום מקום.</p>
@@ -504,7 +530,7 @@ function readyForNew(){const ps=pool();if(L>=MAXL||sinceUnlock<10)return false;
 function toNext(){const ps=pool(),avg=ps.reduce((a,n)=>a+stat(n).m,0)/ps.length;return Math.max(0,Math.min(.95,Math.max((avg-.45)/(.85-.45),hot/8)))}
 // remember the child's level between rounds (this browser only)
 // profile: name and email typed by the player, plus round history; answers come from the learner stats
-let PROF={name:'',mail:'',since:Date.now(),rounds:0,best:0,streak:0,hist:[],day:'',days:0,dayRun:0,dayBest:0,perfect:0,got:[]};
+let PROF={av:0,name:'',mail:'',since:Date.now(),rounds:0,best:0,streak:0,hist:[],day:'',days:0,dayRun:0,dayBest:0,perfect:0,got:[]};
 try{Object.assign(PROF,JSON.parse(localStorage.getItem('ma-hatav-prof')||'{}'))}catch(e){}
 // a day counts once something was answered; the run keeps going only on consecutive days
 function dayKey(d=new Date()){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
@@ -748,11 +774,16 @@ function placePop(id,btn){const p=$(id),r=$(btn).getBoundingClientRect(),w=p.off
   let a=$('popArrow');if(!a){a=document.createElement('div');a.id='popArrow';a.className='popArrow';document.body.appendChild(a)}
   Object.assign(a.style,{left:(cx-8)+'px',top:(top-7)+'px',display:''})}
 function profInitial(){return(PROF.name.trim()[0]||'')}
-function paintProfBtn(){const b=$('profAvBtn'),c=profInitial();b.classList.toggle('has',!!c);if(c)b.textContent=c;else if(!b.querySelector('svg'))b.innerHTML=PROFSVG}
+// six characters to pick from; 0 = the first letter of the name
+const AVS=['זמר','כנרת','מנצחת','מלחין מהורהר','מלחינה','מלחין'],AVDIR='avatars/';
+function paintProfBtn(){const b=$('profAvBtn'),c=profInitial();b.classList.toggle('has',!!(c||PROF.av));b.classList.toggle('pic',!!PROF.av);
+  if(PROF.av)b.innerHTML=`<img src="${AVDIR}head${PROF.av}.webp" alt="">`;else if(c)b.textContent=c;else b.innerHTML=PROFSVG}
 const PROFSVG=document.getElementById('profAvBtn').innerHTML;
 const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
 const PERSON='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.5" r="4.2"/><path d="M3.8 21c1.1-4.1 4.3-6.2 8.2-6.2s7.1 2.1 8.2 6.2z"/></svg>';
-function paintAvatar(){const c=profInitial(),a=$('profAv');a.classList.toggle('empty',!c);a.innerHTML=c||PERSON;$('profWho').textContent=PROF.name.trim()||'הפרופיל שלי'}
+function paintAvatar(){const c=profInitial(),a=$('profAv');a.classList.toggle('empty',!c&&!PROF.av);a.classList.toggle('full',!!PROF.av);
+  a.innerHTML=PROF.av?`<img src="${AVDIR}full${PROF.av}.webp" alt="${AVS[PROF.av-1]}">`:(c||PERSON);
+  $('avPick').innerHTML=[0,1,2,3,4,5,6].map(i=>`<button type="button" role="radio" aria-checked="${PROF.av===i}" aria-label="${i?AVS[i-1]:'האות הראשונה של השם'}" data-av="${i}">${i?`<img src="${AVDIR}head${i}.webp" alt="">`:(c||PERSON)}</button>`).join('');$('profWho').textContent=PROF.name.trim()||'הפרופיל שלי'}
 function renderProf(){const all=Object.values(S),n=all.reduce((a,s)=>a+s.n,0),ok=all.reduce((a,s)=>a+s.ok,0),ps=pool();
   $('profName').value=PROF.name;$('profMail').value=PROF.mail;paintAvatar();
   const d=new Date(PROF.since);$('profSince').textContent=`הצטרפת ב${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
@@ -940,6 +971,7 @@ setInterval(()=>{keyOf(0).classList.toggle('startHint',firstWait)},300);
 $('gearBtn').addEventListener('click',e=>{e.stopPropagation();openPop('gearPop','gearBtn')});
 $('profBtn').addEventListener('click',e=>{e.stopPropagation();openPop('profPop','profBtn')});
 $('profName').addEventListener('input',e=>{PROF.name=e.target.value.replace(/\s+/g,' ').trimStart();saveProf();paintProfBtn();paintAvatar()});
+$('avPick').addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b)return;e.stopPropagation();PROF.av=+b.dataset.av;saveProf();paintAvatar();paintProfBtn()});
 $('profClose').addEventListener('click',e=>{e.stopPropagation();closePops()});
 $('profPop').addEventListener('pointerdown',e=>{if(e.target===e.currentTarget)closePops()});
 $('achAll').addEventListener('click',e=>{e.stopPropagation();const a=$('profAch').classList.toggle('all');e.currentTarget.textContent=a?'פחות':'לכל ההישגים'});
