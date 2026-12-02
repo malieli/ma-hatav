@@ -990,7 +990,7 @@ function drawNote(n,x,state,alpha,shake){
   g.fillStyle=col;g.strokeStyle=col;g.lineWidth=Math.max(2,gap*.07);
   const b=n.b||1,base=b>=4?4:b>=2?2:b>=1?1:b>=.5?.5:.25,dotted=Math.abs(b-base*1.5)<.01;
   g.beginPath();g.ellipse(x,y,rx,ry,-.35,0,7);
-  if(base>=2){g.save();g.lineWidth=Math.max(2,gap*.11);g.stroke();g.restore()}else g.fill();
+  if(base>=2){g.save();g.lineWidth=Math.max(3,gap*.19);g.beginPath();g.ellipse(x,y,rx*.9,ry*.82,-.35,0,7);g.stroke();g.restore()}else g.fill();
   if(!n.grp)drawStem(n,x,col);
   if(dotted){g.beginPath();g.arc(x+rx*1.6,y-(d%2?gap*.25:0),gap*.13,0,7);g.fill()}
   if(n.a){g.font=`${gap*1.5}px "Noto Music","Apple Symbols","Segoe UI Symbol",serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(n.a<0?'♭':'♯',x-gap*1.25,y-(n.a<0?gap*.3:0))}
@@ -1008,8 +1008,9 @@ function draw(){
   g.strokeStyle=P.line;g.lineWidth=Math.max(1.5,gap*.05);g.globalAlpha=.85;
   for(let k=0;k<5;k++){const y=yOf(2+k*2);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
   g.globalAlpha=.9;g.fillStyle=P.line;g.save();g.translate(gap*.45,yOf(4));g.scale(gap/161,-gap/161);g.translate(-120,-190);g.fill(CLEF);g.restore();
-  if(song&&song.m){const [a,b]=song.m.split('/');g.font=`900 ${gap*2.15}px "Times New Roman",Georgia,serif`;g.textAlign='center';g.textBaseline='middle';
-    const tx=gap*3.75;g.fillText(a,tx,yOf(8)+gap*.08);g.fillText(b,tx,yOf(4)+gap*.08)}
+  if(song&&song.m){const [a,b]=song.m.split('/');const sp=yOf(2)-yOf(4);g.textAlign='center';g.textBaseline='alphabetic';g.font=`700 ${sp*2.6}px Rubik,system-ui,sans-serif`;
+    const k=2*sp/(g.measureText('4').actualBoundingBoxAscent||sp*1.85);g.font=`700 ${sp*2.6*k}px Rubik,system-ui,sans-serif`;
+    const tx=gap*4.15;g.fillText(a,tx,yOf(6));g.fillText(b,tx,yOf(2))}
   g.globalAlpha=1;
   const fade=x=>Math.max(0,Math.min(1,(x-charX+gap*7)/(gap*5)));
   old.forEach(n=>drawNote(n,n.x,n.st,fade(n.x),0));
