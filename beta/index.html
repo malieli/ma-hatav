@@ -295,6 +295,18 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .profCard .profBanner .avatar.full img{height:100%;width:auto;margin:0}
 .av.pic{overflow:hidden;background:#ffc928}.av.pic img{width:100%;height:100%;object-fit:cover}
 @media (max-width:520px){.profCard .profBanner{height:190px}.profCard .profBanner .avatar.full{height:178px}}
+/* banner: name and details on the right, the whole character on the left */
+.profCard .profBanner{display:flex!important;align-items:center;justify-content:space-between;gap:12px;height:auto!important;min-height:200px;padding:16px 20px 0;place-items:initial}
+.profBanner .who{flex:1;min-width:0;padding-bottom:16px;align-self:center}
+.profBanner .who b{display:block;font:800 28px/1.15 Rubik,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profBanner .who small{display:block;font-size:14.5px;opacity:.7;margin-top:4px}
+.profBanner .editBtn{position:static!important;width:auto!important;height:auto!important;display:inline-flex!important;align-items:center;gap:6px;margin-top:12px;padding:7px 12px;font:600 14px Rubik,system-ui,sans-serif}
+.profCard .profBanner .avatar{align-self:center;margin-bottom:16px;flex:none}
+.profCard .profBanner .avatar.full{height:auto!important;width:auto;align-self:flex-end;margin:0}
+.profCard .profBanner .avatar.full img{height:auto!important;max-height:270px;width:auto;max-width:250px;display:block;margin:0 0 -2px!important}
+.profCard .profClose{top:14px!important;inset-inline-end:14px!important;background:light-dark(#f4f5fa,#1a1f3a)!important}
+.profCard>.profBanner{margin-top:44px}
+@media (max-width:520px){.profBanner .who b{font-size:23px}.profCard .profBanner .avatar.full img{max-height:220px;max-width:175px}.profCard .profBanner{padding:12px 14px 0}}
 </style>
 </head>
 <body>
@@ -317,9 +329,11 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 <div class="gearPop songPop" id="songPop" hidden><b>מנגינות</b><p class="hint">התווים של המנגינה מגיעים לפי הסדר, ובסוף שומעים אותה. מנגינה נפתחת כשכל הצלילים שלה פתוחים.</p><ul class="songs" id="songList"></ul></div>
 <div class="gearPop profPop" id="profPop" hidden role="dialog" aria-label="הפרופיל שלי"><div class="profCard">
   <button class="profClose" id="profClose" aria-label="סגירה">✕</button>
-  <div class="profBanner"><div class="avatar" id="profAv"></div>
-    <button class="editBtn" id="profEdit" aria-label="עריכת שם ומייל" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 17.3V20h2.7l8-8-2.7-2.7-8 8zM19.7 7.3a1 1 0 0 0 0-1.4l-1.6-1.6a1 1 0 0 0-1.4 0l-1.3 1.3 2.9 2.9z"/></svg></button></div>
-  <div class="profHead"><div class="who"><b id="profWho"></b><small id="profSince"></small></div></div>
+  <div class="profBanner">
+    <div class="who"><b id="profWho"></b><small id="profSince"></small>
+      <button class="editBtn" id="profEdit" aria-label="עריכת שם, מייל ודמות" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 17.3V20h2.7l8-8-2.7-2.7-8 8zM19.7 7.3a1 1 0 0 0 0-1.4l-1.6-1.6a1 1 0 0 0-1.4 0l-1.3 1.3 2.9 2.9z"/></svg><span>עריכה</span></button></div>
+    <div class="avatar" id="profAv"></div>
+  </div>
   <div class="fields" id="profFields" hidden>
     <div class="avPick" id="avPick" role="radiogroup" aria-label="בחירת דמות"></div>
     <label class="fld"><span>שם</span><input id="profName" maxlength="24" autocomplete="nickname" placeholder="איך קוראים לך?"></label>
