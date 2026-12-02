@@ -163,6 +163,8 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .gearPop{background:light-dark(#fff,#232a4d)}
 .betaTag{font:700 11px Rubik,system-ui,sans-serif;background:var(--accent);color:#fff;border-radius:6px;padding:1px 6px;vertical-align:2px}
 .songEnd[hidden]{display:none}
+.sheetPrint{position:fixed;z-index:3;display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--mute);color:#1f2340;border-radius:999px;padding:6px 14px 6px 12px;min-height:38px;font:600 14px Rubik,system-ui,sans-serif;cursor:pointer}
+.sheetPrint:hover{border-color:#1f2340}.sheetPrint[hidden]{display:none}
 .songEnd{margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .top{z-index:5}
 .prog{background:var(--card);border-radius:20px;padding:8px 16px 10px;box-shadow:0 4px 14px #0002;width:min(560px,100%)}
@@ -358,6 +360,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 </head>
 <body>
 <canvas id="cv" aria-label="לוח המשחק"></canvas>
+<button type="button" id="sheetPrint" class="sheetPrint betaOnly" hidden aria-label="תווים להדפסה"></button>
 <div class="top">
   <div class="brand"><img src="../logo-note.png" alt="" width="183" height="160"><span>מה התו?</span></div>
   <div class="prog" aria-live="polite">
@@ -465,7 +468,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
     <p id="endTxt"></p>
     <p class="rankLine" id="rankLine" hidden></p>
     <button class="go" id="againBtn">עוד סבב</button>
-    <div class="songEnd" id="songEndBtns" hidden><button class="ghost" id="replayBtn">לשמוע את השיר</button> <button class="ghost" id="otherSong">מנגינה אחרת</button> <button class="ghost" id="printSongBtn">תווים להדפסה</button></div>
+    <div class="songEnd" id="songEndBtns" hidden><button class="ghost" id="replayBtn">לשמוע את השיר</button> <button class="ghost" id="otherSong">מנגינה אחרת</button></div>
     <div class="hof" id="hofBox" hidden>
       <div id="hofJoin">
         <button class="ghost" id="joinBtn">להיכנס להיכל התהילה</button>
@@ -871,8 +874,12 @@ function drawSongSheet(dt){
   const narrow=W<700,tx=narrow?W-sg*1.6:W/2;   // on a phone the name sits on the right and the stars move to the left
   g.save();g.fillStyle=P.ink;g.textAlign=narrow?'right':'center';g.textBaseline='alphabetic';g.font=`800 ${Math.max(15,sg*1.5)}px Rubik,system-ui,sans-serif`;g.fillText(s.t,tx,top+sg*1.9);
   g.globalAlpha=.65;g.font=`500 ${Math.max(11,sg*.85)}px Rubik,system-ui,sans-serif`;g.fillText(s.c,tx,top+sg*3.05);g.restore();
+  // the print button sits in the page's top left corner (stars move past it on a phone)
+  const showPB=st==='play'&&!paused&&!menuOpen();if(SPB.hidden===showPB){if(!SPB.innerHTML)SPB.innerHTML=printSvg+'<span>הדפסה</span>';SPB.hidden=!showPB}
+  const pbx=Math.round(sg*.4+10)+'px',pby=Math.round(top+8)+'px';if(SPB.style.left!==pbx||SPB.style.top!==pby){SPB.style.left=pbx;SPB.style.top=pby}
+  const pbw=SPB.offsetWidth||90;
   // stars, top corner of the page: gold = still yours; the one that changed pops
-  {const r=Math.max(9,sg*.95),gapS=r*2.35,cx0=narrow?sg*1.6+r+4*gapS:W-sg*1.6-r,cy=top+r+sg*.7;
+  {const r=Math.max(9,sg*.95),gapS=r*2.35,cx0=narrow?sg*.4+10+pbw+r*1.6+4*gapS:W-sg*1.6-r,cy=top+r+sg*.7;
     for(let i=0;i<5;i++){const x=cx0-i*gapS,on=i<SV.stars,ch=(SV.starUp?i===SV.stars-1:i===SV.stars)&&now-SV.starT<.6,k=ch?1+.45*Math.sin((now-SV.starT)/.6*Math.PI):1;
       g.save();g.translate(x,cy);g.scale(k,k);g.beginPath();for(let j=0;j<10;j++){const a=-Math.PI/2+j*Math.PI/5,rr=j%2?r*.45:r;g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}g.closePath();
       g.fillStyle=on?'#ffc928':'rgba(31,35,64,.12)';g.fill();if(on){g.lineWidth=Math.max(1,r*.12);g.strokeStyle='#e0a800';g.stroke()}g.restore()}
@@ -938,12 +945,13 @@ function playSong(s){stopSong();const beat=60/s.bpm;let t0=.15;PL={s,t0:performa
 function openWith(lv,n){const ps=ITEMS.slice(0,3+lv);return ps.some(p=>!p.a&&p.d===n.d)&&(!n.a||ps.some(p=>p.a&&pc(p)===pc(n)))}
 SONGS.forEach(s=>{s.need=MAXL+1;for(let lv=0;lv<=MAXL;lv++)if(s.notes.every(n=>openWith(lv,n))){s.need=lv;break}});
 SONGS.sort((a,b)=>a.need-b.need);
+const SPB=$('sheetPrint');
 const printSvg='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>';
 const lockSvg='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const playSvg='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',stopSvg='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 function renderSongs(){$('songList').innerHTML=SONGS.map((s,i)=>{const open=L>=s.need;
   return `<li class="${open?'':'locked'}"><button type="button" class="hear" data-hear="${i}" aria-label="להאזין ל${s.t}">${previewing===i?stopSvg:playSvg}</button>`+
-  `<button type="button" class="pick" data-song="${i}" ${open?'':'disabled'}><span>${s.t}<small>${s.c}</small></span>${open?'':`<em>${lockSvg} רמה ${s.need+1}</em>`}</button><button type="button" class="hear" data-print="${i}" aria-label="תווים להדפסה של ${s.t}" title="תווים להדפסה">${printSvg}</button></li>`}).join('')}
+  `<button type="button" class="pick" data-song="${i}" ${open?'':'disabled'}><span>${s.t}<small>${s.c}</small></span>${open?'':`<em>${lockSvg} רמה ${s.need+1}</em>`}</button></li>`}).join('')}
 // ---------- printable sheet (beta) ----------
 // draws the whole song as printed music (SVG) on a branded A4 page in a new tab, ready to print or save as PDF
 const CLEF_D=`M434 2Q464 -103 464 -170Q464 -223 427.0 -257.0Q390 -291 337 -291Q287 -291 250.0 -261.5Q213 -232 213 -190Q213 -160 233.5 -133.5Q254 -107 283.5 -107.0Q313 -107 331.5 -128.5Q350 -150 350 -178Q350 -240 280 -240Q298 -268 338 -268Q353 -268 368.5 -263.5Q384 -259 401.0 -248.0Q418 -237 428.5 -213.5Q439 -190 439 -157Q439 -136 411 -6Q389 -12 356 -12Q259 -12 189.5 60.0Q120 132 120 232Q120 267 131.5 303.0Q143 339 157.5 366.5Q172 394 200.5 428.5Q229 463 248.5 483.5Q268 504 303 539Q280 621 280 689Q280 779 313.0 839.5Q346 900 379 900Q389 900 401.5 887.0Q414 874 426.0 851.0Q438 828 446.5 790.5Q455 753 455 710Q455 551 342 447L368 329Q384 332 397 332Q458 332 500.0 282.5Q542 233 542 162Q542 44 434 2ZM426 746Q426 801 394 801Q358 801 333.0 748.0Q308 695 308 630Q308 588 321 557Q359 580 392.5 639.5Q426 699 426 746ZM498 128Q498 183 466.0 216.0Q434 249 383 249L428 23Q498 52 498 128ZM407 17 361 247Q334 241 311.5 214.0Q289 187 289 158Q289 143 295.0 128.5Q301 114 309.5 104.0Q318 94 327.0 86.0Q336 78 342.0 74.5Q348 71 348 71L340 66Q307 75 277.5 106.0Q248 137 248 184Q248 231 277.5 270.5Q307 310 343 323L325 430Q168 299 168 177Q168 104 223.0 55.0Q278 6 348 6Q365 6 407 17Z`;
@@ -1017,7 +1025,7 @@ function songEnd(){stopSong();hearing=false;$('hearBtn').setAttribute('aria-disa
     $('endTxt').textContent=`${sk===5?'כל חמשת הכוכבים!':sk+' כוכבים מתוך 5'} · ${score} מתוך ${s.notes.length} תווים נכונים`;$('songEndBtns').hidden=false;$('hofBox').hidden=true;
     $('end').classList.remove('hide')},len*1000+300)}
 renderSongs();
-$('songList').addEventListener('click',e=>{const pr=e.target.closest('[data-print]');if(pr){printSong(SONGS[+pr.dataset.print]);return}
+$('songList').addEventListener('click',e=>{
   const h=e.target.closest('[data-hear]');
   if(h){ac();const i=+h.dataset.hear;if(previewing===i){stopSong();renderSongs();return}const len=playSong(SONGS[i]);previewing=i;renderSongs();previewT=setTimeout(()=>{previewing=-1;renderSongs()},len*1000+400);return}
   const b=e.target.closest('[data-song]');if(b&&!b.disabled){stopSong();startSong(SONGS[+b.dataset.song])}});
@@ -1025,7 +1033,7 @@ $('hearBtn').addEventListener('click',e=>{e.stopPropagation();if(!song)return;ac
   if(songSrc.length&&hearing){stopSong();hearing=false;$('hearBtn').innerHTML=playSvg;return}
   const len=playSong(song);hearing=true;$('hearBtn').innerHTML=stopSvg;previewT=setTimeout(()=>{hearing=false;$('hearBtn').innerHTML=playSvg},len*1000+300)});
 let hearing=false;
-$('printSongBtn').addEventListener('click',e=>{e.stopPropagation();if(song)printSong(song)});
+SPB.addEventListener('click',e=>{e.stopPropagation();if(song)printSong(song)});
 $('replayBtn').addEventListener('click',()=>{if(song){ac();setPose('happy',playSong(song))}});
 $('otherSong').addEventListener('click',e=>{e.stopPropagation();openPop('songPop','songBtn')});
 function closePops(){if($('popArrow'))$('popArrow').style.display='none';if(previewing>=0){stopSong();renderSongs()}['gearPop','songPop','profPop','lbPop'].forEach(id=>$(id).hidden=true);$('lbBtn').setAttribute('aria-expanded','false');$('profBtn').setAttribute('aria-expanded','false');$('gearBtn').setAttribute('aria-expanded','false');$('songBtn').setAttribute('aria-expanded','false')}
@@ -1175,6 +1183,7 @@ function draw(){
   g.fillStyle=P.cloud;clouds.forEach(c=>{const x=c.x*W,y=c.y*H,s=gap*c.s;g.beginPath();g.arc(x,y,s*1.1,0,7);g.arc(x+s*1.2,y+s*.2,s*.85,0,7);g.arc(x-s*1.1,y+s*.3,s*.75,0,7);g.fill()});
   g.fillStyle=P.deco;g.textAlign='center';g.textBaseline='middle';g.font=`${gap*1.1}px serif`;deco.forEach(d=>{g.save();g.translate(d.x*W,d.y*H);g.scale(d.s,d.s);g.fillText(d.c,0,0);g.restore()});
   const tnow=performance.now()/1000,ddt=Math.min(.1,tnow-(draw.t||tnow));draw.t=tnow;
+  if(!song&&!SPB.hidden)SPB.hidden=true;
   if(song){drawSongSheet(ddt);parts.forEach(p=>{g.globalAlpha=Math.max(0,Math.min(1,p.life));g.fillStyle=p.c||'#ffc928';g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()});g.globalAlpha=1;drawIntro();return}
   g.strokeStyle=P.line;g.lineWidth=Math.max(1.5,gap*.05);g.globalAlpha=.85;
   for(let k=0;k<5;k++){const y=yOf(2+k*2);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
