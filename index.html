@@ -179,11 +179,27 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 @media (max-width:440px){.top{width:calc(100% - 16px);padding:4px;border-radius:18px}.tools{padding-inline-start:4px;gap:0}.tools .gear{width:34px;height:40px}.tools .gear svg{width:19px;height:19px}.top .prog{padding:3px 6px 5px}.prog .row{gap:6px}}
 #muteBtn .ic-off,#muteBtn.muted .ic-on{display:none}#muteBtn.muted svg .ic-off{display:inline}
 @media (min-width:760px){#muteBtn.muted .lbl.ic-off{display:block}}
+/* the game's name and logo at the start of the bar */
+.brand{display:flex;align-items:center;gap:8px;padding-inline:6px 12px;margin-inline-end:6px;border-inline-end:1.5px solid var(--mute);flex:none;align-self:stretch}
+.brand svg{width:36px;height:36px;border-radius:10px;flex:none}
+.brand span{font:800 19px/1 Rubik,system-ui,sans-serif;white-space:nowrap;letter-spacing:-.2px}
+@media (max-width:760px){.brand span{display:none}.brand{padding-inline:2px 8px;margin-inline-end:2px}}
+@media (max-width:440px){.brand svg{width:30px;height:30px;border-radius:8px}.brand{padding-inline:0 6px}}
+@media (max-width:400px){.lvlN{display:none}}
+/* full-width bar: logo pinned right, tools pinned left, progress in the middle */
+.top{left:0!important;right:0!important;top:0!important;transform:none;width:auto;border-radius:0;padding:max(6px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) 6px max(16px,env(safe-area-inset-right));box-shadow:0 2px 12px #0000001f;
+  display:grid!important;grid-template-columns:minmax(max-content,1fr) minmax(0,560px) minmax(max-content,1fr);column-gap:14px!important}
+.top .brand{border:0;margin:0;padding:0;justify-self:start}
+.top .prog{min-width:0;width:auto}
+.top .tools{border:0;margin:0;padding:0;justify-self:end}
+@media (max-width:760px){.top{grid-template-columns:max-content minmax(0,1fr) max-content;column-gap:6px!important}}
+@media (max-width:440px){.top{padding-inline:8px}}
 </style>
 </head>
 <body>
 <canvas id="cv" aria-label="לוח המשחק"></canvas>
 <div class="top">
+  <div class="brand"><svg viewBox="0 0 512 512" aria-hidden="true"> <rect width="512" height="512" rx="112" fill="#1f2340"/> <g stroke="#1f2340" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"> <path d="M300 96 L300 352" stroke="#ffc928" stroke-width="40"/> <path d="M300 92 C338 128 410 140 404 228 C398 276 376 300 352 316 C372 270 372 214 300 196 Z" fill="#ffc928" stroke="none"/> <ellipse cx="226" cy="356" rx="104" ry="82" transform="rotate(-22 226 356)" fill="#ffc928" stroke="none"/> </g> <circle cx="196" cy="340" r="24" fill="#fff"/><circle cx="252" cy="328" r="24" fill="#fff"/> <circle cx="202" cy="344" r="11" fill="#1f2340"/><circle cx="258" cy="332" r="11" fill="#1f2340"/> <path d="M196 384 Q228 410 262 376" fill="none" stroke="#1f2340" stroke-width="12" stroke-linecap="round"/> </svg><span>מה התו?</span></div>
   <div class="prog" aria-live="polite">
     <div class="row"><span id="lvl">3 צלילים</span><span id="score">0 נכונים</span></div>
     <div class="track"><div class="fill" id="fill"></div><div class="ticks" id="ticks"></div></div>
@@ -422,7 +438,7 @@ $('ticks').innerHTML='<i></i>'.repeat(MAXL);
 function hud(){
   buildKb();
   const ps=pool(),accs=ps.filter(n=>n.a),names=new Set(ps.filter(n=>!n.a).map(n=>mod(n.d,7))).size;
-  $('lvl').textContent=`רמה ${L+1} · ${ps.length} תווים`;
+  $('lvl').innerHTML=`רמה ${L+1}<span class="lvlN"> · ${ps.length} תווים</span>`;
   if(song)$('lvl').textContent=`${song.t} · ${song.c}`;
   $('hearBtn').setAttribute('aria-disabled',!(song&&st==='play'));
   $('score').textContent=`תו ${Math.min(done+1,roundLen())} / ${roundLen()}`;
