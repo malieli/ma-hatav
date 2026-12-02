@@ -308,6 +308,10 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .profCard .profClose{top:14px!important;inset-inline-end:14px!important;background:light-dark(#f4f5fa,#1a1f3a)!important}
 .profCard>.profBanner{margin-top:44px}
 @media (max-width:520px){.profBanner .who b{font-size:23px}.profCard .profBanner .avatar.full img{max-height:220px;max-width:175px}.profCard .profBanner{padding:12px 14px 0}}
+/* cards in the middle of the screen start below the top bar, never under it */
+.overlay{padding-top:calc(var(--barH,64px) + 12px);padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.panel{max-height:calc(100dvh - var(--barH,64px) - 28px - env(safe-area-inset-bottom))}
+@media (max-height:760px){.panel img{height:clamp(80px,16vh,140px)}.panel{padding:16px 20px 20px}}
 </style>
 </head>
 <body>
@@ -810,6 +814,8 @@ for(const id of['gearPop','songPop']){const p=$(id),card=document.createElement(
   card.querySelector('.profClose').addEventListener('click',e=>{e.stopPropagation();closePops()});
   p.addEventListener('pointerdown',e=>{if(e.target===e.currentTarget)closePops()})}
 const menuOpen=()=>!$('gearPop').hidden||!$('songPop').hidden||!$('profPop').hidden;
+function barH(){const b=document.querySelector('.top');if(b)document.documentElement.style.setProperty('--barH',b.offsetHeight+'px')}
+barH();addEventListener('resize',barH);
 function openPop(id,btn){const o=$(id).hidden;closePops();if(id==='songPop')renderSongs();if(id==='profPop')renderProf();if(o){$(id).hidden=false;$(id).scrollTop=0;$(btn).setAttribute('aria-expanded','true')}}
 addEventListener('resize',()=>{void 0});
 
