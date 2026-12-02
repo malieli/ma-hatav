@@ -278,6 +278,12 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .profCard .profClose{z-index:2;background:light-dark(#fff,#232a4d);top:34px;inset-inline-end:34px}
 .profCard .fields{border-bottom:2px solid var(--mute);padding-bottom:12px}
 @media (max-width:520px){.profCard .profClose{top:max(30px,calc(env(safe-area-inset-top) + 12px));inset-inline-end:26px}.profBanner{height:150px}}
+/* settings and songs share the profile's look */
+.gearPop.sheet{inset:0!important;left:0!important;top:0!important;width:auto!important;max-height:none!important;border-radius:0;padding:0;background:#1f234055;box-shadow:none;overflow:auto;animation:profFade .3s ease both!important;z-index:7;text-align:center}
+.menuCard{width:min(400px,calc(100% - 24px))!important;padding:20px 18px 18px!important}
+.menuCard>b:first-of-type{font:800 20px/1.2 Rubik,system-ui,sans-serif;margin:4px 48px 12px}
+.menuCard .profClose{top:14px;inset-inline-end:14px}
+@media (max-width:520px){.menuCard{width:100%!important;padding-top:max(20px,env(safe-area-inset-top))!important}}
 </style>
 </head>
 <body>
@@ -766,8 +772,14 @@ function renderProf(){const all=Object.values(S),n=all.reduce((a,s)=>a+s.n,0),ok
   if(tried.length>1){const w=tried.reduce((a,b)=>S[key(a)].m<=S[key(b)].m?a:b),s=tried.reduce((a,b)=>S[key(a)].m>=S[key(b)].m?a:b);
     $('profTip').textContent=`הכי חזק: ${longName(s)}. כדאי לתרגל: ${longName(w)}.`}else $('profTip').textContent='משחקים עוד קצת, ופה יופיע מה הכי חזק ומה כדאי לתרגל.';
   $('profHist').innerHTML=PROF.hist.length?PROF.hist.map(h=>{const d=new Date(h.t);return `<li><span>${d.getDate()}.${d.getMonth()+1} · רמה ${h.L}</span><span>${h.ok} מתוך ${h.n} נכונים</span></li>`}).join(''):'<li class="none">עוד לא סיימת סבב</li>'}
-function openPop(id,btn){const o=$(id).hidden;closePops();if(id==='songPop')renderSongs();if(id==='profPop')renderProf();if(o){$(id).hidden=false;if(id!=='profPop')placePop(id,btn);$(btn).setAttribute('aria-expanded','true')}}
-addEventListener('resize',()=>{for(const[id,btn]of[['gearPop','gearBtn'],['songPop','songBtn']])if(!$(id).hidden)placePop(id,btn)});
+// settings and songs get the same card + veil as the profile (built once, from their existing content)
+for(const id of['gearPop','songPop']){const p=$(id),card=document.createElement('div');card.className='profCard menuCard';
+  card.innerHTML='<button class="profClose" aria-label="סגירה">✕</button>';while(p.firstChild)card.appendChild(p.firstChild);p.appendChild(card);p.classList.add('sheet');
+  card.querySelector('.profClose').addEventListener('click',e=>{e.stopPropagation();closePops()});
+  p.addEventListener('pointerdown',e=>{if(e.target===e.currentTarget)closePops()})}
+const menuOpen=()=>!$('gearPop').hidden||!$('songPop').hidden||!$('profPop').hidden;
+function openPop(id,btn){const o=$(id).hidden;closePops();if(id==='songPop')renderSongs();if(id==='profPop')renderProf();if(o){$(id).hidden=false;$(id).scrollTop=0;$(btn).setAttribute('aria-expanded','true')}}
+addEventListener('resize',()=>{void 0});
 
 // ---------- input ----------
 $('kb').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-pc]');if(!el)return;e.preventDefault();if(paused)return;const p=+el.dataset.pc,o=+el.dataset.oct||0;
@@ -780,6 +792,7 @@ function toReady(){start();firstWait=true;pauseUntil=Infinity;   // nothing else
 $('goBtn').addEventListener('click',toReady);$('resetBtn').addEventListener('click',()=>{L=0;S={};F=.4;save();resumeText();toReady()});$('againBtn').addEventListener('click',toReady);
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
+  if(e.key==='Escape'&&menuOpen()){closePops();return}
   if(e.key==='Escape'||e.code==='KeyP'){if(paused)resumeGame();else if(st==='play'){e.preventDefault();pauseGame()}return}
   if(paused)return;
   if(st!=='play'){
@@ -895,7 +908,7 @@ function draw(){
 }
 let lastT=performance.now();
 let paused=false;
-function frame(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;if(!paused&&$('profPop').hidden){now+=dt;update(dt)}draw();
+function frame(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;if(!paused&&!menuOpen()){now+=dt;update(dt)}draw();
   const pb=$('pauseBtn'),can=st==='play'&&!firstWait&&!intro,dis=String(!can);   // the button never disappears: pause while playing, play while paused, faded when it can't be used
   if(pb.getAttribute('aria-disabled')!==dis)pb.setAttribute('aria-disabled',dis);if(pb.classList.contains('paused')!==paused){pb.classList.toggle('paused',paused);pb.setAttribute('aria-label',paused?'להמשיך':'הפסקה')}requestAnimationFrame(frame)}
 function pauseGame(){if(st!=='play'||paused)return;paused=true;stopSong();hearing=false;$('pauseImg').src=SPR.thinking;$('pause').classList.remove('hide');setTimeout(()=>$('resumeBtn').focus(),200)}
