@@ -136,7 +136,8 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 @media (max-width:440px){.top{gap:5px}.gear{width:37px;height:37px}.gear svg{width:20px;height:20px}.prog{padding:6px 10px 8px}.prog .row{font-size:13px}.betaTag{display:none}}
 .dbg{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
 .dbg button{border:2px solid var(--mute);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;min-height:40px;font:600 14px Rubik,system-ui,sans-serif;cursor:pointer}
-.dbg span{min-width:56px;text-align:center;font-weight:700}
+.dbg span,.dbg select{min-width:56px;text-align:center;font-weight:700}
+.dbg select{font:700 15px Rubik,system-ui,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--mute);border-radius:12px;padding:6px 8px;min-height:40px}
 .intro{position:fixed;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 84px);transform:translate(-50%,-10px);background:var(--card);border-radius:22px;padding:14px 26px;box-shadow:0 12px 34px #0003;text-align:center;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.45,0,.2,1),transform .5s cubic-bezier(.45,0,.2,1);z-index:4;max-width:calc(100vw - 32px)}
 .intro.on{opacity:1;transform:translate(-50%,0)}
 .intro div{font:800 clamp(22px,4.6vw,30px)/1.2 Rubik,system-ui,sans-serif}
@@ -409,7 +410,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
   <label class="tog"><input type="checkbox" id="optChar"> הדמות על המסך</label>
   <label class="tog"><input type="checkbox" id="optColor"> תווים צבעוניים</label>
   <b style="margin-top:14px">בדיקה (רק בבטא)</b>
-  <div class="dbg"><button type="button" id="dbgDown">רמה −1</button><span id="dbgLv"></span><button type="button" id="dbgUp">רמה +1</button></div>
+  <div class="dbg"><button type="button" id="dbgDown">רמה −1</button><select id="dbgLv" aria-label="לקפוץ לרמה"></select><button type="button" id="dbgUp">רמה +1</button></div>
   <div class="dbg"><button type="button" id="dbgAll">לפתוח הכל</button><button type="button" id="dbgReset">לאפס</button></div>
 </div>
 <div class="lockHint" id="lockHint" aria-live="polite"></div>
@@ -462,7 +463,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
     <p id="endTxt"></p>
     <p class="rankLine" id="rankLine" hidden></p>
     <button class="go" id="againBtn">עוד סבב</button>
-    <div class="songEnd" id="songEndBtns" hidden><button class="ghost" id="replayBtn">לשמוע שוב</button> <button class="ghost" id="otherSong">מנגינה אחרת</button></div>
+    <div class="songEnd" id="songEndBtns" hidden><button class="ghost" id="replayBtn">לשמוע שוב</button> <button class="ghost" id="otherSong">מנגינה אחרת</button> <button class="ghost" id="printSongBtn">תווים להדפסה</button></div>
     <div class="hof" id="hofBox" hidden>
       <div id="hofJoin">
         <button class="ghost" id="joinBtn">להיכנס להיכל התהילה</button>
@@ -838,11 +839,75 @@ function playSong(s){stopSong();const beat=60/s.bpm;let t0=.15;s.notes.forEach(n
 function openWith(lv,n){const ps=ITEMS.slice(0,3+lv);return ps.some(p=>!p.a&&p.d===n.d)&&(!n.a||ps.some(p=>p.a&&pc(p)===pc(n)))}
 SONGS.forEach(s=>{s.need=MAXL+1;for(let lv=0;lv<=MAXL;lv++)if(s.notes.every(n=>openWith(lv,n))){s.need=lv;break}});
 SONGS.sort((a,b)=>a.need-b.need);
+const printSvg='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>';
 const lockSvg='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const playSvg='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',stopSvg='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 function renderSongs(){$('songList').innerHTML=SONGS.map((s,i)=>{const open=L>=s.need;
   return `<li class="${open?'':'locked'}"><button type="button" class="hear" data-hear="${i}" aria-label="להאזין ל${s.t}">${previewing===i?stopSvg:playSvg}</button>`+
-  `<button type="button" class="pick" data-song="${i}" ${open?'':'disabled'}><span>${s.t}<small>${s.c}</small></span>${open?'':`<em>${lockSvg} רמה ${s.need+1}</em>`}</button></li>`}).join('')}
+  `<button type="button" class="pick" data-song="${i}" ${open?'':'disabled'}><span>${s.t}<small>${s.c}</small></span>${open?'':`<em>${lockSvg} רמה ${s.need+1}</em>`}</button><button type="button" class="hear" data-print="${i}" aria-label="תווים להדפסה של ${s.t}" title="תווים להדפסה">${printSvg}</button></li>`}).join('')}
+// ---------- printable sheet (beta) ----------
+// draws the whole song as printed music (SVG) on a branded A4 page in a new tab, ready to print or save as PDF
+const CLEF_D=`M434 2Q464 -103 464 -170Q464 -223 427.0 -257.0Q390 -291 337 -291Q287 -291 250.0 -261.5Q213 -232 213 -190Q213 -160 233.5 -133.5Q254 -107 283.5 -107.0Q313 -107 331.5 -128.5Q350 -150 350 -178Q350 -240 280 -240Q298 -268 338 -268Q353 -268 368.5 -263.5Q384 -259 401.0 -248.0Q418 -237 428.5 -213.5Q439 -190 439 -157Q439 -136 411 -6Q389 -12 356 -12Q259 -12 189.5 60.0Q120 132 120 232Q120 267 131.5 303.0Q143 339 157.5 366.5Q172 394 200.5 428.5Q229 463 248.5 483.5Q268 504 303 539Q280 621 280 689Q280 779 313.0 839.5Q346 900 379 900Q389 900 401.5 887.0Q414 874 426.0 851.0Q438 828 446.5 790.5Q455 753 455 710Q455 551 342 447L368 329Q384 332 397 332Q458 332 500.0 282.5Q542 233 542 162Q542 44 434 2ZM426 746Q426 801 394 801Q358 801 333.0 748.0Q308 695 308 630Q308 588 321 557Q359 580 392.5 639.5Q426 699 426 746ZM498 128Q498 183 466.0 216.0Q434 249 383 249L428 23Q498 52 498 128ZM407 17 361 247Q334 241 311.5 214.0Q289 187 289 158Q289 143 295.0 128.5Q301 114 309.5 104.0Q318 94 327.0 86.0Q336 78 342.0 74.5Q348 71 348 71L340 66Q307 75 277.5 106.0Q248 137 248 184Q248 231 277.5 270.5Q307 310 343 323L325 430Q168 299 168 177Q168 104 223.0 55.0Q278 6 348 6Q365 6 407 17Z`;
+function sheetSVG(s){
+  const S=10,W=520,L0=8,top=34,sysH=118;           // S = space between staff lines
+  const bars=[];s.notes.forEach(n=>{if(n.bar||!bars.length)bars.push([]);bars[bars.length-1].push(n)});
+  const nw=n=>22+16*Math.sqrt(Math.min(n.b,4));          // room a note takes, by its length
+  const bw=b=>b.reduce((c,n)=>c+nw(n),0)+10,sys=[];   // as many bars on a line as fit without squeezing the notes
+  const room0=W-2*L0-86,avg=bars.reduce((a,x)=>a+bw(x),0)/bars.length,per=Math.max(1,Math.min(4,Math.floor(room0/(avg*.6)))),
+    lines=Math.ceil(bars.length/per);let at=0;
+  for(let l=0;l<lines;l++){const n=Math.floor(bars.length/lines)+(l<bars.length%lines?1:0);sys.push(bars.slice(at,at+n));at+=n}   // lines share the bars evenly
+  let o='';const ln=(x1,y1,x2,y2,w=1)=>o+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#1f2340" stroke-width="${w}"/>`;
+  sys.forEach((bs,si)=>{
+    const y0=top+si*sysH,yb=y0+4*S,yD=d=>yb-(d-2)*S/2;       // yb = bottom line (מי)
+    const head=si===0?86:54,x0=L0,x1=W-L0;
+    const staff=[];
+    o+=`<path d="${CLEF_D}" fill="#1f2340" transform="translate(${x0+4.5},${yD(4)}) scale(${S/161},${-S/161}) translate(-120,-190)"/>`;
+    if(si===0){const [a,b]=s.m.split('/');o+=`<text x="${x0+56}" y="${yD(6)}" font-size="${S*2.75}" font-weight="700" text-anchor="middle">${a}</text><text x="${x0+56}" y="${yb}" font-size="${S*2.75}" font-weight="700" text-anchor="middle">${b}</text>`}
+    const last=si===sys.length-1,need=bs.reduce((a,b)=>a+b.reduce((c,n)=>c+nw(n),0),0)+bs.length*10;
+    const room=x1-x0-head-8,k=last&&need<room*.7?1.15:room/need;   // a short last line keeps natural spacing
+    let x=x0+head;const placed=[];
+    bs.forEach((bar,bi)=>{x+=5*k;bar.forEach(n=>{const w=nw(n)*k;placed.push({n,x:x+w*.35,y:yD(n.d)});x+=w});x+=5*k;
+      if(bar[bar.length-1].fin){ln(x-4,y0,x-4,yb,1.3);ln(x+.5,y0,x+.5,yb,4);x+=2.5}else ln(x,y0,x,yb,1.3)});
+    for(let q=0;q<5;q++)ln(x0,y0+q*S,Math.min(x,x1),y0+q*S,1);   // the staff ends at the last bar line
+    // notes
+    const groups={};
+    placed.forEach(p=>{const {n,x,y}=p,b=n.b,base=b>=4?4:b>=2?2:b>=1?1:b>=.5?.5:.25,dot=Math.abs(b-base*1.5)<.01;
+      for(let d=0;d>=n.d;d-=2)ln(x-10,yD(d),x+10,yD(d),1.2);for(let d=12;d<=n.d;d+=2)ln(x-10,yD(d),x+10,yD(d),1.2);
+      const col=n.a?'#1f2340':NOTE_COL[mod(n.d,7)];
+      o+=base>=2?`<ellipse cx="${x}" cy="${y}" rx="5.6" ry="3.6" transform="rotate(-20 ${x} ${y})" fill="#fff" stroke="${col}" stroke-width="2.4"/>`
+                :`<ellipse cx="${x}" cy="${y}" rx="6.2" ry="4.4" transform="rotate(-20 ${x} ${y})" fill="${col}"/>`;
+      if(dot)o+=`<circle cx="${x+10}" cy="${y-(n.d%2?0:S/2)}" r="1.7" fill="#1f2340"/>`;
+      if(n.a)o+=`<text x="${x-12}" y="${y+(n.a<0?2:5)}" font-size="17" text-anchor="middle" font-family="'Noto Music','Segoe UI Symbol','Apple Symbols',serif">${n.a<0?'♭':'♯'}</text>`;
+      o+=`<text x="${x}" y="${yb+28}" font-size="10.5" font-weight="700" text-anchor="middle" fill="${col}">${nm(n)}</text>`;
+      if(base>=4)return;
+      if(n.grp){(groups[n.grp]=groups[n.grp]||[]).push({...p,base});return}
+      const up=n.d<6,sx=up?x+5.6:x-5.6,ey=up?y-35:y+35;ln(sx,y,sx,ey,1.4);
+      const fl=base===.5?1:base===.25?2:0,dr=up?1:-1;
+      for(let f=0;f<fl;f++){const fy=ey+dr*f*6;o+=`<path d="M${sx} ${fy} c1 ${dr*5} 9 ${dr*7} 6 ${dr*15}" fill="none" stroke="#1f2340" stroke-width="2"/>`}});
+    Object.values(groups).forEach(g2=>{const up=g2[0].n.up,ys=g2.map(p=>p.y),by=up?Math.min(...ys)-32:Math.max(...ys)+32;
+      const sx=g2.map(p=>up?p.x+5.6:p.x-5.6);g2.forEach((p,i)=>ln(sx[i],p.y,sx[i],by,1.4));
+      const bm=(a,b,off)=>o+=`<rect x="${Math.min(a,b)-.7}" y="${up?by+off:by-off-4}" width="${Math.abs(b-a)+1.4}" height="4" fill="#1f2340"/>`;
+      if(g2.length>1)bm(sx[0],sx[sx.length-1],0);for(let i=0;i<g2.length-1;i++)if(g2[i].base<.5&&g2[i+1].base<.5)bm(sx[i],sx[i+1],6.5)});
+  });
+  const H=top+sys.length*sysH;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" style="direction:ltr;font-family:Rubik,system-ui,sans-serif;color:#1f2340">${o}</svg>`}
+function printSong(s){
+  const w=window.open('','_blank');if(!w)return;
+  const base=/^(localhost|127\.)/.test(location.hostname)?new URL('../',location.href).href:document.querySelector('link[rel=canonical]').href,site='malieli.github.io/ma-hatav';
+  w.document.write(`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${s.t} · מה התו?</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0;background:#eef3f8;font-family:Rubik,system-ui,sans-serif;color:#1f2340}
+.page{max-width:210mm;margin:16px auto;background:#fff;padding:14mm;min-height:270mm;display:flex;flex-direction:column;box-shadow:0 4px 24px rgba(31,35,64,.12)}
+.brand{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:3px solid #ffc928}.brand img{height:54px}.brand b{font:800 26px Rubik,sans-serif}.brand span{margin-inline-start:auto;font-size:13px;opacity:.6;direction:ltr}
+h1{font:800 34px/1.1 Rubik,sans-serif;margin:26px 0 4px;text-align:center}.sub{text-align:center;opacity:.7;margin:0 0 22px;font-size:16px}
+.music{flex:1}.foot{margin-top:18px;padding-top:10px;border-top:1px solid #dfe3ec;display:flex;justify-content:space-between;font-size:12px;opacity:.65}.foot span{direction:ltr}
+.bar{position:sticky;top:0;display:flex;gap:8px;justify-content:center;padding:10px;background:#1f2340}.bar button{font:700 16px Rubik,sans-serif;border:0;border-radius:999px;padding:10px 22px;background:#ffc928;color:#1f2340;cursor:pointer}
+@media print{body{background:#fff}.bar{display:none}.page{margin:0;padding:0;box-shadow:none;min-height:auto;max-width:none}.foot{position:fixed;bottom:0;left:0;right:0}}</style></head><body>
+<div class="bar"><button onclick="print()">הדפסה / שמירה כ־PDF</button></div>
+<div class="page"><div class="brand"><img src="${base}logo-note.png" alt=""><b>מה התו?</b><span>${site}</span></div>
+<h1>${s.t}</h1><p class="sub">${s.c} · משקל ${s.m}</p><div class="music">${sheetSVG(s)}</div>
+<div class="foot"><div>תווים מהמשחק "מה התו?" · לנגן, לשיר ולזהות כל תו</div><span>${site}</span></div></div></body></html>`);
+  w.document.close()}
 function startSong(s){ac();closePops();firstWait=false;$('readyHint').classList.remove('on');stopSong();song=s;songPos=0;nextSpawnAt=0;score=0;done=0;hot=0;active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
   $('start').classList.add('hide');$('end').classList.add('hide');hud()}
 function songEnd(){stopSong();hearing=false;$('hearBtn').setAttribute('aria-disabled',true);st='end';save();hud();const s=song,len=playSong(s);setPose('happy',len);$('fill').style.width='100%';
@@ -850,13 +915,15 @@ function songEnd(){stopSong();hearing=false;$('hearBtn').setAttribute('aria-disa
     $('endTxt').textContent=`${s.c} · ${score} מתוך ${s.notes.length} תווים זוהו בדרך.`;$('songEndBtns').hidden=false;$('hofBox').hidden=true;
     $('end').classList.remove('hide')},Math.min(len,8)*1000+300)}
 renderSongs();
-$('songList').addEventListener('click',e=>{const h=e.target.closest('[data-hear]');
+$('songList').addEventListener('click',e=>{const pr=e.target.closest('[data-print]');if(pr){printSong(SONGS[+pr.dataset.print]);return}
+  const h=e.target.closest('[data-hear]');
   if(h){ac();const i=+h.dataset.hear;if(previewing===i){stopSong();renderSongs();return}const len=playSong(SONGS[i]);previewing=i;renderSongs();previewT=setTimeout(()=>{previewing=-1;renderSongs()},len*1000+400);return}
   const b=e.target.closest('[data-song]');if(b&&!b.disabled){stopSong();startSong(SONGS[+b.dataset.song])}});
 $('hearBtn').addEventListener('click',e=>{e.stopPropagation();if(!song)return;ac();
   if(songSrc.length&&hearing){stopSong();hearing=false;$('hearBtn').innerHTML=playSvg;return}
   const len=playSong(song);hearing=true;$('hearBtn').innerHTML=stopSvg;previewT=setTimeout(()=>{hearing=false;$('hearBtn').innerHTML=playSvg},len*1000+300)});
 let hearing=false;
+$('printSongBtn').addEventListener('click',e=>{e.stopPropagation();if(song)printSong(song)});
 $('replayBtn').addEventListener('click',()=>{if(song){ac();setPose('happy',playSong(song))}});
 $('otherSong').addEventListener('click',e=>{e.stopPropagation();openPop('songPop','songBtn')});
 function closePops(){if($('popArrow'))$('popArrow').style.display='none';if(previewing>=0){stopSong();renderSongs()}['gearPop','songPop','profPop','lbPop'].forEach(id=>$(id).hidden=true);$('lbBtn').setAttribute('aria-expanded','false');$('profBtn').setAttribute('aria-expanded','false');$('gearBtn').setAttribute('aria-expanded','false');$('songBtn').setAttribute('aria-expanded','false')}
@@ -1071,7 +1138,9 @@ $('muteBtn').addEventListener('click',e=>{e.stopPropagation();OPT.mute=!OPT.mute
 $('optColor').addEventListener('change',e=>{OPT.color=e.target.checked;saveOpt();applyOpt()});
 applyOpt();kbInit=true;
 // test controls (beta only): jump levels to see openings, songs and the keyboard growing
-function dbgShow(){$('dbgLv').textContent='רמה '+(L+1)}
+function dbgShow(){const sl=$('dbgLv');if(sl.options.length!==MAXL+1)sl.innerHTML=[...Array(MAXL+1)].map((_,i)=>`<option value="${i}">רמה ${i+1}</option>`).join('');sl.value=L}
+$('dbgLv').addEventListener('click',e=>e.stopPropagation());
+$('dbgLv').addEventListener('change',e=>{const to=+e.target.value;if(to<L){L=to;save()}else while(L<to)unlock(true);hud();resumeText();dbgShow();if(!$('songPop').hidden)renderSongs()});
 $('dbgUp').addEventListener('click',e=>{e.stopPropagation();if(L<MAXL){closePops();unlock();hud();resumeText()}dbgShow()});
 $('dbgDown').addEventListener('click',e=>{e.stopPropagation();if(L>0){L--;save();hud();resumeText()}dbgShow()});
 $('dbgAll').addEventListener('click',e=>{e.stopPropagation();while(L<MAXL)unlock(true);hud();resumeText();dbgShow()});
