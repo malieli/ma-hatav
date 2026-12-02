@@ -337,7 +337,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 /* key combos always read left to right, like on the keyboard */
 .kbHelp [dir=ltr],.introKbd [dir=ltr]{display:inline-flex;direction:ltr;align-items:center;gap:2px;vertical-align:middle}
 /* home: the stage stays visible; a small card offers to start */
-#start.home{place-items:end center;padding-bottom:calc(var(--kbh,140px) + 24px);pointer-events:none}
+#start.home{place-items:center;padding-bottom:calc(var(--kbh,140px) + 12px);pointer-events:none}
 #start.home .panel{pointer-events:auto;max-width:360px;padding:16px 22px 14px}
 #start.home #startImg,#start.home h1,#start.home .howTo,#start.home .keysLine,#start.home #kbHelpBtn,#start.home #kbHelp,#start.home .podium{display:none!important}
 #start .homeInfo,#start .howBtn{display:none}
@@ -349,12 +349,18 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 .rankLine{margin:-6px 0 12px;font:700 15px Rubik,system-ui,sans-serif}
 #lbPop .board{margin:6px 0}
 #lbJoin .hint{margin:12px 0 4px}
+/* hall of fame gets a bigger stage in the bar */
+.hofBtn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px 0 14px;border-radius:999px;border:0;cursor:pointer;
+  background:linear-gradient(135deg,#ffd84d,#ffc21a);color:#3d2a00;box-shadow:0 3px 0 #e0a100;font:800 15px Rubik,system-ui,sans-serif;white-space:nowrap;justify-self:start;transition:transform .2s ease}
+.hofBtn svg{width:22px;height:22px;flex:none}.hofBtn:hover{transform:translateY(-1px)}.hofBtn:active{transform:translateY(1px);box-shadow:0 1px 0 #e0a100}
+.top .brand{display:flex;align-items:center;gap:12px}
+@media (max-width:1100px){.hofBtn{padding:0;width:40px;height:40px;justify-content:center}.hofBtn .hofLbl{display:none}}
 </style>
 </head>
 <body>
 <canvas id="cv" aria-label="לוח המשחק"></canvas>
 <div class="top">
-  <div class="brand"><img src="../logo-note.png" alt="" width="183" height="160"><span>מה התו?</span></div>
+  <div class="brand"><img src="../logo-note.png" alt="" width="183" height="160"><span>מה התו?</span><button class="hofBtn" id="lbBtn" aria-label="היכל התהילה" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span class="hofLbl">היכל התהילה</span></button></div>
   <div class="prog" aria-live="polite">
     <div class="row"><span class="betaTag">בטא</span> <span id="lvl">3 צלילים</span><span id="score">0 נכונים</span></div>
     <div class="track"><div class="fill" id="fill"></div><div class="ticks" id="ticks"></div></div>
@@ -364,7 +370,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
     <button class="gear" id="muteBtn" aria-label="צליל: פועל" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path class="ic-on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="ic-off" d="m16 9 6 6M22 9l-6 6"/></svg><span class="lbl ic-on">צליל</span><span class="lbl ic-off">ללא צליל</span></button>
     <button class="gear" id="hearBtn" aria-label="להאזין למנגינה" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="1.5" fill="currentColor"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.5" fill="currentColor"/></svg><span class="lbl">האזנה</span></button>
     <button class="gear" id="songBtn" aria-label="בחירת מנגינה" aria-expanded="false" aria-controls="songPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span class="lbl">מנגינות</span></button>
-    <button class="gear" id="lbBtn" aria-label="היכל התהילה" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span class="lbl">מובילים</span></button>
+    
     <button class="gear" id="gearBtn" aria-label="הגדרות: בחירת צליל" aria-expanded="false" aria-controls="gearPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">הגדרות</span></button>
     <button class="gear" id="profBtn" aria-label="הפרופיל שלי" aria-expanded="false" aria-controls="profPop"><span class="av" id="profAvBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg></span><span class="lbl">פרופיל</span></button>
   </div>
