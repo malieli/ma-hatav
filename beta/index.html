@@ -561,7 +561,7 @@ const pool=()=>ITEMS.slice(0,3+L);
 const TOTAL=20;
 // melodies (public domain), simplified to the treble staff C4..A5; [note, beats]
 const SONGS=[
- {t:'מעוז צור',m:'4/4',bar:4,pk:0,c:'לחן עממי · חנוכה',bpm:96,n:'F4 .5,C4 .5,F4 .5,Bb4 .5,A4 .5,G4 .5,F4 1,C5 .5,D5 .5,G4 .5,Bb4 .5,A4 .5,G4 .5,F4 1,F4 .5,C4 .5,F4 .5,Bb4 .5,A4 .5,G4 .5,F4 1,C5 .5,D5 .5,G4 .5,Bb4 .5,A4 .5,G4 .5,F4 1,C5 1,C5 1,D5 1,E5 1,F5 2,C5 2,F5 1,E5 1,D5 1,C5 1,C5 .5,Bb4 .5,A4 .5,Bb4 .5,G4 2,A4 1.5,Bb4 .5,C5 2,G4 1.5,A4 .5,Bb4 2,A4 1,G4 1,F4 1,Bb4 1,A4 1,G4 1,F4 2'},
+ {t:'מעוז צור',m:'4/4',bar:4,pk:0,c:'לחן עממי · חנוכה',bpm:96,n:'F4 1,C4 1,F4 1,Bb4 1,A4 1,G4 1,F4 1.5,C5 .5,C5 1,D5 1,G4 1,A4 .5,Bb4 .5,A4 1,G4 1,F4 1 r1,F4 1,C4 1,F4 1,Bb4 1,A4 1,G4 1,F4 1.5,C5 .5,C5 1,D5 1,G4 1,A4 .5,Bb4 .5,A4 1,G4 1,F4 1 r1,C5 1.5,C5 .5,D5 1,E5 1,F5 2,C5 2,F5 1,E5 1,D5 1,C5 1,D5 .5,Bb4 .5,A4 .5,Bb4 .5,G4 2,A4 1.5,Bb4 .5,C5 1.5,A4 .5,G4 1.5,A4 .5,Bb4 1.5,A4 .5,A4 1,G4 1,F4 1,Bb4 1,A4 1,G4 1,F4 2,A4 1.5,Bb4 .5,C5 1.5,A4 .5,G4 1.5,A4 .5,Bb4 1.5,A4 .5,A4 1,G4 1,F4 1,Bb4 1,A4 1,G4 1,F4 2'},
  {t:'שיר השמחה',m:'4/4',bar:4,pk:0,c:'בטהובן',bpm:110,n:'E4 1,E4 1,F4 1,G4 1,G4 1,F4 1,E4 1,D4 1,C4 1,C4 1,D4 1,E4 1,E4 1.5,D4 .5,D4 2,E4 1,E4 1,F4 1,G4 1,G4 1,F4 1,E4 1,D4 1,C4 1,C4 1,D4 1,E4 1,D4 1.5,C4 .5,C4 2'},
  {t:'לאליזה',m:'3/8',bar:3,pk:1,c:'בטהובן',bpm:72,n:'E5 .5,D#5 .5,E5 .5,D#5 .5,E5 .5,B4 .5,D5 .5,C5 .5,A4 1.5,C4 .5,E4 .5,A4 .5,B4 1.5,E4 .5,G#4 .5,B4 .5,C5 1.5,E4 .5,E5 .5,D#5 .5,E5 .5,D#5 .5,E5 .5,B4 .5,D5 .5,C5 .5,A4 1.5,C4 .5,E4 .5,A4 .5,B4 1.5,E4 .5,C5 .5,B4 .5,A4 2'},
  {t:'מינואט בסול',m:'3/4',bar:3,pk:0,c:'באך',bpm:120,n:'D5 1,G4 .5,A4 .5,B4 .5,C5 .5,D5 1,G4 1,G4 1,E5 1,C5 .5,D5 .5,E5 .5,F#5 .5,G5 1,G4 1,G4 1,C5 1,D5 .5,C5 .5,B4 .5,A4 .5,B4 1,C5 .5,B4 .5,A4 .5,G4 .5,F#4 1,G4 .5,A4 .5,B4 .5,G4 .5,A4 3'},
@@ -574,15 +574,15 @@ const SONGS=[
  {t:'האביב',m:'4/4',bar:4,pk:1,c:'ויוואלדי · ארבע העונות',bpm:100,n:'C5 1,E5 .5,E5 .5,E5 .5,D5 .25,C5 .25,G5 1.5,G5 .25,F5 .25,E5 .5,E5 .5,E5 .5,D5 .25,C5 .25,G5 1.5,G5 .25,F5 .25,E5 .5,F5 .5,G5 .5,F5 .5,E5 1,D5 1,C5 2'}
 ];
 const LET={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
-SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const [nt,b]=x.trim().split(' ');const m=/^([A-G])([#b]?)(\d)$/.exec(nt);
-  return {d:LET[m[1]]+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,b:+b}}));
+SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const [nt,b,r]=x.trim().split(' ');const m=/^([A-G])([#b]?)(\d)$/.exec(nt);
+  return {d:LET[m[1]]+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,b:+b,r:r?+r.slice(1):0}}));   // r = rest after the note, in beats
 // beam groups: eighths and sixteenths that sit inside the same beat are joined
 let grpId=0;
 SONGS.forEach(s=>{let pos=0,cur=null;const close=()=>{if(cur&&cur.length>1){const id=++grpId,up=cur.reduce((a,n)=>a+n.d,0)/cur.length<6;cur.forEach(n=>{n.grp=id;n.up=up})}cur=null};
   s.notes.forEach(n=>{const beat=Math.floor(pos+1e-6),inBeat=n.b<1&&Math.floor(pos+n.b-1e-6)===beat;
-    if(inBeat){if(cur&&cur.beat===beat)cur.push(n);else{close();cur=[n];cur.beat=beat}}else close();pos+=n.b});close()});
+    if(inBeat){if(cur&&cur.beat===beat)cur.push(n);else{close();cur=[n];cur.beat=beat}}else close();pos+=n.b;if(n.r)close();pos+=n.r});close()});
 // bar lines: a note that starts a new bar gets one before it; the last note gets the closing double line
-SONGS.forEach(s=>{let pos=0;s.notes.forEach((n,i)=>{const r=(pos-s.pk)/s.bar;n.bar=pos>1e-6&&pos>=s.pk-1e-6&&Math.abs(r-Math.round(r))<1e-6;pos+=n.b});s.notes[s.notes.length-1].fin=true});
+SONGS.forEach(s=>{let pos=0;s.notes.forEach((n,i)=>{const r=(pos-s.pk)/s.bar;n.bar=pos>1e-6&&pos>=s.pk-1e-6&&Math.abs(r-Math.round(r))<1e-6;pos+=n.b+n.r});s.notes[s.notes.length-1].fin=true});
 let song=null,songPos=0;
 const roundLen=()=>song?song.notes.length:TOTAL;
 const SPD={slow:.7,mid:1,fast:1.4},spd=()=>SPD[OPT.speed]||1;   // speed chosen in the gear menu, on top of the adaptive pace
@@ -840,13 +840,13 @@ function start(){ac();firstWait=false;roundNew=[];$('readyHint').classList.remov
 let SV={lay:null,key:'',scroll:0,objs:[]},PL=null;
 function songLayout(s,wsp){   // wsp = width in staff spaces; positions come back in spaces from the left of each line
   const bars=[];s.notes.forEach((n,i)=>{if(n.bar||!bars.length)bars.push([]);bars[bars.length-1].push(i)});
-  const nw=i=>3.1+1.5*Math.sqrt(Math.min(s.notes[i].b,4)),bw=b=>b.reduce((a,i)=>a+nw(i),0)+1.2;
+  const nw=i=>3.1+1.5*Math.sqrt(Math.min(s.notes[i].b,4))+(s.notes[i].r?2.6:0),bw=b=>b.reduce((a,i)=>a+nw(i),0)+1.2;
   const m=1.2,head0=8.8,head=5.6,room0=wsp-2*m-head0,avg=bars.reduce((a,b)=>a+bw(b),0)/bars.length;
   const per=Math.max(1,Math.min(4,Math.floor(room0/(avg*.62)))),lines=Math.ceil(bars.length/per),sys=[];let at=0;
   for(let l=0;l<lines;l++){const n=Math.floor(bars.length/lines)+(l<bars.length%lines?1:0),bs=bars.slice(at,at+n);at+=n;
     const h=l?head:head0,room=wsp-2*m-h,need=bs.reduce((a,b)=>a+bw(b),0),k=Math.min(1.7,room/need);
     let x=m+h;const notes=[],lines2=[];
-    bs.forEach(b=>{x+=.6*k;b.forEach(i=>{const w=nw(i)*k;notes.push({i,x:x+w*.32});x+=w});x+=.6*k;lines2.push(x)});
+    bs.forEach(b=>{x+=.6*k;b.forEach(i=>{const w=nw(i)*k,r=s.notes[i].r?2.6*k:0;notes.push({i,x:x+(w-r)*.32,rx:r?x+w-r*.55:0});x+=w});x+=.6*k;lines2.push(x)});
     sys.push({notes,bars:lines2,end:x,first:l===0,fin:at>=bars.length})}
   const where=[];sys.forEach((y,si)=>y.notes.forEach(p=>where[p.i]={si,x:p.x}));
   return {sys,where,m}}
@@ -891,6 +891,11 @@ function drawSongSheet(dt){
       g.fillStyle=pk>=0?'rgba(47,166,216,.2)':`rgba(255,201,40,${.28+.12*pul})`;
       const rr=sg*.9,x1=mx-sg*1.5,w1=sg*3,t1=y0-sg*2.6,h1=4*sg+sg*5.6;g.beginPath();g.roundRect?g.roundRect(x1,t1,w1,h1,rr):g.rect(x1,t1,w1,h1);g.fill();
       g.fillStyle=pk>=0?'#2fa6d8':'#f2b705';g.beginPath();g.moveTo(mx-sg*.6,t1-sg*.1);g.lineTo(mx+sg*.6,t1-sg*.1);g.lineTo(mx,t1+sg*.75);g.closePath();g.fill()}
+    sy.notes.forEach(p=>{if(!p.rx)return;const n=s.notes[p.i],x=X(p.rx),c=y0+2*sg;g.save();g.strokeStyle=ink;g.fillStyle=ink;g.lineCap='round';g.lineJoin='round';
+      if(n.r>=1){g.lineWidth=Math.max(2,sg*.26);g.beginPath();g.moveTo(x-sg*.25,c-sg*1.5);g.lineTo(x+sg*.35,c-sg*.75);g.lineTo(x-sg*.25,c);g.lineTo(x+sg*.35,c+sg*.7);g.stroke();
+        g.lineWidth=Math.max(1.6,sg*.2);g.beginPath();g.moveTo(x+sg*.35,c+sg*.7);g.quadraticCurveTo(x-sg*.6,c+sg*.55,x+sg*.05,c+sg*1.45);g.stroke()}
+      else{g.beginPath();g.arc(x-sg*.2,c-sg*.4,sg*.25,0,7);g.fill();g.lineWidth=Math.max(1.4,sg*.13);g.beginPath();g.moveTo(x-sg*.2,c-sg*.2);g.quadraticCurveTo(x+sg*.2,c-sg*.1,x+sg*.4,c-sg*.6);g.lineTo(x-sg*.1,c+sg*1);g.stroke()}
+      g.restore()});
     // notes
     const groups={};
     sy.notes.forEach(p=>{const n=s.notes[p.i],o=SV.objs[p.i]||{},x=X(p.x),y=yD(n.d),b=n.b,base=b>=4?4:b>=2?2:b>=1?1:b>=.5?.5:.25,dot=Math.abs(b-base*1.5)<.01;
@@ -924,7 +929,7 @@ function drawSongSheet(dt){
 
 let songSrc=[],previewT=0,previewing=-1;
 function stopSong(){PL=null;songSrc.forEach(s=>{try{s.stop()}catch(e){}});songSrc=[];clearTimeout(previewT);previewing=-1}
-function playSong(s){stopSong();const beat=60/s.bpm;let t0=.15;PL={s,t0:performance.now()/1000+.15,at:[],end:0};s.notes.forEach(n=>{PL.at.push(t0-.15);const src=play(midi(n),.85,t0);if(src)songSrc.push(src);t0+=n.b*beat});PL.end=t0-.15;return t0}
+function playSong(s){stopSong();const beat=60/s.bpm;let t0=.15;PL={s,t0:performance.now()/1000+.15,at:[],end:0};s.notes.forEach(n=>{PL.at.push(t0-.15);const src=play(midi(n),.85,t0);if(src)songSrc.push(src);t0+=(n.b+n.r)*beat});PL.end=t0-.15;return t0}
 // a song is open when every note's line/space is open and its sharp/flat (by sound) is open too
 function openWith(lv,n){const ps=ITEMS.slice(0,3+lv);return ps.some(p=>!p.a&&p.d===n.d)&&(!n.a||ps.some(p=>p.a&&pc(p)===pc(n)))}
 SONGS.forEach(s=>{s.need=MAXL+1;for(let lv=0;lv<=MAXL;lv++)if(s.notes.every(n=>openWith(lv,n))){s.need=lv;break}});
@@ -941,10 +946,11 @@ const CLEF_D=`M434 2Q464 -103 464 -170Q464 -223 427.0 -257.0Q390 -291 337 -291Q2
 function sheetSVG(s){
   const S=10,W=520,L0=8,top=34,sysH=118;           // S = space between staff lines
   const bars=[];s.notes.forEach(n=>{if(n.bar||!bars.length)bars.push([]);bars[bars.length-1].push(n)});
-  const nw=n=>29+14*Math.sqrt(Math.min(n.b,4));          // room a note takes, by its length
+  const nw=n=>29+14*Math.sqrt(Math.min(n.b,4))+(n.r?26:0);          // room a note takes, by its length
   const bw=b=>b.reduce((c,n)=>c+nw(n),0)+10,sys=[];   // as many bars on a line as fit without squeezing the notes
   bars.forEach(br=>{const cur=sys[sys.length-1],room=W-2*L0-(sys.length?54:86);   // fill each line while the notes keep room for their names
-    if(cur&&cur.length<4&&(cur.reduce((a,x)=>a+bw(x),0)+bw(br))*.66<=room)cur.push(br);else sys.push([br])});   // lines share the bars evenly
+    if(cur&&cur.length<4&&(cur.reduce((a,x)=>a+bw(x),0)+bw(br))*.66<=room)cur.push(br);else sys.push([br])});
+  if(sys.length>1&&sys[sys.length-1].length===1&&sys[sys.length-2].length>2)sys[sys.length-1].unshift(sys[sys.length-2].pop());   // no lonely last bar   // lines share the bars evenly
   let o='';const ln=(x1,y1,x2,y2,w=1)=>o+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#1f2340" stroke-width="${w}"/>`;
   sys.forEach((bs,si)=>{
     const y0=top+si*sysH,yb=y0+4*S,yD=d=>yb-(d-2)*S/2;       // yb = bottom line (מי)
@@ -955,11 +961,14 @@ function sheetSVG(s){
     const last=si===sys.length-1,need=bs.reduce((a,b)=>a+b.reduce((c,n)=>c+nw(n),0),0)+bs.length*10;
     const room=x1-x0-head-8,k=last&&need<room*.7?1.15:room/need;   // a short last line keeps natural spacing
     let x=x0+head;const placed=[];
-    bs.forEach((bar,bi)=>{x+=5*k;bar.forEach(n=>{const w=nw(n)*k;placed.push({n,x:x+w*.35,y:yD(n.d)});x+=w});x+=5*k;
+    bs.forEach((bar,bi)=>{x+=5*k;bar.forEach(n=>{const w=nw(n)*k,r=n.r?26*k:0;placed.push({n,x:x+(w-r)*.35,y:yD(n.d),rx:r?x+w-r*.55:0});x+=w});x+=5*k;
       if(bar[bar.length-1].fin){ln(x-4,y0,x-4,yb,1.3);ln(x+.5,y0,x+.5,yb,4);x+=2.5}else ln(x,y0,x,yb,1.3)});
     for(let q=0;q<5;q++)ln(x0,y0+q*S,Math.min(x,x1),y0+q*S,1);   // the staff ends at the last bar line
     // notes
     const groups={};
+    placed.forEach(p=>{if(!p.rx)return;const x=p.rx,c=y0+2*S;
+      o+=p.n.r>=1?`<path d="M${x-2.5} ${c-15} L${x+3.5} ${c-7.5} L${x-2.5} ${c} L${x+3.5} ${c+7} Q${x-6} ${c+5.5} ${x+.5} ${c+14.5}" fill="none" stroke="#1f2340" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`
+        :`<circle cx="${x-2}" cy="${c-4}" r="2.5" fill="#1f2340"/><path d="M${x-2} ${c-2} Q${x+2} ${c-1} ${x+4} ${c-6} L${x-1} ${c+10}" fill="none" stroke="#1f2340" stroke-width="1.4"/>`});
     placed.forEach(p=>{const {n,x,y}=p,b=n.b,base=b>=4?4:b>=2?2:b>=1?1:b>=.5?.5:.25,dot=Math.abs(b-base*1.5)<.01;
       for(let d=0;d>=n.d;d-=2)ln(x-10,yD(d),x+10,yD(d),1.2);for(let d=12;d<=n.d;d+=2)ln(x-10,yD(d),x+10,yD(d),1.2);
       const col=n.a?'#1f2340':NOTE_COL[mod(n.d,7)];
