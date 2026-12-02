@@ -12,7 +12,7 @@ rep('<div class="insts speeds"','<div class="insts speeds betaOnly"')
 rep('<label class="tog"><input type="checkbox" id="optChar">','<label class="tog betaOnly"><input type="checkbox" id="optChar">')
 rep('<b style="margin-top:14px">בדיקה (רק בבטא)</b>','<b style="margin-top:14px" class="betaOnly">בדיקה (רק בבטא)</b>')
 rep('<div class="dbg">','<div class="dbg betaOnly">',2)
-rep('.ask svg{','.ask svg{width:22px;height:22px;flex:none}\n#songBtn,#hearBtn,#songPop,.betaOnly{display:none!important}\n.ask svg{') if '.ask svg{' in t else rep('</style>','.ask svg{width:22px;height:22px;flex:none}\n#songBtn,#hearBtn,#songPop,.betaOnly{display:none!important}\n</style>')
+rep('.ask svg{','.ask svg{width:22px;height:22px;flex:none}\n.betaOnly{display:none!important}\n.ask svg{') if '.ask svg{' in t else rep('</style>','.ask svg{width:22px;height:22px;flex:none}\n.betaOnly{display:none!important}\n</style>')
 rep("let OPT={char:false,color:true,speed:'mid',mute:false};","let OPT={char:false,color:true,speed:'mid',mute:false};const FORCE={char:false,speed:'mid'};")
 rep("function saveOpt(){","Object.assign(OPT,FORCE);function saveOpt(){")
 rep("fetch('../sounds/","fetch('sounds/",2);rep("IMGDIR='../img/'","IMGDIR='img/'")
@@ -21,5 +21,8 @@ rep("const INSTS=[['piano','פסנתר'],['xylophone','קסילופון'],['mari
     "const INSTS=[['piano','פסנתר'],['xylophone','קסילופון'],")
 
 rep("AVDIR='../avatars/'","AVDIR='avatars/'");rep("RESDIR='../results/'","RESDIR='results/'")
+# songs in the main game: only the ones Mali approved (the rest stay in the beta)
+MAIN_SONGS=['מעוז צור','שיר השמחה']
+rep("SONGS.forEach(s=>s.notes=s.n.split(',')","SONGS.splice(0,SONGS.length,...SONGS.filter(s=>"+repr(MAIN_SONGS)+".includes(s.t)));\nSONGS.forEach(s=>s.notes=s.n.split(',')")
 open('index.html','w').write(t)
 print('index.html built',len(t),'bytes')
