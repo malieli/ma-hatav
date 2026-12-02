@@ -317,6 +317,16 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .profCard .fld{grid-template-columns:auto minmax(0,1fr)}.profCard .fld input{width:100%}
 input,select,textarea{font-size:max(16px,1em)}
 .errNote{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:8px;right:8px;z-index:20;background:#fff3f2;color:#8a1c14;border:1.5px solid #f3b4ae;border-radius:12px;padding:8px 12px;font:500 13px/1.4 Rubik,system-ui,sans-serif;direction:ltr;text-align:left}.errNote[hidden]{display:none}
+/* round summary */
+.sumRow{display:flex;gap:8px;justify-content:center;margin:4px 0 10px;letter-spacing:0}
+.sum{flex:1;max-width:120px;border:2px solid var(--mute);border-radius:16px;padding:10px 6px 8px;text-align:center}
+.sum b{display:block;font:800 26px/1.1 Rubik,system-ui,sans-serif;position:relative}.sum b small{font-size:15px;opacity:.55;font-weight:700}
+.sum b em{font:800 12px/1 Rubik,system-ui,sans-serif;font-style:normal;background:#3fae5a;color:#fff;border-radius:8px;padding:3px 6px;margin-inline-start:4px;vertical-align:middle}
+.stars .sum span{display:block;font:600 13px Rubik,system-ui,sans-serif;opacity:1;color:var(--ink);margin-top:3px;letter-spacing:0}
+.sum.up{border-color:#3fae5a;background:light-dark(#effaf2,#1e3527)}
+.stars .sumNew span{opacity:1;color:var(--ink)}
+.sumNew{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:0 0 8px;font:600 14px Rubik,system-ui,sans-serif;letter-spacing:0}
+.noteChip{border:0;border-radius:999px;padding:6px 12px;background:var(--c);color:#fff;font:700 14px Rubik,system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 0 #0002}
 </style>
 </head>
 <body>
@@ -445,13 +455,13 @@ const midi=n=>60+12*Math.floor(n.d/7)+OFF[mod(n.d,7)]+n.a;
 const ease=p=>p<.5?4*p*p*p:1-(-2*p+2)**3/2;
 const PAL={light:{s1:'#bfe2ff',s2:'#fff1c9',line:'#3a3f63',ink:'#1f2340',cloud:'rgba(255,255,255,.85)',deco:'rgba(58,63,99,.08)'},
            dark:{s1:'#141c36',s2:'#35295a',line:'#e8e2cc',ink:'#f3efe2',cloud:'rgba(255,255,255,.10)',deco:'rgba(255,255,255,.07)'}};
-let P=PAL.light;
-function theme(){const t=document.documentElement.dataset.theme;const d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);P=d?PAL.dark:PAL.light}
+let P=PAL.light,BG=null;
+function theme(){BG=null;const t=document.documentElement.dataset.theme;const d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);P=d?PAL.dark:PAL.light}
 theme();new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',theme);
 
 let W,H,gap,midY,charX,kbh;
-function resize(){const r=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);
+function resize(){const r=Math.min(devicePixelRatio||1,innerWidth*innerHeight>1.2e6?1.25:2);BG=null;W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);
   kbh=Math.round(W>=1000?Math.max(120,Math.min(H*.24,200)):Math.max(84,Math.min(H*.17,140)));document.documentElement.style.setProperty('--kbh',kbh+'px');
   const A=H-kbh;gap=Math.max(22,Math.min(A*.075,W*.09,58));midY=Math.max(110+gap*6.5,A*.6);if(midY+gap*3.5>A)midY=A-gap*3.5;charX=Math.max(W*.3,gap*4.2);
   const tb=(document.querySelector('.top')||{getBoundingClientRect:()=>({bottom:76})}).getBoundingClientRect().bottom||76;
@@ -633,8 +643,8 @@ function spawn(){const n=song?song.notes[songPos++]:pick();last=n;const x=W-gap*
   if(song)nextSpawnAt=now+n.b*songBeat();
   active.push({d:n.d,a:n.a,b:song?n.b:0,grp:song?n.grp:0,up:n.up,x,v:(x-charX-gap*2.2)/travel(),st:'',answered:false,landed:false,arrivedAt:0,rt:0,wait:waitT(),born:now})}
 // level up: wait for a quiet moment (no notes on screen), celebrate, introduce the new sound, and continue only when the child plays it
-let pendingIntro=null;
-function unlock(quiet){sinceUnlock=0;L++;save();if(!quiet&&st==='play'){pendingIntro=pool()[pool().length-1];kbHold=true}}   // the new key waits for its moment
+let pendingIntro=null,roundNew=[];
+function unlock(quiet){sinceUnlock=0;L++;save();if(!quiet&&st==='play'){pendingIntro=pool()[pool().length-1];kbHold=true;if(!song)roundNew.push(pendingIntro)}}   // the new key waits for its moment
 const ORD=['הראשון','השני','השלישי','הרביעי','החמישי'];
 function whereText(n){const d=n.d;
   if(n.a)return n.a>0?`הקליד השחור שמימין ל${NAMES[mod(d,7)]}`:`הקליד השחור שמשמאל ל${NAMES[mod(d,7)]}`;
@@ -679,7 +689,7 @@ function answer(p,o){
   finish(c);
   const quick=!c.arrivedAt||now-c.arrivedAt<c.wait*.35;sinceUnlock++;
   if(right){c.st='yes';score++;hot=quick?hot+1:0;learn(c,true,quick);play(midi(c));okFlash();jumpTo(c.d);
-    if(!song&&readyForNew()){hot=0;unlock()}
+    if(!song&&done<roundLen()-3&&readyForNew()){hot=0;unlock()}
     if(!song&&!pendingIntro&&!active.length&&done<roundLen())spawn()}
   else{c.st='no';hot=0;learn(c,false);play(pm,.7);pressed?flashEl(pressed,'bad'):flash(p,'bad');setTimeout(okFlash,450);play(midi(c),.85,.55);setPose('sad',1.6);pauseUntil=Math.max(pauseUntil,now+1.2)}
   save();hud();
@@ -742,13 +752,20 @@ function endRound(){st='end';try{endRoundBody()}catch(e){showErr(e)}$('end').cla
 function showErr(e){try{const m=(e&&(e.message||e.reason&&e.reason.message||e.reason))||String(e);let b=$('errNote');
   if(!b){b=document.createElement('div');b.id='errNote';b.className='errNote';document.body.appendChild(b)}b.textContent='תקלה: '+m;b.hidden=false;setTimeout(()=>b.hidden=true,12000)}catch(_){}}
 addEventListener('error',e=>showErr(e.error||e.message));addEventListener('unhandledrejection',e=>showErr(e.reason));
-function endRoundBody(){hud();save();PROF.rounds++;if(done>=20&&score>=done)PROF.perfect++;PROF.hist.unshift({t:Date.now(),ok:score,n:done,L:L+1});PROF.hist=PROF.hist.slice(0,8);saveProf();const fresh=achCheck();$('songEndBtns').hidden=true;const lv=L+1,up=L-startL;
-  $('stars').innerHTML=`<span class="lvlnum">${lv}</span>`;
-  $('endImg').src=up>0?SPR.happy:SPR.idea;
-  $('endTitle').textContent=`הגעת לרמה ${lv}!`;
-  $('endTxt').textContent=(up>1?`עלית ${up} רמות בסבב הזה. `:up===1?'עלית רמה בסבב הזה. ':'עוד סבב שמחזק את הרמה. ')+`עד היום תרגלת ${total} תווים.`;if(fresh.length)$('endTxt').insertAdjacentHTML('beforeend','<br><span class="achNew">'+fresh.map(a=>`${a.ic} הישג חדש: ${a.d(a.n)}`).join('<br>')+'</span>');
+function endRoundBody(){pendingIntro=null;kbHold=false;if(!song&&readyForNew()){hot=0;unlock(true);roundNew.push(pool()[pool().length-1])}hud();save();PROF.rounds++;if(done>=20&&score>=done)PROF.perfect++;PROF.hist.unshift({t:Date.now(),ok:score,n:done,L:L+1});PROF.hist=PROF.hist.slice(0,8);saveProf();const fresh=achCheck();$('songEndBtns').hidden=true;const lv=L+1,up=L-startL;
+
+  const nw=roundNew.filter((n,k,a)=>a.indexOf(n)===k),pct=done?score/done:0;
+  $('endImg').src=pct>=.8||up>0?SPR.happy:SPR.idea;
+  $('endTitle').textContent='סיכום הסבב';
+  $('stars').innerHTML=`<div class="sumRow">
+    <div class="sum"><b>${score}<small> / ${done}</small></b><span>✅ נכונים</span></div>
+    <div class="sum${up>0?' up':''}"><b>${lv}${up>0?`<em>+${up}</em>`:''}</b><span>⭐ רמה</span></div>
+    <div class="sum"><b>${pool().length}</b><span>🎵 צלילים</span></div></div>`+
+    (nw.length?`<div class="sumNew"><span>${nw.length>1?'צלילים חדשים נפתחו':'צליל חדש נפתח'}:</span>${nw.map(n=>`<button class="noteChip" data-m="${midi(n)}" style="--c:${NOTE_COL[mod(n.d,7)]}">♪ ${longName(n)}</button>`).join('')}</div>`:'');
+  $('endTxt').textContent=pct>=.95?'סבב מושלם כמעט! ממשיכים ככה.':pct>=.8?'יפה מאוד! עוד קצת והצליל הבא נפתח.':pct>=.6?'בכיוון הנכון. עוד סבב יחזק את הצלילים.':'הצלילים עוד מתחממים. עוד סבב ויהיה קל יותר.';
+  if(fresh.length)$('endTxt').insertAdjacentHTML('beforeend','<br><span class="achNew">'+fresh.map(a=>`${a.ic} הישג חדש: ${a.d(a.n)}`).join('<br>')+'</span>');
   fanfare();$('end').classList.remove('hide');setTimeout(()=>$('againBtn').focus(),300);hofAfterRound()}
-function start(){ac();firstWait=false;$('readyHint').classList.remove('on');song=null;startL=L;score=0;done=0;hot=0;F=Math.min(F,.5);active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
+function start(){ac();firstWait=false;roundNew=[];$('readyHint').classList.remove('on');song=null;startL=L;score=0;done=0;hot=0;F=Math.min(F,.5);active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
   $('start').classList.add('hide');$('end').classList.add('hide');hud()}
 
 // ---------- songs ----------
@@ -836,7 +853,9 @@ let firstWait=false;
 function toReady(){start();firstWait=true;pauseUntil=Infinity;   // nothing else arrives until DO is pressed
   active.push({d:0,a:0,b:0,x:Math.max(W*.55,charX+gap*4),v:(W-gap*1.4-charX-gap*2.2)/travel(),st:'',answered:false,landed:false,arrivedAt:now,rt:0,wait:Infinity,born:now-1,opening:true});
   last=ITEMS[0];$('readyHint').classList.add('on')}
-$('goBtn').addEventListener('click',toReady);$('resetBtn').addEventListener('click',()=>{L=0;S={};F=.4;save();resumeText();toReady()});$('againBtn').addEventListener('click',toReady);
+$('goBtn').addEventListener('click',toReady);$('resetBtn').addEventListener('click',()=>{L=0;S={};F=.4;save();resumeText();toReady()});$('endTitle').after($('stars'));
+$('stars').addEventListener('click',e=>{const c=e.target.closest('.noteChip');if(c){e.stopPropagation();ac();play(+c.dataset.m,.9)}});
+$('againBtn').addEventListener('click',toReady);
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
   if(e.key==='Escape'&&menuOpen()){closePops();return}
@@ -869,7 +888,7 @@ function update(dt){
   parts=parts.filter(p=>(p.life-=dt*1.4)>0);parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=gap*14*dt});
   old.forEach(n=>n.x-=n.v*dt);old=old.filter(n=>n.x>-gap*4);
   if(st!=='play')return;
-  if(pendingIntro&&!intro&&!active.length&&!leaving.length){startIntro(pendingIntro);pendingIntro=null}
+  if(pendingIntro&&!intro&&!active.length&&!leaving.length&&(song||done<roundLen())){startIntro(pendingIntro);pendingIntro=null}
   if(pendingIntro||intro){}
   else if(song){if(done+active.length<roundLen()&&now>=pauseUntil&&now>=nextSpawnAt&&active.length<8)spawn()}
   else if(done+active.length<roundLen()&&now>=pauseUntil&&active.length<maxOnScreen()&&(!active.length||active[active.length-1].x<W-gap*1.4-spacing()))spawn();
@@ -881,7 +900,7 @@ function update(dt){
   // an answered note shows its result where it is, then fades away (no pile-up at the left)
   leaving.forEach(c=>{c.x-=c.v*dt*.4;if(!c.landed){c.landed=true;if(c.st==='yes'){burst(c.x,yOf(c.d));setPose('happy',1.2)}}});
   leaving=leaving.filter(c=>now-c.rt<.95);
-  if(!pendingIntro&&!intro&&done>=roundLen()&&!active.length&&!leaving.length&&st==='play')(song?songEnd():endRound());
+  if((!pendingIntro||!song)&&!intro&&done>=roundLen()&&!active.length&&!leaving.length&&st==='play')(song?songEnd():endRound());
   if(st==='play'&&!song&&!intro&&done>=roundLen()){endWait=endWait||now;if(now-endWait>2){pendingIntro=null;active=[];leaving=[];endRound()}}else endWait=0;
 }
 function drawStem(n,x,col){const d=n.d,y=yOf(n.d),rx=gap*.62,ry=gap*.44,b=n.b||1,base=b>=4?4:b>=2?2:b>=1?1:b>=.5?.5:.25;
@@ -913,9 +932,10 @@ function drawNote(n,x,state,alpha,shake){
   g.restore();
 }
 function draw(){
-  const grd=g.createLinearGradient(0,0,0,H);grd.addColorStop(0,P.s1);grd.addColorStop(1,P.s2);g.fillStyle=grd;g.fillRect(0,0,W,H);
+  if(!BG){BG=document.createElement('canvas');BG.width=cv.width;BG.height=cv.height;const b=BG.getContext('2d'),grd=b.createLinearGradient(0,0,0,BG.height);grd.addColorStop(0,P.s1);grd.addColorStop(1,P.s2);b.fillStyle=grd;b.fillRect(0,0,BG.width,BG.height)}
+  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(BG,0,0);g.restore();
   g.fillStyle=P.cloud;clouds.forEach(c=>{const x=c.x*W,y=c.y*H,s=gap*c.s;g.beginPath();g.arc(x,y,s*1.1,0,7);g.arc(x+s*1.2,y+s*.2,s*.85,0,7);g.arc(x-s*1.1,y+s*.3,s*.75,0,7);g.fill()});
-  g.fillStyle=P.deco;g.textAlign='center';g.textBaseline='middle';deco.forEach(d=>{g.font=`${gap*1.1*d.s}px serif`;g.fillText(d.c,d.x*W,d.y*H)});
+  g.fillStyle=P.deco;g.textAlign='center';g.textBaseline='middle';g.font=`${gap*1.1}px serif`;deco.forEach(d=>{g.save();g.translate(d.x*W,d.y*H);g.scale(d.s,d.s);g.fillText(d.c,0,0);g.restore()});
   g.strokeStyle=P.line;g.lineWidth=Math.max(1.5,gap*.05);g.globalAlpha=.85;
   for(let k=0;k<5;k++){const y=yOf(2+k*2);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
   g.globalAlpha=.9;g.fillStyle=P.line;g.save();g.translate(gap*.45,yOf(4));g.scale(gap/161,-gap/161);g.translate(-120,-190);g.fill(CLEF);g.restore();g.globalAlpha=1;
