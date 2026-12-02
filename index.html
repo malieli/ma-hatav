@@ -38,7 +38,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .ask.on{opacity:1;transform:none}
 .ask b{color:var(--accent);font-weight:800}
 .ask svg{width:22px;height:22px;flex:none}
-#songBtn,#hearBtn,#songPop,.betaOnly{display:none!important}
+#songBtn,#hearBtn,#songPop,#lbBtn,.betaOnly{display:none!important}
 .ask svg{width:22px;height:22px;flex:none}
 .dots{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:6px;pointer-events:none;flex-wrap:wrap;padding:0 12px}
 .dots i{width:11px;height:11px;border-radius:50%;background:var(--mute);transition:background .4s ease,transform .4s ease}
@@ -337,6 +337,20 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 @media (hover:none) and (pointer:coarse){.keysLine.only-desk,#kbHelpBtn.only-desk{display:none}}
 /* key combos always read left to right, like on the keyboard */
 .kbHelp [dir=ltr],.introKbd [dir=ltr]{display:inline-flex;direction:ltr;align-items:center;gap:2px;vertical-align:middle}
+/* home: the stage stays visible; a small card offers to start */
+#start.home{place-items:center;padding-bottom:calc(var(--kbh,140px) + 12px);pointer-events:none}
+#start.home .panel{pointer-events:auto;max-width:360px;padding:16px 22px 14px}
+#start.home h1,#start.home .howTo,#start.home .keysLine,#start.home #kbHelpBtn,#start.home #kbHelp,#start.home .podium{display:none!important}
+#start .homeInfo,#start .howBtn{display:none}
+#start.home .homeInfo{display:block;margin-bottom:10px}#start.home .homeInfo b{display:block;font:800 22px/1.2 Rubik,system-ui,sans-serif}#start.home .homeInfo span{font-size:14px;opacity:.7}
+#start.home .howBtn{display:block;margin:8px auto 0;font-size:13px}
+#start.home #resetBtn{margin-top:2px!important;font-size:12.5px!important;min-height:32px!important}
+#start.home .podium+br{display:none}
+.endPanel{position:relative}.endClose{position:absolute;top:14px;inset-inline-end:14px;width:38px;height:38px;border-radius:12px;border:0;background:light-dark(#f4f5fa,#1a1f3a);color:inherit;font-size:16px;cursor:pointer;z-index:2}
+.rankLine{margin:-6px 0 12px;font:700 15px Rubik,system-ui,sans-serif}
+#lbPop .board{margin:6px 0}
+#lbJoin .hint{margin:12px 0 4px}
+#lbBtn .lbl{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -348,10 +362,12 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
     <div class="track"><div class="fill" id="fill"></div><div class="ticks" id="ticks"></div></div>
   </div>
   <div class="tools">
+    <button class="gear" id="lbBtn" aria-label="היכל התהילה" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span class="lbl">היכל התהילה</span></button>
     <button class="gear" id="pauseBtn" aria-label="הפסקה" aria-disabled="true"><svg viewBox="0 0 24 24" fill="currentColor"><g class="ic-pause"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></g><path class="ic-play" d="M8 5v14l11-7z"/></svg><span class="lbl ic-pause">הפסקה</span><span class="lbl ic-play">המשך</span></button>
     <button class="gear" id="muteBtn" aria-label="צליל: פועל" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path class="ic-on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="ic-off" d="m16 9 6 6M22 9l-6 6"/></svg><span class="lbl ic-on">צליל</span><span class="lbl ic-off">ללא צליל</span></button>
     <button class="gear" id="hearBtn" aria-label="להאזין למנגינה" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="1.5" fill="currentColor"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.5" fill="currentColor"/></svg><span class="lbl">האזנה</span></button>
     <button class="gear" id="songBtn" aria-label="בחירת מנגינה" aria-expanded="false" aria-controls="songPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span class="lbl">מנגינות</span></button>
+    
     <button class="gear" id="gearBtn" aria-label="הגדרות: בחירת צליל" aria-expanded="false" aria-controls="gearPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">הגדרות</span></button>
     <button class="gear" id="profBtn" aria-label="הפרופיל שלי" aria-expanded="false" aria-controls="profPop"><span class="av" id="profAvBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg></span><span class="lbl">פרופיל</span></button>
   </div>
@@ -380,6 +396,12 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
   <b class="sub">סבבים אחרונים</b>
   <ol class="hist" id="profHist"></ol>
 </div></div>
+<div class="gearPop" id="lbPop" hidden>
+  <b>היכל התהילה</b>
+  <ol class="board" id="lbList"></ol>
+  <p class="hint" id="lbMe"></p>
+  <div id="lbJoin" hidden><p class="hint">עוד לא נרשמת. בוחרים כינוי ודמות, בלי שם מלא.</p></div>
+</div>
 <div class="gearPop" id="gearPop" hidden><b>הצליל של התווים</b><div class="insts" role="group" aria-label="בחירת כלי נגינה"></div>
   <b style="margin-top:14px" class="betaOnly">מהירות</b>
   <div class="insts speeds betaOnly" role="group" aria-label="מהירות התווים"><button type="button" data-spd="slow">איטי</button><button type="button" data-spd="mid">רגיל</button><button type="button" data-spd="fast">מהיר</button></div>
@@ -399,8 +421,9 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 <div class="overlay" id="start">
   <div class="panel">
     <img id="startImg" alt="דמות התו">
+    <div class="homeInfo"><b id="homeLvl"></b><span id="homeSub"></span></div>
     <h1>מה התו?</h1>
-    <p>סבב של 20 תווים · <span id="resume">מתחילים ב־3 צלילים</span><br>מקישים על הקליד של התו.</p>
+    <p class="howTo">סבב של 20 תווים · <span id="resume">מתחילים ב־3 צלילים</span><br>מקישים על הקליד של התו.</p>
     <p class="keysLine only-desk" dir="ltr"><kbd>1</kbd><span>…</span><kbd>7</kbd><span class="or">או</span><kbd>C</kbd><span>…</span><kbd>B</kbd></p>
     <button type="button" class="linkBtn only-desk" id="kbHelpBtn" aria-expanded="false">קיצורי מקלדת</button>
     <div class="kbHelp" id="kbHelp" hidden>
@@ -412,6 +435,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
       <div><span>הפסקה</span><b><kbd>Esc</kbd></b></div>
     </div>
     <button class="go" id="goBtn">הבנתי</button>
+    <button type="button" class="linkBtn howBtn" id="howBtn">איך משחקים?</button>
     <div class="podium" id="podium" hidden>
       <h2>היכל התהילה</h2>
       <ol class="board" id="podList"></ol>
@@ -430,11 +454,13 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
   </div>
 </div>
 <div class="overlay hide" id="end">
-  <div class="panel">
+  <div class="panel endPanel">
+    <button class="profClose endClose" id="endClose" aria-label="סגירה, חזרה למסך הראשי">✕</button>
     <img id="endImg" alt="">
     <div class="stars" id="stars"></div>
     <h1 id="endTitle">סיימת סבב!</h1>
     <p id="endTxt"></p>
+    <p class="rankLine" id="rankLine" hidden></p>
     <button class="go" id="againBtn">עוד סבב</button>
     <div class="songEnd" id="songEndBtns" hidden><button class="ghost" id="replayBtn">לשמוע שוב</button> <button class="ghost" id="otherSong">מנגינה אחרת</button></div>
     <div class="hof" id="hofBox" hidden>
@@ -721,7 +747,7 @@ function burst(x,y){for(let i=0;i<18;i++){const a=Math.random()*Math.PI*2,v=gap*
 // fill these two after creating the Supabase project; while empty, the hall of fame stays hidden
 const SB_URL='https://orxehylrjaegqfxiurzd.supabase.co',SB_KEY='sb_publishable_-zf5H0Z4Gzu2qb8bM8q5qw_B8cmSLuo';
 // the hall of fame runs on the real site (GitHub Pages); inside Claude's preview the database is unreachable
-const HOF_ON=false&&SB_URL.startsWith('https://')&&SB_KEY.length>20&&/github\.io$|^localhost$|^$/.test(location.hostname);
+const IS_BETA=/\/beta\//.test(location.pathname),HOF_ON=SB_URL.startsWith('https://')&&SB_KEY.length>20&&/github\.io$|^localhost$|^$/.test(location.hostname);
 const AVATARS=['🎵','🎹','🎻','🎺','🥁','🎸','🎷','🦄','🐱','🚀'];
 const BAD=['זונה','שרמוטה','מניאק','חרא','זין','כוס','fuck','shit','bitch','dick','sex'];
 let sb=null,me=null,myAvatar=AVATARS[0];
@@ -751,11 +777,22 @@ function renderPodium(){const ol=$('podList');ol.innerHTML='';const n=podAll?10:
 async function showPodium(){try{const r=await myRow();if(r)me=r.user_id;podData=await fetchBoard();
   if(!podData.length){$('podList').innerHTML='';$('podMe').textContent='עוד אין אף אחד בהיכל התהילה. מסיימים סבב ונרשמים ראשונים!';$('podBtn').hidden=true}else renderPodium();
   $('podium').hidden=false}catch(e){$('podium').hidden=true}}
-async function hofAfterRound(){if(!HOF_ON)return;$('hofBox').hidden=false;$('hofForm').hidden=true;$('hofBoard').hidden=true;$('hofJoin').hidden=true;
-  try{const r=await myRow();if(r){me=r.user_id;await pushScore();$('hofBoard').hidden=false;await showBoard('board','myRank')}else $('hofJoin').hidden=false}
-  catch(e){$('hofBox').hidden=true}}
+// the board sheet: full list, your place, and joining
+async function openBoard(){if(!HOF_ON){$('lbList').innerHTML='';$('lbMe').textContent='היכל התהילה פעיל באתר עצמו.';return}
+  $('lbMe').textContent='טוענים…';try{const r=await myRow();if(r)me=r.user_id;const data=await fetchBoard();const mi=fillList($('lbList'),data);
+  $('lbMe').textContent=!data.length?'עוד אין אף אחד בהיכל התהילה. מסיימים סבב ונרשמים ראשונים!':rankTxt(mi);
+  const join=!r&&!IS_BETA;$('lbJoin').hidden=!join;$('hofForm').hidden=!join;if(join&&PROF.name&&!$('nick').value)$('nick').value=PROF.name.trim();
+  if(!r&&IS_BETA)$('lbMe').textContent+=' (בבטא אפשר רק לצפות.)'}catch(e){$('lbList').innerHTML='';$('lbMe').textContent='לא הצלחנו לטעון את הטבלה כרגע.'}}
+// after a round: one line with your place (and how far you climbed)
+async function hofAfterRound(){$('rankLine').hidden=true;if(!HOF_ON)return;
+  try{const r=await myRow();if(!r){$('rankLine').innerHTML='<button class="linkBtn" id="rankJoin">להצטרף להיכל התהילה</button>';$('rankLine').hidden=false;
+      $('rankJoin').onclick=e=>{e.stopPropagation();openPop('lbPop','lbBtn');openBoard()};return}
+    me=r.user_id;if(!IS_BETA)await pushScore();const data=await fetchBoard(),mi=data.findIndex(x=>x.user_id===me);if(mi<0)return;
+    const prev=PROF.rank,up=prev?prev-(mi+1):0;PROF.rank=mi+1;saveProf();
+    $('rankLine').textContent=`🏆 המקום שלך בהיכל התהילה: ${mi+1}`+(up>0?` · עלית ${up===1?'מקום':up+' מקומות'}!`:'');$('rankLine').hidden=false}
+  catch(e){}}
 if(HOF_ON){
-  showPodium();
+  $('lbJoin').appendChild($('hofForm'));
   $('podBtn').addEventListener('click',()=>{podAll=!podAll;renderPodium()});
   $('avs').innerHTML=AVATARS.map((a,i)=>`<button type="button" role="radio" aria-checked="${i===0}" class="${i===0?'on':''}">${a}</button>`).join('');
   [...$('avs').children].forEach((b,i)=>b.addEventListener('click',()=>{myAvatar=AVATARS[i];[...$('avs').children].forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-checked',j===i)})}));
@@ -764,7 +801,7 @@ if(HOF_ON){
     if(n.length<2){$('hofErr').textContent='כינוי של 2 אותיות לפחות';return}
     if(BAD.some(w=>n.toLowerCase().includes(w))){$('hofErr').textContent='בואו נבחר כינוי אחר';return}
     $('hofErr').textContent='שומרים…';
-    try{await pushScore(n,myAvatar);$('hofForm').hidden=true;$('hofBoard').hidden=false;$('hofErr').textContent='';await showBoard('board','myRank');showPodium()}
+    try{await pushScore(n,myAvatar);$('hofErr').textContent='';await openBoard();hofAfterRound()}
     catch(err){$('hofErr').textContent='לא הצלחנו לשמור. נסו שוב בעוד רגע.'}});
 }
 // end of round: a level and a practice count, nothing that grades the child
@@ -775,7 +812,7 @@ addEventListener('error',e=>showErr(e.error||e.message));addEventListener('unhan
 function endRoundBody(){pendingIntro=null;kbHold=false;if(!song&&readyForNew()){hot=0;unlock(true);roundNew.push(pool()[pool().length-1])}hud();save();PROF.rounds++;if(done>=20&&score>=done)PROF.perfect++;PROF.hist.unshift({t:Date.now(),ok:score,n:done,L:L+1});PROF.hist=PROF.hist.slice(0,8);saveProf();const fresh=achCheck();$('songEndBtns').hidden=true;const lv=L+1,up=L-startL;
 
   const nw=roundNew.filter((n,k,a)=>a.indexOf(n)===k),pct=done?score/done:0;
-  $('endImg').src=pct>=.8||up>0?SPR.happy:SPR.idea;
+  const sc20=done?score*20/done:0;$('endImg').src=RESDIR+(sc20>=16?'res-win':sc20>=8?'res-good':'res-sad')+'.webp';
   $('endTitle').textContent='סיכום הסבב';
   $('stars').innerHTML=`<div class="sumRow">
     <div class="sum"><b>${score}<small> / ${done}</small></b><span>✅ נכונים</span></div>
@@ -817,7 +854,7 @@ $('hearBtn').addEventListener('click',e=>{e.stopPropagation();if(!song)return;ac
 let hearing=false;
 $('replayBtn').addEventListener('click',()=>{if(song){ac();setPose('happy',playSong(song))}});
 $('otherSong').addEventListener('click',e=>{e.stopPropagation();openPop('songPop','songBtn')});
-function closePops(){if($('popArrow'))$('popArrow').style.display='none';if(previewing>=0){stopSong();renderSongs()}['gearPop','songPop','profPop'].forEach(id=>$(id).hidden=true);$('profBtn').setAttribute('aria-expanded','false');$('gearBtn').setAttribute('aria-expanded','false');$('songBtn').setAttribute('aria-expanded','false')}
+function closePops(){if($('popArrow'))$('popArrow').style.display='none';if(previewing>=0){stopSong();renderSongs()}['gearPop','songPop','profPop','lbPop'].forEach(id=>$(id).hidden=true);$('lbBtn').setAttribute('aria-expanded','false');$('profBtn').setAttribute('aria-expanded','false');$('gearBtn').setAttribute('aria-expanded','false');$('songBtn').setAttribute('aria-expanded','false')}
 function placePop(id,btn){const p=$(id),r=$(btn).getBoundingClientRect(),w=p.offsetWidth,m=10,cx=r.left+r.width/2;
   const left=Math.max(m,Math.min(innerWidth-w-m,cx-w/2)),top=r.bottom+12;
   Object.assign(p.style,{left:left+'px',right:'auto',top:top+'px',maxHeight:`calc(100dvh - ${top+m}px)`});p.style.setProperty('--ox',(cx-left)+'px');
@@ -825,6 +862,7 @@ function placePop(id,btn){const p=$(id),r=$(btn).getBoundingClientRect(),w=p.off
   Object.assign(a.style,{left:(cx-8)+'px',top:(top-7)+'px',display:''})}
 function profInitial(){return(PROF.name.trim()[0]||'')}
 // six characters to pick from; 0 = the first letter of the name
+const RESDIR='results/';[0,1,2].forEach(i=>{const im=new Image();im.src=RESDIR+['res-sad','res-good','res-win'][i]+'.webp'});
 const AVS=['זמר','כנרת','מנצחת','מלחין מהורהר','מלחינה','מלחין'],AVDIR='avatars/';
 function paintProfBtn(){const b=$('profAvBtn'),c=profInitial();b.classList.toggle('has',!!(c||PROF.av));b.classList.toggle('pic',!!PROF.av);
   if(PROF.av)b.innerHTML=`<img src="${AVDIR}head${PROF.av}.webp" alt="">`;else if(c)b.textContent=c;else b.innerHTML=PROFSVG}
@@ -855,11 +893,11 @@ function renderProf(){const all=Object.values(S),n=all.reduce((a,s)=>a+s.n,0),ok
     $('profTip').textContent=`הכי חזק: ${longName(s)}. כדאי לתרגל: ${longName(w)}.`}else $('profTip').textContent='משחקים עוד קצת, ופה יופיע מה הכי חזק ומה כדאי לתרגל.';
   $('profHist').innerHTML=PROF.hist.length?PROF.hist.map(h=>{const d=new Date(h.t);return `<li><span>${d.getDate()}.${d.getMonth()+1} · רמה ${h.L}</span><span>${h.ok} מתוך ${h.n} נכונים</span></li>`}).join(''):'<li class="none">עוד לא סיימת סבב</li>'}
 // settings and songs get the same card + veil as the profile (built once, from their existing content)
-for(const id of['gearPop','songPop']){const p=$(id),card=document.createElement('div');card.className='profCard menuCard';
+for(const id of['gearPop','songPop','lbPop']){const p=$(id),card=document.createElement('div');card.className='profCard menuCard';
   card.innerHTML='<button class="profClose" aria-label="סגירה">✕</button>';while(p.firstChild)card.appendChild(p.firstChild);p.appendChild(card);p.classList.add('sheet');
   card.querySelector('.profClose').addEventListener('click',e=>{e.stopPropagation();closePops()});
   p.addEventListener('pointerdown',e=>{if(e.target===e.currentTarget)closePops()})}
-const menuOpen=()=>!$('gearPop').hidden||!$('songPop').hidden||!$('profPop').hidden;
+const menuOpen=()=>!$('gearPop').hidden||!$('songPop').hidden||!$('profPop').hidden||!$('lbPop').hidden;
 function barH(){const b=document.querySelector('.top');if(b)document.documentElement.style.setProperty('--barH',b.offsetHeight+'px')}
 barH();addEventListener('resize',barH);
 function openPop(id,btn){const o=$(id).hidden;closePops();if(id==='songPop')renderSongs();if(id==='profPop')renderProf();if(o){$(id).hidden=false;$(id).scrollTop=0;$(btn).setAttribute('aria-expanded','true')}}
@@ -874,9 +912,11 @@ function toReady(){start();firstWait=true;pauseUntil=Infinity;   // nothing else
   active.push({d:0,a:0,b:0,x:Math.max(W*.55,charX+gap*4),v:(W-gap*1.4-charX-gap*2.2)/travel(),st:'',answered:false,landed:false,arrivedAt:now,rt:0,wait:Infinity,born:now-1,opening:true});
   last=ITEMS[0];$('readyHint').classList.add('on')}
 $('kbHelpBtn').addEventListener('click',e=>{const o=$('kbHelp').hidden;$('kbHelp').hidden=!o;e.currentTarget.setAttribute('aria-expanded',o)});
-$('goBtn').addEventListener('click',toReady);$('resetBtn').addEventListener('click',()=>{L=0;S={};F=.4;save();resumeText();toReady()});$('endTitle').after($('stars'));
+$('goBtn').addEventListener('click',toReady);$('howBtn').addEventListener('click',()=>{$('start').classList.remove('home');$('goBtn').textContent='הבנתי'});$('resetBtn').addEventListener('click',()=>{L=0;S={};F=.4;save();resumeText();toReady()});$('endTitle').after($('stars'));
 $('stars').addEventListener('click',e=>{const c=e.target.closest('.noteChip');if(c){e.stopPropagation();ac();play(+c.dataset.m,.9)}});
 $('againBtn').addEventListener('click',toReady);
+function goHome(){$('end').classList.add('hide');st='menu';done=0;song=null;active=[];leaving=[];old=[];save();resumeText();hud();$('start').classList.remove('hide')}
+$('endClose').addEventListener('click',goHome);
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
   if(e.key==='Escape'&&menuOpen()){closePops();return}
@@ -1007,7 +1047,8 @@ $('pauseBtn').addEventListener('click',e=>{e.stopPropagation();if(e.currentTarge
 $('resumeBtn').addEventListener('click',resumeGame);$('quitBtn').addEventListener('click',quitGame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});   // leaving the tab pauses the game
 ch.fy=feetY(6);
-function resumeText(){const ps=pool();$('resume').textContent=L>0?`ממשיכים מרמה ${L+1}`:'מתחילים ב־3 צלילים';$('resetBtn').style.display=L>0?'':'none'}
+function resumeText(){const ps=pool();const home=L>0||PROF.rounds>0;$('start').classList.toggle('home',home);
+  $('homeLvl').textContent=`רמה ${L+1}`;$('homeSub').textContent=`${ps.length} צלילים פתוחים · סבב של 20 תווים`;$('goBtn').textContent=home?'▶ מתחילים':'הבנתי';$('resume').textContent=L>0?`ממשיכים מרמה ${L+1}`:'מתחילים ב־3 צלילים';$('resetBtn').style.display=L>0?'':'none'}
 restore();resumeText();paintInsts();
 function applyOpt(){document.querySelectorAll('[data-spd]').forEach(b=>{const on=b.dataset.spd===OPT.speed;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('optChar').checked=OPT.char;$('optColor').checked=OPT.color;$('kbWrap').classList.toggle('colored',OPT.color);
   keyEls.forEach(el=>{const p=+el.dataset.pc,k=WHITE_PC.indexOf(p);if(k>=0)el.style.setProperty('--nc',NOTE_COL[k])})}
@@ -1027,6 +1068,7 @@ $('gearBtn').addEventListener('click',dbgShow);dbgShow();
 setInterval(()=>{keyOf(0).classList.toggle('startHint',firstWait)},300);
 $('gearBtn').addEventListener('click',e=>{e.stopPropagation();openPop('gearPop','gearBtn')});
 $('profBtn').addEventListener('click',e=>{e.stopPropagation();openPop('profPop','profBtn')});
+$('lbBtn').addEventListener('click',e=>{e.stopPropagation();openPop('lbPop','lbBtn');$('lbBtn').setAttribute('aria-expanded','true');openBoard()});
 $('profName').addEventListener('input',e=>{PROF.name=e.target.value.replace(/\s+/g,' ').trimStart();saveProf();paintProfBtn();paintAvatar()});
 $('avPick').addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b)return;e.stopPropagation();PROF.av=+b.dataset.av;saveProf();paintAvatar();paintProfBtn()});
 $('profClose').addEventListener('click',e=>{e.stopPropagation();closePops()});
