@@ -558,17 +558,17 @@ const pool=()=>ITEMS.slice(0,3+L);
 const TOTAL=20;
 // melodies (public domain), simplified to the treble staff C4..A5; [note, beats]
 const SONGS=[
- {t:'מעוז צור',c:'לחן עממי · חנוכה',bpm:96,n:'F4 1,C4 1,F4 1,Bb4 1,A4 1,G4 1,F4 2,C5 1,D5 1,G4 1,Bb4 1,A4 1,G4 1,F4 2,F4 1,C4 1,F4 1,Bb4 1,A4 1,G4 1,F4 2,C5 1,D5 1,G4 1,Bb4 1,A4 1,G4 1,F4 2,C5 1,C5 1,D5 1,E5 1,F5 2,C5 2,F5 1,E5 1,D5 1,C5 1,C5 .5,Bb4 .5,A4 .5,Bb4 .5,G4 2,A4 1.5,Bb4 .5,C5 2,G4 1.5,A4 .5,Bb4 2,A4 1,G4 1,F4 1,Bb4 1,A4 1,G4 1,F4 2'},
- {t:'שיר השמחה',c:'בטהובן',bpm:110,n:'E4 1,E4 1,F4 1,G4 1,G4 1,F4 1,E4 1,D4 1,C4 1,C4 1,D4 1,E4 1,E4 1.5,D4 .5,D4 2,E4 1,E4 1,F4 1,G4 1,G4 1,F4 1,E4 1,D4 1,C4 1,C4 1,D4 1,E4 1,D4 1.5,C4 .5,C4 2'},
- {t:'לאליזה',c:'בטהובן',bpm:72,n:'E5 .5,D#5 .5,E5 .5,D#5 .5,E5 .5,B4 .5,D5 .5,C5 .5,A4 1.5,C4 .5,E4 .5,A4 .5,B4 1.5,E4 .5,G#4 .5,B4 .5,C5 1.5,E4 .5,E5 .5,D#5 .5,E5 .5,D#5 .5,E5 .5,B4 .5,D5 .5,C5 .5,A4 1.5,C4 .5,E4 .5,A4 .5,B4 1.5,E4 .5,C5 .5,B4 .5,A4 2'},
- {t:'מינואט בסול',c:'באך',bpm:120,n:'D5 1,G4 .5,A4 .5,B4 .5,C5 .5,D5 1,G4 1,G4 1,E5 1,C5 .5,D5 .5,E5 .5,F#5 .5,G5 1,G4 1,G4 1,C5 1,D5 .5,C5 .5,B4 .5,A4 .5,B4 1,C5 .5,B4 .5,A4 .5,G4 .5,F#4 1,G4 .5,A4 .5,B4 .5,G4 .5,A4 3'},
- {t:'מוזיקה לילית קטנה',c:'מוצרט',bpm:120,n:'G4 1,D4 .5,G4 1,D4 .5,G4 .5,D4 .5,G4 .5,B4 .5,D5 2,C5 1,A4 .5,C5 1,A4 .5,C5 .5,A4 .5,F#4 .5,A4 .5,D4 2'},
- {t:'גרינסליבס',c:'מנגינה אנגלית עתיקה',bpm:130,n:'A4 1,C5 2,D5 1,E5 1.5,F5 .5,E5 1,D5 2,B4 1,G4 1.5,A4 .5,B4 1,C5 2,A4 1,A4 1.5,G#4 .5,A4 1,B4 2,G#4 1,E4 2'},
- {t:'הקנון',c:'פכלבל',bpm:70,n:'E5 2,D5 2,C5 2,B4 2,A4 2,G4 2,A4 2,B4 2,C5 2,B4 2,A4 2,G4 2,F4 2,E4 2,F4 2,G4 2'},
- {t:'בוקר',c:'גריג · פר גינט',bpm:100,n:'G4 1,E4 .5,D4 .5,C4 .5,D4 .5,E4 1,G4 .5,E4 .5,D4 .5,C4 .5,D4 .5,E4 .5,D4 .5,E4 .5,G4 .5,E4 .5,G4 .5,A4 .5,E4 .5,A4 .5,G4 .5,E4 .5,D4 1,C4 2'},
- {t:'בהיכלו של מלך ההרים',c:'גריג · פר גינט',bpm:110,n:'A4 .5,B4 .5,C5 .5,D5 .5,E5 .5,C5 .5,E5 1,D#5 .5,B4 .5,D#5 1,D5 .5,Bb4 .5,D5 1,A4 .5,B4 .5,C5 .5,D5 .5,E5 .5,C5 .5,E5 .5,A5 .5,G5 .5,E5 .5,C5 .5,E5 .5,G5 2'},
- {t:'קאנקאן',c:'אופנבך',bpm:130,n:'C4 1,D4 .5,F4 .5,E4 .5,D4 .5,G4 1,G4 1,G4 .5,A4 .5,E4 .5,F4 .5,D4 1,D4 1,D4 .5,F4 .5,E4 .5,D4 .5,C4 .5,C5 .5,B4 .5,A4 .5,G4 .5,F4 .5,E4 .5,D4 .5,C4 2'},
- {t:'האביב',c:'ויוואלדי · ארבע העונות',bpm:100,n:'C5 1,E5 .5,E5 .5,E5 .5,D5 .25,C5 .25,G5 1.5,G5 .25,F5 .25,E5 .5,E5 .5,E5 .5,D5 .25,C5 .25,G5 1.5,G5 .25,F5 .25,E5 .5,F5 .5,G5 .5,F5 .5,E5 1,D5 1,C5 2'}
+ {t:'מעוז צור',m:'4/4',bar:4,pk:0,c:'לחן עממי · חנוכה',bpm:96,n:'F4 1,C4 1,F4 1,Bb4 1,A4 1,G4 1,F4 2,C5 1,D5 1,G4 1,Bb4 1,A4 1,G4 1,F4 2,F4 1,C4 1,F4 1,Bb4 1,A4 1,G4 1,F4 2,C5 1,D5 1,G4 1,Bb4 1,A4 1,G4 1,F4 2,C5 1,C5 1,D5 1,E5 1,F5 2,C5 2,F5 1,E5 1,D5 1,C5 1,C5 .5,Bb4 .5,A4 .5,Bb4 .5,G4 2,A4 1.5,Bb4 .5,C5 2,G4 1.5,A4 .5,Bb4 2,A4 1,G4 1,F4 1,Bb4 1,A4 1,G4 1,F4 2'},
+ {t:'שיר השמחה',m:'4/4',bar:4,pk:0,c:'בטהובן',bpm:110,n:'E4 1,E4 1,F4 1,G4 1,G4 1,F4 1,E4 1,D4 1,C4 1,C4 1,D4 1,E4 1,E4 1.5,D4 .5,D4 2,E4 1,E4 1,F4 1,G4 1,G4 1,F4 1,E4 1,D4 1,C4 1,C4 1,D4 1,E4 1,D4 1.5,C4 .5,C4 2'},
+ {t:'לאליזה',m:'3/8',bar:3,pk:1,c:'בטהובן',bpm:72,n:'E5 .5,D#5 .5,E5 .5,D#5 .5,E5 .5,B4 .5,D5 .5,C5 .5,A4 1.5,C4 .5,E4 .5,A4 .5,B4 1.5,E4 .5,G#4 .5,B4 .5,C5 1.5,E4 .5,E5 .5,D#5 .5,E5 .5,D#5 .5,E5 .5,B4 .5,D5 .5,C5 .5,A4 1.5,C4 .5,E4 .5,A4 .5,B4 1.5,E4 .5,C5 .5,B4 .5,A4 2'},
+ {t:'מינואט בסול',m:'3/4',bar:3,pk:0,c:'באך',bpm:120,n:'D5 1,G4 .5,A4 .5,B4 .5,C5 .5,D5 1,G4 1,G4 1,E5 1,C5 .5,D5 .5,E5 .5,F#5 .5,G5 1,G4 1,G4 1,C5 1,D5 .5,C5 .5,B4 .5,A4 .5,B4 1,C5 .5,B4 .5,A4 .5,G4 .5,F#4 1,G4 .5,A4 .5,B4 .5,G4 .5,A4 3'},
+ {t:'מוזיקה לילית קטנה',m:'4/4',bar:4,pk:0,c:'מוצרט',bpm:120,n:'G4 1.5,D4 .5,G4 1.5,D4 .5,G4 .5,D4 .5,G4 .5,B4 .5,D5 2,C5 1.5,A4 .5,C5 1.5,A4 .5,C5 .5,A4 .5,F#4 .5,A4 .5,D4 2'},
+ {t:'גרינסליבס',m:'3/4',bar:3,pk:1,c:'מנגינה אנגלית עתיקה',bpm:130,n:'A4 1,C5 2,D5 1,E5 1.5,F5 .5,E5 1,D5 2,B4 1,G4 1.5,A4 .5,B4 1,C5 2,A4 1,A4 1.5,G#4 .5,A4 1,B4 2,G#4 1,E4 2'},
+ {t:'הקנון',m:'4/4',bar:4,pk:0,c:'פכלבל',bpm:70,n:'E5 2,D5 2,C5 2,B4 2,A4 2,G4 2,A4 2,B4 2,C5 2,B4 2,A4 2,G4 2,F4 2,E4 2,F4 2,G4 2'},
+ {t:'בוקר',m:'6/8',bar:3,pk:0,c:'גריג · פר גינט',bpm:100,n:'G4 1,E4 .5,D4 .5,C4 .5,D4 .5,E4 1,G4 .5,E4 .5,D4 .5,C4 .5,D4 .5,E4 .5,D4 .5,E4 .5,G4 .5,E4 .5,G4 .5,A4 .5,E4 .5,A4 .5,G4 .5,E4 .5,D4 1,C4 2'},
+ {t:'בהיכלו של מלך ההרים',m:'4/4',bar:4,pk:0,c:'גריג · פר גינט',bpm:110,n:'A4 .5,B4 .5,C5 .5,D5 .5,E5 .5,C5 .5,E5 1,D#5 .5,B4 .5,D#5 1,D5 .5,Bb4 .5,D5 1,A4 .5,B4 .5,C5 .5,D5 .5,E5 .5,C5 .5,E5 .5,A5 .5,G5 .5,E5 .5,C5 .5,E5 .5,G5 2'},
+ {t:'קאנקאן',m:'2/4',bar:2,pk:0,c:'אופנבך',bpm:130,n:'C4 2,D4 .5,F4 .5,E4 .5,D4 .5,G4 1,G4 1,G4 .5,A4 .5,E4 .5,F4 .5,D4 1,D4 1,D4 .5,F4 .5,E4 .5,D4 .5,C4 .5,C5 .5,B4 .5,A4 .5,G4 .5,F4 .5,E4 .5,D4 .5,C4 2'},
+ {t:'האביב',m:'4/4',bar:4,pk:1,c:'ויוואלדי · ארבע העונות',bpm:100,n:'C5 1,E5 .5,E5 .5,E5 .5,D5 .25,C5 .25,G5 1.5,G5 .25,F5 .25,E5 .5,E5 .5,E5 .5,D5 .25,C5 .25,G5 1.5,G5 .25,F5 .25,E5 .5,F5 .5,G5 .5,F5 .5,E5 1,D5 1,C5 2'}
 ];
 const LET={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
 SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const [nt,b]=x.trim().split(' ');const m=/^([A-G])([#b]?)(\d)$/.exec(nt);
@@ -578,6 +578,8 @@ let grpId=0;
 SONGS.forEach(s=>{let pos=0,cur=null;const close=()=>{if(cur&&cur.length>1){const id=++grpId,up=cur.reduce((a,n)=>a+n.d,0)/cur.length<6;cur.forEach(n=>{n.grp=id;n.up=up})}cur=null};
   s.notes.forEach(n=>{const beat=Math.floor(pos+1e-6),inBeat=n.b<1&&Math.floor(pos+n.b-1e-6)===beat;
     if(inBeat){if(cur&&cur.beat===beat)cur.push(n);else{close();cur=[n];cur.beat=beat}}else close();pos+=n.b});close()});
+// bar lines: a note that starts a new bar gets one before it; the last note gets the closing double line
+SONGS.forEach(s=>{let pos=0;s.notes.forEach((n,i)=>{const r=(pos-s.pk)/s.bar;n.bar=pos>1e-6&&pos>=s.pk-1e-6&&Math.abs(r-Math.round(r))<1e-6;pos+=n.b});s.notes[s.notes.length-1].fin=true});
 let song=null,songPos=0;
 const roundLen=()=>song?song.notes.length:TOTAL;
 const SPD={slow:.7,mid:1,fast:1.4},spd=()=>SPD[OPT.speed]||1;   // speed chosen in the gear menu, on top of the adaptive pace
@@ -690,7 +692,7 @@ let nextSpawnAt=0;
 const songBeat=()=>Math.max(1.1,60/song.bpm*2.2)/spd();   // seconds per beat while learning: about half the real tempo
 function spawn(){const n=song?song.notes[songPos++]:pick();last=n;const x=W-gap*1.4;lastSpawnX=x;
   if(song)nextSpawnAt=now+n.b*songBeat();
-  active.push({d:n.d,a:n.a,b:song?n.b:0,grp:song?n.grp:0,up:n.up,x,v:(x-charX-gap*2.2)/travel(),st:'',answered:false,landed:false,arrivedAt:0,rt:0,wait:waitT(),born:now})}
+  active.push({d:n.d,a:n.a,b:song?n.b:0,grp:song?n.grp:0,up:n.up,bar:song?n.bar:0,fin:song?n.fin:0,x,v:(x-charX-gap*2.2)/travel(),st:'',answered:false,landed:false,arrivedAt:0,rt:0,wait:waitT(),born:now})}
 // level up: wait for a quiet moment (no notes on screen), celebrate, introduce the new sound, and continue only when the child plays it
 let pendingIntro=null,roundNew=[];
 function unlock(quiet){sinceUnlock=0;L++;save();if(!quiet&&st==='play'){pendingIntro=pool()[pool().length-1];kbHold=true;if(!song)roundNew.push(pendingIntro)}}   // the new key waits for its moment
@@ -993,6 +995,9 @@ function drawNote(n,x,state,alpha,shake){
   if(dotted){g.beginPath();g.arc(x+rx*1.6,y-(d%2?gap*.25:0),gap*.13,0,7);g.fill()}
   if(n.a){g.font=`${gap*1.5}px "Noto Music","Apple Symbols","Segoe UI Symbol",serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(n.a<0?'♭':'♯',x-gap*1.25,y-(n.a<0?gap*.3:0))}
   if(state){g.fillStyle=OPT.color?(state==='yes'?'#2fa86a':'#e8453c'):col;g.font=`800 ${gap*.62}px Rubik,system-ui,sans-serif`;g.textAlign='left';g.textBaseline='middle';g.fillText(nm(n),x+gap*1.3,y)}
+  if(n.bar||n.fin){g.globalAlpha=alpha*.8;g.fillStyle=P.line;const lw=Math.max(2,gap*.07),t0=yOf(10),h=yOf(2)-t0;
+    if(n.bar)g.fillRect(x-gap*(n.a?2.05:1.1)-lw/2,t0,lw,h);
+    if(n.fin){const fx=x+gap*(dotted?2.2:1.6);g.fillRect(fx,t0,lw,h);g.fillRect(fx+lw*2,t0,lw*2.6,h)}}
   g.restore();
 }
 function draw(){
@@ -1002,7 +1007,10 @@ function draw(){
   g.fillStyle=P.deco;g.textAlign='center';g.textBaseline='middle';g.font=`${gap*1.1}px serif`;deco.forEach(d=>{g.save();g.translate(d.x*W,d.y*H);g.scale(d.s,d.s);g.fillText(d.c,0,0);g.restore()});
   g.strokeStyle=P.line;g.lineWidth=Math.max(1.5,gap*.05);g.globalAlpha=.85;
   for(let k=0;k<5;k++){const y=yOf(2+k*2);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
-  g.globalAlpha=.9;g.fillStyle=P.line;g.save();g.translate(gap*.45,yOf(4));g.scale(gap/161,-gap/161);g.translate(-120,-190);g.fill(CLEF);g.restore();g.globalAlpha=1;
+  g.globalAlpha=.9;g.fillStyle=P.line;g.save();g.translate(gap*.45,yOf(4));g.scale(gap/161,-gap/161);g.translate(-120,-190);g.fill(CLEF);g.restore();
+  if(song&&song.m){const [a,b]=song.m.split('/');g.font=`900 ${gap*2.15}px "Times New Roman",Georgia,serif`;g.textAlign='center';g.textBaseline='middle';
+    const tx=gap*3.75;g.fillText(a,tx,yOf(8)+gap*.08);g.fillText(b,tx,yOf(4)+gap*.08)}
+  g.globalAlpha=1;
   const fade=x=>Math.max(0,Math.min(1,(x-charX+gap*7)/(gap*5)));
   old.forEach(n=>drawNote(n,n.x,n.st,fade(n.x),0));
   const cur=active[0];leaving.forEach(c=>drawNote(c,c.x,c.st,Math.max(0,Math.min(1,1-(now-c.rt-.5)/.45)),c.st==='no'&&now-c.rt<.45?Math.sin(now*55)*gap*.08:0));
