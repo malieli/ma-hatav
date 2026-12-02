@@ -832,9 +832,90 @@ function start(){ac();firstWait=false;roundNew=[];$('readyHint').classList.remov
   $('start').classList.add('hide');$('end').classList.add('hide');hud()}
 
 // ---------- songs ----------
+// ---------- song reading view (beta) ----------
+// in a song the music stands still, like a page: a small staff, two lines at a time, and a marker on the note to read now
+let SV={lay:null,key:'',scroll:0,objs:[]},PL=null;
+function songLayout(s,wsp){   // wsp = width in staff spaces; positions come back in spaces from the left of each line
+  const bars=[];s.notes.forEach((n,i)=>{if(n.bar||!bars.length)bars.push([]);bars[bars.length-1].push(i)});
+  const nw=i=>2.3+1.7*Math.sqrt(Math.min(s.notes[i].b,4)),bw=b=>b.reduce((a,i)=>a+nw(i),0)+1.2;
+  const m=1.2,head0=8.8,head=5.6,room0=wsp-2*m-head0,avg=bars.reduce((a,b)=>a+bw(b),0)/bars.length;
+  const per=Math.max(1,Math.min(4,Math.floor(room0/(avg*.62)))),lines=Math.ceil(bars.length/per),sys=[];let at=0;
+  for(let l=0;l<lines;l++){const n=Math.floor(bars.length/lines)+(l<bars.length%lines?1:0),bs=bars.slice(at,at+n);at+=n;
+    const h=l?head:head0,room=wsp-2*m-h,need=bs.reduce((a,b)=>a+bw(b),0),k=Math.min(1.7,room/need);
+    let x=m+h;const notes=[],lines2=[];
+    bs.forEach(b=>{x+=.6*k;b.forEach(i=>{const w=nw(i)*k;notes.push({i,x:x+w*.32});x+=w});x+=.6*k;lines2.push(x)});
+    sys.push({notes,bars:lines2,end:x,first:l===0,fin:at>=bars.length})}
+  const where=[];sys.forEach((y,si)=>y.notes.forEach(p=>where[p.i]={si,x:p.x}));
+  return {sys,where,m}}
+function songGeo(){   // staff size and the two line positions on screen
+  const tb=(document.querySelector('.top')||{}).offsetHeight||60,top=tb+12,kt=$('kb').getBoundingClientRect().top||H-kbh,A=kt-12;
+  const sg=Math.max(9,Math.min(gap*.72,(A-top)/24,W/40)),blk=12*sg,V=Math.max(2,Math.min(3,Math.floor((A-top)/(blk+sg)))),gapY=Math.max(sg,(A-top-V*blk)/(V+1));
+  return {sg,V,y0:top+gapY+4.2*sg,blk:blk+gapY,top,A}}   // V = how many lines fit (3 on a tall phone)   // ys = top line of each staff
+function songCur(){return Math.min(done,song.notes.length-1)}
+function songBeginView(){SV.objs=song.notes.map((n,i)=>({...n,i,st:'',answered:false,wait:1e9,arrivedAt:0,x:0,v:0,born:0,rt:0}));SV.key='';SV.scroll=0}
+function songStep(){   // the next note waits under the marker until it is answered
+  if(!active.length&&done<song.notes.length&&now>=pauseUntil){const c=SV.objs[done];c.arrivedAt=now;c.born=now;active.push(c)}}
+function playIdx(){if(!PL||PL.s!==song)return -1;const t=performance.now()/1000-PL.t0;if(t<0)return -1;
+  let k=-1;for(let i=0;i<PL.at.length;i++)if(PL.at[i]<=t)k=i;return t>PL.end?-1:k}
+function drawSongSheet(dt){
+  const s=song,{sg,V,y0:Y0,blk,top,A}=songGeo(),key=W+'x'+sg+s.t;
+  g.save();g.fillStyle='rgba(255,255,255,.72)';const px=sg*.4,pw=W-sg*.8;g.beginPath();g.roundRect?g.roundRect(px,top,pw,A-top,sg*1.2):g.rect(px,top,pw,A-top);g.fill();g.restore();   // a light page behind the music
+  if(SV.key!==key){SV.lay=songLayout(s,W/sg);SV.key=key}
+  const lay=SV.lay,pk=playIdx(),cur=pk>=0?pk:songCur(),cs=lay.where[cur].si,target=Math.max(0,Math.min(cs,lay.sys.length-V));
+  SV.scroll+=(target-SV.scroll)*Math.min(1,(dt||.016)*7);if(Math.abs(target-SV.scroll)<.002)SV.scroll=target;
+  const ink=P.ink,line=P.line;
+  lay.sys.forEach((sy,si)=>{
+    const off=si-SV.scroll;if(off<-.99||off>V-.01)return;
+    const a=off<0?1+off:off>V-1?V-off:1,y0=Y0+off*blk,yb=y0+4*sg,yD=d=>yb-(d-2)*sg/2,X=u=>u*sg;
+    g.save();g.globalAlpha=Math.max(0,a);
+    // staff, clef, time signature, bar lines
+    g.strokeStyle=line;g.lineWidth=Math.max(1.2,sg*.08);
+    for(let q=0;q<5;q++){g.beginPath();g.moveTo(X(lay.m),y0+q*sg);g.lineTo(X(sy.end),y0+q*sg);g.stroke()}
+    g.fillStyle=line;g.save();g.translate(X(lay.m)+sg*.45,yD(4));g.scale(sg/161,-sg/161);g.translate(-120,-190);g.fill(CLEF);g.restore();
+    if(sy.first&&s.m){const [p,q]=s.m.split('/');g.textAlign='center';g.textBaseline='alphabetic';g.font=`700 ${sg*2.6}px Rubik,system-ui,sans-serif`;
+      const k=2*sg/(g.measureText('4').actualBoundingBoxAscent||sg*1.85);g.font=`700 ${sg*2.6*k}px Rubik,system-ui,sans-serif`;g.fillText(p,X(lay.m)+sg*4.6,yD(6));g.fillText(q,X(lay.m)+sg*4.6,yb)}
+    const lw=Math.max(1.5,sg*.1);
+    sy.bars.forEach((bx,k)=>{if(sy.fin&&k===sy.bars.length-1){g.fillRect(X(bx)-sg*.55,y0,lw,4*sg);g.fillRect(X(bx)-sg*.2,y0,lw*2.8,4*sg)}else g.fillRect(X(bx)-lw/2,y0,lw,4*sg)});
+    // marker on the note to read (or the note now sounding)
+    const mark=sy.notes.find(p=>p.i===cur);
+    if(mark&&st==='play'||mark&&pk>=0){const mx=X(mark.x),pul=pk>=0?0:Math.sin(now*4)*.5+.5;
+      g.fillStyle=pk>=0?'rgba(47,166,216,.2)':`rgba(255,201,40,${.28+.12*pul})`;
+      const rr=sg*.9,x1=mx-sg*1.5,w1=sg*3,t1=y0-sg*2.6,h1=4*sg+sg*5.6;g.beginPath();g.roundRect?g.roundRect(x1,t1,w1,h1,rr):g.rect(x1,t1,w1,h1);g.fill();
+      g.fillStyle=pk>=0?'#2fa6d8':'#f2b705';g.beginPath();g.moveTo(mx-sg*.6,t1-sg*.1);g.lineTo(mx+sg*.6,t1-sg*.1);g.lineTo(mx,t1+sg*.75);g.closePath();g.fill()}
+    // notes
+    const groups={};
+    sy.notes.forEach(p=>{const n=s.notes[p.i],o=SV.objs[p.i]||{},x=X(p.x),y=yD(n.d),b=n.b,base=b>=4?4:b>=2?2:b>=1?1:b>=.5?.5:.25,dot=Math.abs(b-base*1.5)<.01;
+      o.x=x;o.sy=y;
+      g.strokeStyle=line;g.lineWidth=Math.max(1.2,sg*.08);
+      for(let d=0;d>=n.d;d-=2){g.beginPath();g.moveTo(x-sg,yD(d));g.lineTo(x+sg,yD(d));g.stroke()}
+      for(let d=12;d<=n.d;d+=2){g.beginPath();g.moveTo(x-sg,yD(d));g.lineTo(x+sg,yD(d));g.stroke()}
+      const res=o.st,col=OPT.color?(n.a?ink:NOTE_COL[mod(n.d,7)]):res==='yes'?'#2fa86a':res==='no'?'#e8453c':ink;
+      const sh=res==='no'&&now-o.rt<.45?Math.sin(now*55)*sg*.12:0,hx=x+sh;
+      g.fillStyle=col;g.strokeStyle=col;g.beginPath();
+      if(base>=2){g.lineWidth=Math.max(2,sg*.24);g.ellipse(hx,y,sg*.56,sg*.36,-.35,0,7);g.stroke()}else{g.ellipse(hx,y,sg*.64,sg*.45,-.35,0,7);g.fill()}
+      if(res&&OPT.color){g.save();g.lineWidth=Math.max(2,sg*.16);g.strokeStyle=res==='yes'?'#2fa86a':'#e8453c';g.beginPath();g.ellipse(hx,y,sg*1.05,sg*.82,-.35,0,7);g.stroke();g.restore()}
+      if(dot){g.beginPath();g.arc(hx+sg,y-(n.d%2?0:sg/2),sg*.17,0,7);g.fill()}
+      if(n.a){g.font=`${sg*1.6}px "Noto Music","Apple Symbols","Segoe UI Symbol",serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=ink;g.fillText(n.a<0?'♭':'♯',hx-sg*1.25,y-(n.a<0?sg*.3:0))}
+      if(res){g.fillStyle=res==='yes'?'#2fa86a':'#e8453c';g.font=`800 ${Math.max(10,sg*.95)}px Rubik,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='top';g.fillText(nm(n),x,yb+sg*2.35)}
+      if(base>=4)return;
+      if(n.grp){(groups[n.grp]=groups[n.grp]||[]).push({x:hx,y,base,up:n.up,col});return}
+      const up=n.d<6,sx=up?hx+sg*.58:hx-sg*.58,ey=up?y-sg*3.4:y+sg*3.4;g.lineWidth=Math.max(1.4,sg*.11);g.strokeStyle=col;
+      g.beginPath();g.moveTo(sx,y);g.lineTo(sx,ey);g.stroke();
+      const fl=base===.5?1:base===.25?2:0,dr=up?1:-1;g.lineWidth=Math.max(1.6,sg*.18);g.lineCap='round';
+      for(let f=0;f<fl;f++){const fy=ey+dr*f*sg*.6;g.beginPath();g.moveTo(sx,fy);g.bezierCurveTo(sx+sg*.1,fy+dr*sg*.45,sx+sg*.95,fy+dr*sg*.7,sx+sg*.55,fy+dr*sg*1.5);g.stroke()}g.lineCap='butt'});
+    Object.values(groups).forEach(gr=>{const up=gr[0].up,by=up?Math.min(...gr.map(p=>p.y))-sg*3.2:Math.max(...gr.map(p=>p.y))+sg*3.2,th=sg*.42;
+      const sx=gr.map(p=>up?p.x+sg*.58:p.x-sg*.58);g.strokeStyle=ink;g.fillStyle=ink;g.lineWidth=Math.max(1.4,sg*.11);
+      gr.forEach((p,i)=>{g.strokeStyle=p.col;g.beginPath();g.moveTo(sx[i],p.y);g.lineTo(sx[i],by);g.stroke()});
+      const bm=(a2,b2,o2)=>{const yy=by+(up?1:-1)*o2;g.fillRect(Math.min(a2,b2)-1,up?yy:yy-th,Math.abs(b2-a2)+2,th)};
+      if(gr.length===1&&gr[0].base<1){const fl=gr[0].base===.5?1:2,dr=up?1:-1,ey=by;g.strokeStyle=gr[0].col;g.lineWidth=Math.max(1.6,sg*.18);g.lineCap='round';
+        for(let f=0;f<fl;f++){const fy=ey+dr*f*sg*.6;g.beginPath();g.moveTo(sx[0],fy);g.bezierCurveTo(sx[0]+sg*.1,fy+dr*sg*.45,sx[0]+sg*.95,fy+dr*sg*.7,sx[0]+sg*.55,fy+dr*sg*1.5);g.stroke()}g.lineCap='butt'}
+      if(gr.length>1)bm(sx[0],sx[sx.length-1],0);for(let i=0;i<gr.length-1;i++)if(gr[i].base<.5&&gr[i+1].base<.5)bm(sx[i],sx[i+1],th*1.6)});
+    g.restore()});
+}
+
 let songSrc=[],previewT=0,previewing=-1;
-function stopSong(){songSrc.forEach(s=>{try{s.stop()}catch(e){}});songSrc=[];clearTimeout(previewT);previewing=-1}
-function playSong(s){stopSong();const beat=60/s.bpm;let t0=.15;s.notes.forEach(n=>{const src=play(midi(n),.85,t0);if(src)songSrc.push(src);t0+=n.b*beat});return t0}
+function stopSong(){PL=null;songSrc.forEach(s=>{try{s.stop()}catch(e){}});songSrc=[];clearTimeout(previewT);previewing=-1}
+function playSong(s){stopSong();const beat=60/s.bpm;let t0=.15;PL={s,t0:performance.now()/1000+.15,at:[],end:0};s.notes.forEach(n=>{PL.at.push(t0-.15);const src=play(midi(n),.85,t0);if(src)songSrc.push(src);t0+=n.b*beat});PL.end=t0-.15;return t0}
 // a song is open when every note's line/space is open and its sharp/flat (by sound) is open too
 function openWith(lv,n){const ps=ITEMS.slice(0,3+lv);return ps.some(p=>!p.a&&p.d===n.d)&&(!n.a||ps.some(p=>p.a&&pc(p)===pc(n)))}
 SONGS.forEach(s=>{s.need=MAXL+1;for(let lv=0;lv<=MAXL;lv++)if(s.notes.every(n=>openWith(lv,n))){s.need=lv;break}});
@@ -908,7 +989,7 @@ h1{font:800 34px/1.1 Rubik,sans-serif;margin:26px 0 4px;text-align:center}.sub{t
 <h1>${s.t}</h1><p class="sub">${s.c} · משקל ${s.m}</p><div class="music">${sheetSVG(s)}</div>
 <div class="foot"><div>תווים מהמשחק "מה התו?" · לנגן, לשיר ולזהות כל תו</div><span>${site}</span></div></div></body></html>`);
   w.document.close()}
-function startSong(s){ac();closePops();firstWait=false;$('readyHint').classList.remove('on');stopSong();song=s;songPos=0;nextSpawnAt=0;score=0;done=0;hot=0;active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
+function startSong(s){ac();closePops();firstWait=false;$('readyHint').classList.remove('on');stopSong();song=s;songBeginView();songPos=0;nextSpawnAt=0;score=0;done=0;hot=0;active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
   $('start').classList.add('hide');$('end').classList.add('hide');hud()}
 function songEnd(){stopSong();hearing=false;$('hearBtn').setAttribute('aria-disabled',true);st='end';save();hud();const s=song,len=playSong(s);setPose('happy',len);$('fill').style.width='100%';
   setTimeout(()=>{$('stars').innerHTML='';$('endImg').src=SPR.happy;$('endTitle').textContent=`ניגנת את ${s.t}!`;
@@ -1023,15 +1104,15 @@ function update(dt){
   if(st!=='play')return;
   if(pendingIntro&&!intro&&!active.length&&!leaving.length&&(song||done<roundLen())){startIntro(pendingIntro);pendingIntro=null}
   if(pendingIntro||intro){}
-  else if(song){if(done+active.length<roundLen()&&now>=pauseUntil&&now>=nextSpawnAt&&active.length<8)spawn()}
+  else if(song)songStep()
   else if(done+active.length<roundLen()&&now>=pauseUntil&&active.length<maxOnScreen()&&(!active.length||active[active.length-1].x<W-gap*1.4-spacing()))spawn();
   const sx=charX+gap*2.2;
-  active.forEach((c,k)=>{
+  if(!song)active.forEach((c,k)=>{
     const minX=k===0?sx:active[k-1].x+gap*(song?1.7:3.2);c.x=Math.max(minX,c.x-c.v*dt);
     if(k===0){if(c.x<=sx&&!c.arrivedAt)c.arrivedAt=now}else c.arrivedAt=0});
   if(active.length&&active[0].arrivedAt&&now-active[0].arrivedAt>=active[0].wait)miss();
   // an answered note shows its result where it is, then fades away (no pile-up at the left)
-  leaving.forEach(c=>{c.x-=c.v*dt*.4;if(!c.landed){c.landed=true;if(c.st==='yes'){burst(c.x,yOf(c.d));setPose('happy',1.2)}}});
+  leaving.forEach(c=>{c.x-=c.v*dt*.4;if(!c.landed){c.landed=true;if(c.st==='yes'){burst(c.x,c.sy!=null?c.sy:yOf(c.d));setPose('happy',1.2)}}});
   leaving=leaving.filter(c=>now-c.rt<.95);
   if((!pendingIntro||!song)&&!intro&&done>=roundLen()&&!active.length&&!leaving.length&&st==='play')(song?songEnd():endRound());
   if(st==='play'&&!song&&!intro&&done>=roundLen()){endWait=endWait||now;if(now-endWait>2){pendingIntro=null;active=[];leaving=[];endRound()}}else endWait=0;
@@ -1072,6 +1153,8 @@ function draw(){
   g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(BG,0,0);g.restore();
   g.fillStyle=P.cloud;clouds.forEach(c=>{const x=c.x*W,y=c.y*H,s=gap*c.s;g.beginPath();g.arc(x,y,s*1.1,0,7);g.arc(x+s*1.2,y+s*.2,s*.85,0,7);g.arc(x-s*1.1,y+s*.3,s*.75,0,7);g.fill()});
   g.fillStyle=P.deco;g.textAlign='center';g.textBaseline='middle';g.font=`${gap*1.1}px serif`;deco.forEach(d=>{g.save();g.translate(d.x*W,d.y*H);g.scale(d.s,d.s);g.fillText(d.c,0,0);g.restore()});
+  const tnow=performance.now()/1000,ddt=Math.min(.1,tnow-(draw.t||tnow));draw.t=tnow;
+  if(song){drawSongSheet(ddt);parts.forEach(p=>{g.globalAlpha=Math.max(0,Math.min(1,p.life));g.fillStyle=p.c||'#ffc928';g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()});g.globalAlpha=1;drawIntro();return}
   g.strokeStyle=P.line;g.lineWidth=Math.max(1.5,gap*.05);g.globalAlpha=.85;
   for(let k=0;k<5;k++){const y=yOf(2+k*2);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
   g.globalAlpha=.9;g.fillStyle=P.line;g.save();g.translate(gap*.45,yOf(4));g.scale(gap/161,-gap/161);g.translate(-120,-190);g.fill(CLEF);g.restore();
