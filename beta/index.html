@@ -326,6 +326,16 @@ input,select,textarea{font-size:max(16px,1em)}
 .stars .sumNew span{opacity:1;color:var(--ink)}
 .sumNew{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:0 0 8px;font:600 14px Rubik,system-ui,sans-serif;letter-spacing:0}
 .noteChip{border:0;border-radius:999px;padding:6px 12px;background:var(--c);color:#fff;font:700 14px Rubik,system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 0 #0002}
+/* keys drawn instead of written */
+kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:7px;background:light-dark(#fff,#2b3157);border:1.5px solid var(--mute);box-shadow:0 2px 0 var(--mute);font:700 13px/1 Rubik,system-ui,sans-serif;color:var(--ink);margin:0 1px;vertical-align:middle}
+.keysLine{display:flex;justify-content:center;align-items:center;gap:4px;margin:-6px 0 6px}.keysLine span{opacity:.5;font-weight:700}.keysLine .or{opacity:.7;font-weight:500;margin:0 8px;font-size:14px}
+#kbHelpBtn{display:block;margin:0 auto 8px;font-size:13px}
+.kbHelp{display:grid;gap:6px;margin:0 auto 14px;max-width:340px;font-size:13.5px;text-align:start}.kbHelp[hidden]{display:none}
+.kbHelp div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid var(--mute)}
+.introKbd{display:block;margin-top:8px;font-size:14px}
+@media (hover:none) and (pointer:coarse){.keysLine.only-desk,#kbHelpBtn.only-desk{display:none}}
+/* key combos always read left to right, like on the keyboard */
+.kbHelp [dir=ltr],.introKbd [dir=ltr]{display:inline-flex;direction:ltr;align-items:center;gap:2px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -389,7 +399,17 @@ input,select,textarea{font-size:max(16px,1em)}
   <div class="panel">
     <img id="startImg" alt="דמות התו">
     <h1>מה התו?</h1>
-    <p>סבב של 20 תווים. מה שם התו?<br><span id="resume">מתחילים ב־3 צלילים, וכל מי שמצליח מתקדם מהר.</span><br><span class="only-touch">מקישים על הקליד של התו.<br>הקלידים השחורים הם דיאז ♯ ובמול ♭.</span><span class="only-desk">מקלדת: מספרים 1–7 או C D E F G A B.<br>‏Shift + מספר = דיאז ♯ · ‏Alt + מספר = במול ♭<br>במקלדת המספרים: + ואז מספר = דיאז · − ואז מספר = במול<br>או חצים ↑↓ ורווח. אפשר גם ללחוץ על הקלידים.</span></p>
+    <p>סבב של 20 תווים · <span id="resume">מתחילים ב־3 צלילים</span><br>מקישים על הקליד של התו.</p>
+    <p class="keysLine only-desk" dir="ltr"><kbd>1</kbd><span>…</span><kbd>7</kbd><span class="or">או</span><kbd>C</kbd><span>…</span><kbd>B</kbd></p>
+    <button type="button" class="linkBtn only-desk" id="kbHelpBtn" aria-expanded="false">קיצורי מקלדת</button>
+    <div class="kbHelp" id="kbHelp" hidden>
+      <div><span>דו … סי</span><b><span dir="ltr"><kbd>1</kbd>…<kbd>7</kbd></span> או <span dir="ltr"><kbd>C</kbd>…<kbd>B</kbd></span></b></div>
+      <div><span>דיאז ♯</span><b><span dir="ltr"><kbd>Shift</kbd>+<kbd>מספר</kbd></span></b></div>
+      <div><span>במול ♭</span><b><span dir="ltr"><kbd>Alt</kbd>+<kbd>מספר</kbd></span></b></div>
+      <div><span>במקלדת המספרים</span><b><kbd>+</kbd> או <kbd>−</kbd> ואז מספר</b></div>
+      <div><span>לבחור ולאשר</span><b><span dir="ltr"><kbd>↑</kbd><kbd>↓</kbd></span> ואז <kbd>רווח</kbd></b></div>
+      <div><span>הפסקה</span><b><kbd>Esc</kbd></b></div>
+    </div>
     <button class="go" id="goBtn">הבנתי</button>
     <div class="podium" id="podium" hidden>
       <h2>היכל התהילה</h2>
@@ -651,12 +671,12 @@ function whereText(n){const d=n.d;
   if(d===11)return 'מעל החמשה, צמוד לקו העליון';if(d===12)return 'על קו עזר קטן, מעל החמשה';
   return d%2===0?`על הקו ${ORD[(d-2)/2]} מלמטה`:`ברווח ${ORD[(d-3)/2]} מלמטה`}
 const introKeys=()=>{const n=intro.n,k=EXACT?keyAt(midi(n)):null;return k?[k]:keysOf(pc(n))};
-function setCard(title,sub,hint){$('introTitle').textContent=title;$('introSub').textContent=sub||'';$('introHint').innerHTML=hint||''}
+function setCard(title,sub,hint,kb){$('introTitle').textContent=title;$('introSub').textContent=sub||'';if(kb&&!matchMedia('(hover:none) and (pointer:coarse)').matches)$('introSub').insertAdjacentHTML('beforeend',`<span class="introKbd">במקלדת: <span dir="ltr">${kb}</span></span>`);$('introHint').innerHTML=hint||''}
 function startIntro(n){intro={n,t0:now,phase:0,out:0};kbHold=true;
   setCard(`כל הכבוד! עלית לרמה ${L+1}`,'נפתח צליל חדש');$('intro').classList.add('on');
   fanfare();confetti()}
 function introStep(){if(!intro)return;const t=now-intro.t0,n=intro.n;
-  if(intro.phase===0&&t>1.6){intro.phase=1;setCard('צליל חדש: '+longName(n)+(n.d>=7&&!n.a?' (גבוה)':''),whereText(n))}
+  if(intro.phase===0&&t>1.6){intro.phase=1;setCard('צליל חדש: '+longName(n)+(n.d>=7&&!n.a?' (גבוה)':''),whereText(n),'',n.a?`<kbd>${n.a>0?'Shift':'Alt'}</kbd>+<kbd>${mod(n.d,7)+1}</kbd>`:'')}
   if(intro.phase===1&&t>1.85){intro.phase=2;play(midi(n),.85)}
   if(intro.phase===2&&t>3.3){intro.phase=3;kbHold=false;hud()}
   if(intro.phase===3&&t>4.7){intro.phase=4;introKeys().forEach(k=>k.classList.add('startHint'));
@@ -852,6 +872,7 @@ let firstWait=false;
 function toReady(){start();firstWait=true;pauseUntil=Infinity;   // nothing else arrives until DO is pressed
   active.push({d:0,a:0,b:0,x:Math.max(W*.55,charX+gap*4),v:(W-gap*1.4-charX-gap*2.2)/travel(),st:'',answered:false,landed:false,arrivedAt:now,rt:0,wait:Infinity,born:now-1,opening:true});
   last=ITEMS[0];$('readyHint').classList.add('on')}
+$('kbHelpBtn').addEventListener('click',e=>{const o=$('kbHelp').hidden;$('kbHelp').hidden=!o;e.currentTarget.setAttribute('aria-expanded',o)});
 $('goBtn').addEventListener('click',toReady);$('resetBtn').addEventListener('click',()=>{L=0;S={};F=.4;save();resumeText();toReady()});$('endTitle').after($('stars'));
 $('stars').addEventListener('click',e=>{const c=e.target.closest('.noteChip');if(c){e.stopPropagation();ac();play(+c.dataset.m,.9)}});
 $('againBtn').addEventListener('click',toReady);
@@ -985,7 +1006,7 @@ $('pauseBtn').addEventListener('click',e=>{e.stopPropagation();if(e.currentTarge
 $('resumeBtn').addEventListener('click',resumeGame);$('quitBtn').addEventListener('click',quitGame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});   // leaving the tab pauses the game
 ch.fy=feetY(6);
-function resumeText(){const ps=pool();$('resume').textContent=L>0?`ממשיכים מרמה ${L+1}.`:'מתחילים ב־3 צלילים, וכל מי שמצליח מתקדם מהר.';$('resetBtn').style.display=L>0?'':'none'}
+function resumeText(){const ps=pool();$('resume').textContent=L>0?`ממשיכים מרמה ${L+1}`:'מתחילים ב־3 צלילים';$('resetBtn').style.display=L>0?'':'none'}
 restore();resumeText();paintInsts();
 function applyOpt(){document.querySelectorAll('[data-spd]').forEach(b=>{const on=b.dataset.spd===OPT.speed;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('optChar').checked=OPT.char;$('optColor').checked=OPT.color;$('kbWrap').classList.toggle('colored',OPT.color);
   keyEls.forEach(el=>{const p=+el.dataset.pc,k=WHITE_PC.indexOf(p);if(k>=0)el.style.setProperty('--nc',NOTE_COL[k])})}
