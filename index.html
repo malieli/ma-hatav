@@ -227,7 +227,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .achNew{display:inline-block;margin-top:6px;background:#fff4c7;color:#5a4300;border-radius:10px;padding:6px 10px;font-weight:600}
 .fields{display:grid;gap:8px;margin-bottom:12px}
 .fld{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:8px;font-weight:600;font-size:14px}
-.fld input{font:500 15px Rubik,system-ui,sans-serif;padding:8px 10px;border-radius:10px;border:1.5px solid var(--mute);background:light-dark(#fff,#1a1f3a);color:inherit;min-width:0}
+.fld input{font:500 16px Rubik,system-ui,sans-serif;padding:8px 10px;border-radius:10px;border:1.5px solid var(--mute);background:light-dark(#fff,#1a1f3a);color:inherit;min-width:0}
 .fld input:focus{outline:2px solid #ffc928;border-color:transparent}
 .fields[hidden]{display:none}
 .fields .hint{margin:0;font-size:12px;opacity:.6}
@@ -312,6 +312,10 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .overlay{padding-top:calc(var(--barH,64px) + 12px);padding-bottom:max(16px,env(safe-area-inset-bottom))}
 .panel{max-height:calc(100dvh - var(--barH,64px) - 28px - env(safe-area-inset-bottom))}
 @media (max-height:760px){.panel img{height:clamp(80px,16vh,140px)}.panel{padding:16px 20px 20px}}
+/* the profile and menu cards never get wider than the screen */
+.profCard,.profCard *{box-sizing:border-box}.gearPop.sheet,.gearPop.profPop{overflow-x:hidden}
+.profCard .fld{grid-template-columns:auto minmax(0,1fr)}.profCard .fld input{width:100%}
+input,select,textarea{font-size:max(16px,1em)}
 </style>
 </head>
 <body>
