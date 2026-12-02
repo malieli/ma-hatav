@@ -243,6 +243,39 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .hist li{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:10px;background:light-dark(#f4f5fa,#1a1f3a)}
 .hist li span:last-child{opacity:.7}
 .hist .none{justify-content:center;opacity:.6}
+/* profile as its own page: a wide card over a soft veil */
+.gearPop.profPop{inset:0!important;left:0!important;top:0!important;width:auto!important;max-height:none!important;border-radius:0;padding:0;background:#1f234055;box-shadow:none;overflow:auto;animation:profFade .3s ease both!important;z-index:7}
+@keyframes profFade{from{opacity:0}to{opacity:1}}
+.profCard{position:relative;background:light-dark(#fff,#232a4d);width:min(680px,100%);margin:max(76px,calc(env(safe-area-inset-top) + 70px)) auto 24px;border-radius:24px;padding:22px 22px 18px;box-shadow:0 18px 50px #0003;animation:profUp .38s cubic-bezier(.2,.8,.25,1) both}
+@keyframes profUp{from{transform:translateY(16px);opacity:.4}to{transform:none;opacity:1}}
+.profClose{position:absolute;top:14px;inset-inline-end:14px;width:38px;height:38px;border-radius:12px;border:0;background:light-dark(#f4f5fa,#1a1f3a);color:inherit;font-size:16px;cursor:pointer}
+.profCard .profHead{padding-inline-end:48px}
+.profCard .avatar{width:72px;height:72px;font-size:32px}.profCard .avatar svg{width:42px;height:42px}
+.profCard .profHead b{font-size:24px}
+.profCard .sub{font:800 19px/1.2 Rubik,system-ui,sans-serif!important;margin:18px 0 10px!important}
+.profCard .sub small{font:500 13px Rubik,system-ui,sans-serif;opacity:.6;margin-inline-start:6px}
+.profCard .stats{gap:10px}.profCard .stat{padding:12px 14px!important;border-radius:16px;border-width:2px}.profCard .stat .ic{font-size:26px}.profCard .stat b{font-size:22px!important}.profCard .stat small{font-size:13.5px}
+.linkBtn{border:0;background:none;color:#2f86d8;font:700 14px Rubik,system-ui,sans-serif;cursor:pointer;padding:4px}
+.profCard .achs{border:2px solid var(--mute);border-radius:18px;gap:0;overflow:hidden}
+.profCard .ach{border:0;border-radius:0;padding:14px 16px;gap:16px}.profCard .ach+.ach{border-top:2px solid var(--mute)}
+.profCard .ach .medal{width:72px;height:80px;border-radius:16px;font-size:34px;background:linear-gradient(135deg,#ffd84d,#ffc21a);box-shadow:inset 0 -5px 0 #e9a800;display:flex;flex-direction:column;gap:2px}
+.profCard .ach .medal em{position:static;background:none;color:#8a5a00;font:800 11px/1 Rubik,system-ui,sans-serif;padding:0}
+.profCard .ach.locked .medal{background:light-dark(#eceef5,#2b3157);box-shadow:inset 0 -5px 0 light-dark(#d6d9e4,#1a1f3a);filter:none;opacity:1}
+.profCard .ach.locked .medal span{filter:grayscale(1);opacity:.4}.profCard .ach.locked .medal em{color:#8a8fa3}
+.profCard .ach .txt b{font-size:17px}.profCard .ach .txt small{font-size:14px}
+.profCard .ach .bar{height:10px;border-radius:6px;margin-top:8px}
+.profCard .achs:not(.all) .ach:nth-child(n+4){display:none}
+.profCard .noteBars{gap:8px}.profCard .nb{width:48px;font-size:13px}.profCard .nb i{height:46px}
+@media (max-width:520px){.profCard{margin:0;border-radius:0;min-height:100%;padding:18px 14px calc(18px + env(safe-area-inset-bottom));padding-top:max(18px,env(safe-area-inset-top))}
+  .profCard .ach .medal{width:58px;height:66px;font-size:28px}}
+.profBanner{position:relative;background:light-dark(#dff0fd,#1d3355);border-radius:18px;height:170px;display:grid;place-items:center;margin-bottom:14px;overflow:hidden}
+.profCard .profBanner .avatar{width:118px;height:118px;font-size:54px;box-shadow:0 0 0 6px light-dark(#ffffffaa,#ffffff22)}
+.profCard .profBanner .avatar.empty{background:light-dark(#b9dcfb,#2b4a7a);color:#fff}.profCard .profBanner .avatar svg{width:70px;height:70px}
+.profBanner .editBtn{position:absolute;top:12px;inset-inline-start:12px;background:light-dark(#fff,#232a4d);border-width:2px;box-shadow:0 3px 0 var(--mute)}
+.profCard .profHead{padding:0;margin-bottom:6px}.profCard .profHead b{font-size:26px}.profCard .profHead small{font-size:14.5px}
+.profCard .profClose{z-index:2;background:light-dark(#fff,#232a4d);top:34px;inset-inline-end:34px}
+.profCard .fields{border-bottom:2px solid var(--mute);padding-bottom:12px}
+@media (max-width:520px){.profCard .profClose{top:max(30px,calc(env(safe-area-inset-top) + 12px));inset-inline-end:26px}.profBanner{height:150px}}
 </style>
 </head>
 <body>
@@ -263,9 +296,11 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
   </div>
 </div>
 <div class="gearPop songPop" id="songPop" hidden><b>מנגינות</b><p class="hint">התווים של המנגינה מגיעים לפי הסדר, ובסוף שומעים אותה. מנגינה נפתחת כשכל הצלילים שלה פתוחים.</p><ul class="songs" id="songList"></ul></div>
-<div class="gearPop profPop" id="profPop" hidden>
-  <div class="profHead"><div class="avatar" id="profAv"></div><div class="who"><b id="profWho"></b><small id="profSince"></small></div>
+<div class="gearPop profPop" id="profPop" hidden role="dialog" aria-label="הפרופיל שלי"><div class="profCard">
+  <button class="profClose" id="profClose" aria-label="סגירה">✕</button>
+  <div class="profBanner"><div class="avatar" id="profAv"></div>
     <button class="editBtn" id="profEdit" aria-label="עריכת שם ומייל" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 17.3V20h2.7l8-8-2.7-2.7-8 8zM19.7 7.3a1 1 0 0 0 0-1.4l-1.6-1.6a1 1 0 0 0-1.4 0l-1.3 1.3 2.9 2.9z"/></svg></button></div>
+  <div class="profHead"><div class="who"><b id="profWho"></b><small id="profSince"></small></div></div>
   <div class="fields" id="profFields" hidden>
     <label class="fld"><span>שם</span><input id="profName" maxlength="24" autocomplete="nickname" placeholder="איך קוראים לך?"></label>
     <label class="fld"><span>מייל</span><input id="profMail" type="email" maxlength="80" autocomplete="email" placeholder="לא חובה" dir="ltr"></label>
@@ -273,14 +308,14 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
   </div>
   <b class="sub">סטטיסטיקה</b>
   <div class="stats" id="profStats"></div>
-  <div class="subRow"><b class="sub">הישגים</b><small id="achCount"></small></div>
+  <div class="subRow"><b class="sub">הישגים <small id="achCount"></small></b><button class="linkBtn" id="achAll">לכל ההישגים</button></div>
   <div class="achs" id="profAch"></div>
   <b class="sub">הצלילים שלך</b>
   <div class="noteBars" id="profNotes"></div>
   <p class="tip" id="profTip"></p>
   <b class="sub">סבבים אחרונים</b>
   <ol class="hist" id="profHist"></ol>
-</div>
+</div></div>
 <div class="gearPop" id="gearPop" hidden><b>הצליל של התווים</b><div class="insts" role="group" aria-label="בחירת כלי נגינה"></div>
   <b style="margin-top:14px">מהירות</b>
   <div class="insts speeds" role="group" aria-label="מהירות התווים"><button type="button" data-spd="slow">איטי</button><button type="button" data-spd="mid">רגיל</button><button type="button" data-spd="fast">מהיר</button></div>
@@ -470,14 +505,14 @@ function dayRunNow(){const y=new Date();y.setDate(y.getDate()-1);return PROF.day
 const TIERS=[10,20,30,50,100];
 function achList(){const ps=pool(),nat=ps.filter(n=>!n.a).length,acc=ps.filter(n=>n.a).length;
   return[
-   {id:'days',ic:'🔥',t:'ימים ברצף',v:PROF.dayBest,tiers:TIERS,d:n=>`שיחקת ${n} ימים ברצף`},
-   {id:'rounds',ic:'🎮',t:'סבבים',v:PROF.rounds,tiers:TIERS,d:n=>`שיחקת ${n} סבבים`},
-   {id:'streak',ic:'⚡',t:'רצף תשובות נכונות',v:PROF.best,tiers:[10,25,50,100],d:n=>`${n} תשובות נכונות ברצף`},
-   {id:'eight',ic:'🎵',t:'אוקטבה שלמה',v:ps.length,tiers:[8],d:()=>'פתחת 8 צלילים'},
-   {id:'black',ic:'🎹',t:'הקליד השחור הראשון',v:acc,tiers:[1],d:()=>'פתחת דיאז או במול ראשון'},
+   {id:'days',ic:'🔥',t:'אש בוערת',v:PROF.dayBest,tiers:TIERS,d:n=>`שיחקת ${n} ימים ברצף`},
+   {id:'rounds',ic:'🎮',t:'מתמידים',v:PROF.rounds,tiers:TIERS,d:n=>`שיחקת ${n} סבבים`},
+   {id:'streak',ic:'⚡',t:'ברק',v:PROF.best,tiers:[10,25,50,100],d:n=>`${n} תשובות נכונות ברצף`},
+   {id:'eight',ic:'🎵',t:'אוקטבה',v:ps.length,tiers:[8],d:()=>'פתחת 8 צלילים'},
+   {id:'black',ic:'🎹',t:'קליד שחור',v:acc,tiers:[1],d:()=>'פתחת דיאז או במול ראשון'},
    {id:'two',ic:'🎼',t:'שתי אוקטבות',v:nat,tiers:[13],d:()=>'כל הלבנים בשתי אוקטבות'},
-   {id:'perfect',ic:'💯',t:'סבב מושלם',v:PROF.perfect,tiers:[1],d:()=>'20 מתוך 20 בסבב אחד'},
-   {id:'all',ic:'🏆',t:'כל הצלילים',v:ps.length,tiers:[ITEMS.length],d:()=>'פתחת את כל הצלילים, גם השחורים'}]}
+   {id:'perfect',ic:'💯',t:'מושלם',v:PROF.perfect,tiers:[1],d:()=>'20 מתוך 20 בסבב אחד'},
+   {id:'all',ic:'🏆',t:'אלופת הצלילים',v:ps.length,tiers:[ITEMS.length],d:()=>'פתחת את כל הצלילים, גם השחורים'}]}
 // newly earned medals (one per tier) since the last check
 function achCheck(){const got=new Set(PROF.got),fresh=[];
   for(const a of achList())a.tiers.forEach(x=>{const k=a.id+x;if(a.v>=x&&!got.has(k)){got.add(k);fresh.push({...a,n:x})}});
@@ -715,22 +750,22 @@ function renderProf(){const all=Object.values(S),n=all.reduce((a,s)=>a+s.n,0),ok
   const open=!PROF.name.trim();$('profFields').hidden=!open;$('profEdit').setAttribute('aria-expanded',open);
   const tiles=[['🔥',dayRunNow(),'ימים ברצף'],['⭐',L+1,'רמה'],['🎵',ps.length,'צלילים פתוחים'],['✅',ok,'תשובות נכונות'],['🎯',n?Math.round(ok/n*100)+'%':'–','דיוק'],['🎮',PROF.rounds,'סבבים']];
   $('profStats').innerHTML=tiles.map(([ic,v,l])=>`<div class="stat"><span class="ic">${ic}</span><div><b>${v}</b><small>${l}</small></div></div>`).join('');
-  const L2=achList();let earned=0,totalT=0;
+  const L2=achList().map(a=>({...a,k:a.tiers.filter(x=>a.v>=x).length?2:Math.min(.99,a.v/(a.tiers.find(x=>a.v<x)||1))})).sort((a,b)=>b.k-a.k);let earned=0,totalT=0;
   $('profAch').innerHTML=L2.map(a=>{const done_=a.tiers.filter(x=>a.v>=x).length;earned+=done_;totalT+=a.tiers.length;
     const next=a.tiers.find(x=>a.v<x),top=done_===a.tiers.length,prev=done_?a.tiers[done_-1]:0;
     const pct=top?100:Math.round(Math.max(0,a.v-prev)/(next-prev)*100);
     const desc=top?a.d(a.tiers[a.tiers.length-1]):a.d(next);
-    const lvl=a.tiers.length>1&&done_?`<em>${done_}</em>`:'';
-    return `<div class="ach${done_?'':' locked'}"><span class="medal">${a.ic}${lvl}</span><div class="txt"><b>${a.t}</b><small>${desc}${top?' ✓':` · ${Math.min(a.v,next)} / ${next}`}</small>${top?'':`<div class="bar"><i style="width:${pct}%"></i></div>`}</div></div>`}).join('');
-  $('achCount').textContent=`${earned} מתוך ${totalT}`;
+    const lvl=a.tiers.length>1?`<em>שלב ${Math.min(done_+1,a.tiers.length)}</em>`:'';
+    return `<div class="ach${done_?'':' locked'}"><span class="medal"><span>${a.ic}</span>${lvl}</span><div class="txt"><b>${a.t}</b><small>${desc}${top?' ✓':` · ${Math.min(a.v,next)} / ${next}`}</small>${top?'':`<div class="bar"><i style="width:${pct}%"></i></div>`}</div></div>`}).join('');
+  $('achCount').textContent=`${earned} מתוך ${totalT}`;$('profAch').classList.remove('all');$('achAll').textContent='לכל ההישגים';
   $('profNotes').innerHTML=ps.map(it=>{const s=S[key(it)],m=s&&s.n?Math.round(Math.max(.05,Math.min(1,(s.m-.3)/.7))*100):0;
     return `<div class="nb" title="${longName(it)}"><i style="--m:${m}%;--c:${NOTE_COL[mod(it.d,7)]}"></i>${nm(it)}${it.d>=7?'<sup>↑</sup>':''}</div>`}).join('');
   const tried=ps.filter(it=>S[key(it)]&&S[key(it)].n>=3);
   if(tried.length>1){const w=tried.reduce((a,b)=>S[key(a)].m<=S[key(b)].m?a:b),s=tried.reduce((a,b)=>S[key(a)].m>=S[key(b)].m?a:b);
     $('profTip').textContent=`הכי חזק: ${longName(s)}. כדאי לתרגל: ${longName(w)}.`}else $('profTip').textContent='משחקים עוד קצת, ופה יופיע מה הכי חזק ומה כדאי לתרגל.';
   $('profHist').innerHTML=PROF.hist.length?PROF.hist.map(h=>{const d=new Date(h.t);return `<li><span>${d.getDate()}.${d.getMonth()+1} · רמה ${h.L}</span><span>${h.ok} מתוך ${h.n} נכונים</span></li>`}).join(''):'<li class="none">עוד לא סיימת סבב</li>'}
-function openPop(id,btn){const o=$(id).hidden;closePops();if(id==='songPop')renderSongs();if(id==='profPop')renderProf();if(o){$(id).hidden=false;placePop(id,btn);$(btn).setAttribute('aria-expanded','true')}}
-addEventListener('resize',()=>{for(const[id,btn]of[['gearPop','gearBtn'],['songPop','songBtn'],['profPop','profBtn']])if(!$(id).hidden)placePop(id,btn)});
+function openPop(id,btn){const o=$(id).hidden;closePops();if(id==='songPop')renderSongs();if(id==='profPop')renderProf();if(o){$(id).hidden=false;if(id!=='profPop')placePop(id,btn);$(btn).setAttribute('aria-expanded','true')}}
+addEventListener('resize',()=>{for(const[id,btn]of[['gearPop','gearBtn'],['songPop','songBtn']])if(!$(id).hidden)placePop(id,btn)});
 
 // ---------- input ----------
 $('kb').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-pc]');if(!el)return;e.preventDefault();if(paused)return;const p=+el.dataset.pc,o=+el.dataset.oct||0;
@@ -889,6 +924,9 @@ setInterval(()=>{keyOf(0).classList.toggle('startHint',firstWait)},300);
 $('gearBtn').addEventListener('click',e=>{e.stopPropagation();openPop('gearPop','gearBtn')});
 $('profBtn').addEventListener('click',e=>{e.stopPropagation();openPop('profPop','profBtn')});
 $('profName').addEventListener('input',e=>{PROF.name=e.target.value.replace(/\s+/g,' ').trimStart();saveProf();paintProfBtn();paintAvatar()});
+$('profClose').addEventListener('click',e=>{e.stopPropagation();closePops()});
+$('profPop').addEventListener('pointerdown',e=>{if(e.target===e.currentTarget)closePops()});
+$('achAll').addEventListener('click',e=>{e.stopPropagation();const a=$('profAch').classList.toggle('all');e.currentTarget.textContent=a?'פחות':'לכל ההישגים'});
 $('profEdit').addEventListener('click',e=>{e.stopPropagation();const o=$('profFields').hidden;$('profFields').hidden=!o;$('profEdit').setAttribute('aria-expanded',o);if(o)$('profName').focus()});
 $('profMail').addEventListener('input',e=>{PROF.mail=e.target.value.trim();saveProf()});
 for(const id of['profName','profMail'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
