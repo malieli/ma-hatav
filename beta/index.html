@@ -264,7 +264,9 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .profCard .ach.locked .medal span{filter:grayscale(1);opacity:.4}.profCard .ach.locked .medal em{color:#8a8fa3}
 .profCard .ach .txt b{font-size:17px}.profCard .ach .txt small{font-size:14px}
 .profCard .ach .bar{height:10px;border-radius:6px;margin-top:8px}
-.profCard .achs:not(.all) .ach:nth-child(n+4){display:none}
+.profCard .achs:not(.all) .ach.later{display:none}
+.profCard .ach.next .medal{background:light-dark(#fff3c4,#3a3a2a);box-shadow:inset 0 -5px 0 light-dark(#f1d77a,#55502c)}.profCard .ach.next .medal span{filter:none;opacity:.85}
+.achNext{font:700 12px Rubik,system-ui,sans-serif;color:#b07800;display:block;margin-bottom:2px}
 .profCard .noteBars{gap:8px}.profCard .nb{width:48px;font-size:13px}.profCard .nb i{height:46px}
 @media (max-width:520px){.profCard{margin:0;border-radius:0;min-height:100%;padding:18px 14px calc(18px + env(safe-area-inset-bottom));padding-top:max(18px,env(safe-area-inset-top))}
   .profCard .ach .medal{width:58px;height:66px;font-size:28px}}
@@ -505,9 +507,9 @@ function dayRunNow(){const y=new Date();y.setDate(y.getDate()-1);return PROF.day
 const TIERS=[10,20,30,50,100];
 function achList(){const ps=pool(),nat=ps.filter(n=>!n.a).length,acc=ps.filter(n=>n.a).length;
   return[
-   {id:'days',ic:'🔥',t:'אש בוערת',v:PROF.dayBest,tiers:TIERS,d:n=>`שיחקת ${n} ימים ברצף`},
+   {id:'days',ic:'🔥',t:'ימים ברצף',v:PROF.dayBest,tiers:TIERS,d:n=>`שיחקת ${n} ימים ברצף`},
    {id:'rounds',ic:'🎮',t:'מתמידים',v:PROF.rounds,tiers:TIERS,d:n=>`שיחקת ${n} סבבים`},
-   {id:'streak',ic:'⚡',t:'ברק',v:PROF.best,tiers:[10,25,50,100],d:n=>`${n} תשובות נכונות ברצף`},
+   {id:'streak',ic:'⚡',t:'רצף תשובות נכונות',v:PROF.best,tiers:[10,25,50,100],d:n=>`${n} תשובות נכונות ברצף`},
    {id:'eight',ic:'🎵',t:'אוקטבה',v:ps.length,tiers:[8],d:()=>'פתחת 8 צלילים'},
    {id:'black',ic:'🎹',t:'קליד שחור',v:acc,tiers:[1],d:()=>'פתחת דיאז או במול ראשון'},
    {id:'two',ic:'🎼',t:'שתי אוקטבות',v:nat,tiers:[13],d:()=>'כל הלבנים בשתי אוקטבות'},
@@ -751,12 +753,12 @@ function renderProf(){const all=Object.values(S),n=all.reduce((a,s)=>a+s.n,0),ok
   const tiles=[['🔥',dayRunNow(),'ימים ברצף'],['⭐',L+1,'רמה'],['🎵',ps.length,'צלילים פתוחים'],['✅',ok,'תשובות נכונות'],['🎯',n?Math.round(ok/n*100)+'%':'–','דיוק'],['🎮',PROF.rounds,'סבבים']];
   $('profStats').innerHTML=tiles.map(([ic,v,l])=>`<div class="stat"><span class="ic">${ic}</span><div><b>${v}</b><small>${l}</small></div></div>`).join('');
   const L2=achList().map(a=>({...a,k:a.tiers.filter(x=>a.v>=x).length?2:Math.min(.99,a.v/(a.tiers.find(x=>a.v<x)||1))})).sort((a,b)=>b.k-a.k);let earned=0,totalT=0;
-  $('profAch').innerHTML=L2.map(a=>{const done_=a.tiers.filter(x=>a.v>=x).length;earned+=done_;totalT+=a.tiers.length;
+  $('profAch').innerHTML=L2.map((a,ix)=>{const done_=a.tiers.filter(x=>a.v>=x).length;earned+=done_;totalT+=a.tiers.length;
     const next=a.tiers.find(x=>a.v<x),top=done_===a.tiers.length,prev=done_?a.tiers[done_-1]:0;
     const pct=top?100:Math.round(Math.max(0,a.v-prev)/(next-prev)*100);
     const desc=top?a.d(a.tiers[a.tiers.length-1]):a.d(next);
     const lvl=a.tiers.length>1?`<em>שלב ${Math.min(done_+1,a.tiers.length)}</em>`:'';
-    return `<div class="ach${done_?'':' locked'}"><span class="medal"><span>${a.ic}</span>${lvl}</span><div class="txt"><b>${a.t}</b><small>${desc}${top?' ✓':` · ${Math.min(a.v,next)} / ${next}`}</small>${top?'':`<div class="bar"><i style="width:${pct}%"></i></div>`}</div></div>`}).join('');
+    const firstOpen=L2.findIndex(x=>!x.tiers.some(y=>x.v>=y));return `<div class="ach${done_?'':' locked'}${done_||ix===firstOpen?'':' later'}${!done_&&ix===firstOpen?' next':''}"><span class="medal"><span>${a.ic}</span>${lvl}</span><div class="txt">${!done_&&ix===firstOpen?`<span class="achNext">${earned?'ההישג הבא':'ההישג הראשון שלך מחכה'}</span>`:''}<b>${a.t}</b><small>${desc}${top?' ✓':` · ${Math.min(a.v,next)} / ${next}`}</small>${top?'':`<div class="bar"><i style="width:${pct}%"></i></div>`}</div></div>`}).join('');
   $('achCount').textContent=`${earned} מתוך ${totalT}`;$('profAch').classList.remove('all');$('achAll').textContent='לכל ההישגים';
   $('profNotes').innerHTML=ps.map(it=>{const s=S[key(it)],m=s&&s.n?Math.round(Math.max(.05,Math.min(1,(s.m-.3)/.7))*100):0;
     return `<div class="nb" title="${longName(it)}"><i style="--m:${m}%;--c:${NOTE_COL[mod(it.d,7)]}"></i>${nm(it)}${it.d>=7?'<sup>↑</sup>':''}</div>`}).join('');
