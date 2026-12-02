@@ -246,7 +246,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 /* profile as its own page: a wide card over a soft veil */
 .gearPop.profPop{inset:0!important;left:0!important;top:0!important;width:auto!important;max-height:none!important;border-radius:0;padding:0;background:#1f234055;box-shadow:none;overflow:auto;animation:profFade .3s ease both!important;z-index:7}
 @keyframes profFade{from{opacity:0}to{opacity:1}}
-.profCard{position:relative;background:light-dark(#fff,#232a4d);width:min(680px,100%);margin:max(76px,calc(env(safe-area-inset-top) + 70px)) auto 24px;border-radius:24px;padding:22px 22px 18px;box-shadow:0 18px 50px #0003;animation:profUp .38s cubic-bezier(.2,.8,.25,1) both}
+.profCard{position:relative;background:light-dark(#fff,#232a4d);width:min(620px,calc(100% - 24px));margin:max(76px,calc(env(safe-area-inset-top) + 70px)) auto 24px 12px;border-radius:24px;padding:22px 22px 18px;box-shadow:0 18px 50px #0003;animation:profUp .38s cubic-bezier(.2,.8,.25,1) both}
 @keyframes profUp{from{transform:translateY(16px);opacity:.4}to{transform:none;opacity:1}}
 .profClose{position:absolute;top:14px;inset-inline-end:14px;width:38px;height:38px;border-radius:12px;border:0;background:light-dark(#f4f5fa,#1a1f3a);color:inherit;font-size:16px;cursor:pointer}
 .profCard .profHead{padding-inline-end:48px}
@@ -268,7 +268,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .profCard .ach.next .medal{background:light-dark(#fff3c4,#3a3a2a);box-shadow:inset 0 -5px 0 light-dark(#f1d77a,#55502c)}.profCard .ach.next .medal span{filter:none;opacity:.85}
 .achNext{font:700 12px Rubik,system-ui,sans-serif;color:#b07800;display:block;margin-bottom:2px}
 .profCard .noteBars{gap:8px}.profCard .nb{width:48px;font-size:13px}.profCard .nb i{height:46px}
-@media (max-width:520px){.profCard{margin:0;border-radius:0;min-height:100%;padding:18px 14px calc(18px + env(safe-area-inset-bottom));padding-top:max(18px,env(safe-area-inset-top))}
+@media (max-width:520px){.profCard{margin:0;width:100%;border-radius:0;min-height:100%;padding:18px 14px calc(18px + env(safe-area-inset-bottom));padding-top:max(18px,env(safe-area-inset-top))}
   .profCard .ach .medal{width:58px;height:66px;font-size:28px}}
 .profBanner{position:relative;background:light-dark(#dff0fd,#1d3355);border-radius:18px;height:170px;display:grid;place-items:center;margin-bottom:14px;overflow:hidden}
 .profCard .profBanner .avatar{width:118px;height:118px;font-size:54px;box-shadow:0 0 0 6px light-dark(#ffffffaa,#ffffff22)}
