@@ -852,8 +852,8 @@ function songLayout(s,wsp){   // wsp = width in staff spaces; positions come bac
   return {sys,where,m}}
 function songGeo(){   // staff size and the two line positions on screen
   const tb=(document.querySelector('.top')||{}).offsetHeight||60,top=tb+12,kt=$('kb').getBoundingClientRect().top||H-kbh,A=kt-12;
-  const sg=Math.max(9,Math.min(gap*.72,(A-top)/24,W/40)),blk=12*sg,V=Math.max(2,Math.min(3,Math.floor((A-top)/(blk+sg)))),gapY=Math.max(sg,(A-top-V*blk)/(V+1));
-  return {sg,V,y0:top+gapY+4.2*sg,blk:blk+gapY,top,A}}   // V = how many lines fit (3 on a tall phone)   // ys = top line of each staff
+  const sg=Math.max(9,Math.min(gap*.72,(A-top)/27,W/40)),hh=sg*3.2,blk=12*sg,V=Math.max(2,Math.min(3,Math.floor((A-top-hh)/(blk+sg)))),gapY=Math.max(sg*.6,(A-top-hh-V*blk)/(V+1));
+  return {sg,V,y0:top+hh+gapY+4.2*sg,blk:blk+gapY,top,A,hh}}   // V = how many lines fit (3 on a tall phone)   // ys = top line of each staff
 function songCur(){return Math.min(done,song.notes.length-1)}
 function songBeginView(){SV.stars=5;SV.run=0;SV.starT=-9;SV.starUp=0;SV.objs=song.notes.map((n,i)=>({...n,i,st:'',answered:false,wait:1e9,arrivedAt:0,x:0,v:0,born:0,rt:0}));SV.key='';SV.scroll=0}
 function songStep(){   // the next note waits under the marker until it is answered
@@ -861,18 +861,22 @@ function songStep(){   // the next note waits under the marker until it is answe
 function playIdx(){if(!PL||PL.s!==song)return -1;const t=performance.now()/1000-PL.t0;if(t<0)return -1;
   let k=-1;for(let i=0;i<PL.at.length;i++)if(PL.at[i]<=t)k=i;return t>PL.end?-1:k}
 function drawSongSheet(dt){
-  const s=song,{sg,V,y0:Y0,blk,top,A}=songGeo(),key=W+'x'+sg+s.t;
+  const s=song,{sg,V,y0:Y0,blk,top,A,hh}=songGeo(),key=W+'x'+sg+s.t;
   g.save();g.fillStyle='rgba(255,255,255,.72)';const px=sg*.4,pw=W-sg*.8;g.beginPath();g.roundRect?g.roundRect(px,top,pw,A-top,sg*1.2):g.rect(px,top,pw,A-top);g.fill();g.restore();   // a light page behind the music
   if(SV.key!==key){SV.lay=songLayout(s,W/sg);SV.key=key}
   const lay=SV.lay,pk=playIdx(),cur=pk>=0?pk:songCur(),cs=lay.where[cur].si,target=Math.max(0,Math.min(cs,lay.sys.length-V));
   SV.scroll+=(target-SV.scroll)*Math.min(1,(dt||.016)*7);if(Math.abs(target-SV.scroll)<.002)SV.scroll=target;
   const ink=P.ink,line=P.line;
+  // the song's name in the middle, who wrote the tune under it (like the top of printed music)
+  const narrow=W<700,tx=narrow?W-sg*1.6:W/2;   // on a phone the name sits on the right and the stars move to the left
+  g.save();g.fillStyle=P.ink;g.textAlign=narrow?'right':'center';g.textBaseline='alphabetic';g.font=`800 ${Math.max(15,sg*1.5)}px Rubik,system-ui,sans-serif`;g.fillText(s.t,tx,top+sg*1.9);
+  g.globalAlpha=.65;g.font=`500 ${Math.max(11,sg*.85)}px Rubik,system-ui,sans-serif`;g.fillText(s.c,tx,top+sg*3.05);g.restore();
   // stars, top corner of the page: gold = still yours; the one that changed pops
-  {const r=Math.max(9,sg*.95),gapS=r*2.35,cx0=W-sg*1.6-r,cy=top+r+sg*.7;
+  {const r=Math.max(9,sg*.95),gapS=r*2.35,cx0=narrow?sg*1.6+r+4*gapS:W-sg*1.6-r,cy=top+r+sg*.7;
     for(let i=0;i<5;i++){const x=cx0-i*gapS,on=i<SV.stars,ch=(SV.starUp?i===SV.stars-1:i===SV.stars)&&now-SV.starT<.6,k=ch?1+.45*Math.sin((now-SV.starT)/.6*Math.PI):1;
       g.save();g.translate(x,cy);g.scale(k,k);g.beginPath();for(let j=0;j<10;j++){const a=-Math.PI/2+j*Math.PI/5,rr=j%2?r*.45:r;g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}g.closePath();
       g.fillStyle=on?'#ffc928':'rgba(31,35,64,.12)';g.fill();if(on){g.lineWidth=Math.max(1,r*.12);g.strokeStyle='#e0a800';g.stroke()}g.restore()}
-    if(SV.run>0&&SV.stars<5){g.fillStyle='rgba(31,35,64,.45)';for(let i=0;i<4;i++){g.beginPath();g.arc(cx0-4*gapS-r*1.6-i*r*.55,cy,r*.17,0,7);g.globalAlpha=i<SV.run?1:.35;g.fill()}g.globalAlpha=1}}
+    if(SV.run>0&&SV.stars<5){g.fillStyle='rgba(31,35,64,.45)';for(let i=0;i<4;i++){g.beginPath();g.arc(narrow?cx0+r*1.6+i*r*.55:cx0-4*gapS-r*1.6-i*r*.55,cy,r*.17,0,7);g.globalAlpha=i<SV.run?1:.35;g.fill()}g.globalAlpha=1}}
   lay.sys.forEach((sy,si)=>{
     const off=si-SV.scroll;if(off<-.99||off>V-.01)return;
     const a=off<0?1+off:off>V-1?V-off:1,y0=Y0+off*blk,yb=y0+4*sg,yD=d=>yb-(d-2)*sg/2,X=u=>u*sg;
