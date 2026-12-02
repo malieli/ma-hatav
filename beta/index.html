@@ -192,6 +192,14 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 @media (max-width:760px){.brand span{display:none}.brand{padding-inline:2px 8px;margin-inline-end:2px}}
 @media (max-width:440px){.brand svg{width:30px;height:30px;border-radius:8px}.brand{padding-inline:0 6px}}
 @media (max-width:400px){.lvlN{display:none}}
+/* full-width bar: logo pinned right, tools pinned left, progress in the middle */
+.top{left:0!important;right:0!important;top:0!important;transform:none;width:auto;border-radius:0;padding:max(6px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) 6px max(16px,env(safe-area-inset-right));box-shadow:0 2px 12px #0000001f;
+  display:grid!important;grid-template-columns:minmax(max-content,1fr) minmax(0,560px) minmax(max-content,1fr);column-gap:14px!important}
+.top .brand{border:0;margin:0;padding:0;justify-self:start}
+.top .prog{min-width:0;width:auto}
+.top .tools{border:0;margin:0;padding:0;justify-self:end}
+@media (max-width:760px){.top{grid-template-columns:max-content minmax(0,1fr) max-content;column-gap:6px!important}}
+@media (max-width:440px){.top{padding-inline:8px}}
 </style>
 </head>
 <body>
