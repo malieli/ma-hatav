@@ -30,7 +30,7 @@ def rep(a,b,c=1):
     n=sum(t.count(a) for t in F.values()); assert n==c,(a[:70],n)
     for f in F: F[f]=F[f].replace(a,b)
 rep('<meta name="robots" content="noindex">\n','')
-rep('src="../logo-clef.png"','src="logo-clef.png"');rep('href="../favicon.svg"','href="favicon.svg"');rep('href="../favicon-32.png"','href="favicon-32.png"');rep('href="../apple-touch-icon.png"','href="apple-touch-icon.png"')
+rep('src="../logo-clef.png"','src="logo-clef.png"');rep('href="../favicon-clef-48.png"','href="favicon-clef-48.png"');rep('href="../favicon-clef-32.png"','href="favicon-clef-32.png"');rep('href="../apple-touch-icon-clef.png"','href="apple-touch-icon-clef.png"')
 rep("'ma-hatav-beta-inst'","'ma-hatav-inst'",2);rep("'ma-hatav-beta-opt2'","'ma-hatav-opt'",2);rep("'ma-hatav-beta-prof'","'ma-hatav-prof'",3);rep("'ma-hatav-beta'","'ma-hatav'",2)
 rep('<span class="betaTag">בטא</span> ','')
 rep('<b style="margin-top:14px">מהירות</b>','<b style="margin-top:14px" class="betaOnly">מהירות</b>')
