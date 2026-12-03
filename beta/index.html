@@ -960,17 +960,15 @@ function sheetSVG(s){
   const bars=[];s.notes.forEach(n=>{if(n.bar||!bars.length)bars.push([]);bars[bars.length-1].push(n)});
   const nw=n=>29+14*Math.sqrt(Math.min(n.b,4))+(n.r?26:0);          // room a note takes, by its length
   const bw=b=>b.reduce((c,n)=>c+nw(n),0)+10,sys=[];   // as many bars on a line as fit without squeezing the notes
-  bars.forEach(br=>{const cur=sys[sys.length-1],room=W-2*L0-(sys.length?54:86);   // fill each line while the notes keep room for their names
-    if(cur&&cur.length<4&&(cur.reduce((a,x)=>a+bw(x),0)+bw(br))*.66<=room)cur.push(br);else sys.push([br])});
-  if(sys.length>1&&sys[sys.length-1].length===1&&sys[sys.length-2].length>2)sys[sys.length-1].unshift(sys[sys.length-2].pop());   // no lonely last bar   // lines share the bars evenly
+  for(let i=0;i<bars.length;i+=4)sys.push(bars.slice(i,i+4));   // four bars on a line, like a printed songbook   // lines share the bars evenly
   let o='';const ln=(x1,y1,x2,y2,w=1)=>o+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#1f2340" stroke-width="${w}"/>`;
   const parts=[];
   sys.forEach((bs,si)=>{o='';
     const y0=top,yb=y0+4*S,yD=d=>yb-(d-2)*S/2;       // yb = bottom line (מי)
-    const head=si===0?86:54,x0=L0,x1=W-L0;
+    const head=si===0?78:54,x0=L0,x1=W-L0;
     const staff=[];
     o+=`<path d="${CLEF_D}" fill="#1f2340" transform="translate(${x0+4.5},${yD(4)}) scale(${S/161},${-S/161}) translate(-120,-190)"/>`;
-    if(si===0){const [a,b]=s.m.split('/');o+=`<text x="${x0+56}" y="${yD(6)}" font-size="${S*2.75}" font-weight="700" text-anchor="middle">${a}</text><text x="${x0+56}" y="${yb}" font-size="${S*2.75}" font-weight="700" text-anchor="middle">${b}</text>`}
+    if(si===0){const [a,b]=s.m.split('/');o+=`<g font-size="${S*2.2}" font-weight="500" text-anchor="middle" fill="#1f2340"><text x="${x0+52}" y="${yD(6)-1}">${a}</text><text x="${x0+52}" y="${yb-1}">${b}</text></g>`}
     const last=si===sys.length-1,need=bs.reduce((a,b)=>a+b.reduce((c,n)=>c+nw(n),0),0)+bs.length*10;
     const room=x1-x0-head-8,k=last&&need<room*.7?1.15:room/need;   // a short last line keeps natural spacing
     let x=x0+head;const placed=[];
