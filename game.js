@@ -182,7 +182,6 @@ function hud(){
   const ps=pool(),accs=ps.filter(n=>n.a),names=new Set(ps.filter(n=>!n.a).map(n=>mod(n.d,7))).size;
   $('lvl').innerHTML=`רמה ${L+1}<span class="lvlN"> · ${ps.length} תווים</span>`;
   if(song)$('lvl').textContent=`${song.t} · ${song.c}`;
-  $('hearBtn').setAttribute('aria-disabled',!(song&&st==='play'));
   $('score').textContent=`תו ${Math.min(done+1,roundLen())} / ${roundLen()}`;
   $('fill').style.width=(song?done/roundLen()*100:L>=MAXL?100:Math.min(100,(L+toNext())/MAXL*100))+'%';
   paintKeys();
@@ -361,7 +360,7 @@ function songGeo(){   // staff size and the two line positions on screen
   const sg=Math.max(9,Math.min(gap*.72,(A-top)/27,W/40)),hh=sg*3.2,blk=12*sg,V=Math.max(2,Math.min(3,Math.floor((A-top-hh)/(blk+sg)))),gapY=Math.max(sg*.6,(A-top-hh-V*blk)/(V+1));
   return {sg,V,y0:top+hh+gapY+4.2*sg,blk:blk+gapY,top,A,hh}}   // V = how many lines fit (3 on a tall phone)   // ys = top line of each staff
 function songCur(){return Math.min(done,song.notes.length-1)}
-function songBeginView(){SV.stars=5;SV.run=0;SV.starT=-9;SV.starUp=0;SV.objs=song.notes.map((n,i)=>({...n,i,st:'',answered:false,wait:1e9,arrivedAt:0,x:0,v:0,born:0,rt:0}));SV.key='';SV.scroll=0}
+function songBeginView(){hearing=false;setHear(false);SV.stars=5;SV.run=0;SV.starT=-9;SV.starUp=0;SV.objs=song.notes.map((n,i)=>({...n,i,st:'',answered:false,wait:1e9,arrivedAt:0,x:0,v:0,born:0,rt:0}));SV.key='';SV.scroll=0}
 function songStep(){   // the next note waits under the marker until it is answered
   if(!active.length&&done<song.notes.length&&now>=pauseUntil){const c=SV.objs[done];c.arrivedAt=now;c.born=now;active.push(c)}}
 function playIdx(){if(!PL||PL.s!==song)return -1;const t=performance.now()/1000-PL.t0;if(t<0)return -1;
@@ -378,9 +377,10 @@ function drawSongSheet(dt){
   g.save();g.fillStyle=P.ink;g.textAlign=narrow?'right':'center';g.textBaseline='alphabetic';g.font=`800 ${Math.max(15,sg*1.5)}px Rubik,system-ui,sans-serif`;g.fillText(s.t,tx,top+sg*1.9);
   g.globalAlpha=.65;g.font=`500 ${Math.max(11,sg*.85)}px Rubik,system-ui,sans-serif`;g.fillText(s.c,tx,top+sg*3.05);g.restore();
   // the print button sits in the page's top left corner (stars move past it on a phone)
-  const showPB=st==='play'||st==='end';if(SPB.hidden===showPB){if(!SPB.innerHTML)SPB.innerHTML=printSvg+'<span>הדפסה</span>';SPB.hidden=!showPB}
-  const pbx=Math.round(sg*1.6)+'px',pby=Math.round(top+sg*.35)+'px';if(SPB.style.left!==pbx||SPB.style.top!==pby){SPB.style.left=pbx;SPB.style.top=pby}
-  const pbw=SPB.offsetWidth;   // 0 when the button isn't shown (main version)
+  const showPB=st==='play'||st==='end';if(SPB.hidden===showPB){if(!SPB.innerHTML)SPB.innerHTML=printSvg+'<span>הדפסה</span>';if(!SHB.innerHTML)setHear(hearing);SPB.hidden=SHB.hidden=!showPB}
+  const pbx=Math.round(sg*1.6)+'px',pby=Math.round(top+sg*.35)+'px';if(SPB.style.left!==pbx||SPB.style.top!==pby){SPB.style.left=pbx;SPB.style.top=pby;SHB.style.top=pby}
+  const hbx=Math.round(sg*1.6+SPB.offsetWidth+4)+'px';if(SHB.style.left!==hbx)SHB.style.left=hbx;
+  const pbw=SPB.offsetWidth+SHB.offsetWidth+4;   // 0 when the button isn't shown (main version)
   // stars, top corner of the page: gold = still yours; the one that changed pops
   {const r=Math.max(9,sg*.95),gapS=r*2.35,cx0=narrow?sg*1.6+pbw+r*1.6+4*gapS:W-sg*1.6-r,cy=top+r+sg*.7;
     for(let i=0;i<5;i++){const x=cx0-i*gapS,on=i<SV.stars,ch=(SV.starUp?i===SV.stars-1:i===SV.stars)&&now-SV.starT<.6,k=ch?1+.45*Math.sin((now-SV.starT)/.6*Math.PI):1;
@@ -448,7 +448,8 @@ function playSong(s){stopSong();const beat=60/s.bpm;let t0=.15;PL={s,t0:performa
 function openWith(lv,n){const ps=ITEMS.slice(0,3+lv);return ps.some(p=>!p.a&&p.d===n.d)&&(!n.a||ps.some(p=>p.a&&pc(p)===pc(n)))}
 SONGS.forEach(s=>{s.need=MAXL+1;for(let lv=0;lv<=MAXL;lv++)if(s.notes.every(n=>openWith(lv,n))){s.need=lv;break}});
 SONGS.sort((a,b)=>a.need-b.need);
-const SPB=$('sheetPrint');
+const SPB=$('sheetPrint'),SHB=$('sheetHear');
+const setHear=on=>{SHB.innerHTML=on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor"/></svg><span>עצירה</span>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="1.5" fill="currentColor"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.5" fill="currentColor"/></svg><span>האזנה</span>';SHB.setAttribute('aria-label',on?'לעצור את השיר':'להאזין לשיר')};
 const printSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>';
 const lockSvg='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const playSvg='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',stopSvg='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
@@ -506,7 +507,7 @@ function printSong(s){
   const w=window.open('','_blank');if(!w)return;
   const base=/^(localhost|127\.)/.test(location.hostname)?new URL('../',location.href).href:document.querySelector('link[rel=canonical]').href,site='malieli.github.io/ma-hatav';
   w.document.write(`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${s.t} · מה התו?</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700;800&display=swap" rel="stylesheet">
+<title>${s.t} · תו-לי | רה דיאז</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0;background:#eef3f8;font-family:Rubik,system-ui,sans-serif;color:#1f2340}
 .page{max-width:210mm;margin:16px auto;background:#fff;padding:14mm;min-height:270mm;display:flex;flex-direction:column;box-shadow:0 4px 24px rgba(31,35,64,.12)}
 .brand{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:3px solid #ffc928}.brand img{height:54px}.brand b{font:800 26px Rubik,sans-serif}.brand span{margin-inline-start:auto;font-size:13px;opacity:.6;direction:ltr}
@@ -515,13 +516,13 @@ h1{font:800 34px/1.1 Rubik,sans-serif;margin:26px 0 4px;text-align:center}.sub{t
 .bar{position:sticky;top:0;display:flex;gap:8px;justify-content:center;padding:10px;background:#1f2340}.bar button{font:700 16px Rubik,sans-serif;border:0;border-radius:999px;padding:10px 22px;background:#ffc928;color:#1f2340;cursor:pointer}
 @media print{body{background:#fff}.bar{display:none}.page{margin:0;padding:0;box-shadow:none;min-height:auto;max-width:none}.sys,.foot{break-inside:avoid;page-break-inside:avoid}h1,.sub,.brand{break-after:avoid;page-break-after:avoid}.music{flex:none}}</style></head><body>
 <div class="bar"><button onclick="print()">הדפסה / שמירה כ־PDF</button></div>
-<div class="page"><div class="brand"><img src="${base}logo-note.png" alt=""><b>מה התו?</b><span>${site}</span></div>
+<div class="page"><div class="brand"><img src="${base}logo-clef.png" alt=""><b>תו-לי<small style="display:block;font:600 12px Rubik,sans-serif;opacity:.6;margin-top:3px">רה דיאז – מדברים מוזיקה</small></b><span>${site}</span></div>
 <h1>${s.t}</h1><p class="sub">${s.c} · משקל ${s.m}</p><div class="music">${sheetSVG(s)}</div>
-<div class="foot"><div>תווים מהמשחק "מה התו?" · לנגן, לשיר ולזהות כל תו</div><span>${site}</span></div></div></body></html>`);
+<div class="foot"><div>תו-לי · רה דיאז – מדברים מוזיקה</div><span>${site}</span></div></div></body></html>`);
   w.document.close()}
 function startSong(s){ac();closePops();firstWait=false;$('readyHint').classList.remove('on');stopSong();song=s;songBeginView();songPos=0;nextSpawnAt=0;score=0;done=0;hot=0;active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
   $('start').classList.add('hide');$('end').classList.add('hide');hud()}
-function songEnd(){stopSong();hearing=false;$('hearBtn').setAttribute('aria-disabled',true);st='end';save();hud();const s=song,len=.5;setPose('happy',2);$('fill').style.width='100%';
+function songEnd(){stopSong();hearing=false;setHear(false);st='end';save();hud();const s=song,len=.5;setPose('happy',2);$('fill').style.width='100%';
   const sk=SV.stars;setTimeout(()=>{$('stars').innerHTML=`<div class="songDone" aria-hidden="true">✓</div>`+[0,1,2,3,4].map(i=>`<span class="${i<sk?'on':''}">★</span>`).join('');$('endImg').src=SPR.happy;$('endTitle').textContent=`הגעת לסוף ${s.t}!`;
     $('endTxt').textContent=`${sk===5?'כל חמשת הכוכבים!':sk+' כוכבים מתוך 5'} · ${score} מתוך ${s.notes.length} תווים נכונים`;$('songEndBtns').hidden=false;$('hofBox').hidden=true;
     $('end').classList.remove('hide')},len*1000+300)}
@@ -530,9 +531,9 @@ $('songList').addEventListener('click',e=>{
   const h=e.target.closest('[data-hear]');
   if(h){ac();const i=+h.dataset.hear;if(previewing===i){stopSong();renderSongs();return}const len=playSong(SONGS[i]);previewing=i;renderSongs();previewT=setTimeout(()=>{previewing=-1;renderSongs()},len*1000+400);return}
   const b=e.target.closest('[data-song]');if(b&&!b.disabled){stopSong();startSong(SONGS[+b.dataset.song])}});
-$('hearBtn').addEventListener('click',e=>{e.stopPropagation();if(!song)return;ac();
-  if(songSrc.length&&hearing){stopSong();hearing=false;$('hearBtn').innerHTML=playSvg;return}
-  const len=playSong(song);hearing=true;$('hearBtn').innerHTML=stopSvg;previewT=setTimeout(()=>{hearing=false;$('hearBtn').innerHTML=playSvg},len*1000+300)});
+SHB.addEventListener('click',e=>{e.stopPropagation();if(!song)return;ac();
+  if(songSrc.length&&hearing){stopSong();hearing=false;setHear(false);return}
+  const len=playSong(song);hearing=true;setHear(true);previewT=setTimeout(()=>{hearing=false;setHear(false)},len*1000+300)});
 let hearing=false;
 SPB.addEventListener('click',e=>{e.stopPropagation();if(song)printSong(song)});
 $('replayBtn').addEventListener('click',()=>{if(song){ac();setPose('happy',playSong(song))}});
@@ -684,7 +685,7 @@ function draw(){
   g.fillStyle=P.cloud;clouds.forEach(c=>{const x=c.x*W,y=c.y*H,s=gap*c.s;g.beginPath();g.arc(x,y,s*1.1,0,7);g.arc(x+s*1.2,y+s*.2,s*.85,0,7);g.arc(x-s*1.1,y+s*.3,s*.75,0,7);g.fill()});
   g.fillStyle=P.deco;g.textAlign='center';g.textBaseline='middle';g.font=`${gap*1.1}px serif`;deco.forEach(d=>{g.save();g.translate(d.x*W,d.y*H);g.scale(d.s,d.s);g.fillText(d.c,0,0);g.restore()});
   const tnow=performance.now()/1000,ddt=Math.min(.1,tnow-(draw.t||tnow));draw.t=tnow;
-  if(!song&&!SPB.hidden)SPB.hidden=true;
+  if(!song&&!SPB.hidden)SPB.hidden=SHB.hidden=true;
   if(song){drawSongSheet(ddt);parts.forEach(p=>{g.globalAlpha=Math.max(0,Math.min(1,p.life));g.fillStyle=p.c||'#ffc928';g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()});g.globalAlpha=1;drawIntro();return}
   g.strokeStyle=P.line;g.lineWidth=Math.max(1.5,gap*.05);g.globalAlpha=.85;
   for(let k=0;k<5;k++){const y=yOf(2+k*2);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
@@ -733,7 +734,7 @@ let paused=false,endWait=0;
 function frame(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;if(!paused&&!menuOpen()){now+=dt;update(dt)}draw();
   const pb=$('pauseBtn'),can=st==='play'&&!firstWait&&!intro,dis=String(!can);   // the button never disappears: pause while playing, play while paused, faded when it can't be used
   if(pb.getAttribute('aria-disabled')!==dis)pb.setAttribute('aria-disabled',dis);if(pb.classList.contains('paused')!==paused){pb.classList.toggle('paused',paused);pb.setAttribute('aria-label',paused?'להמשיך':'הפסקה')}requestAnimationFrame(frame)}
-function pauseGame(){if(st!=='play'||paused)return;paused=true;stopSong();hearing=false;$('pauseImg').src=SPR.thinking;$('pause').classList.remove('hide');setTimeout(()=>$('resumeBtn').focus(),200)}
+function pauseGame(){if(st!=='play'||paused)return;paused=true;stopSong();hearing=false;setHear(false);$('pauseImg').src=SPR.thinking;$('pause').classList.remove('hide');setTimeout(()=>$('resumeBtn').focus(),200)}
 function resumeGame(){if(!paused)return;paused=false;$('pause').classList.add('hide')}
 function quitGame(){paused=false;$('pause').classList.add('hide');st='menu';song=null;active=[];leaving=[];old=[];save();resumeText();hud();$('start').classList.remove('hide')}
 $('pauseBtn').addEventListener('click',e=>{e.stopPropagation();if(e.currentTarget.getAttribute('aria-disabled')==='true')return;paused?resumeGame():pauseGame()});
