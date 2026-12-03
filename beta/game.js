@@ -505,7 +505,7 @@ function printSong(s){
   const w=window.open('','_blank');if(!w)return;
   const base=/^(localhost|127\.)/.test(location.hostname)?new URL('../',location.href).href:document.querySelector('link[rel=canonical]').href,site='malieli.github.io/ma-hatav';
   w.document.write(`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${s.t} · תו-לי | רה-דיאז</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700;800&display=swap" rel="stylesheet">
+<title>${s.t} · תו-לי | רה דיאז</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0;background:#eef3f8;font-family:Rubik,system-ui,sans-serif;color:#1f2340}
 .page{max-width:210mm;margin:16px auto;background:#fff;padding:14mm;min-height:270mm;display:flex;flex-direction:column;box-shadow:0 4px 24px rgba(31,35,64,.12)}
 .brand{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:3px solid #ffc928}.brand img{height:54px}.brand b{font:800 26px Rubik,sans-serif}.brand span{margin-inline-start:auto;font-size:13px;opacity:.6;direction:ltr}
@@ -514,9 +514,9 @@ h1{font:800 34px/1.1 Rubik,sans-serif;margin:26px 0 4px;text-align:center}.sub{t
 .bar{position:sticky;top:0;display:flex;gap:8px;justify-content:center;padding:10px;background:#1f2340}.bar button{font:700 16px Rubik,sans-serif;border:0;border-radius:999px;padding:10px 22px;background:#ffc928;color:#1f2340;cursor:pointer}
 @media print{body{background:#fff}.bar{display:none}.page{margin:0;padding:0;box-shadow:none;min-height:auto;max-width:none}.sys,.foot{break-inside:avoid;page-break-inside:avoid}h1,.sub,.brand{break-after:avoid;page-break-after:avoid}.music{flex:none}}</style></head><body>
 <div class="bar"><button onclick="print()">הדפסה / שמירה כ־PDF</button></div>
-<div class="page"><div class="brand"><img src="${base}logo-note.png" alt=""><b>תו-לי<small style="display:block;font:600 12px Rubik,sans-serif;opacity:.55;margin-top:3px">רה-דיאז</small></b><span>${site}</span></div>
+<div class="page"><div class="brand"><img src="${base}logo-note.png" alt=""><b>תו-לי<small style="display:block;font:600 12px Rubik,sans-serif;opacity:.6;margin-top:3px">רה דיאז – מדברים מוזיקה</small></b><span>${site}</span></div>
 <h1>${s.t}</h1><p class="sub">${s.c} · משקל ${s.m}</p><div class="music">${sheetSVG(s)}</div>
-<div class="foot"><div>תו-לי · רה-דיאז · לנגן, לשיר ולזהות כל תו</div><span>${site}</span></div></div></body></html>`);
+<div class="foot"><div>תו-לי · רה דיאז – מדברים מוזיקה</div><span>${site}</span></div></div></body></html>`);
   w.document.close()}
 function startSong(s){ac();closePops();firstWait=false;$('readyHint').classList.remove('on');stopSong();song=s;songBeginView();songPos=0;nextSpawnAt=0;score=0;done=0;hot=0;active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
   $('start').classList.add('hide');$('end').classList.add('hide');hud()}
