@@ -38,7 +38,7 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
 - Paths: beta uses `../img/`, `../sounds/`, `../avatars/`, `../results/`, `../logo-note.png`; production uses them without `../`.
 - localStorage keys: beta `ma-hatav-beta*`, production `ma-hatav*` (so the two versions keep separate progress).
 - Hides beta-only features: speed choice, character option, debug buttons (all `.betaOnly`).
-- Songs mode is in production, but only with the songs listed in `MAIN_SONGS` in build_main.py (now: מעוז צור, שיר השמחה, סביבון). Add a song there when Mali approves it for production.
+- Songs mode is in production, but only with the songs listed in `MAIN_SONGS` in build_main.py (now: מעוז צור, שיר השמחה, סביבון, חנוכה חנוכה). Add a song there when Mali approves it for production.
 - Production instrument list = piano + xylophone only (marimba, vibraphone, celesta, harp stay beta-only until approved).
 - Every replacement is asserted with an exact count. If the build fails with an AssertionError, the beta text it looks
   for was changed — update the matching line in build_main.py, don't skip it.
