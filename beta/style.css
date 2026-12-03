@@ -171,7 +171,11 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 /* the game's name and logo at the start of the bar */
 .brand{display:flex;align-items:center;gap:8px;padding-inline:6px 12px;margin-inline-end:6px;border-inline-end:1.5px solid var(--mute);flex:none;align-self:stretch}
 .brand svg{width:34px;height:40px;flex:none}
-.brand span{font:800 19px/1 Rubik,system-ui,sans-serif;white-space:nowrap;letter-spacing:-.2px}
+.brand span{font:700 19px/1 Rubik,system-ui,sans-serif;white-space:nowrap;letter-spacing:-.2px}
+.bname{display:flex;flex-direction:column;gap:3px}
+.bname small{font:600 11px/1 Rubik,system-ui,sans-serif;opacity:.55}
+.eyebrow{margin:6px 0 0;font:600 14px/1 Rubik,system-ui,sans-serif;opacity:.55}
+h1.gname{font-weight:700;letter-spacing:-.5px;margin-top:6px}
 @media (max-width:760px){.brand span{display:none}.brand{padding-inline:2px 8px;margin-inline-end:2px}}
 .brand svg{width:34px;height:40px}@media (max-width:440px){.brand svg{width:28px;height:33px}.brand{padding-inline:0 6px}}
 @media (max-width:400px){.lvlN{display:none}}
