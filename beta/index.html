@@ -20,14 +20,15 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","LearningResource"],"name":"תו-לי","publisher":{"@type":"Organization","name":"רה דיאז"},"url":"https://malieli.github.io/ma-hatav/","inLanguage":"he","description":"משחק חינמי ללימוד קריאת תווים במפתח סול, עם רמה שמתאימה את עצמה לכל ילד.","genre":"משחק לימודי","learningResourceType":"משחק","teaches":"קריאת תווים במפתח סול","educationalLevel":"מתחילים","isAccessibleForFree":true,"gamePlatform":["Web browser","Mobile"],"applicationCategory":"Game","operatingSystem":"Any"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=81670c27">
+<link rel="stylesheet" href="style.css?v=31e05a35">
 </head>
 <body>
 <canvas id="cv" aria-label="לוח המשחק"></canvas>
 <button type="button" id="sheetPrint" class="sheetPrint" hidden aria-label="תווים להדפסה"></button>
 <button type="button" id="sheetHear" class="sheetPrint" hidden aria-label="להאזין לשיר"></button>
 <div class="top">
-  <div class="brand"><img src="../logo-note.png" alt="" width="183" height="160"><span class="bname">תו-לי<small>רה דיאז – מדברים מוזיקה</small></span></div>
+  <div class="brandRow" aria-hidden="true"><b>תו-לי</b><span>רה דיאז – מדברים מוזיקה</span></div>
+  <div class="brand"><img src="../logo-clef.png" alt="" width="169" height="176"><span class="bname">תו-לי<small>רה דיאז – מדברים מוזיקה</small></span></div>
   <div class="prog" aria-live="polite">
     <div class="row"><span class="betaTag">בטא</span> <span id="lvl">3 צלילים</span><span id="score">0 נכונים</span></div>
     <div class="track"><div class="fill" id="fill"></div><div class="ticks" id="ticks"></div></div>
@@ -151,6 +152,6 @@
   </div>
 </div>
 <script src="songs.js?v=b12fe82e"></script>
-<script src="game.js?v=21e08174"></script>
+<script src="game.js?v=1bb0f1a6"></script>
 </body>
 </html>
