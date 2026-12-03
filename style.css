@@ -142,8 +142,8 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .gearPop{background:light-dark(#fff,#232a4d)}
 .betaTag{font:700 11px Rubik,system-ui,sans-serif;background:var(--accent);color:#fff;border-radius:6px;padding:1px 6px;vertical-align:2px}
 .songEnd[hidden]{display:none}
-.sheetPrint{position:fixed;z-index:3;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:var(--ink);padding:4px 6px;min-width:48px;font:600 12px Rubik,system-ui,sans-serif;cursor:pointer;border-radius:12px}
-.sheetPrint svg{width:24px;height:24px}
+.sheetPrint{position:fixed;z-index:3;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--ink);padding:6px 8px;min-width:56px;font:600 14px Rubik,system-ui,sans-serif;cursor:pointer;border-radius:14px}
+.sheetPrint svg{width:30px;height:30px}
 .sheetPrint:hover{background:#1f234010}.sheetPrint:focus-visible{outline:3px solid var(--sun);outline-offset:2px}.sheetPrint[hidden]{display:none}
 .songEnd{margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .top{z-index:5}

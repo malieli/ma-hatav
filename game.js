@@ -375,11 +375,11 @@ function drawSongSheet(dt){
   g.save();g.fillStyle=P.ink;g.textAlign=narrow?'right':'center';g.textBaseline='alphabetic';g.font=`800 ${Math.max(15,sg*1.5)}px Rubik,system-ui,sans-serif`;g.fillText(s.t,tx,top+sg*1.9);
   g.globalAlpha=.65;g.font=`500 ${Math.max(11,sg*.85)}px Rubik,system-ui,sans-serif`;g.fillText(s.c,tx,top+sg*3.05);g.restore();
   // the print button sits in the page's top left corner (stars move past it on a phone)
-  const showPB=st==='play'&&!paused&&!menuOpen();if(SPB.hidden===showPB){if(!SPB.innerHTML)SPB.innerHTML=printSvg+'<span>הדפסה</span>';SPB.hidden=!showPB}
-  const pbx=Math.round(sg*.4+8)+'px',pby=Math.round(top+6)+'px';if(SPB.style.left!==pbx||SPB.style.top!==pby){SPB.style.left=pbx;SPB.style.top=pby}
+  const showPB=st==='play'||st==='end';if(SPB.hidden===showPB){if(!SPB.innerHTML)SPB.innerHTML=printSvg+'<span>הדפסה</span>';SPB.hidden=!showPB}
+  const pbx=Math.round(sg*1.6)+'px',pby=Math.round(top+sg*.35)+'px';if(SPB.style.left!==pbx||SPB.style.top!==pby){SPB.style.left=pbx;SPB.style.top=pby}
   const pbw=SPB.offsetWidth;   // 0 when the button isn't shown (main version)
   // stars, top corner of the page: gold = still yours; the one that changed pops
-  {const r=Math.max(9,sg*.95),gapS=r*2.35,cx0=narrow?sg*.4+10+pbw+r*1.6+4*gapS:W-sg*1.6-r,cy=top+r+sg*.7;
+  {const r=Math.max(9,sg*.95),gapS=r*2.35,cx0=narrow?sg*1.6+pbw+r*1.6+4*gapS:W-sg*1.6-r,cy=top+r+sg*.7;
     for(let i=0;i<5;i++){const x=cx0-i*gapS,on=i<SV.stars,ch=(SV.starUp?i===SV.stars-1:i===SV.stars)&&now-SV.starT<.6,k=ch?1+.45*Math.sin((now-SV.starT)/.6*Math.PI):1;
       g.save();g.translate(x,cy);g.scale(k,k);g.beginPath();for(let j=0;j<10;j++){const a=-Math.PI/2+j*Math.PI/5,rr=j%2?r*.45:r;g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}g.closePath();
       g.fillStyle=on?'#ffc928':'rgba(31,35,64,.12)';g.fill();if(on){g.lineWidth=Math.max(1,r*.12);g.strokeStyle='#e0a800';g.stroke()}g.restore()}
