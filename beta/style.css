@@ -174,8 +174,7 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4px 0 10
 .brand span{font:700 19px/1 Rubik,system-ui,sans-serif;white-space:nowrap;letter-spacing:-.2px}
 .bname{display:flex;flex-direction:column;gap:3px}
 .bname small{font:600 12px/1 Rubik,system-ui,sans-serif;opacity:.6}
-.eyebrow{margin:8px 0 0;font:600 17px/1.2 Rubik,system-ui,sans-serif;opacity:.6}
-h1.gname{font-weight:700;letter-spacing:-.5px;margin-top:6px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
 @media (max-width:760px){.brand span{display:none}.brand{padding-inline:2px 8px;margin-inline-end:2px}}
 .brand svg{width:34px;height:40px}@media (max-width:440px){.brand svg{width:28px;height:33px}.brand{padding-inline:0 6px}}
 @media (max-width:400px){.lvlN{display:none}}
