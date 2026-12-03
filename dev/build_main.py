@@ -1,9 +1,30 @@
-# Run from the repo root: python3 dev/build_main.py
+# Run from the repo root: python3 dev/build_main.py   (shows what will go to the main version and stops)
+#                         python3 dev/build_main.py --approved   (builds it, after Mali approved that list)
 # Builds the main game from the beta: beta/{index.html,style.css,songs.js,game.js} -> the same four files in the repo root.
 # Same game, without the test buttons, speed and character options, the new instruments, and songs not yet approved.
-import subprocess,sys
+import subprocess,sys,json,re
 FILES=['index.html','style.css','songs.js','game.js']
+def git(*a): return subprocess.run(['git',*a],capture_output=True,text=True,check=True).stdout.strip()
+
+# 1) what is about to go to the main version: every beta change since the last main build
+if git('status','--porcelain','beta'):
+    sys.exit('Stopped: the beta has changes that were not committed yet. Commit them (or undo them) first.')
+last=git('log','-1','--format=%H','--',*FILES)          # last commit that touched the main files (root paths only)
+changes=git('log','--reverse','--format=%h %ad  %s','--date=format:%d.%m %H:%M',f'{last}..HEAD','--','beta')
+print('Beta changes since the last main build:\n'+(changes or '  (none)')+'\n')
+if '--approved' not in sys.argv:
+    sys.exit('Nothing built. Show Mali this list; when she approves all of it, run again with --approved.\n'
+             'A change she did not approve must be behind a switch in dev/features.json (set to false) first.')
+
 F={f:open('beta/'+f).read() for f in FILES}
+
+# 2) feature switches: every switch used in the beta must be listed in dev/features.json, and vice versa
+FEATS=json.load(open('dev/features.json'))['features']
+used=set(re.findall(r"\bon\('([\w-]+)'\)",F['game.js']))|set(re.findall(r'data-feature="([\w-]+)"',F['index.html']+F['game.js']))
+assert not used-set(FEATS),('switches used in the beta but missing from dev/features.json:',used-set(FEATS))
+assert not set(FEATS)-used,('switches in dev/features.json that the beta no longer uses (remove them):',set(FEATS)-used)
+off=[f for f,v in FEATS.items() if v is False]
+print('Switched off in the main version:',', '.join(off) or 'nothing')
 def rep(a,b,c=1):
     # a replacement may sit in any of the files; the count is over all of them together
     n=sum(t.count(a) for t in F.values()); assert n==c,(a[:70],n)
@@ -29,6 +50,8 @@ rep("AVDIR='../avatars/'","AVDIR='avatars/'");rep("RESDIR='../results/'","RESDIR
 # songs in the main game: only the ones Mali approved (the rest stay in the beta)
 MAIN_SONGS=['מעוז צור','שיר השמחה']
 rep("SONGS.forEach(s=>s.notes=s.n.split(',')","SONGS.splice(0,SONGS.length,...SONGS.filter(s=>"+repr(MAIN_SONGS)+".includes(s.t)));\nSONGS.forEach(s=>s.notes=s.n.split(',')")
+rep("const FEAT={};","const FEAT="+json.dumps({f:False for f in off})+";")
+if off: rep('.betaOnly{display:none!important}','.betaOnly{display:none!important}\n'+','.join(f'[data-feature="{f}"]' for f in off)+'{display:none!important}')
 for f in FILES: open(f,'w').write(F[f])
 subprocess.run([sys.executable,'dev/stamp.py','.'],check=True)
 print('main built:',', '.join(f'{f} {len(F[f])}' for f in FILES))

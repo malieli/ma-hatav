@@ -1,4 +1,7 @@
 {
+// feature switches: everything is on in the beta. A feature still being worked on is listed in dev/features.json,
+// and the main build turns it off there until Mali approves it. In code: if(on(NAME)){...}; on HTML elements: the attribute data-feature=NAME
+const FEAT={};const on=f=>FEAT[f]!==false;
 const IMGDIR='../img/',SPR={};['happy','idea','confused','hiding','thinking','sad'].forEach(k=>SPR[k]=IMGDIR+'note-'+k+'.webp');SPR.hiding=document.getElementById('startImg').src;
 // the piano starts downloading right away, in the background, so it's ready by the first key
 const PIANO_P=fetch('../sounds/piano.json').then(r=>{if(!r.ok)throw 0;return r.json()});PIANO_P.catch(()=>{});
