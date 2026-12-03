@@ -77,6 +77,15 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
 `st` = menu/play/end · round = 20 notes (`roundLen()`) · no level-up unlock in the last 3 notes; the round always ends with a summary (`endRound()`) ·
 profile `PROF` in localStorage · achievements `achList()` / `achCheck()`.
 
+## How we work together (agreed with Mali)
+- **Source first.** Before writing a melody, get real sheet music (ask Mali, or find a source and show it to her first). Never write a song from memory.
+- **Short messages.** 3–4 lines: what changed, the link, what's waiting for her decision. Technical detail only when she asks.
+- **One decision at a time.** Close each open question before opening the next; if several pile up, keep them in one short list.
+- **Review in chunks** (e.g. 4 bars) with an approve / fix card, as with מעוז צור.
+- **Her phone is the real test.** Headless Chrome can't check iPhone printing or touch feel — after a big change, ask her to try it on her phone.
+- **One chat at a time** works on the game's files. Before starting, `git pull`; if the log shows commits you don't know about, tell her.
+- **Show the build list** (`build_main.py` without `--approved`) before every production build — no exceptions.
+
 ## Mali's preferences
 - Buttons should not disappear (pause turns into play, etc.).
 - Menus open as the same sheet with a dark veil, aligned left.
