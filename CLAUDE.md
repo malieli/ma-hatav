@@ -25,7 +25,11 @@ Production is never edited by hand: it is **generated from the beta** by `dev/bu
 4. Commit + push to `main`:
    `git add -A && git commit -m "בטא: <מה השתנה>" && git push`
 5. Tell Mali what changed and send the beta link.
-6. When she approves for production: `python3 dev/build_main.py` (from repo root) → rewrites the four root files and stamps them.
+6. Going to production, in two steps:
+   - `python3 dev/build_main.py` — builds nothing; it lists every beta commit since the last production build
+     (and stops if the beta has uncommitted changes). Show Mali this list in plain words.
+   - When she approves all of it: `python3 dev/build_main.py --approved` → rewrites the four root files and stamps them.
+   If the list holds something she did NOT approve, put it behind a feature switch first (below), commit, and run again.
    Check it the same way (open `/`), then commit `ראשי: <מה>` and push.
 
 Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for production.
@@ -39,6 +43,14 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
 - Every replacement is asserted with an exact count. If the build fails with an AssertionError, the beta text it looks
   for was changed — update the matching line in build_main.py, don't skip it.
 - If a new beta-only feature is added, add a line to build_main.py that hides it in production.
+
+## Feature switches (work on several things at once)
+- Every new feature that isn't approved yet goes behind a switch, so it can sit in the beta without reaching production.
+- In `beta/game.js`: `if(on('name')){...}`. On HTML elements (in index.html or built in JS): `data-feature="name"`.
+- Register it in `dev/features.json` → `"features": {"name": false}`. The build turns `false` switches off in production
+  (`FEAT`) and hides their elements. When Mali approves the feature, set it to `true` (or remove the switch from code + json).
+- The build refuses to run if the code uses a switch that's missing from features.json, or features.json lists one the code no longer uses.
+- Older beta-only pieces that predate switches: `.betaOnly` (test row, speed, character option), instruments list, `MAIN_SONGS`.
 
 ## Code map (beta/game.js, top to bottom)
 - **setup** — canvas, colours (`P`, `NOTE_COL`), note names (`nm`), the treble clef shape (`CLEF`), levels: `NAT`/`ACC`/`ITEMS` (order notes open), `MAXL`.
