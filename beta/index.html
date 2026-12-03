@@ -964,8 +964,9 @@ function sheetSVG(s){
     if(cur&&cur.length<4&&(cur.reduce((a,x)=>a+bw(x),0)+bw(br))*.66<=room)cur.push(br);else sys.push([br])});
   if(sys.length>1&&sys[sys.length-1].length===1&&sys[sys.length-2].length>2)sys[sys.length-1].unshift(sys[sys.length-2].pop());   // no lonely last bar   // lines share the bars evenly
   let o='';const ln=(x1,y1,x2,y2,w=1)=>o+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#1f2340" stroke-width="${w}"/>`;
-  sys.forEach((bs,si)=>{
-    const y0=top+si*sysH,yb=y0+4*S,yD=d=>yb-(d-2)*S/2;       // yb = bottom line (מי)
+  const parts=[];
+  sys.forEach((bs,si)=>{o='';
+    const y0=top,yb=y0+4*S,yD=d=>yb-(d-2)*S/2;       // yb = bottom line (מי)
     const head=si===0?86:54,x0=L0,x1=W-L0;
     const staff=[];
     o+=`<path d="${CLEF_D}" fill="#1f2340" transform="translate(${x0+4.5},${yD(4)}) scale(${S/161},${-S/161}) translate(-120,-190)"/>`;
@@ -998,9 +999,8 @@ function sheetSVG(s){
       const sx=g2.map(p=>up?p.x+5.6:p.x-5.6);g2.forEach((p,i)=>ln(sx[i],p.y,sx[i],by,1.4));
       const bm=(a,b,off)=>o+=`<rect x="${Math.min(a,b)-.7}" y="${up?by+off:by-off-4}" width="${Math.abs(b-a)+1.4}" height="4" fill="#1f2340"/>`;
       if(g2.length>1)bm(sx[0],sx[sx.length-1],0);for(let i=0;i<g2.length-1;i++)if(g2[i].base<.5&&g2[i+1].base<.5)bm(sx[i],sx[i+1],6.5)});
-  });
-  const H=top+sys.length*sysH;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" style="direction:ltr;font-family:Rubik,system-ui,sans-serif;color:#1f2340">${o}</svg>`}
+    parts.push(o)});
+  return parts.map(p=>`<div class="sys"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 6 ${W} ${sysH}" width="100%" style="display:block;direction:ltr;font-family:Rubik,system-ui,sans-serif;color:#1f2340">${p}</svg></div>`).join('')}
 function printSong(s){
   const w=window.open('','_blank');if(!w)return;
   const base=/^(localhost|127\.)/.test(location.hostname)?new URL('../',location.href).href:document.querySelector('link[rel=canonical]').href,site='malieli.github.io/ma-hatav';
@@ -1012,7 +1012,7 @@ function printSong(s){
 h1{font:800 34px/1.1 Rubik,sans-serif;margin:26px 0 4px;text-align:center}.sub{text-align:center;opacity:.7;margin:0 0 22px;font-size:16px}
 .music{flex:1}.foot{margin-top:18px;padding-top:10px;border-top:1px solid #dfe3ec;display:flex;justify-content:space-between;font-size:12px;opacity:.65}.foot span{direction:ltr}
 .bar{position:sticky;top:0;display:flex;gap:8px;justify-content:center;padding:10px;background:#1f2340}.bar button{font:700 16px Rubik,sans-serif;border:0;border-radius:999px;padding:10px 22px;background:#ffc928;color:#1f2340;cursor:pointer}
-@media print{body{background:#fff}.bar{display:none}.page{margin:0;padding:0;box-shadow:none;min-height:auto;max-width:none}.foot{position:fixed;bottom:0;left:0;right:0}}</style></head><body>
+@media print{body{background:#fff}.bar{display:none}.page{margin:0;padding:0;box-shadow:none;min-height:auto;max-width:none}.sys,.foot{break-inside:avoid;page-break-inside:avoid}h1,.sub,.brand{break-after:avoid;page-break-after:avoid}.music{flex:none}}</style></head><body>
 <div class="bar"><button onclick="print()">הדפסה / שמירה כ־PDF</button></div>
 <div class="page"><div class="brand"><img src="${base}logo-note.png" alt=""><b>מה התו?</b><span>${site}</span></div>
 <h1>${s.t}</h1><p class="sub">${s.c} · משקל ${s.m}</p><div class="music">${sheetSVG(s)}</div>
