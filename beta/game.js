@@ -481,7 +481,7 @@ function sheetSVG(s){
   const sys=[];for(let i=0;i<bars.length;i+=4)sys.push(bars.slice(i,i+4));   // four bars on a line, like a printed songbook
   let o='';const f=v=>(+v).toFixed(1);
   const ln=(x1,y1,x2,y2,w=1.3)=>o+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${INK}" stroke-width="${w}"/>`;
-  const gl=(k,x,y,c=INK)=>o+=`<path d="${MG[k].p}" fill="${c}" transform="translate(${f(x)} ${f(y)}) scale(${K} ${-K})"/>`;
+  const gl=(k,x,y,c=INK,cl='')=>o+=`<path${cl?` class="${cl}"`:''} d="${MG[k].p}" fill="${c}" transform="translate(${f(x)} ${f(y)}) scale(${K} ${-K})"/>`;
   const gw=k=>MG[k].w*K,ks=s.ks||0,ksw=Math.abs(ks)*10;
   const parts=[];let barNo=1;
   sys.forEach((bs,si)=>{o='';
@@ -508,10 +508,10 @@ function sheetSVG(s){
       const hk=base>=4?'nhWhole':base>=2?'nhHalf':'nhBlack',hw=gw(hk),hx=x-hw/2;
       for(let d=0;d>=n.d;d-=2)ln(hx-4,yD(d),hx+hw+4,yD(d),1.6);for(let d=12;d<=n.d;d+=2)ln(hx-4,yD(d),hx+hw+4,yD(d),1.6);
       const col=n.a?INK:NOTE_COL[mod(n.d,7)];
-      gl(hk,hx,y,col);
+      gl(hk,hx,y,col,'nh');
       if(dot)gl('dot',hx+hw+3,y-(n.d%2?0:S/2));
       if(n.sa!=null){const ak=n.sa<0?'flat':n.sa>0?'sharp':'natural';gl(ak,hx-gw(ak)-2.5,y)}
-      o+=`<text x="${f(x)}" y="${yb+28}" font-size="10.5" font-weight="700" text-anchor="middle" fill="${col}">${nm(n)}</text>`;
+      o+=`<text class="nn" x="${f(x)}" y="${yb+28}" font-size="10.5" font-weight="700" text-anchor="middle" fill="${col}">${nm(n)}</text>`;
       if(base>=4)return;
       if(n.grp){(groups[n.grp]=groups[n.grp]||[]).push({...p,hx,hw,base});return}
       const up=n.d<6,sx=up?hx+hw-.6:hx+.6,ey=up?y-35:y+35;ln(sx,up?y-1.7:y+1.7,sx,ey,1.2);
@@ -533,9 +533,10 @@ function printSong(s){
 .brand{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:3px solid #ffc928}.brand img{height:54px}.brand b{font:800 26px Rubik,sans-serif}.brand span{margin-inline-start:auto;font-size:13px;opacity:.6;direction:ltr}
 h1{font:800 34px/1.1 Rubik,sans-serif;margin:26px 0 4px;text-align:center}.sub{text-align:center;opacity:.7;margin:0 0 22px;font-size:16px}
 .music{flex:1}.foot{margin-top:18px;padding-top:10px;border-top:1px solid #dfe3ec;display:flex;justify-content:space-between;font-size:12px;opacity:.65}.foot span{direction:ltr}
-.bar{position:sticky;top:0;display:flex;gap:8px;justify-content:center;padding:10px;background:#1f2340}.bar button{font:700 16px Rubik,sans-serif;border:0;border-radius:999px;padding:10px 22px;background:#ffc928;color:#1f2340;cursor:pointer}
+.bar{position:sticky;top:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;justify-content:center;padding:10px;background:#1f2340;color:#fff;font:500 15px Rubik,sans-serif}.bar label{display:flex;align-items:center;gap:6px;cursor:pointer}.bar input{width:18px;height:18px;accent-color:#ffc928}
+.mono .nh{fill:#1f2340}.nonames .nn{display:none}.bar button{font:700 16px Rubik,sans-serif;border:0;border-radius:999px;padding:10px 22px;background:#ffc928;color:#1f2340;cursor:pointer}
 @media print{body{background:#fff}.bar{display:none}.page{margin:0;padding:0;box-shadow:none;min-height:auto;max-width:none}.sys,.foot{break-inside:avoid;page-break-inside:avoid}h1,.sub,.brand{break-after:avoid;page-break-after:avoid}.music{flex:none}}</style></head><body>
-<div class="bar"><button onclick="print()">הדפסה / שמירה כ־PDF</button></div>
+<div class="bar"><button onclick="print()">הדפסה / שמירה כ־PDF</button><label><input type="checkbox" onchange="document.body.classList.toggle('mono',this.checked)"> תווים בשחור</label><label><input type="checkbox" onchange="document.body.classList.toggle('nonames',this.checked)"> בלי שמות התווים</label></div>
 <div class="page"><div class="brand"><img src="${base}logo-clef.png" alt=""><b>תו-לי<small style="display:block;font:600 12px Rubik,sans-serif;opacity:.6;margin-top:3px">רה דיאז – מדברים מוזיקה</small></b><span>${site}</span></div>
 <h1>${s.t}</h1><p class="sub">${s.c} · משקל ${s.m}</p><div class="music">${sheetSVG(s)}</div>
 <div class="foot"><div>תו-לי · רה דיאז – מדברים מוזיקה</div><span>${site}</span></div></div></body></html>`);

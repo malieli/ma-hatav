@@ -53,7 +53,9 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .notes{{font-weight:500}}footer{{max-width:860px;margin:0 auto;padding:0 18px 30px;font-size:13px;opacity:.6}}
 .game{{position:fixed;inset:0;z-index:10;background:#f4f7fb;display:flex;flex-direction:column}}.game[hidden]{{display:none}}.game iframe{{border:0;width:100%;flex:1;display:block}}
 .close{{flex:none;font:600 14px Rubik,system-ui,sans-serif;border:0;padding:8px 16px;background:#1f2340;color:#fff;cursor:pointer;text-align:left}}
-@media print{{.bar,.cta,footer,.noprint{{display:none}}body{{background:#fff}}main{{padding:0}}.sheet{{box-shadow:none;padding:0}}.sys{{break-inside:avoid}}}}
+.opts{{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 2px 10px;font-size:15px}}.opts label{{display:flex;align-items:center;gap:6px;cursor:pointer}}.opts input{{width:18px;height:18px;accent-color:#1f2340}}
+.mono .nh{{fill:#1f2340}}.nonames .nn{{display:none}}
+@media print{{.opts,.bar,.cta,footer,.noprint{{display:none}}body{{background:#fff}}main{{padding:0}}.sheet{{box-shadow:none;padding:0}}.sys{{break-inside:avoid}}}}
 </style></head><body>
 <header class="bar"><a href="../../"><img src="../../../logo-clef.png" alt="" width="38" height="40"><span><b>תו-לי</b><small>רה דיאז – מדברים מוזיקה</small></span></a></header>
 <main>
@@ -61,13 +63,15 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <p class="sub">{E(s['c'])} · {E(P.get('key',''))} · משקל {E(s['m'])}</p>
 <p>{E(P['intro'])}</p>
 <div class="cta"><a class="play" id="playGame" href="../../?song={sid}">לתרגל במשחק ▸</a><button class="print" onclick="print()">הדפסה</button></div>
-<div class="sheet">{s['sheet']}</div>
+<div class="opts"><label><input type="checkbox" id="mono"> תווים בשחור</label><label><input type="checkbox" id="nonames"> בלי שמות התווים</label></div>
+<div class="sheet" id="sheet">{s['sheet']}</div>
 <section class="noprint"><h2>אילו תווים יש בשיר?</h2><p class="notes">{E(names)}</p>
 <h2>על השיר</h2><p>{E(P['about'])}</p></section>
 </main>
 <footer>תו-לי · רה דיאז – מדברים מוזיקה · משחק ללימוד קריאת תווים לילדים</footer>
 <div class="game" id="game" hidden><button class="close" id="closeGame">✕ חזרה לתווים</button><iframe id="gameFrame" title="תו-לי – {E(s['t'])}" allow="autoplay"></iframe></div>
 <script>
+for(const id of['mono','nonames'])document.getElementById(id).addEventListener('change',e=>document.getElementById('sheet').classList.toggle(id,e.target.checked));
 const G=document.getElementById('game'),F=document.getElementById('gameFrame');
 document.getElementById('playGame').addEventListener('click',e=>{{e.preventDefault();F.src='../../?song={sid}&embed=1';G.hidden=false;document.body.style.overflow='hidden'}});
 document.getElementById('closeGame').addEventListener('click',()=>{{G.hidden=true;F.src='about:blank';document.body.style.overflow=''}});
