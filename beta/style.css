@@ -340,3 +340,6 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 #lbJoin .hint{margin:12px 0 4px}
 #lbBtn .lbl{white-space:nowrap}
 .panel img{width:auto;max-width:100%;object-fit:contain}   /* keep the drawing's proportions */
+
+/* the song a song page linked to */
+#songList li.linked{outline:3px solid var(--sun);outline-offset:2px;border-radius:14px}

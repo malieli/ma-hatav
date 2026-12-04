@@ -1,0 +1,82 @@
+# Run from the repo root: python3 dev/song_pages.py
+# Writes a web page for each song in dev/song_pages.json: beta/shirim/<id>/index.html
+# (the beta copy says noindex; build_main.py copies approved ones to shirim/<id>/ for Google).
+# It opens the beta game in headless Chrome (Playwright) to draw the sheet with the game's own code.
+import asyncio,json,html,subprocess,sys,time,os
+from playwright.async_api import async_playwright
+SITE='https://malieli.github.io/ma-hatav/'          # change here when the domain is connected
+PAGES={k:v for k,v in json.load(open('dev/song_pages.json')).items() if not k.startswith('_')}
+NAMES=['דו','רה','מי','פה','סול','לה','סי']
+def nm(n): return NAMES[n['d']%7]+('♯' if n['a']>0 else '♭' if n['a']<0 else '')
+async def grab():
+    srv=subprocess.Popen([sys.executable,'-m','http.server','8799'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
+    try:
+        async with async_playwright() as p:
+            b=await p.chromium.launch();pg=await b.new_page()
+            await pg.goto('http://localhost:8799/beta/');await pg.wait_for_function('window.tavli')
+            out={}
+            for sid in PAGES:
+                out[sid]=await pg.evaluate("""id=>{const s=tavli.songs.find(x=>x.id===id);if(!s)return null;
+                  return {t:s.t,c:s.c,m:s.m,need:s.need,notes:s.notes.map(n=>({d:n.d,a:n.a,b:n.b,bar:!!n.bar})),sheet:tavli.sheet(s)}}""",sid)
+            await b.close();return out
+    finally: srv.terminate()
+def page(sid,P,s):
+    bars=[];cur=None
+    for n in s['notes']:
+        if n['bar'] or cur is None: cur=[];bars.append(cur)
+        cur.append(n)
+    rows=[bars[i:i+4] for i in range(0,len(bars),4)]
+    labels=P.get('lines',[])
+    lines=''.join(f'<li><span class="w">{html.escape(labels[i]) if i<len(labels) else ""}</span><span class="n">{" | ".join(" ".join(nm(n) for n in bar) for bar in r)}</span></li>' for i,r in enumerate(rows))
+    used=sorted({(n['d'],n['a']) for n in s['notes']});names=' · '.join(dict.fromkeys(nm({'d':d,'a':a}) for d,a in used))
+    url=f'{SITE}shirim/{sid}/'
+    ld=json.dumps({"@context":"https://schema.org","@type":"MusicComposition","name":s['t'],"inLanguage":"he","composer":{"@type":"Person","name":"לחן עממי"} if 'עממי' in s['c'] else None,
+        "musicalKey":P.get('key'),"url":url,"isPartOf":{"@type":"WebApplication","name":"תו-לי","url":SITE,"publisher":{"@type":"Organization","name":"רה דיאז"}}},ensure_ascii=False)
+    ld=json.dumps({k:v for k,v in json.loads(ld).items() if v is not None},ensure_ascii=False)
+    E=html.escape
+    return f'''<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{E(P['title'])} | תו-לי</title>
+<meta name="description" content="{E(P['description'])}">
+<link rel="canonical" href="{url}">
+<meta name="tavli-song" content="{E(s['t'])}">
+<meta property="og:title" content="{E(P['title'])}"><meta property="og:description" content="{E(P['description'])}"><meta property="og:url" content="{url}"><meta property="og:type" content="article">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../favicon-clef-32.png"><link rel="apple-touch-icon" href="../../../apple-touch-icon-clef.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{ld}</script>
+<style>
+*{{box-sizing:border-box}}body{{margin:0;font-family:Rubik,system-ui,sans-serif;color:#1f2340;background:#f4f7fb;line-height:1.6}}
+.bar{{display:flex;align-items:center;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid #1f234014}}
+.bar img{{height:40px}}.bar a{{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}}
+.bar b{{display:block;font-size:19px;line-height:1.1}}.bar small{{display:block;font-size:12px;opacity:.6}}
+main{{max-width:860px;margin:0 auto;padding:22px 18px 40px}}
+h1{{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:8px 0 4px}}.sub{{margin:0 0 14px;opacity:.7}}
+.cta{{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 22px}}
+.cta a,.cta button{{font:600 16px Rubik,system-ui,sans-serif;border:0;border-radius:999px;padding:11px 22px;cursor:pointer;text-decoration:none}}
+.play{{background:#ffc928;color:#1f2340}}.print{{background:#fff;color:#1f2340;box-shadow:inset 0 0 0 2px #1f234026}}
+.sheet{{background:#fff;border-radius:16px;padding:14px 12px;box-shadow:0 2px 14px #1f234012}}
+h2{{font-size:21px;margin:28px 0 8px}}ol.names{{padding:0;margin:0;list-style:none;display:grid;gap:8px}}
+ol.names li{{background:#fff;border-radius:12px;padding:10px 14px}}ol.names .w{{display:block;font-weight:500}}ol.names .n{{display:block;opacity:.8;font-size:15px}}
+.notes{{font-weight:500}}footer{{max-width:860px;margin:0 auto;padding:0 18px 30px;font-size:13px;opacity:.6}}
+@media print{{.bar,.cta,footer,.noprint{{display:none}}body{{background:#fff}}main{{padding:0}}.sheet{{box-shadow:none;padding:0}}.sys{{break-inside:avoid}}}}
+</style></head><body>
+<header class="bar"><a href="../../"><img src="../../../logo-clef.png" alt="" width="38" height="40"><span><b>תו-לי</b><small>רה דיאז – מדברים מוזיקה</small></span></a></header>
+<main>
+<h1>{E(P['h1'])}</h1>
+<p class="sub">{E(s['c'])} · {E(P.get('key',''))} · משקל {E(s['m'])}</p>
+<p>{E(P['intro'])}</p>
+<div class="cta"><a class="play" href="../../?song={sid}">לנגן את השיר במשחק ▸</a><button class="print" onclick="print()">הדפסה</button></div>
+<div class="sheet">{s['sheet']}</div>
+<section class="noprint"><h2>התווים בשמות, שורה אחרי שורה</h2><ol class="names">{lines}</ol>
+<h2>אילו תווים יש בשיר?</h2><p class="notes">{E(names)}</p>
+<h2>על השיר</h2><p>{E(P['about'])}</p></section>
+</main>
+<footer>תו-לי · רה דיאז – מדברים מוזיקה · משחק ללימוד קריאת תווים לילדים</footer>
+</body></html>
+'''
+data=asyncio.run(grab())
+for sid,P in PAGES.items():
+    s=data[sid];assert s,('no song with id',sid)
+    os.makedirs(f'beta/shirim/{sid}',exist_ok=True)
+    open(f'beta/shirim/{sid}/index.html','w').write(page(sid,P,s));print('wrote',f'beta/shirim/{sid}/index.html')
