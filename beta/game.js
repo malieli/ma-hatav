@@ -400,10 +400,10 @@ function drawSongSheet(dt){
     for(let q=0;q<5;q++){g.beginPath();g.moveTo(X(lay.m),y0+q*sg);g.lineTo(X(sy.end),y0+q*sg);g.stroke()}
     g.fillStyle=line;g.save();g.translate(X(lay.m)+sg*.45,yD(4));g.scale(sg/161,-sg/161);g.translate(-120,-190);g.fill(CLEF);g.restore();
     const ksw=on('songks')?Math.abs(s.ks||0)*1.1:0;   // in the game the key signature is still being decided (switch songks)
-    if(s.ks&&on('songks')){g.font=`${sg*1.6}px "Noto Music","Apple Symbols","Segoe UI Symbol",serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=ink;
-      (s.ks<0?KS_FLAT:KS_SHARP).slice(0,Math.abs(s.ks)).forEach((d,i)=>g.fillText(s.ks<0?'♭':'♯',X(lay.m)+sg*(3.9+i*1.1),yD(d)-(s.ks<0?sg*.3:0)))}
-    if(sy.first&&s.m){const [p,q]=s.m.split('/');g.textAlign='center';g.textBaseline='alphabetic';g.font=`700 ${sg*2.6}px Rubik,system-ui,sans-serif`;
-      const k=2*sg/(g.measureText('4').actualBoundingBoxAscent||sg*1.85);g.font=`700 ${sg*2.6*k}px Rubik,system-ui,sans-serif`;g.fillText(p,X(lay.m)+sg*(4.6+ksw),yD(6));g.fillText(q,X(lay.m)+sg*(4.6+ksw),yb)}
+    const glyph=(k,x,y)=>{const G=MG[k];G.P=G.P||new Path2D(G.p);g.save();g.translate(x,y);g.scale(sg/250,-sg/250);g.fill(G.P);g.restore()};   // a Bravura glyph, origin at x,y
+    if(s.ks&&on('songks')){g.fillStyle=ink;(s.ks<0?KS_FLAT:KS_SHARP).slice(0,Math.abs(s.ks)).forEach((d,i)=>glyph(s.ks<0?'flat':'sharp',X(lay.m)+sg*(3.3+i*1.1),yD(d)))}
+    if(sy.first&&s.m){const k=sg/250,cx=X(lay.m)+sg*(4.6+ksw),num=(t,y)=>{const ds=[...t];let x=cx-ds.reduce((c,d)=>c+MG['t'+d].w*k,0)/2;   // time signature in the printed-music font (Bravura), like the sheet
+      ds.forEach(d=>{const G=MG['t'+d];G.P=G.P||new Path2D(G.p);g.save();g.translate(x,y);g.scale(k,-k);g.fill(G.P);g.restore();x+=G.w*k})};g.fillStyle=line;num(s.m.split('/')[0],yD(8));num(s.m.split('/')[1],yD(4))}
     const lw=Math.max(1.5,sg*.1);
     sy.bars.forEach((bx,k)=>{if(sy.fin&&k===sy.bars.length-1){g.fillRect(X(bx)-sg*.55,y0,lw,4*sg);g.fillRect(X(bx)-sg*.2,y0,lw*2.8,4*sg)}else g.fillRect(X(bx)-lw/2,y0,lw,4*sg)});
     // marker on the note to read (or the note now sounding)
@@ -431,7 +431,7 @@ function drawSongSheet(dt){
       if(res&&OPT.color){g.save();g.lineWidth=Math.max(2,sg*.16);g.strokeStyle=res==='yes'?'#2fa86a':'#e8453c';g.beginPath();g.ellipse(hx,y,sg*1.05,sg*.82,-.35,0,7);g.stroke();g.restore()}
       if(dot){g.beginPath();g.arc(hx+sg,y-(n.d%2?0:sg/2),sg*.17,0,7);g.fill()}
       const sa=on('songks')?n.sa:n.a?n.a:null;
-      if(sa!=null){g.font=`${sg*1.6}px "Noto Music","Apple Symbols","Segoe UI Symbol",serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=ink;g.fillText(accSign(sa),hx-sg*1.25,y-(sa<0?sg*.3:0))}
+      if(sa!=null){const ak=sa<0?'flat':sa>0?'sharp':'natural';g.fillStyle=ink;glyph(ak,hx-sg*.85-MG[ak].w*sg/250,y)}
       if(res){g.fillStyle=res==='yes'?'#2fa86a':'#e8453c';g.font=`800 ${Math.max(10,sg*.95)}px Rubik,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='top';g.fillText(nm(n),x,yb+sg*2.35)}
       if(base>=4)return;
       if(n.grp){(groups[n.grp]=groups[n.grp]||[]).push({x:hx,y,base,up:n.up,col});return}
