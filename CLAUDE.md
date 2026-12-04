@@ -68,6 +68,15 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
 - `beta/saved/profile-1/` an older profile design Mali asked to keep aside
 - `dev/` build script + Supabase SQL for the hall of fame (reference only)
 
+## Song pages for Google + domain (in progress, Dec 2026)
+- `dev/song_pages.py` builds `beta/shirim/<id>/index.html` (+ `beta/shirim/index.html`, all songs) from `dev/song_pages.json` texts,
+  drawing the sheet with the game's own `sheetSVG`. Pages: listen button (blue marker), print, colour/names checkboxes, game opens inside the page (`?song=id&embed=1`, switch `songlink`).
+  Beta pages are `noindex`; build_main does NOT copy them to production yet (waiting for Mali's text review + the domain).
+- Domain **rediez.co.il** (bought at starltd.net, DNS there: 4 A records 185.199.108-111.153 + www CNAME). Plan B agreed: user-site repo
+  `malieli/malieli.github.io` = Re Diez home page; game at rediez.co.il/ma-hatav/. The custom domain was REMOVED again (DNS not live yet → all github.io links broke).
+  When rediez.co.il shows a GitHub 404 instead of NXDOMAIN: re-add the custom domain in malieli.github.io Settings → Pages, then Enforce HTTPS.
+- Next after that: measurement (GoatCounter vs Google Analytics — Mali to decide) + Google Search Console, sitemap.xml/robots.txt.
+
 ## Hall of fame (Supabase)
 - Project `ma-hatav`, table `hall_of_fame`, anonymous auth. Only the **publishable** key is in the code — that's fine and public by design.
 - Never ask for, store or use the database password or the secret/service_role key.
