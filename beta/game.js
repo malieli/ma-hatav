@@ -88,6 +88,11 @@ SONGS.forEach(s=>{let pos=0,cur=null;const close=()=>{if(cur&&cur.length>1){cons
     if(inBeat){if(cur&&cur.beat===beat)cur.push(n);else{close();cur=[n];cur.beat=beat}}else close();pos+=n.b;if(n.r)close();pos+=n.r});close()});
 // bar lines: a note that starts a new bar gets one before it; the last note gets the closing double line
 SONGS.forEach(s=>{let pos=0;s.notes.forEach((n,i)=>{const r=(pos-s.pk)/s.bar;n.bar=pos>1e-6&&pos>=s.pk-1e-6&&Math.abs(r-Math.round(r))<1e-6;pos+=n.b+n.r});s.notes[s.notes.length-1].fin=true});
+// key signature: ks = -1 one flat (סי♭), +1 one sharp (פה♯) … ; a note whose sharp/flat is already in it shows no sign
+const KS_FLAT=[6,9,5,8,4,7,3],KS_SHARP=[10,7,11,8,5,9,6];   // staff steps on the treble staff, in the order they are written
+const ksAcc=(s,d)=>{const k=s.ks||0,l=mod(d,7);return k<0&&KS_FLAT.slice(0,-k).some(x=>mod(x,7)===l)?-1:k>0&&KS_SHARP.slice(0,k).some(x=>mod(x,7)===l)?1:0};
+SONGS.forEach(s=>s.notes.forEach(n=>{const k=ksAcc(s,n.d);n.sa=n.a===k?null:n.a}));   // sa = sign to draw (0 = natural ♮)
+const accSign=a=>a<0?'♭':a>0?'♯':'♮';
 let song=null,songPos=0;
 const roundLen=()=>song?song.notes.length:TOTAL;
 const SPD={slow:.7,mid:1,fast:1.4},spd=()=>SPD[OPT.speed]||1;   // speed chosen in the gear menu, on top of the adaptive pace
@@ -345,7 +350,7 @@ let SV={lay:null,key:'',scroll:0,objs:[]},PL=null;
 function songLayout(s,wsp){   // wsp = width in staff spaces; positions come back in spaces from the left of each line
   const bars=[];s.notes.forEach((n,i)=>{if(n.bar||!bars.length)bars.push([]);bars[bars.length-1].push(i)});
   const nw=i=>3.1+1.5*Math.sqrt(Math.min(s.notes[i].b,4))+(s.notes[i].r?2.6:0),bw=b=>b.reduce((a,i)=>a+nw(i),0)+1.2;
-  const m=1.2,head0=8.8,head=5.6,room0=wsp-2*m-head0,avg=bars.reduce((a,b)=>a+bw(b),0)/bars.length;
+  const ksw=Math.abs(s.ks||0)*1.1,m=1.2,head0=8.8+ksw,head=5.6+ksw,room0=wsp-2*m-head0,avg=bars.reduce((a,b)=>a+bw(b),0)/bars.length;
   const per=Math.max(1,Math.min(4,Math.floor(room0/(avg*.62)))),lines=Math.ceil(bars.length/per),sys=[];let at=0;
   for(let l=0;l<lines;l++){const n=Math.floor(bars.length/lines)+(l<bars.length%lines?1:0),bs=bars.slice(at,at+n);at+=n;
     const h=l?head:head0,room=wsp-2*m-h,need=bs.reduce((a,b)=>a+bw(b),0),k=Math.min(1.7,room/need);
@@ -394,8 +399,11 @@ function drawSongSheet(dt){
     g.strokeStyle=line;g.lineWidth=Math.max(1.2,sg*.08);
     for(let q=0;q<5;q++){g.beginPath();g.moveTo(X(lay.m),y0+q*sg);g.lineTo(X(sy.end),y0+q*sg);g.stroke()}
     g.fillStyle=line;g.save();g.translate(X(lay.m)+sg*.45,yD(4));g.scale(sg/161,-sg/161);g.translate(-120,-190);g.fill(CLEF);g.restore();
+    const ksw=Math.abs(s.ks||0)*1.1;
+    if(s.ks){g.font=`${sg*1.6}px "Noto Music","Apple Symbols","Segoe UI Symbol",serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=ink;
+      (s.ks<0?KS_FLAT:KS_SHARP).slice(0,Math.abs(s.ks)).forEach((d,i)=>g.fillText(s.ks<0?'♭':'♯',X(lay.m)+sg*(3.9+i*1.1),yD(d)-(s.ks<0?sg*.3:0)))}
     if(sy.first&&s.m){const [p,q]=s.m.split('/');g.textAlign='center';g.textBaseline='alphabetic';g.font=`700 ${sg*2.6}px Rubik,system-ui,sans-serif`;
-      const k=2*sg/(g.measureText('4').actualBoundingBoxAscent||sg*1.85);g.font=`700 ${sg*2.6*k}px Rubik,system-ui,sans-serif`;g.fillText(p,X(lay.m)+sg*4.6,yD(6));g.fillText(q,X(lay.m)+sg*4.6,yb)}
+      const k=2*sg/(g.measureText('4').actualBoundingBoxAscent||sg*1.85);g.font=`700 ${sg*2.6*k}px Rubik,system-ui,sans-serif`;g.fillText(p,X(lay.m)+sg*(4.6+ksw),yD(6));g.fillText(q,X(lay.m)+sg*(4.6+ksw),yb)}
     const lw=Math.max(1.5,sg*.1);
     sy.bars.forEach((bx,k)=>{if(sy.fin&&k===sy.bars.length-1){g.fillRect(X(bx)-sg*.55,y0,lw,4*sg);g.fillRect(X(bx)-sg*.2,y0,lw*2.8,4*sg)}else g.fillRect(X(bx)-lw/2,y0,lw,4*sg)});
     // marker on the note to read (or the note now sounding)
@@ -422,7 +430,7 @@ function drawSongSheet(dt){
       if(base>=2){g.lineWidth=Math.max(2,sg*.24);g.ellipse(hx,y,sg*.56,sg*.36,-.35,0,7);g.stroke()}else{g.ellipse(hx,y,sg*.64,sg*.45,-.35,0,7);g.fill()}
       if(res&&OPT.color){g.save();g.lineWidth=Math.max(2,sg*.16);g.strokeStyle=res==='yes'?'#2fa86a':'#e8453c';g.beginPath();g.ellipse(hx,y,sg*1.05,sg*.82,-.35,0,7);g.stroke();g.restore()}
       if(dot){g.beginPath();g.arc(hx+sg,y-(n.d%2?0:sg/2),sg*.17,0,7);g.fill()}
-      if(n.a){g.font=`${sg*1.6}px "Noto Music","Apple Symbols","Segoe UI Symbol",serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=ink;g.fillText(n.a<0?'♭':'♯',hx-sg*1.25,y-(n.a<0?sg*.3:0))}
+      if(n.sa!=null){g.font=`${sg*1.6}px "Noto Music","Apple Symbols","Segoe UI Symbol",serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=ink;g.fillText(accSign(n.sa),hx-sg*1.25,y-(n.sa<0?sg*.3:0))}
       if(res){g.fillStyle=res==='yes'?'#2fa86a':'#e8453c';g.font=`800 ${Math.max(10,sg*.95)}px Rubik,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='top';g.fillText(nm(n),x,yb+sg*2.35)}
       if(base>=4)return;
       if(n.grp){(groups[n.grp]=groups[n.grp]||[]).push({x:hx,y,base,up:n.up,col});return}
@@ -474,10 +482,11 @@ function sheetSVG(s){
   const parts=[];
   sys.forEach((bs,si)=>{o='';
     const y0=top,yb=y0+4*S,yD=d=>yb-(d-2)*S/2;       // yb = bottom line (מי)
-    const head=si===0?78:54,x0=L0,x1=W-L0;
+    const ksw=Math.abs(s.ks||0)*10,head=(si===0?78:54)+ksw,x0=L0,x1=W-L0;
     const staff=[];
     o+=`<path d="${CLEF_D}" fill="#1f2340" transform="translate(${x0+4.5},${yD(4)}) scale(${S/161},${-S/161}) translate(-120,-190)"/>`;
-    if(si===0){const [a,b]=s.m.split('/');o+=`<g font-size="${S*2.2}" font-weight="500" text-anchor="middle" fill="#1f2340"><text x="${x0+52}" y="${yD(6)-1}">${a}</text><text x="${x0+52}" y="${yb-1}">${b}</text></g>`}
+    if(s.ks)(s.ks<0?KS_FLAT:KS_SHARP).slice(0,Math.abs(s.ks)).forEach((d,i)=>o+=`<text x="${x0+41+i*10}" y="${yD(d)+(s.ks<0?2:5)}" font-size="17" text-anchor="middle" font-family="'Noto Music','Segoe UI Symbol','Apple Symbols',serif">${s.ks<0?'♭':'♯'}</text>`);
+    if(si===0){const [a,b]=s.m.split('/');o+=`<g font-size="${S*2.2}" font-weight="500" text-anchor="middle" fill="#1f2340"><text x="${x0+52+ksw}" y="${yD(6)-1}">${a}</text><text x="${x0+52+ksw}" y="${yb-1}">${b}</text></g>`}
     const last=si===sys.length-1,need=bs.reduce((a,b)=>a+b.reduce((c,n)=>c+nw(n),0),0)+bs.length*10;
     const room=x1-x0-head-8,k=last&&need<room*.7?1.15:room/need;   // a short last line keeps natural spacing
     let x=x0+head;const placed=[];
@@ -495,7 +504,7 @@ function sheetSVG(s){
       o+=base>=2?`<ellipse cx="${x}" cy="${y}" rx="5.6" ry="3.6" transform="rotate(-20 ${x} ${y})" fill="#fff" stroke="${col}" stroke-width="2.4"/>`
                 :`<ellipse cx="${x}" cy="${y}" rx="6.2" ry="4.4" transform="rotate(-20 ${x} ${y})" fill="${col}"/>`;
       if(dot)o+=`<circle cx="${x+10}" cy="${y-(n.d%2?0:S/2)}" r="1.7" fill="#1f2340"/>`;
-      if(n.a)o+=`<text x="${x-12}" y="${y+(n.a<0?2:5)}" font-size="17" text-anchor="middle" font-family="'Noto Music','Segoe UI Symbol','Apple Symbols',serif">${n.a<0?'♭':'♯'}</text>`;
+      if(n.sa!=null)o+=`<text x="${x-12}" y="${y+(n.sa<0?2:5)}" font-size="17" text-anchor="middle" font-family="'Noto Music','Segoe UI Symbol','Apple Symbols',serif">${accSign(n.sa)}</text>`;
       o+=`<text x="${x}" y="${yb+28}" font-size="10.5" font-weight="700" text-anchor="middle" fill="${col}">${nm(n)}</text>`;
       if(base>=4)return;
       if(n.grp){(groups[n.grp]=groups[n.grp]||[]).push({...p,base});return}
