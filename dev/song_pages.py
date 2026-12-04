@@ -4,7 +4,7 @@
 # It opens the beta game in headless Chrome (Playwright) to draw the sheet with the game's own code.
 import asyncio,json,html,subprocess,sys,time,os
 from playwright.async_api import async_playwright
-SITE='https://malieli.github.io/ma-hatav/'          # change here when the domain is connected
+SITE='https://rediez.co.il/ma-hatav/'          # change here when the domain is connected
 PAGES={k:v for k,v in json.load(open('dev/song_pages.json')).items() if not k.startswith('_')}
 NAMES=['דו','רה','מי','פה','סול','לה','סי']
 def nm(n): return NAMES[n['d']%7]+('♯' if n['a']>0 else '♭' if n['a']<0 else '')
@@ -42,7 +42,7 @@ def page(sid,P,s):
 *{{box-sizing:border-box}}body{{margin:0;font-family:Rubik,system-ui,sans-serif;color:#1f2340;background:#f4f7fb;line-height:1.6}}
 .bar{{display:flex;align-items:center;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid #1f234014}}
 .bar img{{height:40px}}.bar a{{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}}
-.bar b{{display:block;font-size:19px;line-height:1.1}}.bar small{{display:block;font-size:12px;opacity:.6}}
+.bar .all{{margin-inline-start:auto;font-weight:500;font-size:15px;color:#1f2340;opacity:.8}}.bar b{{display:block;font-size:19px;line-height:1.1}}.bar small{{display:block;font-size:12px;opacity:.6}}
 main{{max-width:860px;margin:0 auto;padding:22px 18px 40px}}
 h1{{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:8px 0 4px}}.sub{{margin:0 0 14px;opacity:.7}}
 .cta{{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 22px}}
@@ -57,7 +57,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .mono .nh{{fill:#1f2340}}.sheet{{position:relative}}.mark{{position:absolute;width:26px;margin-left:-13px;border-radius:9px;background:#2fa6d833;pointer-events:none;transition:left .08s linear,top .15s}}.mark[hidden]{{display:none}}.nonames .nn{{display:none}}
 @media print{{.opts,.bar,.cta,footer,.noprint{{display:none}}body{{background:#fff}}main{{padding:0}}.sheet{{box-shadow:none;padding:0}}.sys{{break-inside:avoid}}}}
 </style></head><body>
-<header class="bar"><a href="../../"><img src="../../../logo-clef.png" alt="" width="38" height="40"><span><b>תו-לי</b><small>רה דיאז – מדברים מוזיקה</small></span></a></header>
+<header class="bar"><a href="../../"><img src="../../../logo-clef.png" alt="" width="38" height="40"><span><b>תו-לי</b><small>רה דיאז – מדברים מוזיקה</small></span></a><a class="all" href="../">כל השירים</a></header>
 <main>
 <h1>{E(P['h1'])}</h1>
 <p class="sub">{E(s['c'])} · {E(P.get('key',''))} · משקל {E(s['m'])}</p>
@@ -90,8 +90,37 @@ document.getElementById('closeGame').addEventListener('click',()=>{{G.hidden=tru
 </script>
 </body></html>
 '''
+def index(data):
+    E=html.escape
+    cards=''.join(f'<a class="song" href="{sid}/"><b>{E(data[sid]["t"])}</b><span>{E(data[sid]["c"])}</span><small>{E(PAGES[sid].get("key",""))}</small></a>' for sid in PAGES)
+    return f'''<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>תווים לילדים עם שמות התווים – שירים להדפסה ולנגינה | תו-לי</title>
+<meta name="description" content="תווים לשירים לילדים, עם שם מתחת לכל תו: שירי חנוכה, שיר השמחה ועוד. להאזנה, להדפסה ולתרגול במשחק תו-לי.">
+<link rel="canonical" href="{SITE}shirim/">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon-clef-32.png"><link rel="apple-touch-icon" href="../../apple-touch-icon-clef.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{{box-sizing:border-box}}body{{margin:0;font-family:Rubik,system-ui,sans-serif;color:#1f2340;background:#f4f7fb;line-height:1.6}}
+.bar{{display:flex;align-items:center;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid #1f234014}}.bar img{{height:40px}}.bar a{{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}}
+.bar b{{display:block;font-size:19px;line-height:1.1}}.bar small{{display:block;font-size:12px;opacity:.6}}
+main{{max-width:860px;margin:0 auto;padding:22px 18px 40px}}h1{{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:8px 0 6px}}
+.list{{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:20px}}
+.song{{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 2px 14px #1f234012;color:inherit;text-decoration:none;display:flex;flex-direction:column}}
+.song b{{font-size:20px}}.song span{{opacity:.75}}.song small{{opacity:.55}}.song:hover{{outline:2px solid #ffc928}}
+footer{{max-width:860px;margin:0 auto;padding:0 18px 30px;font-size:13px;opacity:.6}}
+</style></head><body>
+<header class="bar"><a href="../"><img src="../../logo-clef.png" alt="" width="38" height="40"><span><b>תו-לי</b><small>רה דיאז – מדברים מוזיקה</small></span></a></header>
+<main><h1>תווים לילדים, עם שמות התווים</h1>
+<p>שירים מוכרים בתווים פשוטים, ומתחת לכל תו מופיע השם שלו. בכל שיר אפשר להאזין, להדפיס, או לתרגל קריאת תווים במשחק.</p>
+<div class="list">{cards}</div></main>
+<footer>תו-לי · רה דיאז – מדברים מוזיקה · משחק ללימוד קריאת תווים לילדים</footer>
+</body></html>
+'''
 data=asyncio.run(grab())
 for sid,P in PAGES.items():
     s=data[sid];assert s,('no song with id',sid)
     os.makedirs(f'beta/shirim/{sid}',exist_ok=True)
     open(f'beta/shirim/{sid}/index.html','w').write(page(sid,P,s));print('wrote',f'beta/shirim/{sid}/index.html')
+open('beta/shirim/index.html','w').write(index(data));print('wrote beta/shirim/index.html')
