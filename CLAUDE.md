@@ -93,6 +93,6 @@ profile `PROF` in localStorage · achievements `achList()` / `achCheck()`.
 - Ask her before guessing anything uncertain.
 
 ## Open ideas (not decided)
-Song view: scroll smoothly instead of turning every two lines · Progress bar for the 20 notes · decluttering the round summary · timed challenge mode · hall-of-fame invite after good rounds / weekly table ·
+Song pages: change key + choose instrument together (range, transposing instruments: trumpet/sax, trombone in bass clef) — postponed by Mali · Song view: scroll smoothly instead of turning every two lines · Progress bar for the 20 notes · decluttering the round summary · timed challenge mode · hall-of-fame invite after good rounds / weekly table ·
 writing the copyright-free holiday melodies into the songs mode (list: https://claude.ai/artifact/DzrVd6gENAuk3dAMSikwib) ·
 rhythm game later.
