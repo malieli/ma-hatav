@@ -17,7 +17,7 @@ async def grab():
             out={}
             for sid in PAGES:
                 out[sid]=await pg.evaluate("""id=>{const s=tavli.songs.find(x=>x.id===id);if(!s)return null;
-                  return {t:s.t,c:s.c,m:s.m,need:s.need,notes:s.notes.map(n=>({d:n.d,a:n.a,b:n.b,bar:!!n.bar})),sheet:tavli.sheet(s)}}""",sid)
+                  return {t:s.t,c:s.c,m:s.m,need:s.need,bpm:s.bpm,notes:s.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar})),sheet:tavli.sheet(s)}}""",sid)
             await b.close();return out
     finally: srv.terminate()
 def page(sid,P,s):
@@ -54,7 +54,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .game{{position:fixed;inset:0;z-index:10;background:#f4f7fb;display:flex;flex-direction:column}}.game[hidden]{{display:none}}.game iframe{{border:0;width:100%;flex:1;display:block}}
 .close{{flex:none;font:600 14px Rubik,system-ui,sans-serif;border:0;padding:8px 16px;background:#1f2340;color:#fff;cursor:pointer;text-align:left}}
 .opts{{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 2px 10px;font-size:15px}}.opts label{{display:flex;align-items:center;gap:6px;cursor:pointer}}.opts input{{width:18px;height:18px;accent-color:#1f2340}}
-.mono .nh{{fill:#1f2340}}.nonames .nn{{display:none}}
+.mono .nh{{fill:#1f2340}}.sheet{{position:relative}}.mark{{position:absolute;width:26px;margin-left:-13px;border-radius:9px;background:#2fa6d833;pointer-events:none;transition:left .08s linear,top .15s}}.mark[hidden]{{display:none}}.nonames .nn{{display:none}}
 @media print{{.opts,.bar,.cta,footer,.noprint{{display:none}}body{{background:#fff}}main{{padding:0}}.sheet{{box-shadow:none;padding:0}}.sys{{break-inside:avoid}}}}
 </style></head><body>
 <header class="bar"><a href="../../"><img src="../../../logo-clef.png" alt="" width="38" height="40"><span><b>תו-לי</b><small>רה דיאז – מדברים מוזיקה</small></span></a></header>
@@ -62,7 +62,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <h1>{E(P['h1'])}</h1>
 <p class="sub">{E(s['c'])} · {E(P.get('key',''))} · משקל {E(s['m'])}</p>
 <p>{E(P['intro'])}</p>
-<div class="cta"><a class="play" id="playGame" href="../../?song={sid}">לתרגל במשחק ▸</a><button class="print" onclick="print()">הדפסה</button></div>
+<div class="cta"><a class="play" id="playGame" href="../../?song={sid}">לתרגל במשחק ▸</a><button class="print" id="listen">▶ האזנה</button><button class="print" onclick="print()">הדפסה</button></div>
 <div class="opts"><label><input type="checkbox" id="mono" checked> תווים צבעוניים</label><label><input type="checkbox" id="nonames" checked> עם שמות התווים</label></div>
 <div class="sheet" id="sheet">{s['sheet']}</div>
 <section class="noprint"><h2>אילו תווים יש בשיר?</h2><p class="notes">{E(names)}</p>
@@ -71,6 +71,18 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <footer>תו-לי · רה דיאז – מדברים מוזיקה · משחק ללימוד קריאת תווים לילדים</footer>
 <div class="game" id="game" hidden><button class="close" id="closeGame">✕ חזרה לתווים</button><iframe id="gameFrame" title="תו-לי – {E(s['t'])}" allow="autoplay"></iframe></div>
 <script>
+const NOTES={json.dumps([[60+12*(n['d']//7)+[0,2,4,5,7,9,11][n['d']%7]+n['a'],n['b']+n['r']] for n in s['notes']])},BPM={s['bpm']};
+let AC,BUF=null,srcs=[],tm=[],playing=false;const LB=document.getElementById('listen'),SH=document.getElementById('sheet'),MK=document.createElement('div');MK.className='mark';MK.hidden=true;SH.appendChild(MK);
+async function piano(){{if(BUF)return BUF;const l=await (await fetch('../../../sounds/piano.json')).json();
+  BUF=await Promise.all(l.map(u=>new Promise(ok=>{{const b=atob(u.includes(',')?u.split(',')[1]:u),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))}})));return BUF}}
+function mark(i){{const h=SH.querySelectorAll('.nh')[i];if(!h){{MK.hidden=true;return}}const r=h.getBoundingClientRect(),sv=h.closest('svg').getBoundingClientRect(),o=SH.getBoundingClientRect();
+  MK.hidden=false;MK.style.left=(r.left+r.width/2-o.left)+'px';MK.style.top=(sv.top-o.top+sv.height*.12)+'px';MK.style.height=(sv.height*.62)+'px';MK.style.width=(sv.width*.045)+'px';MK.style.marginLeft=(-sv.width*.0225)+'px';
+  if(sv.bottom>innerHeight||sv.top<0)h.closest('.sys').scrollIntoView({{behavior:'smooth',block:'center'}})}}
+function stop(){{srcs.forEach(x=>{{try{{x.stop()}}catch(e){{}}}});srcs=[];tm.forEach(clearTimeout);tm=[];playing=false;MK.hidden=true;LB.textContent='▶ האזנה'}}
+LB.addEventListener('click',async()=>{{if(playing)return stop();AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();LB.textContent='…';
+  const B=await piano();playing=true;LB.textContent='■ עצירה';const beat=60/BPM;let t=AC.currentTime+.15,at=0;
+  NOTES.forEach(([m,len],i)=>{{const b=B[m-60];if(b){{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,t+at);g.gain.setTargetAtTime(0,t+at+Math.max(.3,len*beat*.9),.15);s.start(t+at);s.stop(t+at+len*beat+1);srcs.push(s)}}
+    tm.push(setTimeout(()=>mark(i),(at+.15)*1000));at+=len*beat}});tm.push(setTimeout(stop,(at+.6)*1000))}});
 for(const id of['mono','nonames'])document.getElementById(id).addEventListener('change',e=>document.getElementById('sheet').classList.toggle(id,!e.target.checked));
 const G=document.getElementById('game'),F=document.getElementById('gameFrame');
 document.getElementById('playGame').addEventListener('click',e=>{{e.preventDefault();F.src='../../?song={sid}&embed=1';G.hidden=false;document.body.style.overflow='hidden'}});
