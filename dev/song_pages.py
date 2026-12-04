@@ -63,7 +63,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <p class="sub">{E(s['c'])} · {E(P.get('key',''))} · משקל {E(s['m'])}</p>
 <p>{E(P['intro'])}</p>
 <div class="cta"><a class="play" id="playGame" href="../../?song={sid}">לתרגל במשחק ▸</a><button class="print" onclick="print()">הדפסה</button></div>
-<div class="opts"><label><input type="checkbox" id="mono"> תווים בשחור</label><label><input type="checkbox" id="nonames"> בלי שמות התווים</label></div>
+<div class="opts"><label><input type="checkbox" id="mono" checked> תווים צבעוניים</label><label><input type="checkbox" id="nonames" checked> עם שמות התווים</label></div>
 <div class="sheet" id="sheet">{s['sheet']}</div>
 <section class="noprint"><h2>אילו תווים יש בשיר?</h2><p class="notes">{E(names)}</p>
 <h2>על השיר</h2><p>{E(P['about'])}</p></section>
@@ -71,7 +71,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <footer>תו-לי · רה דיאז – מדברים מוזיקה · משחק ללימוד קריאת תווים לילדים</footer>
 <div class="game" id="game" hidden><button class="close" id="closeGame">✕ חזרה לתווים</button><iframe id="gameFrame" title="תו-לי – {E(s['t'])}" allow="autoplay"></iframe></div>
 <script>
-for(const id of['mono','nonames'])document.getElementById(id).addEventListener('change',e=>document.getElementById('sheet').classList.toggle(id,e.target.checked));
+for(const id of['mono','nonames'])document.getElementById(id).addEventListener('change',e=>document.getElementById('sheet').classList.toggle(id,!e.target.checked));
 const G=document.getElementById('game'),F=document.getElementById('gameFrame');
 document.getElementById('playGame').addEventListener('click',e=>{{e.preventDefault();F.src='../../?song={sid}&embed=1';G.hidden=false;document.body.style.overflow='hidden'}});
 document.getElementById('closeGame').addEventListener('click',()=>{{G.hidden=true;F.src='about:blank';document.body.style.overflow=''}});
