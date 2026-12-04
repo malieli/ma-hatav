@@ -449,6 +449,8 @@ SONGS.forEach(s=>{s.need=MAXL+1;for(let lv=0;lv<=MAXL;lv++)if(s.notes.every(n=>o
 SONGS.sort((a,b)=>a.need-b.need);
 // a link from a song's own web page (?song=maoz-tzur) opens the songs list on that song, playable even before its level
 const LINKED=on('songlink')?SONGS.findIndex(s=>s.id===new URLSearchParams(location.search).get('song')):-1;
+// inside a song's web page (?song=…&embed=1) the start button plays that song right away
+const EMBED=LINKED>=0&&new URLSearchParams(location.search).has('embed');
 // the song pages generator (dev/song_pages.py) reads the songs and draws their sheets through this
 window.tavli={songs:SONGS,sheet:s=>sheetSVG(s)};
 const SPB=$('sheetPrint'),SHB=$('sheetHear');
@@ -599,7 +601,7 @@ function toReady(){start();firstWait=true;pauseUntil=Infinity;   // nothing else
   active.push({d:0,a:0,b:0,x:Math.max(W*.55,charX+gap*4),v:(W-gap*1.4-charX-gap*2.2)/travel(),st:'',answered:false,landed:false,arrivedAt:now,rt:0,wait:Infinity,born:now-1,opening:true});
   last=ITEMS[0];$('readyHint').classList.add('on')}
 $('kbHelpBtn').addEventListener('click',e=>{const o=$('kbHelp').hidden;$('kbHelp').hidden=!o;e.currentTarget.setAttribute('aria-expanded',o)});
-$('goBtn').addEventListener('click',toReady);$('howBtn').addEventListener('click',()=>{$('start').classList.remove('home');$('goBtn').textContent='הבנתי'});$('resetBtn').addEventListener('click',()=>{L=0;S={};F=.4;save();resumeText();toReady()});$('endTitle').after($('stars'));
+$('goBtn').addEventListener('click',()=>EMBED?startSong(SONGS[LINKED]):toReady());$('howBtn').addEventListener('click',()=>{$('start').classList.remove('home');$('goBtn').textContent='הבנתי'});$('resetBtn').addEventListener('click',()=>{L=0;S={};F=.4;save();resumeText();toReady()});$('endTitle').after($('stars'));
 $('stars').addEventListener('click',e=>{const c=e.target.closest('.noteChip');if(c){e.stopPropagation();ac();play(+c.dataset.m,.9)}});
 $('againBtn').addEventListener('click',toReady);
 function goHome(){$('end').classList.add('hide');st='menu';done=0;song=null;active=[];leaving=[];old=[];save();resumeText();hud();$('start').classList.remove('hide')}
@@ -744,8 +746,8 @@ $('pauseBtn').addEventListener('click',e=>{e.stopPropagation();if(e.currentTarge
 $('resumeBtn').addEventListener('click',resumeGame);$('quitBtn').addEventListener('click',quitGame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});   // leaving the tab pauses the game
 ch.fy=feetY(6);
-function resumeText(){const ps=pool();const home=L>0||PROF.rounds>0;$('start').classList.toggle('home',home);
-  $('homeLvl').textContent=`רמה ${L+1}`;$('homeSub').textContent=`${ps.length} צלילים פתוחים · סבב של 20 תווים`;$('goBtn').textContent=home?'▶ מתחילים':'הבנתי';$('resume').textContent=L>0?`ממשיכים מרמה ${L+1}`:'מתחילים ב־3 צלילים';$('resetBtn').style.display=L>0?'':'none'}
+function resumeText(){const ps=pool();const home=EMBED||L>0||PROF.rounds>0;$('start').classList.toggle('home',home);
+  $('homeLvl').textContent=EMBED?SONGS[LINKED].t:`רמה ${L+1}`;$('homeSub').textContent=EMBED?SONGS[LINKED].c:`${ps.length} צלילים פתוחים · סבב של 20 תווים`;$('goBtn').textContent=EMBED?`▶ לנגן את ${SONGS[LINKED].t}`:home?'▶ מתחילים':'הבנתי';$('resume').textContent=L>0?`ממשיכים מרמה ${L+1}`:'מתחילים ב־3 צלילים';$('resetBtn').style.display=L>0?'':'none'}
 restore();resumeText();paintInsts();
 function applyOpt(){document.querySelectorAll('[data-spd]').forEach(b=>{const on=b.dataset.spd===OPT.speed;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('optChar').checked=OPT.char;$('optColor').checked=OPT.color;$('kbWrap').classList.toggle('colored',OPT.color);
   keyEls.forEach(el=>{const p=+el.dataset.pc,k=WHITE_PC.indexOf(p);if(k>=0)el.style.setProperty('--nc',NOTE_COL[k])})}
@@ -778,7 +780,7 @@ $('profMail').addEventListener('input',e=>{PROF.mail=e.target.value.trim();saveP
 for(const id of['profName','profMail'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 paintProfBtn();
 $('songBtn').addEventListener('click',e=>{e.stopPropagation();openPop('songPop','songBtn')});
-if(LINKED>=0)setTimeout(()=>{openPop('songPop','songBtn');const el=$('songList').children[LINKED];if(el)el.scrollIntoView({block:'center'})},700);
+if(LINKED>=0&&!EMBED)setTimeout(()=>{openPop('songPop','songBtn');const el=$('songList').children[LINKED];if(el)el.scrollIntoView({block:'center'})},700);
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.gearPop,.gear,#otherSong'))closePops()});
 $('startImg').src=SPR.hiding;hud();requestAnimationFrame(frame);
 }

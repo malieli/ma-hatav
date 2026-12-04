@@ -21,13 +21,6 @@ async def grab():
             await b.close();return out
     finally: srv.terminate()
 def page(sid,P,s):
-    bars=[];cur=None
-    for n in s['notes']:
-        if n['bar'] or cur is None: cur=[];bars.append(cur)
-        cur.append(n)
-    rows=[bars[i:i+4] for i in range(0,len(bars),4)]
-    labels=P.get('lines',[])
-    lines=''.join(f'<li><span class="w">{html.escape(labels[i]) if i<len(labels) else ""}</span><span class="n">{" | ".join(" ".join(nm(n) for n in bar) for bar in r)}</span></li>' for i,r in enumerate(rows))
     used=sorted({(n['d'],n['a']) for n in s['notes']});names=' · '.join(dict.fromkeys(nm({'d':d,'a':a}) for d,a in used))
     url=f'{SITE}shirim/{sid}/'
     ld=json.dumps({"@context":"https://schema.org","@type":"MusicComposition","name":s['t'],"inLanguage":"he","composer":{"@type":"Person","name":"לחן עממי"} if 'עממי' in s['c'] else None,
@@ -56,9 +49,10 @@ h1{{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:8px 0 4px}}.sub{{marg
 .cta a,.cta button{{font:600 16px Rubik,system-ui,sans-serif;border:0;border-radius:999px;padding:11px 22px;cursor:pointer;text-decoration:none}}
 .play{{background:#ffc928;color:#1f2340}}.print{{background:#fff;color:#1f2340;box-shadow:inset 0 0 0 2px #1f234026}}
 .sheet{{background:#fff;border-radius:16px;padding:14px 12px;box-shadow:0 2px 14px #1f234012}}
-h2{{font-size:21px;margin:28px 0 8px}}ol.names{{padding:0;margin:0;list-style:none;display:grid;gap:8px}}
-ol.names li{{background:#fff;border-radius:12px;padding:10px 14px}}ol.names .w{{display:block;font-weight:500}}ol.names .n{{display:block;opacity:.8;font-size:15px}}
+h2{{font-size:21px;margin:28px 0 8px}}
 .notes{{font-weight:500}}footer{{max-width:860px;margin:0 auto;padding:0 18px 30px;font-size:13px;opacity:.6}}
+.game{{position:fixed;inset:0;z-index:10;background:#f4f7fb;display:flex;flex-direction:column}}.game[hidden]{{display:none}}.game iframe{{border:0;width:100%;flex:1;display:block}}
+.close{{flex:none;font:600 14px Rubik,system-ui,sans-serif;border:0;padding:8px 16px;background:#1f2340;color:#fff;cursor:pointer;text-align:left}}
 @media print{{.bar,.cta,footer,.noprint{{display:none}}body{{background:#fff}}main{{padding:0}}.sheet{{box-shadow:none;padding:0}}.sys{{break-inside:avoid}}}}
 </style></head><body>
 <header class="bar"><a href="../../"><img src="../../../logo-clef.png" alt="" width="38" height="40"><span><b>תו-לי</b><small>רה דיאז – מדברים מוזיקה</small></span></a></header>
@@ -66,13 +60,18 @@ ol.names li{{background:#fff;border-radius:12px;padding:10px 14px}}ol.names .w{{
 <h1>{E(P['h1'])}</h1>
 <p class="sub">{E(s['c'])} · {E(P.get('key',''))} · משקל {E(s['m'])}</p>
 <p>{E(P['intro'])}</p>
-<div class="cta"><a class="play" href="../../?song={sid}">לנגן את השיר במשחק ▸</a><button class="print" onclick="print()">הדפסה</button></div>
+<div class="cta"><a class="play" id="playGame" href="../../?song={sid}">לתרגל במשחק ▸</a><button class="print" onclick="print()">הדפסה</button></div>
 <div class="sheet">{s['sheet']}</div>
-<section class="noprint"><h2>התווים בשמות, שורה אחרי שורה</h2><ol class="names">{lines}</ol>
-<h2>אילו תווים יש בשיר?</h2><p class="notes">{E(names)}</p>
+<section class="noprint"><h2>אילו תווים יש בשיר?</h2><p class="notes">{E(names)}</p>
 <h2>על השיר</h2><p>{E(P['about'])}</p></section>
 </main>
 <footer>תו-לי · רה דיאז – מדברים מוזיקה · משחק ללימוד קריאת תווים לילדים</footer>
+<div class="game" id="game" hidden><button class="close" id="closeGame">✕ חזרה לתווים</button><iframe id="gameFrame" title="תו-לי – {E(s['t'])}" allow="autoplay"></iframe></div>
+<script>
+const G=document.getElementById('game'),F=document.getElementById('gameFrame');
+document.getElementById('playGame').addEventListener('click',e=>{{e.preventDefault();F.src='../../?song={sid}&embed=1';G.hidden=false;document.body.style.overflow='hidden'}});
+document.getElementById('closeGame').addEventListener('click',()=>{{G.hidden=true;F.src='about:blank';document.body.style.overflow=''}});
+</script>
 </body></html>
 '''
 data=asyncio.run(grab())
