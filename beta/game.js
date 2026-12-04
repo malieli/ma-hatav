@@ -350,7 +350,7 @@ let SV={lay:null,key:'',scroll:0,objs:[]},PL=null;
 function songLayout(s,wsp){   // wsp = width in staff spaces; positions come back in spaces from the left of each line
   const bars=[];s.notes.forEach((n,i)=>{if(n.bar||!bars.length)bars.push([]);bars[bars.length-1].push(i)});
   const nw=i=>3.1+1.5*Math.sqrt(Math.min(s.notes[i].b,4))+(s.notes[i].r?2.6:0),bw=b=>b.reduce((a,i)=>a+nw(i),0)+1.2;
-  const ksw=Math.abs(s.ks||0)*1.1,m=1.2,head0=8.8+ksw,head=5.6+ksw,room0=wsp-2*m-head0,avg=bars.reduce((a,b)=>a+bw(b),0)/bars.length;
+  const ksw=on('songks')?Math.abs(s.ks||0)*1.1:0,m=1.2,head0=8.8+ksw,head=5.6+ksw,room0=wsp-2*m-head0,avg=bars.reduce((a,b)=>a+bw(b),0)/bars.length;
   const per=Math.max(1,Math.min(4,Math.floor(room0/(avg*.62)))),lines=Math.ceil(bars.length/per),sys=[];let at=0;
   for(let l=0;l<lines;l++){const n=Math.floor(bars.length/lines)+(l<bars.length%lines?1:0),bs=bars.slice(at,at+n);at+=n;
     const h=l?head:head0,room=wsp-2*m-h,need=bs.reduce((a,b)=>a+bw(b),0),k=Math.min(1.7,room/need);
@@ -399,8 +399,8 @@ function drawSongSheet(dt){
     g.strokeStyle=line;g.lineWidth=Math.max(1.2,sg*.08);
     for(let q=0;q<5;q++){g.beginPath();g.moveTo(X(lay.m),y0+q*sg);g.lineTo(X(sy.end),y0+q*sg);g.stroke()}
     g.fillStyle=line;g.save();g.translate(X(lay.m)+sg*.45,yD(4));g.scale(sg/161,-sg/161);g.translate(-120,-190);g.fill(CLEF);g.restore();
-    const ksw=Math.abs(s.ks||0)*1.1;
-    if(s.ks){g.font=`${sg*1.6}px "Noto Music","Apple Symbols","Segoe UI Symbol",serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=ink;
+    const ksw=on('songks')?Math.abs(s.ks||0)*1.1:0;   // in the game the key signature is still being decided (switch songks)
+    if(s.ks&&on('songks')){g.font=`${sg*1.6}px "Noto Music","Apple Symbols","Segoe UI Symbol",serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=ink;
       (s.ks<0?KS_FLAT:KS_SHARP).slice(0,Math.abs(s.ks)).forEach((d,i)=>g.fillText(s.ks<0?'♭':'♯',X(lay.m)+sg*(3.9+i*1.1),yD(d)-(s.ks<0?sg*.3:0)))}
     if(sy.first&&s.m){const [p,q]=s.m.split('/');g.textAlign='center';g.textBaseline='alphabetic';g.font=`700 ${sg*2.6}px Rubik,system-ui,sans-serif`;
       const k=2*sg/(g.measureText('4').actualBoundingBoxAscent||sg*1.85);g.font=`700 ${sg*2.6*k}px Rubik,system-ui,sans-serif`;g.fillText(p,X(lay.m)+sg*(4.6+ksw),yD(6));g.fillText(q,X(lay.m)+sg*(4.6+ksw),yb)}
@@ -430,7 +430,8 @@ function drawSongSheet(dt){
       if(base>=2){g.lineWidth=Math.max(2,sg*.24);g.ellipse(hx,y,sg*.56,sg*.36,-.35,0,7);g.stroke()}else{g.ellipse(hx,y,sg*.64,sg*.45,-.35,0,7);g.fill()}
       if(res&&OPT.color){g.save();g.lineWidth=Math.max(2,sg*.16);g.strokeStyle=res==='yes'?'#2fa86a':'#e8453c';g.beginPath();g.ellipse(hx,y,sg*1.05,sg*.82,-.35,0,7);g.stroke();g.restore()}
       if(dot){g.beginPath();g.arc(hx+sg,y-(n.d%2?0:sg/2),sg*.17,0,7);g.fill()}
-      if(n.sa!=null){g.font=`${sg*1.6}px "Noto Music","Apple Symbols","Segoe UI Symbol",serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=ink;g.fillText(accSign(n.sa),hx-sg*1.25,y-(n.sa<0?sg*.3:0))}
+      const sa=on('songks')?n.sa:n.a?n.a:null;
+      if(sa!=null){g.font=`${sg*1.6}px "Noto Music","Apple Symbols","Segoe UI Symbol",serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=ink;g.fillText(accSign(sa),hx-sg*1.25,y-(sa<0?sg*.3:0))}
       if(res){g.fillStyle=res==='yes'?'#2fa86a':'#e8453c';g.font=`800 ${Math.max(10,sg*.95)}px Rubik,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='top';g.fillText(nm(n),x,yb+sg*2.35)}
       if(base>=4)return;
       if(n.grp){(groups[n.grp]=groups[n.grp]||[]).push({x:hx,y,base,up:n.up,col});return}
