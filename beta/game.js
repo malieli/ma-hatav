@@ -266,7 +266,7 @@ function burst(x,y){for(let i=0;i<18;i++){const a=Math.random()*Math.PI*2,v=gap*
 // fill these two after creating the Supabase project; while empty, the hall of fame stays hidden
 const SB_URL='https://orxehylrjaegqfxiurzd.supabase.co',SB_KEY='sb_publishable_-zf5H0Z4Gzu2qb8bM8q5qw_B8cmSLuo';
 // the hall of fame runs on the real site (GitHub Pages); inside Claude's preview the database is unreachable
-const IS_BETA=/\/beta\//.test(location.pathname),HOF_ON=SB_URL.startsWith('https://')&&SB_KEY.length>20&&/github\.io$|^localhost$|^$/.test(location.hostname);
+const IS_BETA=/\/beta\//.test(location.pathname),HOF_ON=SB_URL.startsWith('https://')&&SB_KEY.length>20&&/github\.io$|(^|\.)rediez\.co\.il$|^localhost$|^$/.test(location.hostname);
 const AVATARS=['🎵','🎹','🎻','🎺','🥁','🎸','🎷','🦄','🐱','🚀'];
 const BAD=['זונה','שרמוטה','מניאק','חרא','זין','כוס','fuck','shit','bitch','dick','sex'];
 let sb=null,me=null,myAvatar=AVATARS[0];
