@@ -19,7 +19,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","LearningResource"],"name":"תו-לי","publisher":{"@type":"Organization","name":"רה דיאז"},"url":"https://malieli.github.io/ma-hatav/","inLanguage":"he","description":"משחק חינמי ללימוד קריאת תווים במפתח סול, עם רמה שמתאימה את עצמה לכל ילד.","genre":"משחק לימודי","learningResourceType":"משחק","teaches":"קריאת תווים במפתח סול","educationalLevel":"מתחילים","isAccessibleForFree":true,"gamePlatform":["Web browser","Mobile"],"applicationCategory":"Game","operatingSystem":"Any"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4e77ba40">
+<link rel="stylesheet" href="style.css?v=1469f3a8">
 </head>
 <body>
 <canvas id="cv" aria-label="לוח המשחק"></canvas>
@@ -37,6 +37,7 @@
     <button class="gear" id="pauseBtn" aria-label="הפסקה" aria-disabled="true"><svg viewBox="0 0 24 24" fill="currentColor"><g class="ic-pause"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></g><path class="ic-play" d="M8 5v14l11-7z"/></svg><span class="lbl ic-pause">הפסקה</span><span class="lbl ic-play">המשך</span></button>
     <button class="gear" id="muteBtn" aria-label="צליל: פועל" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path class="ic-on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="ic-off" d="m16 9 6 6M22 9l-6 6"/></svg><span class="lbl ic-on">צליל</span><span class="lbl ic-off">ללא צליל</span></button>
     
+    <button class="gear" id="micBtn" data-feature="mic" aria-label="מיקרופון: כבוי" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/><path class="ic-off" d="M4 4l16 16"/></svg><span class="lbl ic-off">מיקרופון</span><span class="lbl ic-on">מקשיבים</span></button>
     <button class="gear" id="songBtn" aria-label="בחירת מנגינה" aria-expanded="false" aria-controls="songPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span class="lbl">מנגינות</span></button>
     
     <button class="gear" id="gearBtn" aria-label="הגדרות: בחירת צליל" aria-expanded="false" aria-controls="gearPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">הגדרות</span></button>
@@ -76,6 +77,9 @@
 <div class="gearPop" id="gearPop" hidden><b>הצליל של התווים</b><div class="insts" role="group" aria-label="בחירת כלי נגינה"></div>
   <b style="margin-top:14px" class="betaOnly">מהירות</b>
   <div class="insts speeds betaOnly" role="group" aria-label="מהירות התווים"><button type="button" data-spd="slow">איטי</button><button type="button" data-spd="mid">רגיל</button><button type="button" data-spd="fast">מהיר</button></div>
+  <div data-feature="mic"><b style="margin-top:14px;display:block">הכלי שלי (במצב הקשבה)</b>
+  <div class="insts speeds trans" role="group" aria-label="הכלי שמנגנים עליו"><button type="button" data-tr="0">בדו<small>פסנתר, חלילית, חליל, כינור, קול</small></button><button type="button" data-tr="2">בסי♭<small>קלרינט, סקסופון טנור וסופרן, חצוצרה</small></button><button type="button" data-tr="9">במי♭<small>סקסופון אלט ובריטון</small></button><button type="button" data-tr="7">בפה<small>קרן</small></button></div>
+  <p class="hint trHint">בכלים האלה הצליל שיוצא שונה מהתו הכתוב. המשחק מתרגם, כך שמנגנים פשוט את מה שכתוב בתווים.</p></div>
   <b style="margin-top:14px">תצוגה</b>
   <label class="tog betaOnly"><input type="checkbox" id="optChar"> הדמות על המסך</label>
   <label class="tog"><input type="checkbox" id="optColor"> תווים צבעוניים</label>
@@ -84,6 +88,7 @@
   <div class="dbg betaOnly"><button type="button" id="dbgAll">לפתוח הכל</button><button type="button" id="dbgReset">לאפס</button></div>
 </div>
 <div class="lockHint" id="lockHint" aria-live="polite"></div>
+<div class="micPill" id="micPill" data-feature="mic" aria-hidden="true"><span class="micDot"></span><span id="micNote">…</span><span class="micLv"><i></i></span></div>
 <div class="intro" id="intro" aria-live="polite"><div id="introTitle"></div><small id="introSub"></small><p class="introHint" id="introHint"></p></div>
 <div class="lockHint readyHint" id="readyHint">לחצו על <b>דו</b> כדי להתחיל</div>
 <div class="kb" id="kbWrap"><div class="keys" id="kb" aria-label="מקלדת תווים"></div></div>
@@ -151,6 +156,6 @@
   </div>
 </div>
 <script src="songs.js?v=73dd55ab"></script>
-<script src="game.js?v=4259086d"></script>
+<script src="game.js?v=c3ece2ae"></script>
 </body>
 </html>
