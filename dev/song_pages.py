@@ -61,7 +61,7 @@ ICO_PRINT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18
 def page(sid,P,s):
     names=note_names(s['notes']);V=s['vars'];multi=len(V)>1;minor='מינור' in P.get('key','')
     # several keys (switch songkeys): every key's sheet is in the page, the chosen one shows; ?key=G opens that one
-    keyrow=('<label class="chip keysel" data-feature="songkeys"><span class="lbl">סולם</span><span class="selw"><select id="keySel" aria-label="סולם">'+''.join(f'<option value="{v["k"]}">{key_full(v["k"],minor)}</option>' for v in V)+'</select></span></label>') if multi else ''
+    keyrow=('<div class="chip keysel" data-feature="songkeys" role="group" aria-label="סולם"><span class="lbl">סולם</span><span class="seg">'+''.join(f'<button type="button" data-k="{v["k"]}"{" class=on" if i==0 else ""}>{key_full(v["k"],minor)}</button>' for i,v in enumerate(V))+'</span></div>') if multi else ''
     sheets=''.join(f'<div class="kv" data-k="{v["k"] or ""}"{"" if i==0 else " hidden"}><div class="wide">{v["sheet"]}</div><div class="narrow">{v["sheet2"]}</div></div>' for i,v in enumerate(V))
     kdata=json.dumps({v['k']:{'n':midis(v),'names':note_names(v['notes']),'key':(P.get('key','') if i==0 else key_full(v['k'],minor))} for i,v in enumerate(V)},ensure_ascii=False) if multi else '{}'
     url=f'{SITE}shirim/{sid}/'
@@ -102,12 +102,14 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .lbl{{font-size:14px;color:#1f2340b3}}
 .kv[hidden]{{display:none}}
 .opts{{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}}
-.keysel{{gap:8px;padding-inline:12px 6px}}.keysel .lbl{{opacity:1}}.selw{{position:relative;display:inline-flex}}.selw::after{{content:"";position:absolute;left:10px;top:50%;width:6px;height:6px;border:solid #1f2340;border-width:0 1.6px 1.6px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}}
-.keysel select{{appearance:none;-webkit-appearance:none;font:500 14px Rubik,system-ui,sans-serif;color:#1f2340;background:#1f23400f;border:0;border-radius:999px;padding:4px 12px 4px 26px;cursor:pointer}}.keysel select:hover{{background:#1f23401a}}.keysel select:focus-visible{{outline:2px solid #2fa6d8;outline-offset:2px}}.chip{{display:inline-flex;align-items:center;gap:7px;font-size:14px;padding:6px 11px 6px 12px;border-radius:999px;cursor:pointer;color:#1f2340b3;user-select:none}}
+.keysel{{gap:8px;cursor:default}}.seg{{display:inline-flex;background:#1f234014;border-radius:999px;padding:2px}}
+.seg button{{font:500 14px Rubik,system-ui,sans-serif;border:0;border-radius:999px;padding:3px 11px;background:none;color:#1f2340b3;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}}
+.seg button:hover{{color:#1f2340}}.seg button.on{{background:#2fa6d8;color:#fff}}.seg button:focus-visible{{outline:2px solid #2fa6d8;outline-offset:1px}}
+.chip{{display:inline-flex;align-items:center;gap:7px;font-size:14px;padding:6px 11px 6px 12px;border-radius:999px;cursor:pointer;color:#1f2340b3;user-select:none}}
 .chip input{{position:absolute;opacity:0;pointer-events:none}}.chip i{{width:28px;height:16px;border-radius:9px;background:#1f234026;position:relative;transition:background .15s;flex:none}}
 .chip i::after{{content:"";position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:right .15s;box-shadow:0 1px 2px #0003}}
 .chip input:checked+i{{background:#2fa6d8}}.chip input:checked+i::after{{right:14px}}.chip input:focus-visible+i{{outline:2px solid #2fa6d8;outline-offset:2px}}
-.narrow{{display:none}}@media (max-width:600px){{.wide{{display:none}}.narrow{{display:block}}main{{padding:16px 12px 32px}}.sheet{{padding:10px 6px}}.cta a,.cta button{{font-size:15px;padding:10px 12px;white-space:nowrap}}.play{{flex:1;padding-inline:12px!important}}.opts{{gap:2px 0}}.chip{{padding-inline:8px}}}}
+.narrow{{display:none}}@media (max-width:600px){{.wide{{display:none}}.narrow{{display:block}}main{{padding:16px 12px 32px}}.sheet{{padding:10px 6px}}.cta a,.cta button{{font-size:15px;padding:10px 12px;white-space:nowrap}}.play{{flex:1;padding-inline:12px!important}}.opts{{gap:2px 0}}.chip{{padding-inline:8px}}.keysel{{width:100%;padding-inline:8px}}.seg button{{padding:3px 9px}}}}
 @media print{{.wide{{display:block}}.narrow{{display:none}}.tools,.bar,footer,.noprint{{display:none}}body{{background:#fff}}main{{padding:0}}.sheet{{box-shadow:none;padding:0}}.sys{{break-inside:avoid}}}}
 </style></head><body>
 {nav('../../','../','../../../','')}
@@ -143,9 +145,9 @@ LB.addEventListener('click',async()=>{{if(playing)return stop();AC=AC||new(windo
 for(const id of['mono','nonames'])document.getElementById(id).addEventListener('change',e=>document.getElementById('sheet').classList.toggle(id,!e.target.checked));
 const G=document.getElementById('game'),F=document.getElementById('gameFrame');
 document.getElementById('playGame').addEventListener('click',e=>{{e.preventDefault();F.src='../../?song={sid}&embed=1'+(KEY?'&key='+encodeURIComponent(KEY):'');G.hidden=false;document.body.style.overflow='hidden'}});
-function setKey(k){{if(!KD[k])return;stop();KEY=k===Object.keys(KD)[0]?'':k;NOTES=KD[k].n;document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);const KS=document.getElementById('keySel');if(KS)KS.value=k;
+function setKey(k){{if(!KD[k])return;stop();KEY=k===Object.keys(KD)[0]?'':k;NOTES=KD[k].n;document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
   document.getElementById('keyName').textContent=KD[k].key;document.getElementById('noteNames').textContent=KD[k].names;history.replaceState(null,'',KEY?'?key='+encodeURIComponent(KEY):location.pathname)}}
-{{const KS=document.getElementById('keySel');if(KS)KS.addEventListener('change',()=>setKey(KS.value))}}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>setKey(b.dataset.k)));
 {{const k=new URLSearchParams(location.search).get('key');if(k)setKey(k)}}
 document.getElementById('closeGame').addEventListener('click',()=>{{G.hidden=true;F.src='about:blank';document.body.style.overflow=''}});
 </script>
