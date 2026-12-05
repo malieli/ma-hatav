@@ -83,6 +83,22 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
   When rediez.co.il shows a GitHub 404 instead of NXDOMAIN: re-add the custom domain in malieli.github.io Settings → Pages, then Enforce HTTPS.
 - Next after that: measurement (GoatCounter vs Google Analytics — Mali to decide) + Google Search Console, sitemap.xml/robots.txt.
 
+## Adding a new song (checklist)
+1. **Source**: Mali sends sheet music (or you find one and show her first). Never from memory.
+2. **Copyright** (melody only matters for the game): folk/traditional, or composer dead 70+ years (Israel: life + 70, to end of that year).
+   Check before writing; update the list doc https://claude.ai/artifact/DzrVd6gENAuk3dAMSikwib (מותר / אסור / לבדוק).
+3. **Arrange** the way she likes: start on the note she asks for (transpose; pick the key with the fewest sharps/flats that fits C4–A5),
+   doubled values (quarters instead of eighths) and no rests — BUT no note may cross a bar line (there are no ties):
+   where a held note would cross, keep it to the end of the bar and put a short rest at the start of the next bar;
+   a long note at the end of a phrase/song is cut to one bar. If the song is already quarters/halves (e.g. 3/4), don't double it.
+   Run the bar-line check (sum of each bar = bar length; no note crosses) before building.
+4. **beta/songs.js**: `{id, t, m, ks, bar, pk, c:'לחן … · <holiday>', bpm, n}` (note `D5 1`, rest after a note `C5 1 r1`).
+5. **dev/song_pages.json** (same id): title, description, h1, key, holiday (list page groups by it, calendar order = file order), intro, about;
+   `lines` = the words, ONLY if the words are free too (poet dead 70+ years, prayer/Bible/piyut); `youtube` (+ `youtube_by`) = a video id.
+   Find the video with a web search; prefer official/kids channels; tell Mali you couldn't listen to it and ask her to check the tune matches.
+6. `python3 dev/song_pages.py && python3 dev/stamp.py beta`, screenshot the page (desktop + 393px phone), commit `בטא: …`, push.
+7. Review with Mali (in chunks if unsure of the reading). When she approves for production: add the title to `MAIN_SONGS` in build_main.py, show the build list, build.
+
 ## Hall of fame (Supabase)
 - Project `ma-hatav`, table `hall_of_fame`, anonymous auth. Only the **publishable** key is in the code — that's fine and public by design.
 - Never ask for, store or use the database password or the secret/service_role key.
