@@ -9,11 +9,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Rubik,system-ui,sans-serif;color:#1f2340;background:#f4f7fb;line-height:1.6}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid #1f234014;position:sticky;top:0;z-index:5}.bar .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}.bar img{height:40px;width:auto}.bar b{display:block;font-size:19px;line-height:1.1}.bar small{display:block;font-size:12px;opacity:.6}.bar nav{display:flex;gap:4px}.bar nav a{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;color:#1f2340;text-decoration:none;font-weight:600;font-size:15px}.bar nav a:hover{background:#1f23400d}.bar nav a.on{background:#ffc928}.bar nav svg{width:18px;height:18px}@media (max-width:600px){.bar{padding:8px 12px}.bar small{display:none}.bar nav a{padding:8px 11px;font-size:14px}}
-.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#cfe6fb 0%,#e6f1f8 55%,#fbf1dc 100%)}
-.hero:before{content:"";position:absolute;inset:auto 0 26px 0;height:96px;background:repeating-linear-gradient(180deg,transparent 0 22px,#1f234026 22px 24px);opacity:.55}
-.cloud{position:absolute;background:#fff;border-radius:999px;opacity:.9;filter:blur(.3px)}.cloud:before,.cloud:after{content:"";position:absolute;background:#fff;border-radius:50%}
-.c1{width:150px;height:46px;top:30px;inset-inline-start:6%}.c1:before{width:70px;height:70px;top:-34px;left:22px}.c1:after{width:54px;height:54px;top:-22px;left:76px}
-.c2{width:120px;height:38px;top:60px;inset-inline-end:8%}.c2:before{width:56px;height:56px;top:-28px;left:16px}.c2:after{width:44px;height:44px;top:-18px;left:60px}
+.hero{background:#fff;border-bottom:1px solid #1f234010}
 .hin{position:relative;max-width:900px;margin:0 auto;padding:34px 18px 40px;display:flex;align-items:center;gap:26px}
 .hin img{width:clamp(120px,22vw,190px);height:auto;flex:none;filter:drop-shadow(0 10px 18px #1f234022)}
 h1{font:800 clamp(28px,5.2vw,44px)/1.1 Rubik,system-ui,sans-serif;margin:0 0 10px;text-wrap:balance}
@@ -32,10 +28,10 @@ h2:before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c
 .tune{height:34px;width:auto;align-self:flex-start;margin:2px 0 6px}.tune line{stroke-width:1}
 .song b{font-size:21px;line-height:1.25}.song span{opacity:.72}.song small{position:absolute;top:14px;inset-inline-end:16px;font-size:12px;padding:2px 9px;border-radius:999px;background:#1f23400b}
 footer{max-width:900px;margin:0 auto;padding:10px 18px 34px;font-size:13px;opacity:.65;display:flex;flex-wrap:wrap;gap:6px 16px}footer a{color:inherit}
-@media (max-width:600px){.hin{padding:22px 16px 34px;gap:14px}.hin img{width:96px}.hin p{font-size:15px}.list{grid-template-columns:1fr 1fr;gap:10px}.song{padding:10px 12px}.song b{font-size:17px}.song span{font-size:13px}.song small{position:static;align-self:flex-start;margin-top:4px}.c2{display:none}}
+@media (max-width:600px){.hin{padding:22px 16px 34px;gap:14px}.hin img{width:96px}.hin p{font-size:15px}.list{grid-template-columns:1fr 1fr;gap:10px}.song{padding:10px 12px}.song b{font-size:17px}.song span{font-size:13px}.song small{position:static;align-self:flex-start;margin-top:4px}}
 </style></head><body>
 <header class="bar"><a class="brand" href="./"><img src="../../logo-clef.png" alt="" width="38" height="40"><span><b>תו-לי</b><small>רה דיאז – מדברים מוזיקה</small></span></a><nav><a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg><span>המשחק</span></a><a href="./" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5a2.5 2.5 0 1 1-2.5-2.5H9V5l11-2v12.5a2.5 2.5 0 1 1-2.5-2.5H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>תווים לשירים</span></a></nav></header>
-<div class="hero"><i class="cloud c1"></i><i class="cloud c2"></i><div class="hin">
+<div class="hero"><div class="hin">
 <div><h1>תווים לשירים להורדה</h1>
 <p>שירים מוכרים בתווים פשוטים, עם שם מתחת לכל תו – להדפסה, לנגינה ולתרגול.</p>
 <span class="count">12 שירים · לכל שיר אפשר להאזין, להדפיס ולתרגל במשחק</span></div></div></div>
