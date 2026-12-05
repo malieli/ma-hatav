@@ -17,7 +17,9 @@ async def grab():
             out={}
             for sid in PAGES:
                 out[sid]=await pg.evaluate("""id=>{const s=tavli.songs.find(x=>x.id===id);if(!s)return null;
-                  return {t:s.t,c:s.c,m:s.m,need:s.need,bpm:s.bpm,notes:s.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar})),sheet:tavli.sheet(s),sheet2:tavli.sheet(s,2,330)}}""",sid)
+                  const v=x=>({k:x.key||(s.keys||[])[0]||null,notes:x.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar})),sheet:tavli.sheet(x),sheet2:tavli.sheet(x,2,330)});
+                  return {t:s.t,c:s.c,m:s.m,need:s.need,bpm:s.bpm,vars:(s.keys||[null]).map(k=>v(k?tavli.transpose(s,k):s))}}""",sid)
+                if out[sid]:out[sid].update(out[sid]['vars'][0])
             await b.close();return out
     finally: srv.terminate()
 def video(P):   # a recording of the song on YouTube (song_pages.json "youtube" = video id); loads only when scrolled to
@@ -45,8 +47,17 @@ NAV_CSS=(".bar{display:flex;align-items:center;justify-content:space-between;gap
  ".bar nav a:hover{background:#1f23400d}.bar nav a.on{background:#ffc928}.bar nav svg{width:18px;height:18px}"
  "@media (max-width:600px){.bar{padding:8px 12px}.bar small{display:none}.bar nav a{padding:8px 11px;font-size:14px}}")
 
+KEY_HE={'C':'דו','D':'רה','E':'מי','F':'פה','G':'סול','A':'לה','B':'סי'}
+def key_he(k): return KEY_HE[k[0]]+('♯' if k[1:]=='#' else '♭' if k[1:]=='b' else '')
+def note_names(notes):
+    used=sorted({(n['d'],n['a']) for n in notes});return ' · '.join(dict.fromkeys(nm({'d':d,'a':a}) for d,a in used))
+def midis(v): return [[60+12*(n['d']//7)+[0,2,4,5,7,9,11][n['d']%7]+n['a'],n['b']+n['r']] for n in v['notes']]
 def page(sid,P,s):
-    used=sorted({(n['d'],n['a']) for n in s['notes']});names=' · '.join(dict.fromkeys(nm({'d':d,'a':a}) for d,a in used))
+    names=note_names(s['notes']);V=s['vars'];multi=len(V)>1
+    # several keys (switch songkeys): every key's sheet is in the page, the chosen one shows; ?key=G opens that one
+    keyrow=('<div class="keys noprint" data-feature="songkeys"><span>סולם:</span>'+''.join(f'<button type="button" data-k="{v["k"]}"{" class=on" if i==0 else ""}>{key_he(v["k"])}</button>' for i,v in enumerate(V))+'</div>') if multi else ''
+    sheets=''.join(f'<div class="kv" data-k="{v["k"] or ""}"{"" if i==0 else " hidden"}><div class="wide">{v["sheet"]}</div><div class="narrow">{v["sheet2"]}</div></div>' for i,v in enumerate(V))
+    kdata=json.dumps({v['k']:{'n':midis(v),'names':note_names(v['notes']),'key':(P.get('key','') if i==0 else key_he(v['k'])+" מז'ור")} for i,v in enumerate(V)},ensure_ascii=False) if multi else '{}'
     url=f'{SITE}shirim/{sid}/'
     ld=json.dumps({"@context":"https://schema.org","@type":"MusicComposition","name":s['t'],"inLanguage":"he","composer":{"@type":"Person","name":"לחן עממי"} if 'עממי' in s['c'] else None,
         "musicalKey":P.get('key'),"url":url,"isPartOf":{"@type":"WebApplication","name":"תו-לי","url":SITE,"publisher":{"@type":"Organization","name":"רה דיאז"}}},ensure_ascii=False)
@@ -78,30 +89,31 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .close{{flex:none;font:600 14px Rubik,system-ui,sans-serif;border:0;padding:8px 16px;background:#1f2340;color:#fff;cursor:pointer;text-align:left}}
 .opts{{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 2px 10px;font-size:15px}}.opts label{{display:flex;align-items:center;gap:6px;cursor:pointer}}.opts input{{width:18px;height:18px;accent-color:#1f2340}}
 .mono .nh{{fill:#1f2340}}.sheet{{position:relative}}.mark{{position:absolute;width:26px;margin-left:-13px;border-radius:9px;background:#2fa6d833;pointer-events:none;transition:left .08s linear,top .15s}}.mark[hidden]{{display:none}}.nonames .nn{{display:none}}
+.keys{{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 2px 12px;font-size:15px}}.keys button{{font:500 15px Rubik,system-ui,sans-serif;border:0;border-radius:999px;padding:6px 14px;background:#fff;color:#1f2340;box-shadow:inset 0 0 0 2px #1f234026;cursor:pointer}}.keys button.on{{background:#1f2340;color:#fff;box-shadow:none}}.kv[hidden]{{display:none}}
 .narrow{{display:none}}@media (max-width:600px){{.wide{{display:none}}.narrow{{display:block}}main{{padding:16px 12px 32px}}.sheet{{padding:10px 6px}}.cta{{flex-wrap:nowrap;gap:7px}}.cta a,.cta button{{font-size:15px;padding:10px 13px;white-space:nowrap}}}}
 @media print{{.wide{{display:block}}.narrow{{display:none}}.opts,.bar,.cta,footer,.noprint{{display:none}}body{{background:#fff}}main{{padding:0}}.sheet{{box-shadow:none;padding:0}}.sys{{break-inside:avoid}}}}
 </style></head><body>
 {nav('../../','../','../../../','')}
 <main>
 <h1>{E(P['h1'])}</h1>
-<p class="sub">{E(s['c'])} · {E(P.get('key',''))} · משקל {E(s['m'])}</p>
+<p class="sub">{E(s['c'])} · <span id="keyName">{E(P.get('key',''))}</span> · משקל {E(s['m'])}</p>
 <p>{E(P['intro'])}</p>
 <div class="cta"><a class="play" id="playGame" href="../../?song={sid}">לתרגל במשחק ▸</a><button class="print" id="listen">▶ האזנה</button><button class="print" onclick="print()">הדפסה</button></div>
 <div class="opts"><label><input type="checkbox" id="mono" checked> תווים צבעוניים</label><label><input type="checkbox" id="nonames" checked> עם שמות התווים</label></div>
-<div class="sheet" id="sheet"><div class="wide">{s['sheet']}</div><div class="narrow">{s['sheet2']}</div></div>
+{keyrow}<div class="sheet" id="sheet">{sheets}</div>
 {lyrics(P)}
 {video(P)}
-<section class="noprint"><h2>אילו תווים יש בשיר?</h2><p class="notes">{E(names)}</p>
+<section class="noprint"><h2>אילו תווים יש בשיר?</h2><p class="notes" id="noteNames">{E(names)}</p>
 <h2>על השיר</h2><p>{E(P['about'])}</p></section>
 </main>
 <footer>תו-לי · רה דיאז – מדברים מוזיקה · משחק ללימוד קריאת תווים לילדים</footer>
 <div class="game" id="game" hidden><button class="close" id="closeGame">✕ חזרה לתווים</button><iframe id="gameFrame" title="תו-לי – {E(s['t'])}" allow="autoplay"></iframe></div>
 <script>
-const NOTES={json.dumps([[60+12*(n['d']//7)+[0,2,4,5,7,9,11][n['d']%7]+n['a'],n['b']+n['r']] for n in s['notes']])},BPM={s['bpm']};
+let NOTES={json.dumps(midis(s))},KEY='';const BPM={s['bpm']},KD={kdata};
 let AC,BUF=null,srcs=[],tm=[],playing=false;const LB=document.getElementById('listen'),SH=document.getElementById('sheet'),MK=document.createElement('div');MK.className='mark';MK.hidden=true;SH.appendChild(MK);
 async function piano(){{if(BUF)return BUF;const l=await (await fetch('../../../sounds/piano.json')).json();
   BUF=await Promise.all(l.map(u=>new Promise(ok=>{{const b=atob(u.includes(',')?u.split(',')[1]:u),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))}})));return BUF}}
-function mark(i){{const V=[...SH.querySelectorAll('.wide,.narrow')].find(e=>e.offsetParent)||SH,h=V.querySelectorAll('.nh')[i];if(!h){{MK.hidden=true;return}}const r=h.getBoundingClientRect(),sv=h.closest('svg').getBoundingClientRect(),o=SH.getBoundingClientRect();
+function mark(i){{const V=[...SH.querySelectorAll('.kv:not([hidden]) .wide,.kv:not([hidden]) .narrow')].find(e=>e.offsetParent)||SH,h=V.querySelectorAll('.nh')[i];if(!h){{MK.hidden=true;return}}const r=h.getBoundingClientRect(),sv=h.closest('svg').getBoundingClientRect(),o=SH.getBoundingClientRect();
   MK.hidden=false;MK.style.left=(r.left+r.width/2-o.left)+'px';MK.style.top=(sv.top-o.top+sv.height*.12)+'px';MK.style.height=(sv.height*.62)+'px';MK.style.width=(sv.width*.045)+'px';MK.style.marginLeft=(-sv.width*.0225)+'px';
   if(sv.bottom>innerHeight||sv.top<0)h.closest('.sys').scrollIntoView({{behavior:'smooth',block:'center'}})}}
 function stop(){{srcs.forEach(x=>{{try{{x.stop()}}catch(e){{}}}});srcs=[];tm.forEach(clearTimeout);tm=[];playing=false;MK.hidden=true;LB.textContent='▶ האזנה'}}
@@ -111,7 +123,11 @@ LB.addEventListener('click',async()=>{{if(playing)return stop();AC=AC||new(windo
     tm.push(setTimeout(()=>mark(i),(at+.15)*1000));at+=len*beat}});tm.push(setTimeout(stop,(at+.6)*1000))}});
 for(const id of['mono','nonames'])document.getElementById(id).addEventListener('change',e=>document.getElementById('sheet').classList.toggle(id,!e.target.checked));
 const G=document.getElementById('game'),F=document.getElementById('gameFrame');
-document.getElementById('playGame').addEventListener('click',e=>{{e.preventDefault();F.src='../../?song={sid}&embed=1';G.hidden=false;document.body.style.overflow='hidden'}});
+document.getElementById('playGame').addEventListener('click',e=>{{e.preventDefault();F.src='../../?song={sid}&embed=1'+(KEY?'&key='+encodeURIComponent(KEY):'');G.hidden=false;document.body.style.overflow='hidden'}});
+function setKey(k){{if(!KD[k])return;stop();KEY=k===Object.keys(KD)[0]?'':k;NOTES=KD[k].n;document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.keys button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  document.getElementById('keyName').textContent=KD[k].key;document.getElementById('noteNames').textContent=KD[k].names;history.replaceState(null,'',KEY?'?key='+encodeURIComponent(KEY):location.pathname)}}
+document.querySelectorAll('.keys button').forEach(b=>b.addEventListener('click',()=>setKey(b.dataset.k)));
+{{const k=new URLSearchParams(location.search).get('key');if(k)setKey(k)}}
 document.getElementById('closeGame').addEventListener('click',()=>{{G.hidden=true;F.src='about:blank';document.body.style.overflow=''}});
 </script>
 </body></html>

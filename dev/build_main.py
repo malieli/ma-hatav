@@ -64,6 +64,7 @@ shutil.rmtree('shirim',ignore_errors=True);os.makedirs('shirim')
 for sid in [k for k in pages if not k.startswith('_')]:
     assert titles.get(sid) in MAIN_SONGS,('song page for a song not in the main game:',sid)
     t=open(f'beta/shirim/{sid}/index.html').read();assert t.count('../../../')>=3
+    if off: t=t.replace('</head>','<style>'+','.join(f'[data-feature="{f}"]' for f in off)+'{display:none!important}</style></head>',1)
     os.makedirs(f'shirim/{sid}');open(f'shirim/{sid}/index.html','w').write(t.replace('../../../','../../'))
 t=open('beta/shirim/index.html').read();assert t.count('../../')>=2
 open('shirim/index.html','w').write(t.replace('../../','../'))
