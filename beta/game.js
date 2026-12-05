@@ -92,7 +92,8 @@ SONGS.forEach(s=>{let pos=0,carry=false;s.notes.forEach((n,i)=>{n.bar=carry||onB
 // key signature: ks = -1 one flat (סי♭), +1 one sharp (פה♯) … ; a note whose sharp/flat is already in it shows no sign
 const KS_FLAT=[6,9,5,8,4,7,3],KS_SHARP=[10,7,11,8,5,9,6];   // staff steps on the treble staff, in the order they are written
 const ksAcc=(s,d)=>{const k=s.ks||0,l=mod(d,7);return k<0&&KS_FLAT.slice(0,-k).some(x=>mod(x,7)===l)?-1:k>0&&KS_SHARP.slice(0,k).some(x=>mod(x,7)===l)?1:0};
-SONGS.forEach(s=>s.notes.forEach(n=>{const k=ksAcc(s,n.d);n.sa=n.a===k?null:n.a}));   // sa = sign to draw (0 = natural ♮)
+// sa = sign to draw (0 = natural ♮); like printed music, a sign holds until the bar line, so a repeated note in the same bar gets none
+SONGS.forEach(s=>{let cur={};s.notes.forEach(n=>{if(n.bar)cur={};const k=n.d in cur?cur[n.d]:ksAcc(s,n.d);n.sa=n.a===k?null:n.a;cur[n.d]=n.a})});
 const accSign=a=>a<0?'♭':a>0?'♯':'♮';
 let song=null,songPos=0;
 const roundLen=()=>song?song.notes.length:TOTAL;

@@ -29,6 +29,22 @@ def video(P):   # a recording of the song on YouTube (song_pages.json "youtube" 
 def lyrics(P):   # the words, for songs whose words are free to use (song_pages.json "lines")
     if not P.get('lines'):return ''
     return '<section class="lyrics"><h2>מילים</h2><p>'+'<br>'.join(html.escape(l) for l in P['lines'])+'</p></section>'
+
+ICO_GAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>'
+ICO_SONGS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5a2.5 2.5 0 1 1-2.5-2.5H9V5l11-2v12.5a2.5 2.5 0 1 1-2.5-2.5H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+def nav(game,songs,assets,here):
+    """the site header: logo + name on the right, a short menu on the left. game/songs/assets = relative paths from this page."""
+    item=lambda href,ico,label,key:f'<a href="{href}"{' class="on" aria-current="page"' if here==key else ''}>{ico}<span>{label}</span></a>'
+    return (f'<header class="bar"><a class="brand" href="{songs}"><img src="{assets}logo-clef.png" alt="" width="38" height="40">'
+            f'<span><b>תו-לי</b><small>רה דיאז – מדברים מוזיקה</small></span></a>'
+            f'<nav>{item(game,ICO_GAME,"המשחק","game")}{item(songs,ICO_SONGS,"תווים לשירים","songs")}</nav></header>')
+NAV_CSS=(".bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid #1f234014;position:sticky;top:0;z-index:5}"
+ ".bar .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}.bar img{height:40px;width:auto}"
+ ".bar b{display:block;font-size:19px;line-height:1.1}.bar small{display:block;font-size:12px;opacity:.6}"
+ ".bar nav{display:flex;gap:4px}.bar nav a{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;color:#1f2340;text-decoration:none;font-weight:600;font-size:15px}"
+ ".bar nav a:hover{background:#1f23400d}.bar nav a.on{background:#ffc928}.bar nav svg{width:18px;height:18px}"
+ "@media (max-width:600px){.bar{padding:8px 12px}.bar small{display:none}.bar nav a{padding:8px 11px;font-size:14px}}")
+
 def page(sid,P,s):
     used=sorted({(n['d'],n['a']) for n in s['notes']});names=' · '.join(dict.fromkeys(nm({'d':d,'a':a}) for d,a in used))
     url=f'{SITE}shirim/{sid}/'
@@ -49,9 +65,7 @@ def page(sid,P,s):
 <script type="application/ld+json">{ld}</script>
 <style>
 *{{box-sizing:border-box}}body{{margin:0;font-family:Rubik,system-ui,sans-serif;color:#1f2340;background:#f4f7fb;line-height:1.6}}
-.bar{{display:flex;align-items:center;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid #1f234014}}
-.bar img{{height:40px}}.bar a{{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}}
-.bar .all{{margin-inline-start:auto;font-weight:500;font-size:15px;color:#1f2340;opacity:.8}}.bar b{{display:block;font-size:19px;line-height:1.1}}.bar small{{display:block;font-size:12px;opacity:.6}}
+{NAV_CSS}
 main{{max-width:860px;margin:0 auto;padding:22px 18px 40px}}
 h1{{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:8px 0 4px}}.sub{{margin:0 0 14px;opacity:.7}}
 .cta{{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 22px}}
@@ -67,7 +81,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .narrow{{display:none}}@media (max-width:600px){{.wide{{display:none}}.narrow{{display:block}}main{{padding:16px 12px 32px}}.sheet{{padding:10px 6px}}.cta{{flex-wrap:nowrap;gap:7px}}.cta a,.cta button{{font-size:15px;padding:10px 13px;white-space:nowrap}}}}
 @media print{{.wide{{display:block}}.narrow{{display:none}}.opts,.bar,.cta,footer,.noprint{{display:none}}body{{background:#fff}}main{{padding:0}}.sheet{{box-shadow:none;padding:0}}.sys{{break-inside:avoid}}}}
 </style></head><body>
-<header class="bar"><a href="../../"><img src="../../../logo-clef.png" alt="" width="38" height="40"><span><b>תו-לי</b><small>רה דיאז – מדברים מוזיקה</small></span></a><a class="all" href="../">כל השירים</a></header>
+{nav('../../','../','../../../','')}
 <main>
 <h1>{E(P['h1'])}</h1>
 <p class="sub">{E(s['c'])} · {E(P.get('key',''))} · משקל {E(s['m'])}</p>
@@ -102,36 +116,73 @@ document.getElementById('closeGame').addEventListener('click',()=>{{G.hidden=tru
 </script>
 </body></html>
 '''
+HOL_COL={'ראש השנה':'#e5483f','סוכות ושמחת תורה':'#3fae5a','חנוכה':'#2fa6d8','פורים':'#e35d9c','שבת ושמחות':'#7e57c2','':'#f28c28'}
+NOTE_COL=['#e5483f','#f28c28','#f2c21b','#3fae5a','#2fa6d8','#7e57c2','#e35d9c']   # דו…סי, the game's colours
+def contour(notes,k=9):
+    """a tiny picture of how the tune starts: the first k notes as coloured dots, higher note = higher dot"""
+    ns=notes[:k];lo=min(n['d'] for n in ns);hi=max(n['d'] for n in ns);span=max(hi-lo,1)
+    dots=''.join(f'<circle cx="{8+i*14}" cy="{30-(n["d"]-lo)*22/span:.1f}" r="5" fill="{NOTE_COL[n["d"]%7]}"/>' for i,n in enumerate(ns))
+    lines=''.join(f'<line x1="0" x2="{16+(len(ns)-1)*14}" y1="{y}" y2="{y}"/>' for y in (8,19,30))
+    return f'<svg class="tune" viewBox="0 0 {16+(len(ns)-1)*14} 38" aria-hidden="true"><g stroke="#1f234018">{lines}</g>{dots}</svg>'
 def index(data):
     E=html.escape
-    card=lambda sid:f'<a class="song" href="{sid}/"><b>{E(data[sid]["t"])}</b><span>{E(data[sid]["c"])}</span><small>{E(PAGES[sid].get("key",""))}</small></a>'
+    def card(sid,col):
+        d=data[sid];c=d['c'].split(' · ')[0]
+        return (f'<a class="song" href="{sid}/" style="--c:{col}">{contour(d["notes"])}<b>{E(d["t"])}</b>'
+                f'<span>{E(c)}</span><small>{E(PAGES[sid].get("key",""))}</small></a>')
     groups={}                                   # one section per holiday, in the order they appear in song_pages.json; songs with no holiday go last
     for sid in PAGES: groups.setdefault(PAGES[sid].get('holiday',''),[]).append(sid)
-    cards=''.join(f'<section><h2>{E("שירים ל"+h if h else "שירים נוספים")}</h2><div class="list">{"".join(card(x) for x in groups[h])}</div></section>'
-                  for h in sorted(groups,key=lambda h:h==''))
+    order=sorted(groups,key=lambda h:h=='')
+    slug=lambda h:'h'+str(order.index(h))
+    chips=''.join(f'<a href="#{slug(h)}" style="--c:{HOL_COL.get(h,"#f28c28")}">{E(h or "נוספים")}</a>' for h in order)
+    cards=''.join(f'<section id="{slug(h)}"><h2 style="--c:{HOL_COL.get(h,"#f28c28")}">{E("שירים ל"+h if h else "שירים נוספים")}<em>{len(groups[h])}</em></h2>'
+                  f'<div class="list">{"".join(card(x,HOL_COL.get(h,"#f28c28")) for x in groups[h])}</div></section>' for h in order)
+    n=len(PAGES)
     return f'''<!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>תווים לילדים עם שמות התווים – שירים להדפסה ולנגינה | תו-לי</title>
-<meta name="description" content="תווים לשירים לילדים, עם שם מתחת לכל תו: שירי חנוכה, שירי פורים, שיר השמחה ועוד. להאזנה, להדפסה ולתרגול במשחק תו-לי.">
+<meta name="description" content="תווים לשירים לילדים, עם שם מתחת לכל תו: שירי חגים, שיר השמחה ועוד. להאזנה, להדפסה ולתרגול במשחק תו-לי.">
 <link rel="canonical" href="{SITE}shirim/">
 <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-clef-32.png"><link rel="apple-touch-icon" href="../../apple-touch-icon-clef.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 *{{box-sizing:border-box}}body{{margin:0;font-family:Rubik,system-ui,sans-serif;color:#1f2340;background:#f4f7fb;line-height:1.6}}
-.bar{{display:flex;align-items:center;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid #1f234014}}.bar img{{height:40px}}.bar a{{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}}
-.bar b{{display:block;font-size:19px;line-height:1.1}}.bar small{{display:block;font-size:12px;opacity:.6}}
-main{{max-width:860px;margin:0 auto;padding:22px 18px 40px}}h1{{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:8px 0 6px}}
-.list{{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:10px}}h2{{font-size:22px;margin:30px 0 0}}
-.song{{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 2px 14px #1f234012;color:inherit;text-decoration:none;display:flex;flex-direction:column}}
-.song b{{font-size:20px}}.song span{{opacity:.75}}.song small{{opacity:.55}}.song:hover{{outline:2px solid #ffc928}}
-footer{{max-width:860px;margin:0 auto;padding:0 18px 30px;font-size:13px;opacity:.6}}
+{NAV_CSS}
+.hero{{position:relative;overflow:hidden;background:linear-gradient(180deg,#cfe6fb 0%,#e6f1f8 55%,#fbf1dc 100%)}}
+.hero:before{{content:"";position:absolute;inset:auto 0 26px 0;height:96px;background:repeating-linear-gradient(180deg,transparent 0 22px,#1f234026 22px 24px);opacity:.55}}
+.cloud{{position:absolute;background:#fff;border-radius:999px;opacity:.9;filter:blur(.3px)}}.cloud:before,.cloud:after{{content:"";position:absolute;background:#fff;border-radius:50%}}
+.c1{{width:150px;height:46px;top:30px;inset-inline-start:6%}}.c1:before{{width:70px;height:70px;top:-34px;left:22px}}.c1:after{{width:54px;height:54px;top:-22px;left:76px}}
+.c2{{width:120px;height:38px;top:60px;inset-inline-end:8%}}.c2:before{{width:56px;height:56px;top:-28px;left:16px}}.c2:after{{width:44px;height:44px;top:-18px;left:60px}}
+.hin{{position:relative;max-width:900px;margin:0 auto;padding:34px 18px 40px;display:flex;align-items:center;gap:26px}}
+.hin img{{width:clamp(120px,22vw,190px);height:auto;flex:none;filter:drop-shadow(0 10px 18px #1f234022)}}
+h1{{font:800 clamp(28px,5.2vw,44px)/1.1 Rubik,system-ui,sans-serif;margin:0 0 10px;text-wrap:balance}}
+.hin p{{margin:0 0 18px;font-size:17px;max-width:520px}}
+.go{{display:inline-flex;align-items:center;gap:8px;background:#e8453c;color:#fff;font-weight:700;font-size:17px;padding:11px 24px;border-radius:999px;text-decoration:none;box-shadow:0 5px 0 #b8322b,0 10px 22px #e8453c40}}
+.go:active{{transform:translateY(3px);box-shadow:0 2px 0 #b8322b}}.go svg{{width:18px;height:18px}}
+.count{{display:inline-block;margin-inline-start:12px;font-size:15px;opacity:.7}}
+main{{max-width:900px;margin:0 auto;padding:4px 18px 40px}}
+.chips{{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}}.chips a{{padding:6px 14px;border-radius:999px;background:#fff;color:#1f2340;text-decoration:none;font-weight:500;font-size:15px;box-shadow:inset 0 0 0 2px var(--c)}}
+.chips a:hover{{background:var(--c);color:#fff}}
+section{{scroll-margin-top:80px}}h2{{display:flex;align-items:center;gap:10px;font-size:22px;margin:30px 0 10px}}
+h2:before{{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}}h2 em{{font-style:normal;font-size:13px;font-weight:500;opacity:.5}}
+.list{{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}}
+.song{{position:relative;background:#fff;border-radius:18px;padding:14px 18px 14px;box-shadow:0 2px 14px #1f234012;color:inherit;text-decoration:none;display:flex;flex-direction:column;border-top:5px solid var(--c);transition:transform .25s cubic-bezier(.45,0,.2,1),box-shadow .25s}}
+.song:hover{{transform:translateY(-3px);box-shadow:0 10px 26px #1f23401f}}
+.tune{{height:34px;width:auto;align-self:flex-start;margin:2px 0 6px}}.tune line{{stroke-width:1}}
+.song b{{font-size:21px;line-height:1.25}}.song span{{opacity:.72}}.song small{{position:absolute;top:14px;inset-inline-end:16px;font-size:12px;padding:2px 9px;border-radius:999px;background:#1f23400b}}
+footer{{max-width:900px;margin:0 auto;padding:10px 18px 34px;font-size:13px;opacity:.65;display:flex;flex-wrap:wrap;gap:6px 16px}}footer a{{color:inherit}}
+@media (max-width:600px){{.hin{{padding:22px 16px 34px;gap:14px}}.hin img{{width:96px}}.hin p{{font-size:15px}}.list{{grid-template-columns:1fr 1fr;gap:10px}}.song{{padding:10px 12px}}.song b{{font-size:17px}}.song span{{font-size:13px}}.song small{{position:static;align-self:flex-start;margin-top:4px}}.c2{{display:none}}}}
 </style></head><body>
-<header class="bar"><a href="../"><img src="../../logo-clef.png" alt="" width="38" height="40"><span><b>תו-לי</b><small>רה דיאז – מדברים מוזיקה</small></span></a></header>
-<main><h1>תווים לילדים, עם שמות התווים</h1>
+{nav('../','./','../../','songs')}
+<div class="hero"><i class="cloud c1"></i><i class="cloud c2"></i><div class="hin">
+<img src="../../img/note-happy.webp" alt="" width="190" height="190">
+<div><h1>תווים לילדים, עם שמות התווים</h1>
 <p>שירים מוכרים בתווים פשוטים, ומתחת לכל תו מופיע השם שלו. בכל שיר אפשר להאזין, להדפיס, או לתרגל קריאת תווים במשחק.</p>
+<a class="go" href="../">{ICO_GAME}לשחק במשחק</a><span class="count">{n} שירים</span></div></div></div>
+<main><nav class="chips" aria-label="חגים">{chips}</nav>
 {cards}</main>
-<footer>תו-לי · רה דיאז – מדברים מוזיקה · משחק ללימוד קריאת תווים לילדים</footer>
+<footer><span>תו-לי · רה דיאז – מדברים מוזיקה</span><a href="../">המשחק</a><a href="./">תווים לשירים</a></footer>
 </body></html>
 '''
 data=asyncio.run(grab())
