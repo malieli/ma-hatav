@@ -96,7 +96,7 @@ up to date whenever a song is added or approved. Production songs = MAIN_SONGS i
    where a held note would cross, keep it to the end of the bar and put a short rest at the start of the next bar;
    a long note at the end of a phrase/song is cut to one bar. If the song is already quarters/halves (e.g. 3/4), don't double it.
    Run the bar-line check (sum of each bar = bar length; no note crosses) before building.
-4. **beta/songs.js**: `{id, t, m, ks, bar, pk, c:'לחן … · <holiday>', bpm, n}` (note `D5 1`, rest after a note `C5 1 r1`).
+4. **beta/songs.js**: `{id, t, m, ks, bar, pk, c:'לחן … · <holiday>', bpm, n}` (+ optional `keys:['F','G']` = keys offered on the song page, first = the written key; switch `songkeys`, game takes `&key=G`; one canonical page per song, key only in `?key=`) (note `D5 1`, rest after a note `C5 1 r1`).
 5. **dev/song_pages.json** (same id): title, description, h1, key, holiday (list page groups by it, calendar order = file order), intro, about;
    `lines` = the words, ONLY if the words are free too (poet dead 70+ years, prayer/Bible/piyut); `youtube` (+ `youtube_by`) = a video id.
    Find the video with a web search; prefer official/kids channels; tell Mali you couldn't listen to it and ask her to check the tune matches.
