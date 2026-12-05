@@ -20,6 +20,12 @@ async def grab():
                   return {t:s.t,c:s.c,m:s.m,need:s.need,bpm:s.bpm,notes:s.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar})),sheet:tavli.sheet(s),sheet2:tavli.sheet(s,2,330)}}""",sid)
             await b.close();return out
     finally: srv.terminate()
+def video(P):   # a recording of the song on YouTube (song_pages.json "youtube" = video id); loads only when scrolled to
+    if not P.get('youtube'):return ''
+    who=P.get('youtube_by','');E=html.escape
+    return ('<section class="video noprint"><h2>להאזנה ביוטיוב</h2>'+(f'<p class="by">בביצוע {E(who)}</p>' if who else '')+
+      f'<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/{E(P["youtube"])}" title="{E(P["h1"])} ביוטיוב" loading="lazy" '
+      'allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></section>')
 def lyrics(P):   # the words, for songs whose words are free to use (song_pages.json "lines")
     if not P.get('lines'):return ''
     return '<section class="lyrics"><h2>מילים</h2><p>'+'<br>'.join(html.escape(l) for l in P['lines'])+'</p></section>'
@@ -53,7 +59,7 @@ h1{{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:8px 0 4px}}.sub{{marg
 .play{{background:#ffc928;color:#1f2340}}.print{{background:#fff;color:#1f2340;box-shadow:inset 0 0 0 2px #1f234026}}
 .sheet{{background:#fff;border-radius:16px;padding:14px 12px;box-shadow:0 2px 14px #1f234012}}
 h2{{font-size:21px;margin:28px 0 8px}}
-.notes{{font-weight:500}}.lyrics p{{font-size:18px;line-height:1.9;margin:0}}footer{{max-width:860px;margin:0 auto;padding:0 18px 30px;font-size:13px;opacity:.6}}
+.notes{{font-weight:500}}.lyrics p{{font-size:18px;line-height:1.9;margin:0}}.yt{{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#1f234010}}.yt iframe{{position:absolute;inset:0;width:100%;height:100%;border:0}}.video .by{{margin:0 0 8px;opacity:.7}}footer{{max-width:860px;margin:0 auto;padding:0 18px 30px;font-size:13px;opacity:.6}}
 .game{{position:fixed;inset:0;z-index:10;background:#f4f7fb;display:flex;flex-direction:column}}.game[hidden]{{display:none}}.game iframe{{border:0;width:100%;flex:1;display:block}}
 .close{{flex:none;font:600 14px Rubik,system-ui,sans-serif;border:0;padding:8px 16px;background:#1f2340;color:#fff;cursor:pointer;text-align:left}}
 .opts{{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 2px 10px;font-size:15px}}.opts label{{display:flex;align-items:center;gap:6px;cursor:pointer}}.opts input{{width:18px;height:18px;accent-color:#1f2340}}
@@ -70,6 +76,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <div class="opts"><label><input type="checkbox" id="mono" checked> תווים צבעוניים</label><label><input type="checkbox" id="nonames" checked> עם שמות התווים</label></div>
 <div class="sheet" id="sheet"><div class="wide">{s['sheet']}</div><div class="narrow">{s['sheet2']}</div></div>
 {lyrics(P)}
+{video(P)}
 <section class="noprint"><h2>אילו תווים יש בשיר?</h2><p class="notes">{E(names)}</p>
 <h2>על השיר</h2><p>{E(P['about'])}</p></section>
 </main>
