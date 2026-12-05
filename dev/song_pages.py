@@ -101,7 +101,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .row2{{display:flex}}
 .lbl{{font-size:14px;color:#1f2340b3}}
 .kv[hidden]{{display:none}}
-.opts{{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}}
+.opts{{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;width:100%}}.opts>label.chip:first-of-type{{margin-inline-start:auto}}
 .keysel{{gap:8px;cursor:default}}.seg{{display:inline-flex;background:#1f234014;border-radius:999px;padding:2px}}
 .seg button{{font:500 14px Rubik,system-ui,sans-serif;border:0;border-radius:999px;padding:3px 11px;background:none;color:#1f2340b3;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}}
 .seg button:hover{{color:#1f2340}}.seg button.on{{background:#2fa6d8;color:#fff}}.seg button:focus-visible{{outline:2px solid #2fa6d8;outline-offset:1px}}
