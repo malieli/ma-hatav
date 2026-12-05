@@ -39,7 +39,7 @@ rep('<label class="tog"><input type="checkbox" id="optChar">','<label class="tog
 rep('<b style="margin-top:14px">בדיקה (רק בבטא)</b>','<b style="margin-top:14px" class="betaOnly">בדיקה (רק בבטא)</b>')
 rep('<div class="dbg">','<div class="dbg betaOnly">',2)
 rep('.ask svg{','.ask svg{width:22px;height:22px;flex:none}\n.betaOnly{display:none!important}\n.ask svg{')
-rep("let OPT={char:false,color:true,speed:'mid',mute:false};","let OPT={char:false,color:true,speed:'mid',mute:false};const FORCE={char:false,speed:'mid'};")
+rep("let OPT={char:false,color:true,speed:'mid',mute:false,tr:0};","let OPT={char:false,color:true,speed:'mid',mute:false,tr:0};const FORCE={char:false,speed:'mid'};")
 rep("function saveOpt(){","Object.assign(OPT,FORCE);function saveOpt(){")
 rep("fetch('../sounds/","fetch('sounds/",2);rep("IMGDIR='../img/'","IMGDIR='img/'")
 # the new instruments stay in the beta until approved
