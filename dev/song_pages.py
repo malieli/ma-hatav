@@ -49,15 +49,17 @@ NAV_CSS=(".bar{display:flex;align-items:center;justify-content:space-between;gap
 
 KEY_HE={'C':'דו','D':'רה','E':'מי','F':'פה','G':'סול','A':'לה','B':'סי'}
 def key_he(k): return KEY_HE[k[0]]+('♯' if k[1:]=='#' else '♭' if k[1:]=='b' else '')
+REL_MIN={'C':'A','G':'E','D':'B','A':'F#','E':'C#','F':'D','Bb':'G','Eb':'C','Ab':'F'}
+def key_full(k,minor): return (key_he(REL_MIN[k])+' מינור') if minor else (key_he(k)+' מז׳ור')
 def note_names(notes):
     used=sorted({(n['d'],n['a']) for n in notes});return ' · '.join(dict.fromkeys(nm({'d':d,'a':a}) for d,a in used))
 def midis(v): return [[60+12*(n['d']//7)+[0,2,4,5,7,9,11][n['d']%7]+n['a'],n['b']+n['r']] for n in v['notes']]
 def page(sid,P,s):
-    names=note_names(s['notes']);V=s['vars'];multi=len(V)>1
+    names=note_names(s['notes']);V=s['vars'];multi=len(V)>1;minor='מינור' in P.get('key','')
     # several keys (switch songkeys): every key's sheet is in the page, the chosen one shows; ?key=G opens that one
-    keyrow=('<div class="keys noprint" data-feature="songkeys"><span>סולם:</span>'+''.join(f'<button type="button" data-k="{v["k"]}"{" class=on" if i==0 else ""}>{key_he(v["k"])} מז׳ור</button>' for i,v in enumerate(V))+'</div>') if multi else ''
+    keyrow=('<div class="keys noprint" data-feature="songkeys"><span>סולם:</span>'+''.join(f'<button type="button" data-k="{v["k"]}"{" class=on" if i==0 else ""}>{key_full(v["k"],minor)}</button>' for i,v in enumerate(V))+'</div>') if multi else ''
     sheets=''.join(f'<div class="kv" data-k="{v["k"] or ""}"{"" if i==0 else " hidden"}><div class="wide">{v["sheet"]}</div><div class="narrow">{v["sheet2"]}</div></div>' for i,v in enumerate(V))
-    kdata=json.dumps({v['k']:{'n':midis(v),'names':note_names(v['notes']),'key':(P.get('key','') if i==0 else key_he(v['k'])+" מז'ור")} for i,v in enumerate(V)},ensure_ascii=False) if multi else '{}'
+    kdata=json.dumps({v['k']:{'n':midis(v),'names':note_names(v['notes']),'key':(P.get('key','') if i==0 else key_full(v['k'],minor))} for i,v in enumerate(V)},ensure_ascii=False) if multi else '{}'
     url=f'{SITE}shirim/{sid}/'
     ld=json.dumps({"@context":"https://schema.org","@type":"MusicComposition","name":s['t'],"inLanguage":"he","composer":{"@type":"Person","name":"לחן עממי"} if 'עממי' in s['c'] else None,
         "musicalKey":P.get('key'),"url":url,"isPartOf":{"@type":"WebApplication","name":"תו-לי","url":SITE,"publisher":{"@type":"Organization","name":"רה דיאז"}}},ensure_ascii=False)
