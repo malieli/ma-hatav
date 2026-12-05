@@ -17,7 +17,7 @@ async def grab():
             out={}
             for sid in PAGES:
                 out[sid]=await pg.evaluate("""id=>{const s=tavli.songs.find(x=>x.id===id);if(!s)return null;
-                  return {t:s.t,c:s.c,m:s.m,need:s.need,bpm:s.bpm,notes:s.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar})),sheet:tavli.sheet(s)}}""",sid)
+                  return {t:s.t,c:s.c,m:s.m,need:s.need,bpm:s.bpm,notes:s.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar})),sheet:tavli.sheet(s),sheet2:tavli.sheet(s,2,330)}}""",sid)
             await b.close();return out
     finally: srv.terminate()
 def page(sid,P,s):
@@ -55,7 +55,8 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .close{{flex:none;font:600 14px Rubik,system-ui,sans-serif;border:0;padding:8px 16px;background:#1f2340;color:#fff;cursor:pointer;text-align:left}}
 .opts{{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 2px 10px;font-size:15px}}.opts label{{display:flex;align-items:center;gap:6px;cursor:pointer}}.opts input{{width:18px;height:18px;accent-color:#1f2340}}
 .mono .nh{{fill:#1f2340}}.sheet{{position:relative}}.mark{{position:absolute;width:26px;margin-left:-13px;border-radius:9px;background:#2fa6d833;pointer-events:none;transition:left .08s linear,top .15s}}.mark[hidden]{{display:none}}.nonames .nn{{display:none}}
-@media print{{.opts,.bar,.cta,footer,.noprint{{display:none}}body{{background:#fff}}main{{padding:0}}.sheet{{box-shadow:none;padding:0}}.sys{{break-inside:avoid}}}}
+.narrow{{display:none}}@media (max-width:600px){{.wide{{display:none}}.narrow{{display:block}}main{{padding:16px 12px 32px}}.sheet{{padding:10px 6px}}.cta{{flex-wrap:nowrap;gap:7px}}.cta a,.cta button{{font-size:15px;padding:10px 13px;white-space:nowrap}}}}
+@media print{{.wide{{display:block}}.narrow{{display:none}}.opts,.bar,.cta,footer,.noprint{{display:none}}body{{background:#fff}}main{{padding:0}}.sheet{{box-shadow:none;padding:0}}.sys{{break-inside:avoid}}}}
 </style></head><body>
 <header class="bar"><a href="../../"><img src="../../../logo-clef.png" alt="" width="38" height="40"><span><b>תו-לי</b><small>רה דיאז – מדברים מוזיקה</small></span></a><a class="all" href="../">כל השירים</a></header>
 <main>
@@ -64,7 +65,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <p>{E(P['intro'])}</p>
 <div class="cta"><a class="play" id="playGame" href="../../?song={sid}">לתרגל במשחק ▸</a><button class="print" id="listen">▶ האזנה</button><button class="print" onclick="print()">הדפסה</button></div>
 <div class="opts"><label><input type="checkbox" id="mono" checked> תווים צבעוניים</label><label><input type="checkbox" id="nonames" checked> עם שמות התווים</label></div>
-<div class="sheet" id="sheet">{s['sheet']}</div>
+<div class="sheet" id="sheet"><div class="wide">{s['sheet']}</div><div class="narrow">{s['sheet2']}</div></div>
 <section class="noprint"><h2>אילו תווים יש בשיר?</h2><p class="notes">{E(names)}</p>
 <h2>על השיר</h2><p>{E(P['about'])}</p></section>
 </main>
@@ -75,7 +76,7 @@ const NOTES={json.dumps([[60+12*(n['d']//7)+[0,2,4,5,7,9,11][n['d']%7]+n['a'],n[
 let AC,BUF=null,srcs=[],tm=[],playing=false;const LB=document.getElementById('listen'),SH=document.getElementById('sheet'),MK=document.createElement('div');MK.className='mark';MK.hidden=true;SH.appendChild(MK);
 async function piano(){{if(BUF)return BUF;const l=await (await fetch('../../../sounds/piano.json')).json();
   BUF=await Promise.all(l.map(u=>new Promise(ok=>{{const b=atob(u.includes(',')?u.split(',')[1]:u),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))}})));return BUF}}
-function mark(i){{const h=SH.querySelectorAll('.nh')[i];if(!h){{MK.hidden=true;return}}const r=h.getBoundingClientRect(),sv=h.closest('svg').getBoundingClientRect(),o=SH.getBoundingClientRect();
+function mark(i){{const V=[...SH.querySelectorAll('.wide,.narrow')].find(e=>e.offsetParent)||SH,h=V.querySelectorAll('.nh')[i];if(!h){{MK.hidden=true;return}}const r=h.getBoundingClientRect(),sv=h.closest('svg').getBoundingClientRect(),o=SH.getBoundingClientRect();
   MK.hidden=false;MK.style.left=(r.left+r.width/2-o.left)+'px';MK.style.top=(sv.top-o.top+sv.height*.12)+'px';MK.style.height=(sv.height*.62)+'px';MK.style.width=(sv.width*.045)+'px';MK.style.marginLeft=(-sv.width*.0225)+'px';
   if(sv.bottom>innerHeight||sv.top<0)h.closest('.sys').scrollIntoView({{behavior:'smooth',block:'center'}})}}
 function stop(){{srcs.forEach(x=>{{try{{x.stop()}}catch(e){{}}}});srcs=[];tm.forEach(clearTimeout);tm=[];playing=false;MK.hidden=true;LB.textContent='▶ האזנה'}}
