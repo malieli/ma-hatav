@@ -128,7 +128,8 @@ profile `PROF` in localStorage · achievements `achList()` / `achCheck()`.
 - Ask her before guessing anything uncertain.
 
 ## Open ideas (not decided)
-TODO (Mali, 5.12): after the key choice is done — give the song-page buttons some care so they look pleasant (האזנה / הדפסה / לתרגל / סולם).
+NEXT (Mali, 5.12): listening mode — the game hears the player through the mic (Web Audio pitch detection, e.g. YIN / the `pitchy` library, all on the device), one note at a time; stage 1 = "waits for you" (shows a note, waits until it is played, says right/wrong), behind a switch in the beta. Count the note name, not the octave (piano octave errors). Stage 2 rhythm, chords not planned. Test on her iPhone (mic permission).
+DONE 5.12: song-page buttons redesigned (icons, open key selector in blue, toggles for colours/names aligned left).
 Key choice per song (Mali's rules): 3 keys, not too low, few sharps/flats; labels in full ("סול מז'ור").
 Song pages: change key + choose instrument together (range, transposing instruments: trumpet/sax, trombone in bass clef) — postponed by Mali · Song view: scroll smoothly instead of turning every two lines · Progress bar for the 20 notes · decluttering the round summary · timed challenge mode · hall-of-fame invite after good rounds / weekly table ·
 writing the copyright-free holiday melodies into the songs mode (list: https://claude.ai/artifact/DzrVd6gENAuk3dAMSikwib) ·
