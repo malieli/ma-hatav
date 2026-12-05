@@ -149,7 +149,7 @@ def index(data):
 <style>
 *{{box-sizing:border-box}}body{{margin:0;font-family:Rubik,system-ui,sans-serif;color:#1f2340;background:#f4f7fb;line-height:1.6}}
 {NAV_CSS}
-.hero{{background:#fff;border-bottom:1px solid #1f234010}}
+.hero{{background:none}}
 .hin{{position:relative;max-width:900px;margin:0 auto;padding:34px 18px 40px;display:flex;align-items:center;gap:26px}}
 .hin img{{width:clamp(120px,22vw,190px);height:auto;flex:none;filter:drop-shadow(0 10px 18px #1f234022)}}
 h1{{font:800 clamp(28px,5.2vw,44px)/1.1 Rubik,system-ui,sans-serif;margin:0 0 10px;text-wrap:balance}}
