@@ -48,10 +48,23 @@ rep("const INSTS=[['piano','פסנתר'],['xylophone','קסילופון'],['mari
 
 rep("AVDIR='../avatars/'","AVDIR='avatars/'");rep("RESDIR='../results/'","RESDIR='results/'")
 # songs in the main game: only the ones Mali approved (the rest stay in the beta)
-MAIN_SONGS=['מעוז צור','שיר השמחה','סביבון','חנוכה חנוכה','הנרות הללו']
+MAIN_SONGS=['מעוז צור','שיר השמחה','סביבון','חנוכה חנוכה','הנרות הללו','משנכנס אדר']
 rep("SONGS.forEach(s=>s.notes=s.n.split(',')","SONGS.splice(0,SONGS.length,...SONGS.filter(s=>"+repr(MAIN_SONGS)+".includes(s.t)));\nSONGS.forEach(s=>s.notes=s.n.split(',')")
 rep("const FEAT={};","const FEAT="+json.dumps({f:False for f in off})+";")
 if off: rep('.betaOnly{display:none!important}','.betaOnly{display:none!important}\n'+','.join(f'[data-feature="{f}"]' for f in off)+'{display:none!important}')
 for f in FILES: open(f,'w').write(F[f])
 subprocess.run([sys.executable,'dev/stamp.py','.'],check=True)
 print('main built:',', '.join(f'{f} {len(F[f])}' for f in FILES))
+
+# song pages (beta/shirim -> shirim): only songs that are in the main game. They stay noindex until the domain is connected.
+import os,shutil,glob
+pages=json.load(open('dev/song_pages.json'))
+titles={m.group(1):m.group(2) for m in re.finditer(r"\{id:'([\w-]+)',t:'([^']+)'",F['songs.js'])}
+shutil.rmtree('shirim',ignore_errors=True);os.makedirs('shirim')
+for sid in [k for k in pages if not k.startswith('_')]:
+    assert titles.get(sid) in MAIN_SONGS,('song page for a song not in the main game:',sid)
+    t=open(f'beta/shirim/{sid}/index.html').read();assert t.count('../../../')>=3
+    os.makedirs(f'shirim/{sid}');open(f'shirim/{sid}/index.html','w').write(t.replace('../../../','../../'))
+t=open('beta/shirim/index.html').read();assert t.count('../../')>=2
+open('shirim/index.html','w').write(t.replace('../../','../'))
+print('song pages:',len(glob.glob('shirim/*/index.html')))

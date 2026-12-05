@@ -1,7 +1,7 @@
 {
   "_how": "Features still in progress in the beta. false = hidden in the main version. Set to true when Mali approves (תכניסי לגרסה הרגילה), then run the build. In the beta code: on('name') in JS, data-feature=\"name\" on HTML elements.",
   "features": {
-    "songlink": false,
+    "songlink": true,
     "songks": false
   }
 }
