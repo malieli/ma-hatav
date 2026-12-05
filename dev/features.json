@@ -3,6 +3,7 @@
   "features": {
     "songlink": true,
     "songks": false,
-    "songkeys": true
+    "songkeys": true,
+    "mic": false
   }
 }

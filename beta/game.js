@@ -55,11 +55,55 @@ function loadInst(name){if(loading[name])return loading[name];
 let MASTER=null;function master(a){if(!MASTER){MASTER=a.createGain();MASTER.gain.value=OPT.mute?0:1;MASTER.connect(a.destination)}return MASTER}
 function applyMute(){const b=$('muteBtn');b.classList.toggle('muted',!!OPT.mute);b.setAttribute('aria-pressed',!!OPT.mute);b.setAttribute('aria-label',OPT.mute?'צליל: כבוי':'צליל: פועל');
   if(MASTER&&AC)MASTER.gain.setTargetAtTime(OPT.mute?0:1,AC.currentTime,.05)}
-function play(m,vol=.9,delay=0){const a=ac();if(!a)return;const t=a.currentTime+delay,gn=a.createGain();gn.connect(master(a));
+function play(m,vol=.9,delay=0){const a=ac();if(!a)return;const t=a.currentTime+delay,gn=a.createGain();gn.connect(master(a));if(MIC.live&&!OPT.mute)MIC.deaf=Math.max(MIC.deaf,t+1.25);
   const b=(BUFS[inst]&&BUFS[inst][m-60])||(BUFS.piano&&BUFS.piano[m-60]);const sus=b&&BUFS[inst]&&BUFS[inst][m-60]&&SUSTAIN[inst];
   if(b){const s=a.createBufferSource();s.buffer=b;s.connect(gn);const lo=(BUFS[inst]&&b===BUFS[inst][m-60]&&LOUD[inst])||1;gn.gain.setValueAtTime(vol*lo*(sus?.8:1),t);gn.gain.setTargetAtTime(0,t+(sus?.7:1.1),sus?.15:.25);s.start(t);s.stop(t+2.4);return s}
   gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(.25*vol,t+.02);gn.gain.exponentialRampToValueAtTime(.0008,t+1.4);
   const o=a.createOscillator();o.type='sine';o.frequency.value=440*2**((m-69)/12);o.connect(gn);o.start(t);o.stop(t+1.5);return o}
+
+// ---------- listening (mic): the player plays a real instrument, the game hears the note name ----------
+// stage 1 = "waits for you": one note at a time, no timer; only the note name counts, not the octave.
+// Pitch detection is YIN, all on the device; nothing is recorded or sent anywhere.
+const MIC={live:false,stream:null,an:null,buf:null,timer:0,deaf:0,cand:-1,candN:0,last:-1,armed:true,quiet:0,lvl:0,floor:.004,peak:0};
+const PCN=['דו','דו♯','רה','מי♭','מי','פה','פה♯','סול','סול♯','לה','סי♭','סי'];
+function yin(b,sr){const N=b.length>>1,minT=Math.floor(sr/1500),maxT=Math.min(N-1,Math.ceil(sr/70)),d=new Float32Array(maxT+1);
+  let run=0;d[0]=1;for(let t=1;t<=maxT;t++){let s=0;for(let i=0;i<N;i++){const x=b[i]-b[i+t];s+=x*x}run+=s;d[t]=run?s*t/run:1}   // cumulative mean normalised difference
+  let t=minT;while(t<maxT&&d[t]>=.15)t++;if(t>=maxT)return null;while(t+1<maxT&&d[t+1]<d[t])t++;
+  const a=d[t-1],c=d[t+1],den=a+c-2*d[t],sh=den?(a-c)/(2*den):0;return {f:sr/(t+sh),q:1-d[t]}}
+function micTick(){if(!MIC.live)return;const a=AC,b=MIC.buf;MIC.an.getFloatTimeDomainData(b);
+  let r=0;for(let i=0;i<b.length;i++)r+=b[i]*b[i];r=Math.sqrt(r/b.length);MIC.lvl=r;
+  if(r<MIC.floor*2.5){MIC.floor+=(Math.max(.002,r)-MIC.floor)*.05}   // learn the room's background noise while it is quiet
+  const loud=r>Math.max(.012,MIC.floor*4);
+  if(!loud){if(++MIC.quiet>=3){MIC.armed=true;MIC.peak=0}MIC.cand=-1;MIC.candN=0;micPill(-1,r);return}
+  MIC.quiet=0;
+  if(MIC.peak&&r>MIC.peak*1.8&&r>MIC.peak+.02)MIC.armed=true;   // the same note played again (a new strike after it faded a little)
+  MIC.peak=MIC.peak?Math.min(MIC.peak,r)*.6+r*.4:r;
+  if(a.currentTime<MIC.deaf){MIC.cand=-1;micPill(-1,r);return}
+  const y=yin(b,a.sampleRate);if(!y||y.q<.8){micPill(-1,r);return}
+  const m=Math.round(69+12*Math.log2(y.f/440)),p=mod(m,12);
+  if(p===MIC.cand)MIC.candN++;else{MIC.cand=p;MIC.candN=1}
+  micPill(p,r);
+  if(MIC.candN===3){if(p!==MIC.last)MIC.armed=true;
+    if(MIC.armed){MIC.armed=false;MIC.last=p;MIC.peak=r;heard(p)}}}
+function heard(p){if(paused||document.hidden)return;
+  if(intro){introKey(p);return}
+  if(st==='play'&&active.length)answer(p,undefined,true)}
+let pillT=0;
+function micPill(p,r){const el=$('micPill');if(!el)return;el.style.setProperty('--lv',Math.min(1,r*12).toFixed(2));
+  if(p>=0){$('micNote').textContent=PCN[p];el.classList.add('hit');clearTimeout(pillT);pillT=setTimeout(()=>{el.classList.remove('hit');$('micNote').textContent='…'},700)}}
+async function micOn(){const a=ac();if(!a)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showMsg('הדפדפן הזה לא מאפשר גישה למיקרופון');return}
+  try{MIC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+  catch(e){showMsg(e&&e.name==='NotAllowedError'?'לא התקבל אישור למיקרופון. אפשר לאשר בהגדרות הדפדפן':'לא הצלחנו להפעיל את המיקרופון');setMic(false);return}
+  if(a.state==='suspended')a.resume();
+  const src=a.createMediaStreamSource(MIC.stream);MIC.an=a.createAnalyser();MIC.an.fftSize=2048;src.connect(MIC.an);   // not connected to the speakers
+  MIC.buf=new Float32Array(MIC.an.fftSize);MIC.live=true;MIC.armed=true;MIC.last=-1;MIC.floor=.004;MIC.deaf=a.currentTime+.3;
+  MIC.timer=setInterval(micTick,35);setMic(true);showMsg('מקשיבים 🎤 נגנו את התו שעל המסך')}
+function micOff(){MIC.live=false;clearInterval(MIC.timer);if(MIC.stream)MIC.stream.getTracks().forEach(t=>t.stop());MIC.stream=null;setMic(false)}
+function setMic(v){const b=$('micBtn');if(!b)return;b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);b.setAttribute('aria-label',v?'מיקרופון: מקשיבים':'מיקרופון: כבוי');
+  $('micPill').classList.toggle('on',v);document.body.classList.toggle('listening',v);
+  $('readyHint').innerHTML=v?'נגנו <b>דו</b> כדי להתחיל':'לחצו על <b>דו</b> כדי להתחיל';
+  active.forEach(n=>{if(!n.opening&&!song)n.wait=waitT()})}
 function paintInsts(){document.querySelectorAll('.insts:not(.speeds)').forEach(box=>{box.innerHTML=INSTS.map(([k,n],i)=>`<button type="button" data-inst="${k}" class="${k===inst?'on':''}" aria-pressed="${k===inst}">${n}</button>`).join('')})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-inst]');if(!b)return;const k=b.dataset.inst;ac();
   inst=k;try{localStorage.setItem('ma-hatav-beta-inst',k)}catch(err){}paintInsts();
@@ -111,8 +155,8 @@ const roundLen=()=>song?song.notes.length:TOTAL;
 const SPD={slow:.7,mid:1,fast:1.4},spd=()=>SPD[OPT.speed]||1;   // speed chosen in the gear menu, on top of the adaptive pace
 const wide=()=>1+Math.min(.35,Math.max(0,(W-700)/1200));   // on a wide screen the notes cover more ground, so they get more time
 const travel=()=>(song?7.5:9-3.5*F)*wide()/spd();                      // seconds to cross; faster as fluency grows
-const waitT=()=>(song?5:4.6-2*F)/spd();                     // thinking time once the note stops
-const maxOnScreen=()=>song?(F<.6?1:2):F<.65?1:F<.85?2:3;       // more notes in a row when answers are good
+const waitT=()=>MIC.live?Infinity:(song?5:4.6-2*F)/spd();   // listening mode: no timer, the note waits                     // thinking time once the note stops
+const maxOnScreen=()=>MIC.live?1:song?(F<.6?1:2):F<.65?1:F<.85?2:3;       // more notes in a row when answers are good
 const spacing=()=>gap*(6-2.5*F);
 function learn(n,ok,quick){const s=stat(n);s.n++;if(ok)s.ok++;markDay();PROF.streak=ok?PROF.streak+1:0;if(PROF.streak>PROF.best)PROF.best=PROF.streak;
   const target=ok?(quick?1:.8):0;s.m+=(target-s.m)*.35;F+=((ok?(quick?1:.85):0)-F)*.18;F=Math.max(0,Math.min(1,F))}
@@ -241,7 +285,7 @@ function introStep(){if(!intro)return;const t=now-intro.t0,n=intro.n;
   if(intro.out&&now-intro.out>.45){const dt=now-intro.t0;active.forEach(c=>{if(c.arrivedAt)c.arrivedAt+=dt;c.born+=dt});pauseUntil=now+.6;intro=null}}
 function introKey(p,o){const n=intro.n,el=o==null?null:keyEls.find(e=>+e.dataset.pc===p&&(+e.dataset.oct||0)===o);
   const right=el&&EXACT?keyMidi(el)===midi(n):p===pc(n);
-  if(intro.phase<4||!right||intro.out){play(el?keyMidi(el):60+p,.6);return}
+  if(intro.phase<4||!right||intro.out){if(!MIC.live)play(el?keyMidi(el):60+p,.6);return}
   play(midi(n),.9);introKeys().forEach(k=>{k.classList.remove('startHint');flashEl(k,'ok')});learn(n,true,true);
   intro.out=now;$('intro').classList.remove('on')}
 function confetti(){for(let i=0;i<44;i++){const a=-Math.PI/2+(Math.random()-.5)*2.4,v=gap*(4+Math.random()*6);
@@ -254,21 +298,21 @@ function drawIntro(){if(!intro)return;const t=now-intro.t0,n=intro.n,ease2=p=>p<
   g.save();g.globalAlpha=appear*(1-fly*.6);g.translate(cx,y);g.scale(sc,sc);g.translate(-cx,-y);drawNote({d:n.d,a:n.a,b:1},cx,'',1,0);g.restore()}
 function finish(c){active.shift();c.answered=true;c.rt=now;sel=-1;showSel();leaving.push(c);done++;total++}
 // o = the octave of the key pressed on screen (undefined for computer-keyboard shortcuts, which go by the note name)
-function answer(p,o){
+function answer(p,o,byMic){
   if(intro){introKey(p,o);return}
   const pressed=o==null?null:keyEls.find(el=>+el.dataset.pc===p&&(+el.dataset.oct||0)===o);
-  if(pressed?pressed.classList.contains('dim'):keysOf(p).every(el=>el.classList.contains('dim'))){if(pressed){pressed.classList.remove('nope');void pressed.offsetWidth;pressed.classList.add('nope')}nope(p);return}
+  if(!byMic&&(pressed?pressed.classList.contains('dim'):keysOf(p).every(el=>el.classList.contains('dim')))){if(pressed){pressed.classList.remove('nope');void pressed.offsetWidth;pressed.classList.add('nope')}nope(p);return}
   if(st!=='play'||!active.length)return;const c=active[0];
   const pm=pressed?keyMidi(pressed):60+p,right=pressed&&EXACT?pm===midi(c):p===pc(c);
   const target=EXACT?keyAt(midi(c)):null,okFlash=()=>target?flashEl(target,'ok'):flash(pc(c),'ok');
-  if(firstWait){if(!right){play(pm,.6);return}firstWait=false;$('readyHint').classList.remove('on');pauseUntil=now+.6}   // before the start, other keys only sound
+  if(firstWait){if(!right){if(!byMic)play(pm,.6);else flash(p,'bad');return}firstWait=false;$('readyHint').classList.remove('on');pauseUntil=now+.6}   // before the start, other keys only sound
   finish(c);
   const quick=!c.arrivedAt||now-c.arrivedAt<c.wait*.35;sinceUnlock++;
   if(song){if(right){SV.run++;if(SV.run>=4){SV.run=0;if(SV.stars<5){SV.stars++;SV.starT=now;SV.starUp=1}}}else{SV.run=0;if(SV.stars>0){SV.stars--;SV.starT=now;SV.starUp=0}}}
-  if(right){c.st='yes';score++;hot=quick?hot+1:0;learn(c,true,quick);play(midi(c));okFlash();jumpTo(c.d);
+  if(right){c.st='yes';score++;hot=quick?hot+1:0;learn(c,true,quick);if(!byMic)play(midi(c));okFlash();jumpTo(c.d);
     if(!song&&done<roundLen()-3&&readyForNew()){hot=0;unlock()}
     if(!song&&!pendingIntro&&!active.length&&done<roundLen())spawn()}
-  else{c.st='no';hot=0;learn(c,false);play(pm,.7);pressed?flashEl(pressed,'bad'):flash(p,'bad');setTimeout(okFlash,450);play(midi(c),.85,.55);setPose('sad',1.6);pauseUntil=Math.max(pauseUntil,now+1.2)}
+  else{c.st='no';hot=0;learn(c,false);if(!byMic)play(pm,.7);pressed?flashEl(pressed,'bad'):flash(p,'bad');setTimeout(okFlash,450);play(midi(c),.85,.55);setPose('sad',1.6);pauseUntil=Math.max(pauseUntil,now+1.2)}
   save();hud();
 }
 function miss(){const c=active[0];finish(c);c.st='no';hot=0;learn(c,false);play(midi(c),.85);const tk=EXACT?keyAt(midi(c)):null;tk?flashEl(tk,'ok'):flash(pc(c),'ok');setPose('confused',1.6);pauseUntil=Math.max(pauseUntil,now+1.2);save();hud()}
@@ -777,7 +821,9 @@ function resumeGame(){if(!paused)return;paused=false;$('pause').classList.add('h
 function quitGame(){paused=false;$('pause').classList.add('hide');st='menu';song=null;active=[];leaving=[];old=[];save();resumeText();hud();$('start').classList.remove('hide')}
 $('pauseBtn').addEventListener('click',e=>{e.stopPropagation();if(e.currentTarget.getAttribute('aria-disabled')==='true')return;paused?resumeGame():pauseGame()});
 $('resumeBtn').addEventListener('click',resumeGame);$('quitBtn').addEventListener('click',quitGame);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});   // leaving the tab pauses the game
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseGame();if(MIC.live)micOff()}});
+if(on('mic'))document.body.classList.add('hasMic');   // one more toolbar button: phones squeeze the buttons a little
+$('micBtn').addEventListener('click',e=>{e.stopPropagation();MIC.live?micOff():micOn()});   // leaving the tab pauses the game
 ch.fy=feetY(6);
 function resumeText(){const ps=pool();const home=EMBED||L>0||PROF.rounds>0;$('start').classList.toggle('home',home);
   $('homeLvl').textContent=EMBED?SONGS[LINKED].t:`רמה ${L+1}`;$('homeSub').textContent=EMBED?SONGS[LINKED].c:`${ps.length} צלילים פתוחים · סבב של 20 תווים`;$('goBtn').textContent=EMBED?`▶ לנגן את ${SONGS[LINKED].t}`:home?'▶ מתחילים':'הבנתי';$('resume').textContent=L>0?`ממשיכים מרמה ${L+1}`:'מתחילים ב־3 צלילים';$('resetBtn').style.display=L>0?'':'none'}

@@ -343,3 +343,19 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 
 /* the song a song page linked to */
 #songList li.linked{outline:3px solid var(--sun);outline-offset:2px;border-radius:14px}
+
+/* listening mode (mic) */
+#micBtn .ic-on{display:none}#micBtn.on .ic-off{display:none}#micBtn.on svg path.ic-off{display:none}
+#micBtn.on{color:#d93a3a}#micBtn.on svg{animation:micBreath 1.8s ease-in-out infinite}
+@media (min-width:760px){#micBtn.on .lbl.ic-on{display:block}}
+@keyframes micBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.micPill{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(var(--kbh) + max(6px,env(safe-area-inset-bottom)) + 14px);display:flex;align-items:center;gap:8px;
+  background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px 7px 12px;font:600 15px Rubik,system-ui,sans-serif;box-shadow:0 6px 18px #0002;
+  opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .4s ease,transform .4s cubic-bezier(.3,0,.2,1);--lv:0}
+.micPill.on{opacity:1;transform:none}
+.micDot{width:9px;height:9px;border-radius:50%;background:#d93a3a;opacity:calc(.35 + var(--lv)*.65)}
+#micNote{min-width:3.2em;text-align:center;transition:color .2s ease}.micPill.hit #micNote{color:#2fa65a}
+.micLv{width:44px;height:6px;border-radius:3px;background:light-dark(#0000001a,#ffffff22);overflow:hidden}
+.micLv i{display:block;height:100%;width:calc(var(--lv)*100%);background:#3fae5a;border-radius:3px;transition:width .08s linear}
+@media (max-width:600px){.micPill{bottom:calc(var(--kbh) + max(6px,env(safe-area-inset-bottom)) + 66px)}}
+@media (max-width:440px){.hasMic .tools .gear{width:30px}.hasMic .tools .gear svg{width:18px;height:18px}}
