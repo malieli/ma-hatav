@@ -83,6 +83,10 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
   When rediez.co.il shows a GitHub 404 instead of NXDOMAIN: re-add the custom domain in malieli.github.io Settings → Pages, then Enforce HTTPS.
 - Next after that: measurement (GoatCounter vs Google Analytics — Mali to decide) + Google Search Console, sitemap.xml/robots.txt.
 
+## Song status
+The list doc (https://claude.ai/artifact/DzrVd6gENAuk3dAMSikwib) has, at the top, "מה כבר במשחק" and "הבאים בתור" — keep those two sections
+up to date whenever a song is added or approved. Production songs = MAIN_SONGS in build_main.py; beta-only extras: 9 classical pieces.
+
 ## Adding a new song (checklist)
 1. **Source**: Mali sends sheet music (or you find one and show her first). Never from memory.
 2. **Copyright** (melody only matters for the game): folk/traditional, or composer dead 70+ years (Israel: life + 70, to end of that year).
