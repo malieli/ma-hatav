@@ -87,7 +87,8 @@ SONGS.forEach(s=>{let pos=0,cur=null;const close=()=>{if(cur&&cur.length>1){cons
   s.notes.forEach(n=>{const beat=Math.floor(pos+1e-6),inBeat=n.b<1&&Math.floor(pos+n.b-1e-6)===beat;
     if(inBeat){if(cur&&cur.beat===beat)cur.push(n);else{close();cur=[n];cur.beat=beat}}else close();pos+=n.b;if(n.r)close();pos+=n.r});close()});
 // bar lines: a note that starts a new bar gets one before it; the last note gets the closing double line
-SONGS.forEach(s=>{let pos=0;s.notes.forEach((n,i)=>{const r=(pos-s.pk)/s.bar;n.bar=pos>1e-6&&pos>=s.pk-1e-6&&Math.abs(r-Math.round(r))<1e-6;pos+=n.b+n.r});s.notes[s.notes.length-1].fin=true});
+const onBar=(s,pos)=>{const r=(pos-s.pk)/s.bar;return pos>1e-6&&pos>=s.pk-1e-6&&Math.abs(r-Math.round(r))<1e-6};
+SONGS.forEach(s=>{let pos=0,carry=false;s.notes.forEach((n,i)=>{n.bar=carry||onBar(s,pos);n.rnext=carry=!!n.r&&onBar(s,pos+n.b);pos+=n.b+n.r});s.notes[s.notes.length-1].fin=true});
 // key signature: ks = -1 one flat (סי♭), +1 one sharp (פה♯) … ; a note whose sharp/flat is already in it shows no sign
 const KS_FLAT=[6,9,5,8,4,7,3],KS_SHARP=[10,7,11,8,5,9,6];   // staff steps on the treble staff, in the order they are written
 const ksAcc=(s,d)=>{const k=s.ks||0,l=mod(d,7);return k<0&&KS_FLAT.slice(0,-k).some(x=>mod(x,7)===l)?-1:k>0&&KS_SHARP.slice(0,k).some(x=>mod(x,7)===l)?1:0};
@@ -351,12 +352,13 @@ function songLayout(s,wsp){   // wsp = width in staff spaces; positions come bac
   const bars=[];s.notes.forEach((n,i)=>{if(n.bar||!bars.length)bars.push([]);bars[bars.length-1].push(i)});
   const nw=i=>3.1+1.5*Math.sqrt(Math.min(s.notes[i].b,4))+(s.notes[i].r?2.6:0),bw=b=>b.reduce((a,i)=>a+nw(i),0)+1.2;
   const ksw=on('songks')?Math.abs(s.ks||0)*1.1:0,m=1.2,head0=8.8+ksw,head=5.6+ksw,room0=wsp-2*m-head0,avg=bars.reduce((a,b)=>a+bw(b),0)/bars.length;
-  const per=Math.max(1,Math.min(4,Math.floor(room0/(avg*.62)))),lines=Math.ceil(bars.length/per),sys=[];let at=0;
+  const per=Math.max(1,Math.min(4,Math.floor(room0/(avg*.62)))),lines=Math.ceil(bars.length/per),sys=[];let at=0,carry=null;   // carry = a rest that opens the next bar
   for(let l=0;l<lines;l++){const n=Math.floor(bars.length/lines)+(l<bars.length%lines?1:0),bs=bars.slice(at,at+n);at+=n;
     const h=l?head:head0,room=wsp-2*m-h,need=bs.reduce((a,b)=>a+bw(b),0),k=Math.min(1.7,room/need);
-    let x=m+h;const notes=[],lines2=[];
-    bs.forEach(b=>{x+=.6*k;b.forEach(i=>{const w=nw(i)*k,r=s.notes[i].r?2.6*k:0;notes.push({i,x:x+(w-r)*.32,rx:r?x+w-r*.55:0});x+=w});x+=.6*k;lines2.push(x)});
-    sys.push({notes,bars:lines2,end:x,first:l===0,fin:at>=bars.length})}
+    let x=m+h;const notes=[],lines2=[],rests=[];
+    bs.forEach(b=>{x+=.6*k;if(carry){const r=2.6*k;rests.push({rx:x+r*.45,r:carry.r});x+=r;carry=null}
+      b.forEach(i=>{const n=s.notes[i],w=(nw(i)-(n.rnext?2.6:0))*k,r=n.r&&!n.rnext?2.6*k:0;notes.push({i,x:x+(w-r)*.32,rx:r?x+w-r*.55:0});if(n.rnext)carry=n;x+=w});x+=.6*k;lines2.push(x)});
+    sys.push({notes,bars:lines2,rests,end:x,first:l===0,fin:at>=bars.length})}
   const where=[];sys.forEach((y,si)=>y.notes.forEach(p=>where[p.i]={si,x:p.x}));
   return {sys,where,m}}
 function songGeo(){   // staff size and the two line positions on screen
@@ -412,7 +414,7 @@ function drawSongSheet(dt){
       g.fillStyle=pk>=0?'rgba(47,166,216,.2)':`rgba(255,201,40,${.28+.12*pul})`;
       const rr=sg*.9,x1=mx-sg*1.5,w1=sg*3,t1=y0-sg*2.6,h1=4*sg+sg*5.6;g.beginPath();g.roundRect?g.roundRect(x1,t1,w1,h1,rr):g.rect(x1,t1,w1,h1);g.fill();
       g.fillStyle=pk>=0?'#2fa6d8':'#f2b705';g.beginPath();g.moveTo(mx-sg*.6,t1-sg*.1);g.lineTo(mx+sg*.6,t1-sg*.1);g.lineTo(mx,t1+sg*.75);g.closePath();g.fill()}
-    sy.notes.forEach(p=>{if(!p.rx)return;const n=s.notes[p.i],x=X(p.rx),c=y0+2*sg;g.save();g.strokeStyle=ink;g.fillStyle=ink;g.lineCap='round';g.lineJoin='round';
+    [...sy.notes.filter(p=>p.rx).map(p=>({rx:p.rx,r:s.notes[p.i].r})),...(sy.rests||[])].forEach(p=>{const n=p,x=X(p.rx),c=y0+2*sg;g.save();g.strokeStyle=ink;g.fillStyle=ink;g.lineCap='round';g.lineJoin='round';
       if(n.r>=1){g.lineWidth=Math.max(2,sg*.26);g.beginPath();g.moveTo(x-sg*.25,c-sg*1.5);g.lineTo(x+sg*.35,c-sg*.75);g.lineTo(x-sg*.25,c);g.lineTo(x+sg*.35,c+sg*.7);g.stroke();
         g.lineWidth=Math.max(1.6,sg*.2);g.beginPath();g.moveTo(x+sg*.35,c+sg*.7);g.quadraticCurveTo(x-sg*.6,c+sg*.55,x+sg*.05,c+sg*1.45);g.stroke()}
       else{g.beginPath();g.arc(x-sg*.2,c-sg*.4,sg*.25,0,7);g.fill();g.lineWidth=Math.max(1.4,sg*.13);g.beginPath();g.moveTo(x-sg*.2,c-sg*.2);g.quadraticCurveTo(x+sg*.2,c-sg*.1,x+sg*.4,c-sg*.6);g.lineTo(x-sg*.1,c+sg*1);g.stroke()}
@@ -484,7 +486,7 @@ function sheetSVG(s){
   const ln=(x1,y1,x2,y2,w=1.3)=>o+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${INK}" stroke-width="${w}"/>`;
   const gl=(k,x,y,c=INK,cl='')=>o+=`<path${cl?` class="${cl}"`:''} d="${MG[k].p}" fill="${c}" transform="translate(${f(x)} ${f(y)}) scale(${K} ${-K})"/>`;
   const gw=k=>MG[k].w*K,ks=s.ks||0,ksw=Math.abs(ks)*10;
-  const parts=[];let barNo=1;
+  const parts=[];let barNo=s.pk?0:1,carry=null;   // a pickup bar isn't counted; carry = a rest that opens the next bar
   sys.forEach((bs,si)=>{o='';
     const y0=top,yb=y0+4*S,yD=d=>yb-(d-2)*S/2;       // yb = bottom line (מי)
     const x0=L0,x1=W-L0;
@@ -495,14 +497,15 @@ function sheetSVG(s){
     else o+=`<text x="${x0+1}" y="${y0-9}" font-size="11" font-style="italic" font-family="'Times New Roman',Georgia,serif" fill="${INK}">${barNo}</text>`;
     const last=si===sys.length-1,need=bs.reduce((a,b)=>a+b.reduce((c,n)=>c+nw(n),0),0)+bs.length*10;
     const room=x1-x0-head-8,k=last&&need<room*.7?1.15:room/need;   // a short last line keeps natural spacing
-    let x=x0+head;const placed=[],bl=[];
-    bs.forEach(bar=>{x+=5*k;bar.forEach(n=>{const w=nw(n)*k,r=n.r?26*k:0;placed.push({n,x:x+(w-r)*.35+(n.sa!=null?5*k:0),y:yD(n.d),rx:r?x+w-r*.55:0});x+=w});x+=5*k;
+    let x=x0+head;const placed=[],bl=[],rests=[];
+    bs.forEach(bar=>{x+=5*k;if(carry){const r=26*k;rests.push([x+r*.45,carry.r]);x+=r;carry=null}
+      bar.forEach(n=>{const w=(nw(n)-(n.rnext?26:0))*k,r=n.r&&!n.rnext?26*k:0;placed.push({n,x:x+(w-r)*.35+(n.sa!=null?5*k:0),y:yD(n.d),rx:r?x+w-r*.55:0});if(n.rnext)carry=n;x+=w});x+=5*k;
       if(bar[bar.length-1].fin){bl.push([x-5,1.4]);bl.push([x+.5,5]);x+=2.5}else bl.push([x,1.4])});
     barNo+=bs.length;
     for(let q=0;q<5;q++)ln(x0,y0+q*S,Math.min(x+(bl.length&&bl[bl.length-1][1]>2?3:0),x1),y0+q*S,1);   // staff ends at the last bar line
     bl.forEach(([bx,w])=>ln(bx,y0-.65,bx,yb+.65,w));
     // rests
-    placed.forEach(p=>{if(p.rx)p.n.r>=1?gl('restQuarter',p.rx-6.7,yD(6)):gl('rest8',p.rx-6.2,yD(6))});
+    [...placed.filter(p=>p.rx).map(p=>[p.rx,p.n.r]),...rests].forEach(([rx,r])=>r>=1?gl('restQuarter',rx-6.7,yD(6)):gl('rest8',rx-6.2,yD(6)));
     // notes
     const groups={};
     placed.forEach(p=>{const {n,x,y}=p,b=n.b,base=b>=4?4:b>=2?2:b>=1?1:b>=.5?.5:.25,dot=Math.abs(b-base*1.5)<.01;

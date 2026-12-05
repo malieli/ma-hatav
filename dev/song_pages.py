@@ -92,12 +92,16 @@ document.getElementById('closeGame').addEventListener('click',()=>{{G.hidden=tru
 '''
 def index(data):
     E=html.escape
-    cards=''.join(f'<a class="song" href="{sid}/"><b>{E(data[sid]["t"])}</b><span>{E(data[sid]["c"])}</span><small>{E(PAGES[sid].get("key",""))}</small></a>' for sid in PAGES)
+    card=lambda sid:f'<a class="song" href="{sid}/"><b>{E(data[sid]["t"])}</b><span>{E(data[sid]["c"])}</span><small>{E(PAGES[sid].get("key",""))}</small></a>'
+    groups={}                                   # one section per holiday, in the order they appear in song_pages.json; songs with no holiday go last
+    for sid in PAGES: groups.setdefault(PAGES[sid].get('holiday',''),[]).append(sid)
+    cards=''.join(f'<section><h2>{E("שירים ל"+h if h else "שירים נוספים")}</h2><div class="list">{"".join(card(x) for x in groups[h])}</div></section>'
+                  for h in sorted(groups,key=lambda h:h==''))
     return f'''<!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>תווים לילדים עם שמות התווים – שירים להדפסה ולנגינה | תו-לי</title>
-<meta name="description" content="תווים לשירים לילדים, עם שם מתחת לכל תו: שירי חנוכה, שיר השמחה ועוד. להאזנה, להדפסה ולתרגול במשחק תו-לי.">
+<meta name="description" content="תווים לשירים לילדים, עם שם מתחת לכל תו: שירי חנוכה, שירי פורים, שיר השמחה ועוד. להאזנה, להדפסה ולתרגול במשחק תו-לי.">
 <link rel="canonical" href="{SITE}shirim/">
 <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-clef-32.png"><link rel="apple-touch-icon" href="../../apple-touch-icon-clef.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
@@ -106,7 +110,7 @@ def index(data):
 .bar{{display:flex;align-items:center;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid #1f234014}}.bar img{{height:40px}}.bar a{{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}}
 .bar b{{display:block;font-size:19px;line-height:1.1}}.bar small{{display:block;font-size:12px;opacity:.6}}
 main{{max-width:860px;margin:0 auto;padding:22px 18px 40px}}h1{{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:8px 0 6px}}
-.list{{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:20px}}
+.list{{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:10px}}h2{{font-size:22px;margin:30px 0 0}}
 .song{{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 2px 14px #1f234012;color:inherit;text-decoration:none;display:flex;flex-direction:column}}
 .song b{{font-size:20px}}.song span{{opacity:.75}}.song small{{opacity:.55}}.song:hover{{outline:2px solid #ffc928}}
 footer{{max-width:860px;margin:0 auto;padding:0 18px 30px;font-size:13px;opacity:.6}}
@@ -114,7 +118,7 @@ footer{{max-width:860px;margin:0 auto;padding:0 18px 30px;font-size:13px;opacity
 <header class="bar"><a href="../"><img src="../../logo-clef.png" alt="" width="38" height="40"><span><b>תו-לי</b><small>רה דיאז – מדברים מוזיקה</small></span></a></header>
 <main><h1>תווים לילדים, עם שמות התווים</h1>
 <p>שירים מוכרים בתווים פשוטים, ומתחת לכל תו מופיע השם שלו. בכל שיר אפשר להאזין, להדפיס, או לתרגל קריאת תווים במשחק.</p>
-<div class="list">{cards}</div></main>
+{cards}</main>
 <footer>תו-לי · רה דיאז – מדברים מוזיקה · משחק ללימוד קריאת תווים לילדים</footer>
 </body></html>
 '''
