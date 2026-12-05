@@ -84,7 +84,8 @@ function micTick(){if(!MIC.live)return;const a=AC,b=MIC.buf;MIC.an.getFloatTimeD
   MIC.peak=MIC.peak?Math.min(MIC.peak,r)*.6+r*.4:r;
   if(a.currentTime<MIC.deaf){MIC.hist=[];micPill(-1,r);return}
   const y=yin(b,a.sampleRate);if(!y||y.q<.55){MIC.hist=[];micPill(-1,r);return}
-  const fm=69+12*Math.log2(y.f/440);MIC.hist=(MIC.hist||[]).concat(fm).slice(-4);
+  const fm=69+12*Math.log2(y.f/440)+(OPT.tr||0);   // a transposing instrument: turn the sound into the written note
+  MIC.hist=(MIC.hist||[]).concat(fm).slice(-4);
   // octave jumps don't matter (only the name counts), so compare positions within the octave
   const h=MIC.hist,ref=h[h.length-1],w=h.map(x=>ref+mod(x-ref+6,12)-6),med=[...w].sort((x,y)=>x-y)[w.length>>1];
   let p=mod(Math.round(med),12);const tg=micTarget();
@@ -93,6 +94,7 @@ function micTick(){if(!MIC.live)return;const a=AC,b=MIC.buf;MIC.an.getFloatTimeD
   if(h.length<4||Math.max(...w)-Math.min(...w)>.9)return;   // wait until the pitch holds steady for ~140ms (a voice wobbles a bit)
   if(p!==MIC.last)MIC.armed=true;
   if(MIC.armed){MIC.armed=false;MIC.last=p;MIC.peak=r;heard(p)}}
+const snd=m=>{if(!MIC.live||!OPT.tr)return m;const s=m-OPT.tr;return s<60?s+12:s};   // listening with a transposing instrument: play the note as it sounds on that instrument
 function heard(p){if(paused||document.hidden)return;
   if(intro){introKey(p);return}
   if(st==='play'&&active.length)answer(p,undefined,true)}
@@ -286,7 +288,7 @@ function startIntro(n){intro={n,t0:now,phase:0,out:0};kbHold=true;
   fanfare();confetti()}
 function introStep(){if(!intro)return;const t=now-intro.t0,n=intro.n;
   if(intro.phase===0&&t>1.6){intro.phase=1;setCard('צליל חדש: '+longName(n)+(n.d>=7&&!n.a?' (גבוה)':''),whereText(n),'',n.a?`<kbd>${n.a>0?'Shift':'Alt'}</kbd>+<kbd>${mod(n.d,7)+1}</kbd>`:'')}
-  if(intro.phase===1&&t>1.85){intro.phase=2;play(midi(n),.85)}
+  if(intro.phase===1&&t>1.85){intro.phase=2;play(snd(midi(n)),.85)}
   if(intro.phase===2&&t>3.3){intro.phase=3;kbHold=false;hud()}
   if(intro.phase===3&&t>4.7){intro.phase=4;introKeys().forEach(k=>k.classList.add('startHint'));
     setCard('צליל חדש: '+longName(n),whereText(n),`לחצו על <b>${nm(n)}</b> כדי להמשיך`)}
@@ -294,7 +296,7 @@ function introStep(){if(!intro)return;const t=now-intro.t0,n=intro.n;
 function introKey(p,o){const n=intro.n,el=o==null?null:keyEls.find(e=>+e.dataset.pc===p&&(+e.dataset.oct||0)===o);
   const right=el&&EXACT?keyMidi(el)===midi(n):p===pc(n);
   if(intro.phase<4||!right||intro.out){if(!MIC.live)play(el?keyMidi(el):60+p,.6);return}
-  play(midi(n),.9);introKeys().forEach(k=>{k.classList.remove('startHint');flashEl(k,'ok')});learn(n,true,true);
+  play(snd(midi(n)),.9);introKeys().forEach(k=>{k.classList.remove('startHint');flashEl(k,'ok')});learn(n,true,true);
   intro.out=now;$('intro').classList.remove('on')}
 function confetti(){for(let i=0;i<44;i++){const a=-Math.PI/2+(Math.random()-.5)*2.4,v=gap*(4+Math.random()*6);
   parts.push({x:W/2,y:H*.42,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1.6,r:gap*(.09+Math.random()*.12),c:NOTE_COL[i%7]})}}
@@ -320,7 +322,7 @@ function answer(p,o,byMic){
   if(right){c.st='yes';score++;hot=quick?hot+1:0;learn(c,true,quick);if(!byMic)play(midi(c));okFlash();jumpTo(c.d);
     if(!song&&done<roundLen()-3&&readyForNew()){hot=0;unlock()}
     if(!song&&!pendingIntro&&!active.length&&done<roundLen())spawn()}
-  else{c.st='no';hot=0;learn(c,false);if(!byMic)play(pm,.7);pressed?flashEl(pressed,'bad'):flash(p,'bad');setTimeout(okFlash,450);play(midi(c),.85,.55);setPose('sad',1.6);pauseUntil=Math.max(pauseUntil,now+1.2)}
+  else{c.st='no';hot=0;learn(c,false);if(!byMic)play(pm,.7);pressed?flashEl(pressed,'bad'):flash(p,'bad');setTimeout(okFlash,450);play(snd(midi(c)),.85,.55);setPose('sad',1.6);pauseUntil=Math.max(pauseUntil,now+1.2)}
   save();hud();
 }
 function miss(){const c=active[0];finish(c);c.st='no';hot=0;learn(c,false);play(midi(c),.85);const tk=EXACT?keyAt(midi(c)):null;tk?flashEl(tk,'ok'):flash(pc(c),'ok');setPose('confused',1.6);pauseUntil=Math.max(pauseUntil,now+1.2);save();hud()}
@@ -747,7 +749,7 @@ function drawStem(n,x,col){const d=n.d,y=yOf(n.d),rx=gap*.62,ry=gap*.44,b=n.b||1
     for(let k=0;k<flags;k++){const fy=ey+dir*k*gap*.6;g.beginPath();g.moveTo(sx2,fy);
       g.bezierCurveTo(sx2+gap*.1,fy+dir*gap*.45,sx2+gap*.95,fy+dir*gap*.7,sx2+gap*.55,fy+dir*gap*1.55);g.stroke()}g.restore()}}
 const NOTE_COL=['#e5483f','#f28c28','#f2c21b','#3fae5a','#2fa6d8','#7e57c2','#e35d9c'];
-let OPT={char:false,color:true,speed:'mid',mute:false};try{Object.assign(OPT,JSON.parse(localStorage.getItem('ma-hatav-beta-opt2')||'{}'))}catch(e){}
+let OPT={char:false,color:true,speed:'mid',mute:false,tr:0};try{Object.assign(OPT,JSON.parse(localStorage.getItem('ma-hatav-beta-opt2')||'{}'))}catch(e){}
 function saveOpt(){try{localStorage.setItem('ma-hatav-beta-opt2',JSON.stringify(OPT))}catch(e){}}
 function drawNote(n,x,state,alpha,shake){
   const d=n.d,y=yOf(d),rx=gap*.62,ry=gap*.44;x+=shake;
@@ -836,13 +838,14 @@ ch.fy=feetY(6);
 function resumeText(){const ps=pool();const home=EMBED||L>0||PROF.rounds>0;$('start').classList.toggle('home',home);
   $('homeLvl').textContent=EMBED?SONGS[LINKED].t:`רמה ${L+1}`;$('homeSub').textContent=EMBED?SONGS[LINKED].c:`${ps.length} צלילים פתוחים · סבב של 20 תווים`;$('goBtn').textContent=EMBED?`▶ לנגן את ${SONGS[LINKED].t}`:home?'▶ מתחילים':'הבנתי';$('resume').textContent=L>0?`ממשיכים מרמה ${L+1}`:'מתחילים ב־3 צלילים';$('resetBtn').style.display=L>0?'':'none'}
 restore();resumeText();paintInsts();
-function applyOpt(){document.querySelectorAll('[data-spd]').forEach(b=>{const on=b.dataset.spd===OPT.speed;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('optChar').checked=OPT.char;$('optColor').checked=OPT.color;$('kbWrap').classList.toggle('colored',OPT.color);
+function applyOpt(){document.querySelectorAll('[data-tr]').forEach(b=>{const on=+b.dataset.tr===(OPT.tr||0);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});document.querySelectorAll('[data-spd]').forEach(b=>{const on=b.dataset.spd===OPT.speed;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('optChar').checked=OPT.char;$('optColor').checked=OPT.color;$('kbWrap').classList.toggle('colored',OPT.color);
   keyEls.forEach(el=>{const p=+el.dataset.pc,k=WHITE_PC.indexOf(p);if(k>=0)el.style.setProperty('--nc',NOTE_COL[k])})}
 $('optChar').addEventListener('change',e=>{OPT.char=e.target.checked;saveOpt();applyOpt()});
 // changing speed mid-game also eases the notes already on the way to the new pace
 document.querySelectorAll('[data-spd]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const r=SPD[b.dataset.spd]/spd();OPT.speed=b.dataset.spd;saveOpt();applyOpt();active.forEach(n=>{n.v*=r;if(isFinite(n.wait))n.wait/=r})}));
 $('muteBtn').addEventListener('click',e=>{e.stopPropagation();OPT.mute=!OPT.mute;saveOpt();applyMute();if(!OPT.mute)play(72,.6)});applyMute();
 $('optColor').addEventListener('change',e=>{OPT.color=e.target.checked;saveOpt();applyOpt()});
+document.querySelectorAll('[data-tr]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();OPT.tr=+b.dataset.tr;MIC.hist=[];saveOpt();applyOpt()}));
 applyOpt();kbInit=true;
 // test controls (beta only): jump levels to see openings, songs and the keyboard growing
 function dbgShow(){const sl=$('dbgLv');if(sl.options.length!==MAXL+1)sl.innerHTML=[...Array(MAXL+1)].map((_,i)=>`<option value="${i}">רמה ${i+1}</option>`).join('');sl.value=L}

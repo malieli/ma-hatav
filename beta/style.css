@@ -359,3 +359,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 .micLv i{display:block;height:100%;width:calc(var(--lv)*100%);background:#3fae5a;border-radius:3px;transition:width .08s linear}
 @media (max-width:600px){.micPill{bottom:calc(var(--kbh) + max(6px,env(safe-area-inset-bottom)) + 66px)}}
 @media (max-width:440px){.hasMic .tools .gear{width:30px}.hasMic .tools .gear svg{width:18px;height:18px}}
+.insts.trans{flex-direction:column;align-items:stretch;gap:6px}
+.insts.trans button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border-radius:14px;padding:7px 14px;text-align:start}
+.insts.trans small{font:500 12px Rubik,system-ui,sans-serif;opacity:.7}
+.trHint{margin:6px 2px 0;font-size:12.5px;opacity:.7}

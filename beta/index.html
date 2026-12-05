@@ -20,7 +20,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","LearningResource"],"name":"תו-לי","publisher":{"@type":"Organization","name":"רה דיאז"},"url":"https://malieli.github.io/ma-hatav/","inLanguage":"he","description":"משחק חינמי ללימוד קריאת תווים במפתח סול, עם רמה שמתאימה את עצמה לכל ילד.","genre":"משחק לימודי","learningResourceType":"משחק","teaches":"קריאת תווים במפתח סול","educationalLevel":"מתחילים","isAccessibleForFree":true,"gamePlatform":["Web browser","Mobile"],"applicationCategory":"Game","operatingSystem":"Any"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=eddd095f">
+<link rel="stylesheet" href="style.css?v=fb895a3a">
 </head>
 <body>
 <canvas id="cv" aria-label="לוח המשחק"></canvas>
@@ -78,6 +78,9 @@
 <div class="gearPop" id="gearPop" hidden><b>הצליל של התווים</b><div class="insts" role="group" aria-label="בחירת כלי נגינה"></div>
   <b style="margin-top:14px">מהירות</b>
   <div class="insts speeds" role="group" aria-label="מהירות התווים"><button type="button" data-spd="slow">איטי</button><button type="button" data-spd="mid">רגיל</button><button type="button" data-spd="fast">מהיר</button></div>
+  <div data-feature="mic"><b style="margin-top:14px;display:block">הכלי שלי (במצב הקשבה)</b>
+  <div class="insts speeds trans" role="group" aria-label="הכלי שמנגנים עליו"><button type="button" data-tr="0">בדו<small>פסנתר, חלילית, חליל, כינור, קול</small></button><button type="button" data-tr="2">בסי♭<small>קלרינט, סקסופון טנור וסופרן, חצוצרה</small></button><button type="button" data-tr="9">במי♭<small>סקסופון אלט ובריטון</small></button><button type="button" data-tr="7">בפה<small>קרן</small></button></div>
+  <p class="hint trHint">בכלים האלה הצליל שיוצא שונה מהתו הכתוב. המשחק מתרגם, כך שמנגנים פשוט את מה שכתוב בתווים.</p></div>
   <b style="margin-top:14px">תצוגה</b>
   <label class="tog"><input type="checkbox" id="optChar"> הדמות על המסך</label>
   <label class="tog"><input type="checkbox" id="optColor"> תווים צבעוניים</label>
@@ -154,6 +157,6 @@
   </div>
 </div>
 <script src="songs.js?v=73dd55ab"></script>
-<script src="game.js?v=1951725f"></script>
+<script src="game.js?v=812a9f68"></script>
 </body>
 </html>
