@@ -141,7 +141,7 @@ def index(data):
     return f'''<!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>תווים לילדים עם שמות התווים – שירים להדפסה ולנגינה | תו-לי</title>
+<title>תווים לשירים להורדה – עם שמות התווים, להדפסה ולנגינה | תו-לי</title>
 <meta name="description" content="תווים לשירים לילדים, עם שם מתחת לכל תו: שירי חגים, שיר השמחה ועוד. להאזנה, להדפסה ולתרגול במשחק תו-לי.">
 <link rel="canonical" href="{SITE}shirim/">
 <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-clef-32.png"><link rel="apple-touch-icon" href="../../apple-touch-icon-clef.png">
@@ -160,7 +160,7 @@ h1{{font:800 clamp(28px,5.2vw,44px)/1.1 Rubik,system-ui,sans-serif;margin:0 0 10
 .hin p{{margin:0 0 18px;font-size:17px;max-width:520px}}
 .go{{display:inline-flex;align-items:center;gap:8px;background:#e8453c;color:#fff;font-weight:700;font-size:17px;padding:11px 24px;border-radius:999px;text-decoration:none;box-shadow:0 5px 0 #b8322b,0 10px 22px #e8453c40}}
 .go:active{{transform:translateY(3px);box-shadow:0 2px 0 #b8322b}}.go svg{{width:18px;height:18px}}
-.count{{display:inline-block;margin-inline-start:12px;font-size:15px;opacity:.7}}
+.count{{display:inline-block;font-size:15px;opacity:.7}}
 main{{max-width:900px;margin:0 auto;padding:4px 18px 40px}}
 .chips{{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}}.chips a{{padding:6px 14px;border-radius:999px;background:#fff;color:#1f2340;text-decoration:none;font-weight:500;font-size:15px;box-shadow:inset 0 0 0 2px var(--c)}}
 .chips a:hover{{background:var(--c);color:#fff}}
@@ -176,10 +176,9 @@ footer{{max-width:900px;margin:0 auto;padding:10px 18px 34px;font-size:13px;opac
 </style></head><body>
 {nav('../','./','../../','songs')}
 <div class="hero"><i class="cloud c1"></i><i class="cloud c2"></i><div class="hin">
-<img src="../../img/note-happy.webp" alt="" width="190" height="190">
-<div><h1>תווים לילדים, עם שמות התווים</h1>
-<p>שירים מוכרים בתווים פשוטים, ומתחת לכל תו מופיע השם שלו. בכל שיר אפשר להאזין, להדפיס, או לתרגל קריאת תווים במשחק.</p>
-<a class="go" href="../">{ICO_GAME}לשחק במשחק</a><span class="count">{n} שירים</span></div></div></div>
+<div><h1>תווים לשירים להורדה</h1>
+<p>שירים מוכרים בתווים פשוטים, עם שם מתחת לכל תו – להדפסה, לנגינה ולתרגול.</p>
+<span class="count">{n} שירים · לכל שיר אפשר להאזין, להדפיס ולתרגל במשחק</span></div></div></div>
 <main><nav class="chips" aria-label="חגים">{chips}</nav>
 {cards}</main>
 <footer><span>תו-לי · רה דיאז – מדברים מוזיקה</span><a href="../">המשחק</a><a href="./">תווים לשירים</a></footer>
