@@ -68,23 +68,31 @@ const MIC={live:false,stream:null,an:null,buf:null,timer:0,deaf:0,cand:-1,candN:
 const PCN=['דו','דו♯','רה','מי♭','מי','פה','פה♯','סול','סול♯','לה','סי♭','סי'];
 function yin(b,sr){const N=b.length>>1,minT=Math.floor(sr/1500),maxT=Math.min(N-1,Math.ceil(sr/70)),d=new Float32Array(maxT+1);
   let run=0;d[0]=1;for(let t=1;t<=maxT;t++){let s=0;for(let i=0;i<N;i++){const x=b[i]-b[i+t];s+=x*x}run+=s;d[t]=run?s*t/run:1}   // cumulative mean normalised difference
-  let t=minT;while(t<maxT&&d[t]>=.15)t++;if(t>=maxT)return null;while(t+1<maxT&&d[t+1]<d[t])t++;
+  let t=minT;while(t<maxT&&d[t]>=.15)t++;
+  if(t>=maxT){let best=minT;for(let k=minT+1;k<maxT;k++)if(d[k]<d[best])best=k;if(d[best]>.45)return null;t=best}   // a voice is less "clean" than a piano: take the deepest dip if it's good enough
+  while(t+1<maxT&&d[t+1]<d[t])t++;
   const a=d[t-1],c=d[t+1],den=a+c-2*d[t],sh=den?(a-c)/(2*den):0;return {f:sr/(t+sh),q:1-d[t]}}
+// the note the player is asked for right now (singing a little off is fine: up to three quarters of a tone)
+const micTarget=()=>intro?pc(intro.n):st==='play'&&active.length?pc(active[0]):-1;
 function micTick(){if(!MIC.live)return;const a=AC,b=MIC.buf;MIC.an.getFloatTimeDomainData(b);
   let r=0;for(let i=0;i<b.length;i++)r+=b[i]*b[i];r=Math.sqrt(r/b.length);MIC.lvl=r;
-  if(r<MIC.floor*2.5){MIC.floor+=(Math.max(.002,r)-MIC.floor)*.05}   // learn the room's background noise while it is quiet
-  const loud=r>Math.max(.012,MIC.floor*4);
-  if(!loud){if(++MIC.quiet>=3){MIC.armed=true;MIC.peak=0}MIC.cand=-1;MIC.candN=0;micPill(-1,r);return}
+  if(r<MIC.floor*2.5){MIC.floor+=(Math.max(.0015,r)-MIC.floor)*.05}   // learn the room's background noise while it is quiet
+  const loud=r>Math.max(.006,MIC.floor*3);
+  if(!loud){if(++MIC.quiet>=3){MIC.armed=true;MIC.peak=0}MIC.hist=[];micPill(-1,r);return}
   MIC.quiet=0;
   if(MIC.peak&&r>MIC.peak*1.8&&r>MIC.peak+.02)MIC.armed=true;   // the same note played again (a new strike after it faded a little)
   MIC.peak=MIC.peak?Math.min(MIC.peak,r)*.6+r*.4:r;
-  if(a.currentTime<MIC.deaf){MIC.cand=-1;micPill(-1,r);return}
-  const y=yin(b,a.sampleRate);if(!y||y.q<.8){micPill(-1,r);return}
-  const m=Math.round(69+12*Math.log2(y.f/440)),p=mod(m,12);
-  if(p===MIC.cand)MIC.candN++;else{MIC.cand=p;MIC.candN=1}
+  if(a.currentTime<MIC.deaf){MIC.hist=[];micPill(-1,r);return}
+  const y=yin(b,a.sampleRate);if(!y||y.q<.55){MIC.hist=[];micPill(-1,r);return}
+  const fm=69+12*Math.log2(y.f/440);MIC.hist=(MIC.hist||[]).concat(fm).slice(-4);
+  // octave jumps don't matter (only the name counts), so compare positions within the octave
+  const h=MIC.hist,ref=h[h.length-1],w=h.map(x=>ref+mod(x-ref+6,12)-6),med=[...w].sort((x,y)=>x-y)[w.length>>1];
+  let p=mod(Math.round(med),12);const tg=micTarget();
+  if(tg>=0&&Math.abs(mod(med-tg+6,12)-6)<=.75)p=tg;   // close enough to the asked note
   micPill(p,r);
-  if(MIC.candN===3){if(p!==MIC.last)MIC.armed=true;
-    if(MIC.armed){MIC.armed=false;MIC.last=p;MIC.peak=r;heard(p)}}}
+  if(h.length<4||Math.max(...w)-Math.min(...w)>.9)return;   // wait until the pitch holds steady for ~140ms (a voice wobbles a bit)
+  if(p!==MIC.last)MIC.armed=true;
+  if(MIC.armed){MIC.armed=false;MIC.last=p;MIC.peak=r;heard(p)}}
 function heard(p){if(paused||document.hidden)return;
   if(intro){introKey(p);return}
   if(st==='play'&&active.length)answer(p,undefined,true)}
