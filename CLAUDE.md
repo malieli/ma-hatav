@@ -38,7 +38,7 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
 - Paths: beta uses `../img/`, `../sounds/`, `../avatars/`, `../results/`, `../logo-note.png`; production uses them without `../`.
 - localStorage keys: beta `ma-hatav-beta*`, production `ma-hatav*` (so the two versions keep separate progress).
 - Hides beta-only features: speed choice, character option, debug buttons (all `.betaOnly`).
-- Songs mode is in production, but only with the songs listed in `MAIN_SONGS` in build_main.py (now: מעוז צור, שיר השמחה, סביבון, חנוכה חנוכה, הנרות הללו, משנכנס אדר). Add a song there when Mali approves it for production.
+- Songs mode is in production, but only with the songs listed in `MAIN_SONGS` in build_main.py (now: מעוז צור, שיר השמחה, סביבון, חנוכה חנוכה, הנרות הללו, משנכנס אדר, אדון הסליחות, אין אדיר). Add a song there when Mali approves it for production.
 - Production instrument list = piano + xylophone only (marimba, vibraphone, celesta, harp stay beta-only until approved).
 - Every replacement is asserted with an exact count. If the build fails with an AssertionError, the beta text it looks
   for was changed — update the matching line in build_main.py, don't skip it.
@@ -75,6 +75,8 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
   Approved 5.12: build_main copies them to `shirim/` (paths fixed), but they stay `noindex` until the domain is live.
   Open: final URLs. Old site list was rediez.co.il/תווים/ (ranked well) — keep that path; song URL form (/תווים/<song>/ or /<song>/) is Mali's call.
   Old site PDFs lived at /wp-content/uploads/<yyyy>/<mm>/<name>.pdf — keep them at those paths when the domain is live. Old archive: Desktop\רה דיאז on her PC.
+  Mali's arranging taste (Dec 2026): half speed (doubled values), no rests, a tone up when it sits better (e.g. F→G major).
+  Lyrics section ("lines" in song_pages.json) only for free words; Kipnis' words (סביבון, חנוכה חנוכה) are protected. שנה טובה = Nardi's tune, protected.
   שושנת יעקב: her old sheet looks like Admon's 1926 tune (protected) — not added.
 - Domain **rediez.co.il** (bought at starltd.net, DNS there: 4 A records 185.199.108-111.153 + www CNAME). Plan B agreed: user-site repo
   `malieli/malieli.github.io` = Re Diez home page; game at rediez.co.il/ma-hatav/. The custom domain was REMOVED again (DNS not live yet → all github.io links broke).
