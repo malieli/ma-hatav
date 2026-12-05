@@ -79,7 +79,7 @@ const pool=()=>ITEMS.slice(0,3+L);
 const TOTAL=20;
 
 const LET={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
-SONGS.splice(0,SONGS.length,...SONGS.filter(s=>['מעוז צור', 'שיר השמחה', 'סביבון', 'חנוכה חנוכה', 'הנרות הללו', 'משנכנס אדר', 'אדון הסליחות', 'אין אדיר', 'ימי החנוכה', 'לכבוד החנוכה', 'הנה מה טוב'].includes(s.t)));
+SONGS.splice(0,SONGS.length,...SONGS.filter(s=>['מעוז צור', 'שיר השמחה', 'סביבון', 'חנוכה חנוכה', 'הנרות הללו', 'משנכנס אדר', 'אדון הסליחות', 'אין אדיר', 'ימי החנוכה', 'לכבוד החנוכה', 'הנה מה טוב', 'הבה נרימה', 'מי ימלל'].includes(s.t)));
 SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const [nt,b,r]=x.trim().split(' ');const m=/^([A-G])([#b]?)(\d)$/.exec(nt);
   return {d:LET[m[1]]+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,b:+b,r:r?+r.slice(1):0}}));   // r = rest after the note, in beats
 // beam groups: eighths and sixteenths that sit inside the same beat are joined
@@ -93,7 +93,8 @@ SONGS.forEach(s=>{let pos=0,carry=false;s.notes.forEach((n,i)=>{n.bar=carry||onB
 // key signature: ks = -1 one flat (סי♭), +1 one sharp (פה♯) … ; a note whose sharp/flat is already in it shows no sign
 const KS_FLAT=[6,9,5,8,4,7,3],KS_SHARP=[10,7,11,8,5,9,6];   // staff steps on the treble staff, in the order they are written
 const ksAcc=(s,d)=>{const k=s.ks||0,l=mod(d,7);return k<0&&KS_FLAT.slice(0,-k).some(x=>mod(x,7)===l)?-1:k>0&&KS_SHARP.slice(0,k).some(x=>mod(x,7)===l)?1:0};
-SONGS.forEach(s=>s.notes.forEach(n=>{const k=ksAcc(s,n.d);n.sa=n.a===k?null:n.a}));   // sa = sign to draw (0 = natural ♮)
+// sa = sign to draw (0 = natural ♮); like printed music, a sign holds until the bar line, so a repeated note in the same bar gets none
+SONGS.forEach(s=>{let cur={};s.notes.forEach(n=>{if(n.bar)cur={};const k=n.d in cur?cur[n.d]:ksAcc(s,n.d);n.sa=n.a===k?null:n.a;cur[n.d]=n.a})});
 const accSign=a=>a<0?'♭':a>0?'♯':'♮';
 let song=null,songPos=0;
 const roundLen=()=>song?song.notes.length:TOTAL;
@@ -267,7 +268,7 @@ function burst(x,y){for(let i=0;i<18;i++){const a=Math.random()*Math.PI*2,v=gap*
 // fill these two after creating the Supabase project; while empty, the hall of fame stays hidden
 const SB_URL='https://orxehylrjaegqfxiurzd.supabase.co',SB_KEY='sb_publishable_-zf5H0Z4Gzu2qb8bM8q5qw_B8cmSLuo';
 // the hall of fame runs on the real site (GitHub Pages); inside Claude's preview the database is unreachable
-const IS_BETA=/\/beta\//.test(location.pathname),HOF_ON=SB_URL.startsWith('https://')&&SB_KEY.length>20&&/github\.io$|^localhost$|^$/.test(location.hostname);
+const IS_BETA=/\/beta\//.test(location.pathname),HOF_ON=SB_URL.startsWith('https://')&&SB_KEY.length>20&&/github\.io$|(^|\.)rediez\.co\.il$|^localhost$|^$/.test(location.hostname);
 const AVATARS=['🎵','🎹','🎻','🎺','🥁','🎸','🎷','🦄','🐱','🚀'];
 const BAD=['זונה','שרמוטה','מניאק','חרא','זין','כוס','fuck','shit','bitch','dick','sex'];
 let sb=null,me=null,myAvatar=AVATARS[0];
