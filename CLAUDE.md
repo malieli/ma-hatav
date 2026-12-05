@@ -128,6 +128,8 @@ profile `PROF` in localStorage · achievements `achList()` / `achCheck()`.
 - Ask her before guessing anything uncertain.
 
 ## Open ideas (not decided)
+TODO (Mali, 5.12): after the key choice is done — give the song-page buttons some care so they look pleasant (האזנה / הדפסה / לתרגל / סולם).
+Key choice per song (Mali's rules): 3 keys, not too low, few sharps/flats; labels in full ("סול מז'ור").
 Song pages: change key + choose instrument together (range, transposing instruments: trumpet/sax, trombone in bass clef) — postponed by Mali · Song view: scroll smoothly instead of turning every two lines · Progress bar for the 20 notes · decluttering the round summary · timed challenge mode · hall-of-fame invite after good rounds / weekly table ·
 writing the copyright-free holiday melodies into the songs mode (list: https://claude.ai/artifact/DzrVd6gENAuk3dAMSikwib) ·
 rhythm game later.

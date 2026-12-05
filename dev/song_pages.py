@@ -18,7 +18,7 @@ async def grab():
             for sid in PAGES:
                 out[sid]=await pg.evaluate("""id=>{const s=tavli.songs.find(x=>x.id===id);if(!s)return null;
                   const v=x=>({k:x.key||(s.keys||[])[0]||null,notes:x.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar})),sheet:tavli.sheet(x),sheet2:tavli.sheet(x,2,330)});
-                  return {t:s.t,c:s.c,m:s.m,need:s.need,bpm:s.bpm,vars:(s.keys||[null]).map(k=>v(k?tavli.transpose(s,k):s))}}""",sid)
+                  return {t:s.t,c:s.c,m:s.m,need:s.need,bpm:s.bpm,vars:(s.keys||[null]).map(k=>v(k?tavli.transpose(s,k.replace(/[+-]$/,'')):s))}}""",sid)
                 if out[sid]:out[sid].update(out[sid]['vars'][0])
             await b.close();return out
     finally: srv.terminate()
@@ -55,7 +55,7 @@ def midis(v): return [[60+12*(n['d']//7)+[0,2,4,5,7,9,11][n['d']%7]+n['a'],n['b'
 def page(sid,P,s):
     names=note_names(s['notes']);V=s['vars'];multi=len(V)>1
     # several keys (switch songkeys): every key's sheet is in the page, the chosen one shows; ?key=G opens that one
-    keyrow=('<div class="keys noprint" data-feature="songkeys"><span>סולם:</span>'+''.join(f'<button type="button" data-k="{v["k"]}"{" class=on" if i==0 else ""}>{key_he(v["k"])}</button>' for i,v in enumerate(V))+'</div>') if multi else ''
+    keyrow=('<div class="keys noprint" data-feature="songkeys"><span>סולם:</span>'+''.join(f'<button type="button" data-k="{v["k"]}"{" class=on" if i==0 else ""}>{key_he(v["k"])} מז׳ור</button>' for i,v in enumerate(V))+'</div>') if multi else ''
     sheets=''.join(f'<div class="kv" data-k="{v["k"] or ""}"{"" if i==0 else " hidden"}><div class="wide">{v["sheet"]}</div><div class="narrow">{v["sheet2"]}</div></div>' for i,v in enumerate(V))
     kdata=json.dumps({v['k']:{'n':midis(v),'names':note_names(v['notes']),'key':(P.get('key','') if i==0 else key_he(v['k'])+" מז'ור")} for i,v in enumerate(V)},ensure_ascii=False) if multi else '{}'
     url=f'{SITE}shirim/{sid}/'

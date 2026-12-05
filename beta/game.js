@@ -96,11 +96,12 @@ const ksAcc=(s,d)=>{const k=s.ks||0,l=mod(d,7);return k<0&&KS_FLAT.slice(0,-k).s
 const signs=s=>{let cur={};s.notes.forEach(n=>{if(n.bar)cur={};const k=n.d in cur?cur[n.d]:ksAcc(s,n.d);n.sa=n.a===k?null:n.a;cur[n.d]=n.a})};
 SONGS.forEach(signs);
 // another key (switch songkeys): keys:['F','G'] in songs.js, the first one is the key the song is written in.
-// The tune moves by the shortest way (up to 6 semitones up or down); sharps/flats are spelled by the new key.
+// The tune moves by the shortest way (up to 6 semitones up or down), or as the key says: 'C+' = up, 'C-' = down; sharps/flats are spelled by the new key.
 const KEY_KS={C:0,G:1,D:2,A:3,E:4,B:5,'F#':6,F:-1,Bb:-2,Eb:-3,Ab:-4,Db:-5,Gb:-6};
 const keyStep=k=>LET[k[0]],keyPc=k=>mod(OFF[LET[k[0]]]+(k[1]==='#'?1:k[1]==='b'?-1:0),12);
-function transpose(s,k){if(!s.keys||!(k in KEY_KS)||k===s.keys[0])return s;const k0=s.keys[0];
-  const sh=mod(keyPc(k)-keyPc(k0)+6,12)-6;let ds=mod(keyStep(k)-keyStep(k0),7);if(sh<0&&ds>0)ds-=7;
+const keyBase=k=>k.replace(/[+-]$/,'');
+function transpose(s,k){const spec=(s.keys||[]).find(x=>keyBase(x)===k);if(!spec||!(k in KEY_KS)||spec===s.keys[0])return s;const k0=keyBase(s.keys[0]),dir=spec.slice(-1);
+  let sh=mod(keyPc(k)-keyPc(k0)+6,12)-6;if(dir==='+'&&sh<0)sh+=12;if(dir==='-'&&sh>0)sh-=12;let ds=mod(keyStep(k)-keyStep(k0),7);if(sh<0&&ds>0)ds-=7;if(sh>=7&&ds===0)ds=7;
   const t={...s,ks:KEY_KS[k],key:k,notes:s.notes.map(n=>{const d=n.d+ds,m=midi(n)+sh;return {...n,d,a:m-midi({d,a:0})}})};
   const g={};t.notes.forEach(n=>{if(n.grp)(g[n.grp]=g[n.grp]||[]).push(n)});Object.values(g).forEach(ns=>{const up=ns.reduce((a,n)=>a+n.d,0)/ns.length<6;ns.forEach(n=>n.up=up)});
   signs(t);return t}
