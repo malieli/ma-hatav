@@ -59,6 +59,7 @@ def midis(v): return [[60+12*(n['d']//7)+[0,2,4,5,7,9,11][n['d']%7]+n['a'],n['b'
 ICO_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>'
 ICO_MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
 ICO_LISTEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>'
+ICO_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>'
 ICO_STOP='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>'
 ICO_PRINT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
 def page(sid,P,s):
@@ -112,7 +113,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .chip input{{position:absolute;opacity:0;pointer-events:none}}.chip i{{width:28px;height:16px;border-radius:9px;background:#1f234026;position:relative;transition:background .15s;flex:none}}
 .chip i::after{{content:"";position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:right .15s;box-shadow:0 1px 2px #0003}}
 .chip input:checked+i{{background:#2fa6d8}}.chip input:checked+i::after{{right:14px}}.chip input:focus-visible+i{{outline:2px solid #2fa6d8;outline-offset:2px}}
-.sheet:not(.tabs) .tb,.sheet.tabs .nt{{display:none!important}}.narrow{{display:none}}@media (max-width:600px){{.wide{{display:none}}.narrow{{display:block}}main{{padding:16px 12px 32px}}.sheet{{padding:10px 6px}}.cta a,.cta button{{font-size:15px;padding:10px 12px;white-space:nowrap}}.play{{flex:1;padding-inline:12px!important}}.opts{{gap:2px 0}}.chip{{padding-inline:8px}}.keysel{{width:100%;padding-inline:8px}}.seg button{{padding:3px 9px}}}}
+.pbar{{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;background:#1f2340;color:#fff;border-radius:999px;padding:6px 8px 6px 14px;box-shadow:0 8px 24px #1f234040}}.pbar[hidden]{{display:none}}.pbar button{{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:8px 14px;font:600 15px Rubik,system-ui,sans-serif;cursor:pointer;background:#ffffff1a;color:#fff}}.pbar button:first-child{{background:#ffc928;color:#1f2340}}.pbar svg{{width:16px;height:16px}}.pbar small{{opacity:.6;font-size:12px;padding:0 6px}}@media (hover:none){{.pbar small{{display:none}}}}.sheet:not(.tabs) .tb,.sheet.tabs .nt{{display:none!important}}.narrow{{display:none}}@media (max-width:600px){{.wide{{display:none}}.narrow{{display:block}}main{{padding:16px 12px 32px}}.sheet{{padding:10px 6px}}.cta a,.cta button{{font-size:15px;padding:10px 12px;white-space:nowrap}}.play{{flex:1;padding-inline:12px!important}}.opts{{gap:2px 0}}.chip{{padding-inline:8px}}.keysel{{width:100%;padding-inline:8px}}.seg button{{padding:3px 9px}}}}
 @media print{{.wide{{display:block}}.narrow{{display:none}}.tools,.bar,footer,.noprint{{display:none}}body{{background:#fff}}main{{padding:0}}.sheet{{box-shadow:none;padding:0}}.sys{{break-inside:avoid}}}}
 </style></head><body>
 {nav('../../','../','../../../','')}
@@ -132,10 +133,11 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <h2>על השיר</h2><p>{E(P['about'])}</p></section>
 </main>
 <footer>תו-לי · רה דיאז – מדברים מוזיקה · משחק ללימוד קריאת תווים לילדים</footer>
+<div class="pbar noprint" id="pbar" hidden><button type="button" id="pp"></button><button type="button" id="ps">{ICO_STOP}<span>עצירה</span></button><small>רווח = הפסקה / המשך</small></div>
 <div class="game" id="game" hidden><button class="close" id="closeGame">✕ חזרה לתווים</button><iframe id="gameFrame" title="תו-לי – {E(s['t'])}" allow="autoplay; microphone"></iframe></div>
 <script>
 let NOTES={json.dumps(midis(s))},KEY='';const BPM={s['bpm']},KD={kdata};
-const LBI={json.dumps(ICO_LISTEN+'<span>האזנה</span>')},LBS={json.dumps(ICO_STOP+'<span>עצירה</span>')};let AC,BUF=null,srcs=[],tm=[],playing=false;const LB=document.getElementById('listen'),SH=document.getElementById('sheet'),MK=document.createElement('div');MK.className='mark';MK.hidden=true;SH.appendChild(MK);
+const LBI={json.dumps(ICO_LISTEN+'<span>האזנה</span>')},LBS={json.dumps(ICO_STOP+'<span>עצירה</span>')},PPI={json.dumps(ICO_PAUSE+'<span>הפסקה</span>')},PRI={json.dumps(ICO_LISTEN+'<span>המשך</span>')};let AC,BUF=null,srcs=[],tm=[],playing=false;const LB=document.getElementById('listen'),SH=document.getElementById('sheet'),MK=document.createElement('div');MK.className='mark';MK.hidden=true;SH.appendChild(MK);
 async function piano(){{if(BUF)return BUF;const l=await (await fetch('../../../sounds/piano.json')).json();
   BUF=await Promise.all(l.map(u=>new Promise(ok=>{{const b=atob(u.includes(',')?u.split(',')[1]:u),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))}})));return BUF}}
 function mark(i){{const V=[...SH.querySelectorAll('.kv:not([hidden]) .wide,.kv:not([hidden]) .narrow')].find(e=>e.offsetParent)||SH,h=V.querySelectorAll('.nh')[i];if(!h){{MK.hidden=true;return}}const r=h.getBoundingClientRect(),sv=h.closest('svg').getBoundingClientRect(),o=SH.getBoundingClientRect();
@@ -143,11 +145,21 @@ function mark(i){{const V=[...SH.querySelectorAll('.kv:not([hidden]) .wide,.kv:n
   // keep the line being played near the top, so the next line is always in view
   const sy=h.closest('.sys'),all=[...V.querySelectorAll('.sys')],nx=all[all.indexOf(sy)+1],st=sy.getBoundingClientRect(),end=(nx||sy).getBoundingClientRect().bottom;
   if(st.top<60||end>innerHeight-8)scrollTo({{top:scrollY+st.top-70,behavior:'smooth'}})}}
-function stop(){{srcs.forEach(x=>{{try{{x.stop()}}catch(e){{}}}});srcs=[];tm.forEach(clearTimeout);tm=[];playing=false;MK.hidden=true;LB.innerHTML=LBI;LB.classList.remove('on')}}
-LB.addEventListener('click',async()=>{{if(playing)return stop();if(EAR&&EAR.live)fstop();AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();LB.querySelector('span').textContent='…';
-  const B=await piano();playing=true;LB.innerHTML=LBS;LB.classList.add('on');const beat=60/BPM;let t=AC.currentTime+.15,at=0;
-  NOTES.forEach(([m,len],i)=>{{const b=B[m-60];if(b){{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,t+at);g.gain.setTargetAtTime(0,t+at+Math.max(.3,len*beat*.9),.15);s.start(t+at);s.stop(t+at+len*beat+1);srcs.push(s)}}
-    tm.push(setTimeout(()=>mark(i),(at+.15)*1000));at+=len*beat}});tm.push(setTimeout(stop,(at+.6)*1000))}});
+let starts=[],endT=0,raf=0,paused=false;const PB=document.getElementById('pbar'),PP=document.getElementById('pp');
+function stop(){{srcs.forEach(x=>{{try{{x.stop()}}catch(e){{}}}});srcs=[];tm.forEach(clearTimeout);tm=[];cancelAnimationFrame(raf);playing=false;MK.hidden=true;LB.innerHTML=LBI;LB.classList.remove('on');PB.hidden=true;
+  if(paused&&AC){{AC.resume()}}paused=false;PP.innerHTML=PPI}}
+// the marker follows the sound itself (AudioContext time), so pausing the sound pauses the marker too
+function tick(){{if(!playing)return;const t=AC.currentTime;let i=-1;while(i+1<starts.length&&starts[i+1]<=t)i++;if(i>=0&&i!==tick.i){{tick.i=i;mark(i)}}if(t>endT){{stop();return}}raf=requestAnimationFrame(tick)}}
+function pause(){{if(!playing)return;paused=!paused;if(paused){{AC.suspend();PP.innerHTML=PRI}}else{{AC.resume();PP.innerHTML=PPI}}}}
+async function listen(){{if(playing)return stop();if(EAR&&EAR.live)fstop();AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();LB.querySelector('span').textContent='…';
+  const B=await piano();playing=true;paused=false;LB.innerHTML=LBS;LB.classList.add('on');PB.hidden=false;PP.innerHTML=PPI;const beat=60/BPM;let t=AC.currentTime+.15,at=0;starts=[];tick.i=-1;
+  NOTES.forEach(([m,len],i)=>{{const b=B[m-60];starts.push(t+at);if(b){{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,t+at);g.gain.setTargetAtTime(0,t+at+Math.max(.3,len*beat*.9),.15);s.start(t+at);s.stop(t+at+len*beat+1);srcs.push(s)}}
+    at+=len*beat}});endT=t+at+.5;raf=requestAnimationFrame(tick)}}
+LB.addEventListener('click',listen);
+PP.addEventListener('click',pause);document.getElementById('ps').addEventListener('click',stop);
+// space bar: pause / go on while the tune plays; start it when nothing plays
+addEventListener('keydown',e=>{{if(e.code!=='Space'||e.repeat||/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)&&document.activeElement!==LB||!G.hidden)return;e.preventDefault();
+  if(playing)pause();else if(!(EAR&&EAR.live))listen()}});
 for(const id of['mono','nonames'])document.getElementById(id).addEventListener('change',e=>document.getElementById('sheet').classList.toggle(id,!e.target.checked));
 document.getElementById('tabs').addEventListener('change',e=>{{SH.classList.toggle('tabs',e.target.checked);if(!MK.hidden&&EAR&&EAR.live)mark(FI)}});   // guitar tab under the music (fret numbers, first position)
 const G=document.getElementById('game'),F=document.getElementById('gameFrame');
