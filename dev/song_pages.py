@@ -53,6 +53,8 @@ REL_MIN={'C':'A','G':'E','D':'B','A':'F#','E':'C#','F':'D','Bb':'G','Eb':'C','Ab
 def key_full(k,minor): return (key_he(REL_MIN[k])+' מינור') if minor else (key_he(k)+' מז׳ור')
 def note_names(notes):
     used=sorted({(n['d'],n['a']) for n in notes});return ' · '.join(dict.fromkeys(nm({'d':d,'a':a}) for d,a in used))
+G=open('beta/game.js').read()
+EAR=G[G.index('//EAR —'):G.index('\n//EAR-END')]   # the game's listening code, so the pages hear exactly like the game
 def midis(v): return [[60+12*(n['d']//7)+[0,2,4,5,7,9,11][n['d']%7]+n['a'],n['b']+n['r']] for n in v['notes']]
 ICO_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>'
 ICO_MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
@@ -92,7 +94,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .notes{{font-weight:500}}.lyrics p{{font-size:18px;line-height:1.9;margin:0}}.yt{{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#1f234010}}.yt iframe{{position:absolute;inset:0;width:100%;height:100%;border:0}}.video .by{{margin:0 0 8px;opacity:.7}}footer{{max-width:860px;margin:0 auto;padding:0 18px 30px;font-size:13px;opacity:.6}}
 .game{{position:fixed;inset:0;z-index:10;background:#f4f7fb;display:flex;flex-direction:column}}.game[hidden]{{display:none}}.game iframe{{border:0;width:100%;flex:1;display:block}}
 .close{{flex:none;font:600 14px Rubik,system-ui,sans-serif;border:0;padding:8px 16px;background:#1f2340;color:#fff;cursor:pointer;text-align:left}}
-.mono .nh{{fill:#1f2340}}.sheet{{position:relative}}.mark{{position:absolute;width:26px;margin-left:-13px;border-radius:9px;background:#2fa6d833;pointer-events:none;transition:left .08s linear,top .15s}}.mark[hidden]{{display:none}}.nonames .nn{{display:none}}
+.mono .nh{{fill:#1f2340}}.sheet{{position:relative}}.mark{{position:absolute;width:26px;margin-left:-13px;border-radius:9px;background:#2fa6d833;pointer-events:none;transition:left .08s linear,top .15s}}.mark.follow{{background:#ffc92866;transition:left .25s cubic-bezier(.45,0,.2,1),top .3s cubic-bezier(.45,0,.2,1),background .2s}}.mark.miss{{background:#e5483f40}}.cta .follow.on{{background:#ffc928;color:#1f2340}}.trsel{{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}}.trsel[hidden]{{display:none}}.heard{{font-weight:600;min-width:3em;opacity:.8}}.mark[hidden]{{display:none}}.nonames .nn{{display:none}}
 .tools{{margin:18px 0 16px;display:flex;flex-direction:column;gap:12px}}
 .cta{{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}}
 .cta a,.cta button{{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 16px Rubik,system-ui,sans-serif;border:0;border-radius:12px;padding:11px 18px;cursor:pointer;text-decoration:none;color:#1f2340;transition:background .15s,box-shadow .15s}}
@@ -120,6 +122,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <p>{E(P['intro'])}</p>
 <div class="tools noprint">
 <div class="cta"><a class="play" id="playGame" href="../../?song={sid}">{ICO_PLAY}לתרגל במשחק</a><button class="sec" id="listen">{ICO_LISTEN}<span>האזנה</span></button><button class="sec" onclick="print()">{ICO_PRINT}<span>הדפסה</span></button><button class="sec follow" id="followGame" data-feature="follow">{ICO_MIC}<span>לנגן על כלי – הסמן עוקב</span></button></div>
+<div class="chip trsel" id="trBox" data-feature="follow" hidden role="group" aria-label="הכלי שלי"><span class="lbl">הכלי שלי</span><span class="seg tr"><button type="button" data-tr="0">בדו</button><button type="button" data-tr="2">בסי♭</button><button type="button" data-tr="9">במי♭</button><button type="button" data-tr="7">בפה</button></span><span class="heard" id="heard" aria-live="polite"></span></div>
 <div class="row2"><div class="opts">{keyrow}<label class="chip"><input type="checkbox" id="mono" checked><i></i>צבעים</label><label class="chip"><input type="checkbox" id="nonames" checked><i></i>שמות התווים</label></div></div>
 </div>
 <div class="sheet" id="sheet">{sheets}</div>
@@ -139,16 +142,32 @@ function mark(i){{const V=[...SH.querySelectorAll('.kv:not([hidden]) .wide,.kv:n
   MK.hidden=false;MK.style.left=(r.left+r.width/2-o.left)+'px';MK.style.top=(sv.top-o.top+sv.height*.12)+'px';MK.style.height=(sv.height*.62)+'px';MK.style.width=(sv.width*.045)+'px';MK.style.marginLeft=(-sv.width*.0225)+'px';
   if(sv.bottom>innerHeight||sv.top<0)h.closest('.sys').scrollIntoView({{behavior:'smooth',block:'center'}})}}
 function stop(){{srcs.forEach(x=>{{try{{x.stop()}}catch(e){{}}}});srcs=[];tm.forEach(clearTimeout);tm=[];playing=false;MK.hidden=true;LB.innerHTML=LBI;LB.classList.remove('on')}}
-LB.addEventListener('click',async()=>{{if(playing)return stop();AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();LB.querySelector('span').textContent='…';
+LB.addEventListener('click',async()=>{{if(playing)return stop();if(EAR&&EAR.live)fstop();AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();LB.querySelector('span').textContent='…';
   const B=await piano();playing=true;LB.innerHTML=LBS;LB.classList.add('on');const beat=60/BPM;let t=AC.currentTime+.15,at=0;
   NOTES.forEach(([m,len],i)=>{{const b=B[m-60];if(b){{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,t+at);g.gain.setTargetAtTime(0,t+at+Math.max(.3,len*beat*.9),.15);s.start(t+at);s.stop(t+at+len*beat+1);srcs.push(s)}}
     tm.push(setTimeout(()=>mark(i),(at+.15)*1000));at+=len*beat}});tm.push(setTimeout(stop,(at+.6)*1000))}});
 for(const id of['mono','nonames'])document.getElementById(id).addEventListener('change',e=>document.getElementById('sheet').classList.toggle(id,!e.target.checked));
 const G=document.getElementById('game'),F=document.getElementById('gameFrame');
-const openGame=f=>{{F.src='../../?song={sid}&embed=1'+(f?'&follow=1':'')+(KEY?'&key='+encodeURIComponent(KEY):'');G.hidden=false;document.body.style.overflow='hidden'}};
-document.getElementById('playGame').addEventListener('click',e=>{{e.preventDefault();openGame(false)}});
-document.getElementById('followGame').addEventListener('click',()=>openGame(true));   // play on an instrument: the game listens and the marker follows
-function setKey(k){{if(!KD[k])return;stop();KEY=k===Object.keys(KD)[0]?'':k;NOTES=KD[k].n;document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+const openGame=()=>{{if(EAR&&EAR.live)fstop();stop();F.src='../../?song={sid}&embed=1'+(KEY?'&key='+encodeURIComponent(KEY):'');G.hidden=false;document.body.style.overflow='hidden'}};
+document.getElementById('playGame').addEventListener('click',e=>{{e.preventDefault();openGame()}});
+// ---- play on an instrument: the page listens and the marker follows the player on this sheet ----
+{EAR}
+const PCN=['דו','דו♯','רה','מי♭','מי','פה','פה♯','סול','סול♯','לה','סי♭','סי'],FB=document.getElementById('followGame'),FBI=FB.innerHTML,TB=document.getElementById('trBox'),HD=document.getElementById('heard');
+let EAR=null,FI=0,TR=0;try{{TR=+(localStorage.getItem('rediez-tr')||0)}}catch(e){{}}
+const fpc=i=>NOTES[i]?((NOTES[i][0]%12)+12)%12:-1;
+function paintTr(){{TB.querySelectorAll('[data-tr]').forEach(b=>b.classList.toggle('on',+b.dataset.tr===TR))}}
+TB.querySelectorAll('[data-tr]').forEach(b=>b.addEventListener('click',()=>{{TR=+b.dataset.tr;try{{localStorage.setItem('rediez-tr',TR)}}catch(e){{}}paintTr()}}));paintTr();
+function fstop(){{if(EAR)EAR.stop();FB.classList.remove('on');FB.innerHTML=FBI;MK.hidden=true;MK.classList.remove('follow','miss');TB.hidden=true;HD.textContent=''}}
+function fheard(p){{if(p===fpc(FI))FI++;else if(p===fpc(FI+1))FI+=2;   // the next note, or the one after it (a note we missed)
+  else{{MK.classList.add('miss');setTimeout(()=>MK.classList.remove('miss'),350);return}}   // another note: the marker waits
+  if(FI>=NOTES.length){{fstop();HD.textContent='';FB.querySelector('span').textContent='כל הכבוד! 🎉 לנגן שוב';return}}
+  mark(FI)}}
+FB.addEventListener('click',async()=>{{if(EAR&&EAR.live)return fstop();stop();
+  AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();
+  EAR=EAR||makeEar({{ac:()=>AC,tr:()=>TR,target:()=>fpc(FI),note:fheard,level:p=>{{if(p>=0)HD.textContent='🎤 '+PCN[p]}}}});
+  try{{await EAR.start()}}catch(e){{FB.querySelector('span').textContent=e&&e.name==='NotAllowedError'?'אין אישור למיקרופון':'המיקרופון לא נפתח';return}}
+  FI=0;MK.classList.add('follow');mark(0);FB.classList.add('on');FB.innerHTML='{ICO_MIC}<span>מקשיבים · עצירה</span>';TB.hidden=false;HD.textContent='🎤 …'}});
+function setKey(k){{if(!KD[k])return;stop();if(EAR&&EAR.live){{FI=0;setTimeout(()=>mark(0),50)}}KEY=k===Object.keys(KD)[0]?'':k;NOTES=KD[k].n;document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
   document.getElementById('keyName').textContent=KD[k].key;document.getElementById('noteNames').textContent=KD[k].names;history.replaceState(null,'',KEY?'?key='+encodeURIComponent(KEY):location.pathname)}}
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>setKey(b.dataset.k)));
 {{const k=new URLSearchParams(location.search).get('key');if(k)setKey(k)}}
