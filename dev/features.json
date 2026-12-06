@@ -6,6 +6,6 @@
     "songkeys": true,
     "mic": true,
     "follow": true,
-    "tabs": false
+    "tabs": true
   }
 }
