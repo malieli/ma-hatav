@@ -492,6 +492,7 @@ function drawSongSheet(dt){
     g.strokeStyle=line;g.lineWidth=Math.max(1.2,sg*.08);
     for(let q=0;q<5;q++){g.beginPath();g.moveTo(X(lay.m),y0+q*sg);g.lineTo(X(sy.end),y0+q*sg);g.stroke()}
     g.fillStyle=line;g.save();g.translate(X(lay.m)+sg*.45,yD(4));g.scale(sg/161,-sg/161);g.translate(-120,-190);g.fill(CLEF);g.restore();
+    if(si>0){const bn=1+lay.sys.slice(0,si).reduce((c,x)=>c+x.bars.length,0);g.save();g.fillStyle=ink;g.globalAlpha*=.8;g.textAlign='left';g.textBaseline='alphabetic';g.font=`italic ${Math.max(10,sg*1.05)}px 'Times New Roman',Georgia,serif`;g.fillText(bn,X(lay.m),y0-sg*.75);g.restore()}   // bar number above the clef, like printed music
     const ksw=on('songks')?Math.abs(s.ks||0)*1.1:0;   // in the game the key signature is still being decided (switch songks)
     const glyph=(k,x,y)=>{const G=MG[k];G.P=G.P||new Path2D(G.p);g.save();g.translate(x,y);g.scale(sg/250,-sg/250);g.fill(G.P);g.restore()};   // a Bravura glyph, origin at x,y
     if(s.ks&&on('songks')){g.fillStyle=ink;(s.ks<0?KS_FLAT:KS_SHARP).slice(0,Math.abs(s.ks)).forEach((d,i)=>glyph(s.ks<0?'flat':'sharp',X(lay.m)+sg*(3.3+i*1.1),yD(d)))}
