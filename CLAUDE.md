@@ -81,6 +81,8 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
 - Domain **rediez.co.il** (bought at starltd.net, DNS there: 4 A records 185.199.108-111.153 + www CNAME). Plan B agreed: user-site repo
   `malieli/malieli.github.io` = Re Diez home page; game at rediez.co.il/ma-hatav/. The custom domain was REMOVED again (DNS not live yet → all github.io links broke).
   When rediez.co.il shows a GitHub 404 instead of NXDOMAIN: re-add the custom domain in malieli.github.io Settings → Pages, then Enforce HTTPS.
+  DONE 6.12: DNS live, custom domain re-added (site live at http://rediez.co.il). TODO: tick Enforce HTTPS once GitHub's certificate is ready — the mic needs HTTPS.
+  Home page rediez.co.il/ = the songs list + a game card, generated: after build_main, `python3 dev/home_page.py ../malieli.github.io/index.html`, then commit/push malieli.github.io (Mali's idea, 6.12). Home is indexable; song pages still noindex.
 - Next after that: measurement (GoatCounter vs Google Analytics — Mali to decide) + Google Search Console, sitemap.xml/robots.txt.
 
 ## Song status
