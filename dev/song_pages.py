@@ -17,7 +17,7 @@ async def grab():
             out={}
             for sid in PAGES:
                 out[sid]=await pg.evaluate("""id=>{const s=tavli.songs.find(x=>x.id===id);if(!s)return null;
-                  const v=x=>({k:x.key||(s.keys||[])[0]||null,notes:x.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar})),sheet:tavli.sheet(x),sheet2:tavli.sheet(x,2,330)});
+                  const v=x=>({k:x.key||(s.keys||[])[0]||null,notes:x.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar})),sheet:tavli.sheet(x),sheet2:tavli.sheet(x,2,330),tab:tavli.sheet(x,4,520,true),tab2:tavli.sheet(x,2,330,true)});
                   return {t:s.t,c:s.c,m:s.m,need:s.need,bpm:s.bpm,vars:(s.keys||[null]).map(k=>v(k?tavli.transpose(s,k.replace(/[+-]$/,'')):s))}}""",sid)
                 if out[sid]:out[sid].update(out[sid]['vars'][0])
             await b.close();return out
@@ -65,7 +65,7 @@ def page(sid,P,s):
     names=note_names(s['notes']);V=s['vars'];multi=len(V)>1;minor='מינור' in P.get('key','')
     # several keys (switch songkeys): every key's sheet is in the page, the chosen one shows; ?key=G opens that one
     keyrow=('<div class="chip keysel" data-feature="songkeys" role="group" aria-label="סולם"><span class="lbl">סולם</span><span class="seg">'+''.join(f'<button type="button" data-k="{v["k"]}"{" class=on" if i==0 else ""}>{key_full(v["k"],minor)}</button>' for i,v in enumerate(V))+'</span></div>') if multi else ''
-    sheets=''.join(f'<div class="kv" data-k="{v["k"] or ""}"{"" if i==0 else " hidden"}><div class="wide">{v["sheet"]}</div><div class="narrow">{v["sheet2"]}</div></div>' for i,v in enumerate(V))
+    sheets=''.join(f'<div class="kv" data-k="{v["k"] or ""}"{"" if i==0 else " hidden"}><div class="wide nt">{v["sheet"]}</div><div class="narrow nt">{v["sheet2"]}</div><div class="wide tb" data-feature="tabs">{v["tab"]}</div><div class="narrow tb" data-feature="tabs">{v["tab2"]}</div></div>' for i,v in enumerate(V))
     kdata=json.dumps({v['k']:{'n':midis(v),'names':note_names(v['notes']),'key':(P.get('key','') if i==0 else key_full(v['k'],minor))} for i,v in enumerate(V)},ensure_ascii=False) if multi else '{}'
     url=f'{SITE}shirim/{sid}/'
     ld=json.dumps({"@context":"https://schema.org","@type":"MusicComposition","name":s['t'],"inLanguage":"he","composer":{"@type":"Person","name":"לחן עממי"} if 'עממי' in s['c'] else None,
@@ -112,7 +112,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .chip input{{position:absolute;opacity:0;pointer-events:none}}.chip i{{width:28px;height:16px;border-radius:9px;background:#1f234026;position:relative;transition:background .15s;flex:none}}
 .chip i::after{{content:"";position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:right .15s;box-shadow:0 1px 2px #0003}}
 .chip input:checked+i{{background:#2fa6d8}}.chip input:checked+i::after{{right:14px}}.chip input:focus-visible+i{{outline:2px solid #2fa6d8;outline-offset:2px}}
-.narrow{{display:none}}@media (max-width:600px){{.wide{{display:none}}.narrow{{display:block}}main{{padding:16px 12px 32px}}.sheet{{padding:10px 6px}}.cta a,.cta button{{font-size:15px;padding:10px 12px;white-space:nowrap}}.play{{flex:1;padding-inline:12px!important}}.opts{{gap:2px 0}}.chip{{padding-inline:8px}}.keysel{{width:100%;padding-inline:8px}}.seg button{{padding:3px 9px}}}}
+.sheet:not(.tabs) .tb,.sheet.tabs .nt{{display:none!important}}.narrow{{display:none}}@media (max-width:600px){{.wide{{display:none}}.narrow{{display:block}}main{{padding:16px 12px 32px}}.sheet{{padding:10px 6px}}.cta a,.cta button{{font-size:15px;padding:10px 12px;white-space:nowrap}}.play{{flex:1;padding-inline:12px!important}}.opts{{gap:2px 0}}.chip{{padding-inline:8px}}.keysel{{width:100%;padding-inline:8px}}.seg button{{padding:3px 9px}}}}
 @media print{{.wide{{display:block}}.narrow{{display:none}}.tools,.bar,footer,.noprint{{display:none}}body{{background:#fff}}main{{padding:0}}.sheet{{box-shadow:none;padding:0}}.sys{{break-inside:avoid}}}}
 </style></head><body>
 {nav('../../','../','../../../','')}
@@ -123,7 +123,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <div class="tools noprint">
 <div class="cta"><a class="play" id="playGame" href="../../?song={sid}">{ICO_PLAY}לתרגל במשחק</a><button class="sec" id="listen">{ICO_LISTEN}<span>האזנה</span></button><button class="sec" onclick="print()">{ICO_PRINT}<span>הדפסה</span></button><button class="sec follow" id="followGame" data-feature="follow">{ICO_MIC}<span>לנגן על כלי – הסמן עוקב</span></button></div>
 <div class="chip trsel" id="trBox" data-feature="follow" hidden role="group" aria-label="הכלי שלי"><span class="lbl">הכלי שלי</span><span class="seg tr"><button type="button" data-tr="0">בדו</button><button type="button" data-tr="2">בסי♭</button><button type="button" data-tr="9">במי♭</button><button type="button" data-tr="7">בפה</button></span><span class="heard" id="heard" aria-live="polite"></span></div>
-<div class="row2"><div class="opts">{keyrow}<label class="chip"><input type="checkbox" id="mono" checked><i></i>צבעים</label><label class="chip"><input type="checkbox" id="nonames" checked><i></i>שמות התווים</label></div></div>
+<div class="row2"><div class="opts">{keyrow}<label class="chip"><input type="checkbox" id="mono" checked><i></i>צבעים</label><label class="chip"><input type="checkbox" id="nonames" checked><i></i>שמות התווים</label><label class="chip" data-feature="tabs"><input type="checkbox" id="tabs"><i></i>טאבים לגיטרה</label></div></div>
 </div>
 <div class="sheet" id="sheet">{sheets}</div>
 {lyrics(P)}
@@ -149,6 +149,7 @@ LB.addEventListener('click',async()=>{{if(playing)return stop();if(EAR&&EAR.live
   NOTES.forEach(([m,len],i)=>{{const b=B[m-60];if(b){{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,t+at);g.gain.setTargetAtTime(0,t+at+Math.max(.3,len*beat*.9),.15);s.start(t+at);s.stop(t+at+len*beat+1);srcs.push(s)}}
     tm.push(setTimeout(()=>mark(i),(at+.15)*1000));at+=len*beat}});tm.push(setTimeout(stop,(at+.6)*1000))}});
 for(const id of['mono','nonames'])document.getElementById(id).addEventListener('change',e=>document.getElementById('sheet').classList.toggle(id,!e.target.checked));
+document.getElementById('tabs').addEventListener('change',e=>{{SH.classList.toggle('tabs',e.target.checked);if(!MK.hidden&&EAR&&EAR.live)mark(FI)}});   // guitar tab under the music (fret numbers, first position)
 const G=document.getElementById('game'),F=document.getElementById('gameFrame');
 const openGame=()=>{{if(EAR&&EAR.live)fstop();stop();F.src='../../?song={sid}&embed=1'+(KEY?'&key='+encodeURIComponent(KEY):'');G.hidden=false;document.body.style.overflow='hidden'}};
 document.getElementById('playGame').addEventListener('click',e=>{{e.preventDefault();openGame()}});

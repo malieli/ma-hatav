@@ -21,6 +21,8 @@ F={f:open('beta/'+f).read() for f in FILES}
 # 2) feature switches: every switch used in the beta must be listed in dev/features.json, and vice versa
 FEATS=json.load(open('dev/features.json'))['features']
 used=set(re.findall(r"\bon\('([\w-]+)'\)",F['game.js']))|set(re.findall(r'data-feature="([\w-]+)"',F['index.html']+F['game.js']))
+import glob as _g
+used|=set(re.findall(r'data-feature="([\w-]+)"',''.join(open(x).read() for x in _g.glob('beta/shirim/*/index.html'))))   # switches used only on the song pages
 assert not used-set(FEATS),('switches used in the beta but missing from dev/features.json:',used-set(FEATS))
 assert not set(FEATS)-used,('switches in dev/features.json that the beta no longer uses (remove them):',set(FEATS)-used)
 off=[f for f,v in FEATS.items() if v is False]

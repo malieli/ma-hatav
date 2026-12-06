@@ -5,6 +5,7 @@
     "songks": false,
     "songkeys": true,
     "mic": true,
-    "follow": true
+    "follow": true,
+    "tabs": false
   }
 }
