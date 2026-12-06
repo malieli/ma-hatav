@@ -68,7 +68,7 @@ function play(m,vol=.9,delay=0){const a=ac();if(!a)return;const t=a.currentTime+
 // Shared: dev/song_pages.py copies this block (//EAR … //EAR-END) into every song page, so the game and the pages hear the same way.
 // o: {ac:()=>AudioContext, tr:()=>semitones from the sound to the written note, target:()=>the asked note name 0-11 or -1, note:p=>…, level:(p,r)=>…}
 function makeEar(o){
-  const E={live:false,deaf:0,hist:[],last:-1,armed:true,quiet:0,floor:.004,peak:0,lvl:0};let stream=null,an=null,buf=null,timer=0;
+  const E={live:false,deaf:0,tick:0,ht:[],hist:[],last:-1,armed:true,quiet:0,floor:.004,peak:0,lvl:0};let stream=null,an=null,buf=null,timer=0;
   const md=(a,n)=>((a%n)+n)%n;
   function yin(b,sr){const N=b.length>>1,minT=Math.floor(sr/1500),maxT=Math.min(N-1,Math.ceil(sr/70)),d=new Float32Array(maxT+1);
     let run=0;d[0]=1;for(let t=1;t<=maxT;t++){let s=0;for(let i=0;i<N;i++){const x=b[i]-b[i+t];s+=x*x}run+=s;d[t]=run?s*t/run:1}   // cumulative mean normalised difference
@@ -76,7 +76,9 @@ function makeEar(o){
     if(t>=maxT){let best=minT;for(let k=minT+1;k<maxT;k++)if(d[k]<d[best])best=k;if(d[best]>.45)return null;t=best}   // a voice is less "clean" than a piano: take the deepest dip if it's good enough
     while(t+1<maxT&&d[t+1]<d[t])t++;
     const a=d[t-1],c=d[t+1],den=a+c-2*d[t],sh=den?(a-c)/(2*den):0;return {f:sr/(t+sh),q:1-d[t]}}
-  function tick(){if(!E.live)return;const a=o.ac(),b=buf;an.getFloatTimeDomainData(b);
+  function tick(){if(!E.live)return;const a=o.ac(),b=buf,now=a.currentTime;
+    if(now-E.tick<.02)return;E.tick=now;   // timers can fire in bunches (a busy or hidden page): only fresh sound counts
+    an.getFloatTimeDomainData(b);
     let r=0;for(let i=0;i<b.length;i++)r+=b[i]*b[i];r=Math.sqrt(r/b.length);E.lvl=r;
     if(r<E.floor*2.5){E.floor+=(Math.max(.0015,r)-E.floor)*.05}   // learn the room's background noise while it is quiet
     const loud=r>Math.max(.006,E.floor*3);
@@ -90,13 +92,13 @@ function makeEar(o){
     if(a.currentTime<E.deaf){E.hist=[];o.level(-1,r);return}
     const y=yin(b,a.sampleRate);if(!y||y.q<.55){E.hist=[];o.level(-1,r);return}
     const fm=69+12*Math.log2(y.f/440)+(o.tr()||0);   // a transposing instrument: turn the sound into the written note
-    E.hist=E.hist.concat(fm).slice(-4);
+    E.hist=E.hist.concat(fm).slice(-4);E.ht=E.ht.concat(now).slice(-4);
     // octave jumps don't matter (only the name counts), so compare positions within the octave
     const h=E.hist,ref=h[h.length-1],w=h.map(x=>ref+md(x-ref+6,12)-6),med=[...w].sort((x,y)=>x-y)[w.length>>1];
     let p=md(Math.round(med),12);const tg=o.target();
     if(tg>=0&&Math.abs(md(med-tg+6,12)-6)<=.75)p=tg;   // close enough to the asked note (singing a little off is fine: up to three quarters of a tone)
     o.level(p,r);
-    if(h.length<4||Math.max(...w)-Math.min(...w)>.9)return;   // wait until the pitch holds steady for ~140ms (a voice wobbles a bit)
+    if(h.length<4||now-E.ht[0]<.09||Math.max(...w)-Math.min(...w)>.9)return;   // wait until the pitch holds steady for ~120ms of sound (a voice wobbles a bit)
     if(p!==E.last)E.armed=true;
     if(E.armed){E.armed=false;E.last=p;E.peak=r;o.note(p)}}
   E.start=async()=>{const a=o.ac();

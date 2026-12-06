@@ -140,7 +140,9 @@ async function piano(){{if(BUF)return BUF;const l=await (await fetch('../../../s
   BUF=await Promise.all(l.map(u=>new Promise(ok=>{{const b=atob(u.includes(',')?u.split(',')[1]:u),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))}})));return BUF}}
 function mark(i){{const V=[...SH.querySelectorAll('.kv:not([hidden]) .wide,.kv:not([hidden]) .narrow')].find(e=>e.offsetParent)||SH,h=V.querySelectorAll('.nh')[i];if(!h){{MK.hidden=true;return}}const r=h.getBoundingClientRect(),sv=h.closest('svg').getBoundingClientRect(),o=SH.getBoundingClientRect();
   MK.hidden=false;MK.style.left=(r.left+r.width/2-o.left)+'px';MK.style.top=(sv.top-o.top+sv.height*.12)+'px';MK.style.height=(sv.height*.62)+'px';MK.style.width=(sv.width*.045)+'px';MK.style.marginLeft=(-sv.width*.0225)+'px';
-  if(sv.bottom>innerHeight||sv.top<0)h.closest('.sys').scrollIntoView({{behavior:'smooth',block:'center'}})}}
+  // keep the line being played near the top, so the next line is always in view
+  const sy=h.closest('.sys'),all=[...V.querySelectorAll('.sys')],nx=all[all.indexOf(sy)+1],st=sy.getBoundingClientRect(),end=(nx||sy).getBoundingClientRect().bottom;
+  if(st.top<60||end>innerHeight-8)scrollTo({{top:scrollY+st.top-70,behavior:'smooth'}})}}
 function stop(){{srcs.forEach(x=>{{try{{x.stop()}}catch(e){{}}}});srcs=[];tm.forEach(clearTimeout);tm=[];playing=false;MK.hidden=true;LB.innerHTML=LBI;LB.classList.remove('on')}}
 LB.addEventListener('click',async()=>{{if(playing)return stop();if(EAR&&EAR.live)fstop();AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();LB.querySelector('span').textContent='…';
   const B=await piano();playing=true;LB.innerHTML=LBS;LB.classList.add('on');const beat=60/BPM;let t=AC.currentTime+.15,at=0;
@@ -158,7 +160,7 @@ const fpc=i=>NOTES[i]?((NOTES[i][0]%12)+12)%12:-1;
 function paintTr(){{TB.querySelectorAll('[data-tr]').forEach(b=>b.classList.toggle('on',+b.dataset.tr===TR))}}
 TB.querySelectorAll('[data-tr]').forEach(b=>b.addEventListener('click',()=>{{TR=+b.dataset.tr;try{{localStorage.setItem('rediez-tr',TR)}}catch(e){{}}paintTr()}}));paintTr();
 function fstop(){{if(EAR)EAR.stop();FB.classList.remove('on');FB.innerHTML=FBI;MK.hidden=true;MK.classList.remove('follow','miss');TB.hidden=true;HD.textContent=''}}
-let lastT=0,beat=60/BPM,guard=0;   // when the last note was heard, the player's own tempo (seconds a beat), and a short "already counted" window
+let lastT=0,beat=60/BPM,guard=0,REC=[],MISS=0;   // REC = the last notes heard, to find our place again   // when the last note was heard, the player's own tempo (seconds a beat), and a short "already counted" window
 function fgo(n){{const t=AC.currentTime;
   if(lastT&&n===FI+1&&FI>0){{const b=(t-lastT)/NOTES[FI-1][1];if(b>.12&&b<4)beat=beat*.6+b*.4}}   // learn the player's tempo from how long the last note took
   lastT=t;FI=n;
@@ -166,7 +168,13 @@ function fgo(n){{const t=AC.currentTime;
   mark(FI)}}
 function fheard(p){{const t=AC.currentTime;
   if(t<guard&&p===fpc(FI-1))return;   // this note was already counted by its length (see flevel)
-  for(let k=0;k<3;k++)if(p===fpc(FI+k)){{fgo(FI+k+1);return}}   // the next note, or up to two notes further (notes we missed or the player skipped)
+  REC=REC.concat(p).slice(-4);
+  for(let k=0;k<3;k++)if(p===fpc(FI+k)){{MISS=0;fgo(FI+k+1);return}}   // the next note, or up to two notes further (notes we missed or the player skipped)
+  // lost? the player went on playing (2 notes in a row that don't fit): look for the last 4 notes heard as a run in the song, the nearest one to where we are
+  if(++MISS>=2)for(const n of[4]){{if(REC.length<n)continue;const r=REC.slice(-n);let best=-1,bs=0;
+    for(let j=n-1;j<NOTES.length;j++){{let ok=true;for(let q=0;q<n;q++)if(fpc(j-n+1+q)!==r[q]){{ok=false;break}}
+      const d=j+1-FI,s=d>=0?d:-2*d;if(ok&&(best<0||s<bs)){{best=j;bs=s}}}}   // the nearest run; going back counts double
+    if(best>=0&&best+1!==FI){{MISS=0;lastT=0;fgo(best+1);return}}}}
   MK.classList.add('miss');setTimeout(()=>MK.classList.remove('miss'),350)}}   // another note: the marker waits
 function flevel(p){{if(p>=0)HD.textContent='🎤 '+PCN[p];if(p<0||!lastT||FI<1)return;const t=AC.currentTime,L=NOTES[FI-1][1];
   // the same note again, played without a gap (legato): once it has lasted its length in the player's tempo, count the next one
@@ -175,7 +183,7 @@ FB.addEventListener('click',async()=>{{if(EAR&&EAR.live)return fstop();stop();
   AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();
   EAR=EAR||makeEar({{ac:()=>AC,tr:()=>TR,target:()=>fpc(FI),note:fheard,level:flevel}});
   try{{await EAR.start()}}catch(e){{FB.querySelector('span').textContent=e&&e.name==='NotAllowedError'?'אין אישור למיקרופון':'המיקרופון לא נפתח';return}}
-  FI=0;lastT=0;guard=0;MK.classList.add('follow');mark(0);FB.classList.add('on');FB.innerHTML='{ICO_MIC}<span>מקשיבים · עצירה</span>';TB.hidden=false;HD.textContent='🎤 …'}});
+  FI=0;lastT=0;guard=0;REC=[];MISS=0;MK.classList.add('follow');mark(0);FB.classList.add('on');FB.innerHTML='{ICO_MIC}<span>מקשיבים · עצירה</span>';TB.hidden=false;HD.textContent='🎤 …'}});
 function setKey(k){{if(!KD[k])return;stop();if(EAR&&EAR.live){{FI=0;setTimeout(()=>mark(0),50)}}KEY=k===Object.keys(KD)[0]?'':k;NOTES=KD[k].n;document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
   document.getElementById('keyName').textContent=KD[k].key;document.getElementById('noteNames').textContent=KD[k].names;history.replaceState(null,'',KEY?'?key='+encodeURIComponent(KEY):location.pathname)}}
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>setKey(b.dataset.k)));
