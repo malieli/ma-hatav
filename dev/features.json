@@ -7,7 +7,7 @@
     "mic": true,
     "follow": true,
     "tabs": true,
-    "related": false,
-    "speed": false
+    "related": true,
+    "speed": true
   }
 }
