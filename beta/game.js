@@ -848,7 +848,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseGame(
 if(on('mic'))document.body.classList.add('hasMic');   // one more toolbar button: phones squeeze the buttons a little
 $('micBtn').addEventListener('click',e=>{e.stopPropagation();MIC.live?micOff():micOn()});   // leaving the tab pauses the game
 ch.fy=feetY(6);
-function resumeText(){const ps=pool();const home=EMBED||L>0||PROF.rounds>0;$('followBtn').hidden=!(EMBED&&on('follow'));$('start').classList.toggle('home',home);
+function resumeText(){const ps=pool();const home=EMBED||L>0||PROF.rounds>0;$('followBtn').hidden=!(EMBED&&on('follow'));if(EMBED&&on('follow')&&new URLSearchParams(location.search).has('follow')){$('followBtn').className='go followBtn';$('goBtn').className='ghost followBtn';$('followBtn').after($('goBtn'))}$('start').classList.toggle('home',home);
   $('homeLvl').textContent=EMBED?SONGS[LINKED].t:`רמה ${L+1}`;$('homeSub').textContent=EMBED?SONGS[LINKED].c:`${ps.length} צלילים פתוחים · סבב של 20 תווים`;$('goBtn').textContent=EMBED?`▶ לנגן את ${SONGS[LINKED].t}`:home?'▶ מתחילים':'הבנתי';$('resume').textContent=L>0?`ממשיכים מרמה ${L+1}`:'מתחילים ב־3 צלילים';$('resetBtn').style.display=L>0?'':'none'}
 restore();resumeText();paintInsts();
 function applyOpt(){document.querySelectorAll('[data-tr]').forEach(b=>{const on=+b.dataset.tr===(OPT.tr||0);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});document.querySelectorAll('[data-spd]').forEach(b=>{const on=b.dataset.spd===OPT.speed;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('optChar').checked=OPT.char;$('optColor').checked=OPT.color;$('kbWrap').classList.toggle('colored',OPT.color);
