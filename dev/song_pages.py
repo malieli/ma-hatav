@@ -301,8 +301,8 @@ def more_songs(sid,data):
         hx=PAGES[x].get('holiday','');col=HOL_COL.get(hx,'#f28c28');sub=('שיר ל'+hx) if hx else data[x]['c'].split(' · ')[0]
         return f'<a class="ms{cls}" href="../{x}/" style="--c:{col}"><b>{E(data[x]["t"])}</b><span>{E(sub)}</span></a>'
     out='<aside class="more noprint" data-feature="related" aria-label="שירים נוספים"><div><h2>השיר הבא</h2><div class="ml">'+a(nxt,' next')+'</div>'
-    if same:out+=f'<h3>עוד שירים ל{E(h)}</h3><div class="ml">'+''.join(a(x) for x in same)+'</div>'
-    out+='<h3>'+('ועוד שירים' if same else 'עוד שירים')+'</h3><div class="ml">'+''.join(a(x) for x in rest)+'</div></div></aside>'
+    if same:out+=f'<h3>שירים נוספים ל{E(h)}</h3><div class="ml">'+''.join(a(x) for x in same)+'</div>'
+    out+='<h3>'+'שירים נוספים'+'</h3><div class="ml">'+''.join(a(x) for x in rest)+'</div></div></aside>'
     return out
 data=asyncio.run(grab())
 for sid,P in PAGES.items():
