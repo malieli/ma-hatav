@@ -138,6 +138,7 @@ profile `PROF` in localStorage · achievements `achList()` / `achCheck()`.
 
 ## Open ideas (not decided)
 NEXT (Mali, 6.12) — song pages, in this order, one at a time in the beta:
+  IN BETA 6.12 (switches `related`, `speed` = false): 1 + 2 done — song_pages.py `more_songs()` (next song in list order, up to 3 of the same holiday, 2 others seeded by id; side column ≥1260px, end of page below) and a speed chip (.7 / 1 / 1.3, localStorage `rediez-speed`, changing it while playing goes on from the same note). site_pages.py rewrites ../<id>/ → /<id>.
   1. Other songs in the empty side space (desktop: "השיר הבא" + a few more — same holiday first, then random; phone: at the end of the page). Also helps Google (links between pages).
   2. Speed choice for listening: 3 buttons איטי · רגיל · מהיר (not a slider).
   3. Metronome while listening (one bar count-in); while following with the mic the clicks reach the mic — test, suggest headphones.
