@@ -601,7 +601,8 @@ function sheetSVG(s,per=4,W=520,tab=false){   // per = bars on a line (4 like a 
       bl.forEach(([bx,w])=>ln(bx,ty0-.5,bx,ty0+5*TS+.5,w));
       o+=`<text x="${x0+4}" y="${ty0+13}" font-size="11" font-weight="700" fill="${INK}" font-family="Rubik,system-ui,sans-serif">T</text><text x="${x0+4}" y="${ty0+27}" font-size="11" font-weight="700" fill="${INK}" font-family="Rubik,system-ui,sans-serif">A</text><text x="${x0+4}" y="${ty0+41}" font-size="11" font-weight="700" fill="${INK}" font-family="Rubik,system-ui,sans-serif">B</text>`;
       placed.forEach(({n,x})=>{const m=60+12*Math.floor(n.d/7)+[0,2,4,5,7,9,11][mod(n.d,7)]+(n.a||0)-12;let best=null;
-        OPEN.forEach((om,si)=>{const fr=m-om;if(fr>=0&&fr<=12&&(!best||fr<best.fr))best={si,fr}});if(!best)return;
+        let mm=m;while(mm<40)mm+=12;   // lower than the guitar's low E: play it an octave up
+        OPEN.forEach((om,si)=>{const fr=mm-om;if(fr>=0&&fr<=12&&(!best||fr<best.fr))best={si,fr}});if(!best)return;
         const yy=ty0+best.si*TS,t=String(best.fr),w=t.length*6.4+3;
         o+=`<rect x="${f(x-w/2)}" y="${f(yy-5.5)}" width="${f(w)}" height="11" fill="#fff"/><text class="fret" x="${f(x)}" y="${f(yy+4)}" font-size="11" font-weight="700" text-anchor="middle" fill="${INK}" font-family="Rubik,system-ui,sans-serif">${t}</text>`})}
     for(let q=0;q<5;q++)ln(x0,y0+q*S,Math.min(x+(bl.length&&bl[bl.length-1][1]>2?3:0),x1),y0+q*S,1);   // staff ends at the last bar line
