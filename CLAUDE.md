@@ -88,6 +88,11 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
   OLD ADDRESSES (6.12): the old WordPress site ran for years (backup: Desktop\רה דיאז\c295263_wp_rediez.sql, permalinks /%postname%/).
   `python3 dev/old_links.py ../malieli.github.io` (after site_pages) re-creates the 4 old song PDFs at their old /wp-content/uploads/… paths,
   printed from the new song pages (old חנוכה PDF had Kipnis' protected words — not re-published), and writes redirects for old page slugs in PAGES (empty: Mali to decide where old articles go, e.g. קריאת-תווים, פיתוח-שמיעה).
+- LIGHTER SONG PAGES (6.12, beta): song_pages.py now writes the style + code shared by every song page to beta/shirim/song.css + song.js
+  (each page passes its own data in `const PAGE={id,bpm,notes,kd,root,game,more}`; the build asserts every page's style/code is identical — keep page-specific values in PAGE),
+  draws repeating music shapes once per page (`<use href="#gN">`, defs at the top of <body>), and keeps only the first key's music in the page:
+  the other keys + guitar tab are in beta/shirim/sheets/<id>.html, fetched by `full()` the first time a key or tabs is chosen. מעוז צור 920KB→84KB.
+  build_main copies song.js/css + sheets/ to shirim/; site_pages copies them to the site root (/song.js, /song.css, /sheets/, robots: Disallow /sheets/).
 - Google Search Console (6.12): property https://rediez.co.il/ in mali.aroesti@gmail.com, verified by the file googlefe6e88f11fa3be97.html in malieli.github.io (never delete it); sitemap.xml submitted.
   First indexing request failed with "DNS error" (Google still had the old 'no such domain' cached) — request indexing again from 7.12. An old property http://rediez.co.il/ exists there too (old site).
 - Next: measurement (GoatCounter vs Google Analytics — Mali to decide).
