@@ -96,13 +96,16 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .game{{position:fixed;inset:0;z-index:10;background:#f4f7fb;display:flex;flex-direction:column}}.game[hidden]{{display:none}}.game iframe{{border:0;width:100%;flex:1;display:block}}
 .close{{flex:none;font:600 14px Rubik,system-ui,sans-serif;border:0;padding:8px 16px;background:#1f2340;color:#fff;cursor:pointer;text-align:left}}
 .mono .nh{{fill:#1f2340}}.sheet{{position:relative}}.mark{{position:absolute;width:26px;margin-left:-13px;border-radius:9px;background:#2fa6d833;pointer-events:none;transition:left .08s linear,top .15s}}.mark.follow{{background:#ffc92866;transition:left .25s cubic-bezier(.45,0,.2,1),top .3s cubic-bezier(.45,0,.2,1),background .2s}}.mark.miss{{background:#e5483f40}}.cta .follow.on{{background:#ffc928;color:#1f2340}}.trsel{{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}}.trsel[hidden]{{display:none}}.heard{{font-weight:600;min-width:3em;opacity:.8}}.mark[hidden]{{display:none}}.nonames .nn{{display:none}}
-.more{{max-width:860px;margin:0 auto;padding:0 18px 30px}}.more h2{{font-size:19px;margin:0 0 10px}}.more h3{{font-size:15px;margin:18px 0 8px;opacity:.7;font-weight:500}}
-.more .ml{{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}}
-.ms{{display:flex;flex-direction:column;background:#fff;border-radius:14px;padding:9px 13px 10px;box-shadow:0 1px 8px #1f234012;color:inherit;text-decoration:none;border-inline-start:4px solid var(--c);transition:transform .2s cubic-bezier(.45,0,.2,1),box-shadow .2s}}
-.ms:hover{{transform:translateY(-2px);box-shadow:0 6px 18px #1f23401f}}.ms b{{font-size:16px;line-height:1.3}}.ms span{{font-size:13px;opacity:.65}}.ms .tune{{height:22px;width:auto;align-self:flex-start;margin-bottom:3px}}
-.ms.next{{background:#ffc928;box-shadow:none;border-inline-start-color:#1f2340}}.ms.next span{{opacity:.8}}.ms.next b{{font-size:18px}}
-@media (max-width:600px){{.more{{padding:0 12px 26px}}.more .ml{{grid-template-columns:1fr 1fr;gap:8px}}.ms{{padding:8px 10px}}.ms b{{font-size:15px}}.ms.next{{grid-column:1/-1}}}}
-@media (min-width:1260px){{.more{{position:absolute;top:96px;right:max(16px,calc(50% - 430px - 250px));width:220px;padding:0;bottom:0}}.more .ml{{grid-template-columns:1fr}}.more>div{{position:sticky;top:80px}}body{{position:relative}}}}
+.more{{max-width:860px;margin:0 auto;padding:6px 18px 30px;color:#1f2340}}
+.more h2,.more h3{{font-size:13px;font-weight:500;letter-spacing:.02em;margin:0 0 6px;color:#1f234080}}.more h3{{margin-top:22px}}
+.more .ml{{display:flex;flex-direction:column}}
+.ms{{display:flex;align-items:baseline;gap:9px;padding:5px 0;color:#1f2340b3;text-decoration:none;font-size:15px;line-height:1.35;transition:color .15s}}
+.ms:before{{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--c);opacity:.55;transform:translateY(-2px)}}
+.ms:hover{{color:#1f2340}}.ms:hover b{{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#1f234040}}.ms b{{font-weight:500}}.ms span{{display:none}}
+.ms.next{{font-size:17px;color:#1f2340}}.ms.next b{{font-weight:600}}.ms.next:after{{content:"←";font-size:15px;opacity:.45;margin-inline-start:4px}}
+@media (max-width:1259px){{.more>div{{border-top:1px solid #1f234014;padding-top:18px}}.more .ml{{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));column-gap:18px}}.ms.next{{grid-column:1/-1}}}}
+@media (max-width:600px){{.more{{padding:6px 12px 26px}}}}
+@media (min-width:1260px){{.more{{position:absolute;top:104px;bottom:0;right:max(16px,calc(50% - 430px - 230px));width:190px;padding:0}}.more>div{{position:sticky;top:86px;opacity:.75;transition:opacity .2s}}.more>div:hover{{opacity:1}}body{{position:relative}}}}
 .tools{{margin:18px 0 16px;display:flex;flex-direction:column;gap:12px}}
 .cta{{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}}
 .cta a,.cta button{{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 16px Rubik,system-ui,sans-serif;border:0;border-radius:12px;padding:11px 18px;cursor:pointer;text-decoration:none;color:#1f2340;transition:background .15s,box-shadow .15s}}
@@ -296,7 +299,7 @@ def more_songs(sid,data):
     rest=sorted(rest,key=lambda x:bool(h) and PAGES[x].get('holiday')==h)[:max(2,4-len(same))]   # other holidays first, for variety
     def a(x,cls=''):
         hx=PAGES[x].get('holiday','');col=HOL_COL.get(hx,'#f28c28');sub=('שיר ל'+hx) if hx else data[x]['c'].split(' · ')[0]
-        return f'<a class="ms{cls}" href="../{x}/" style="--c:{col}">{contour(data[x]["notes"],7)}<b>{E(data[x]["t"])}</b><span>{E(sub)}</span></a>'
+        return f'<a class="ms{cls}" href="../{x}/" style="--c:{col}"><b>{E(data[x]["t"])}</b><span>{E(sub)}</span></a>'
     out='<aside class="more noprint" data-feature="related" aria-label="שירים נוספים"><div><h2>השיר הבא</h2><div class="ml">'+a(nxt,' next')+'</div>'
     if same:out+=f'<h3>עוד שירים ל{E(h)}</h3><div class="ml">'+''.join(a(x) for x in same)+'</div>'
     out+='<h3>'+('ועוד שירים' if same else 'עוד שירים')+'</h3><div class="ml">'+''.join(a(x) for x in rest)+'</div></div></aside>'
