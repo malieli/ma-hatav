@@ -31,12 +31,14 @@ ids = sorted(os.path.basename(os.path.dirname(p)) for p in glob.glob(str(ROOT / 
 assert ids, 'run build_main.py first'
 
 # ---- one page per song: /<id> ----
+shutil.copy(ROOT / 'shirim/list.js', SITE / 'list.js')   # shared by the song pages: the list of songs + the side list
 for sid in ids:
     t = common((ROOT / f'shirim/{sid}/index.html').read_text(encoding='utf-8'))
     t = t.replace(f'https://rediez.co.il/ma-hatav/shirim/{sid}/', DOM + sid)
     t = t.replace('https://rediez.co.il/ma-hatav/shirim/', DOM)
     t = t.replace("'../../", "'/ma-hatav/").replace('"../../', '"/ma-hatav/')   # the game, its sounds
     t = t.replace('href="../"', 'href="/"')                                        # back to the list
+    t = t.replace('src="../list.js', 'src="/list.js').replace('data-href="../ID/"', 'data-href="/ID"')   # the shared song list
     t = re.sub(r'href="\.\./([a-z0-9-]+)/"', lambda m: f'href="/{m.group(1)}"' if m.group(1) in ids else m.group(0), t)   # other songs (side list)
     assert '../' not in t, (sid, t[t.index('../') - 60:t.index('../') + 30])
     (SITE / f'{sid}.html').write_text(t, encoding='utf-8')
