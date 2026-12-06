@@ -158,15 +158,24 @@ const fpc=i=>NOTES[i]?((NOTES[i][0]%12)+12)%12:-1;
 function paintTr(){{TB.querySelectorAll('[data-tr]').forEach(b=>b.classList.toggle('on',+b.dataset.tr===TR))}}
 TB.querySelectorAll('[data-tr]').forEach(b=>b.addEventListener('click',()=>{{TR=+b.dataset.tr;try{{localStorage.setItem('rediez-tr',TR)}}catch(e){{}}paintTr()}}));paintTr();
 function fstop(){{if(EAR)EAR.stop();FB.classList.remove('on');FB.innerHTML=FBI;MK.hidden=true;MK.classList.remove('follow','miss');TB.hidden=true;HD.textContent=''}}
-function fheard(p){{if(p===fpc(FI))FI++;else if(p===fpc(FI+1))FI+=2;   // the next note, or the one after it (a note we missed)
-  else{{MK.classList.add('miss');setTimeout(()=>MK.classList.remove('miss'),350);return}}   // another note: the marker waits
+let lastT=0,beat=60/BPM,guard=0;   // when the last note was heard, the player's own tempo (seconds a beat), and a short "already counted" window
+function fgo(n){{const t=AC.currentTime;
+  if(lastT&&n===FI+1&&FI>0){{const b=(t-lastT)/NOTES[FI-1][1];if(b>.12&&b<4)beat=beat*.6+b*.4}}   // learn the player's tempo from how long the last note took
+  lastT=t;FI=n;
   if(FI>=NOTES.length){{fstop();HD.textContent='';FB.querySelector('span').textContent='כל הכבוד! 🎉 לנגן שוב';return}}
   mark(FI)}}
+function fheard(p){{const t=AC.currentTime;
+  if(t<guard&&p===fpc(FI-1))return;   // this note was already counted by its length (see flevel)
+  for(let k=0;k<3;k++)if(p===fpc(FI+k)){{fgo(FI+k+1);return}}   // the next note, or up to two notes further (notes we missed or the player skipped)
+  MK.classList.add('miss');setTimeout(()=>MK.classList.remove('miss'),350)}}   // another note: the marker waits
+function flevel(p){{if(p>=0)HD.textContent='🎤 '+PCN[p];if(p<0||!lastT||FI<1)return;const t=AC.currentTime,L=NOTES[FI-1][1];
+  // the same note again, played without a gap (legato): once it has lasted its length in the player's tempo, count the next one
+  if(p===fpc(FI-1)&&p===fpc(FI)&&t-lastT>.9*L*beat){{guard=t+.35*L*beat+.2;fgo(FI+1)}}}}
 FB.addEventListener('click',async()=>{{if(EAR&&EAR.live)return fstop();stop();
   AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();
-  EAR=EAR||makeEar({{ac:()=>AC,tr:()=>TR,target:()=>fpc(FI),note:fheard,level:p=>{{if(p>=0)HD.textContent='🎤 '+PCN[p]}}}});
+  EAR=EAR||makeEar({{ac:()=>AC,tr:()=>TR,target:()=>fpc(FI),note:fheard,level:flevel}});
   try{{await EAR.start()}}catch(e){{FB.querySelector('span').textContent=e&&e.name==='NotAllowedError'?'אין אישור למיקרופון':'המיקרופון לא נפתח';return}}
-  FI=0;MK.classList.add('follow');mark(0);FB.classList.add('on');FB.innerHTML='{ICO_MIC}<span>מקשיבים · עצירה</span>';TB.hidden=false;HD.textContent='🎤 …'}});
+  FI=0;lastT=0;guard=0;MK.classList.add('follow');mark(0);FB.classList.add('on');FB.innerHTML='{ICO_MIC}<span>מקשיבים · עצירה</span>';TB.hidden=false;HD.textContent='🎤 …'}});
 function setKey(k){{if(!KD[k])return;stop();if(EAR&&EAR.live){{FI=0;setTimeout(()=>mark(0),50)}}KEY=k===Object.keys(KD)[0]?'':k;NOTES=KD[k].n;document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
   document.getElementById('keyName').textContent=KD[k].key;document.getElementById('noteNames').textContent=KD[k].names;history.replaceState(null,'',KEY?'?key='+encodeURIComponent(KEY):location.pathname)}}
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>setKey(b.dataset.k)));
