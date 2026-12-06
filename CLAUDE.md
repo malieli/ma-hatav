@@ -85,7 +85,12 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
   SITE (6.12, Mali): short addresses, no folders — rediez.co.il/ = songs list + game card, rediez.co.il/<id> = song page (<id>.html in repo malieli.github.io).
   After every build_main: `python3 dev/site_pages.py ../malieli.github.io` (writes index.html, <id>.html, sitemap.xml, robots.txt, the old /תווים/ → / redirect,
   and turns ma-hatav/shirim/ into redirects), then commit + push BOTH repos. Pages are indexable now. The game stays at /ma-hatav/ for now.
-- Next after that: measurement (GoatCounter vs Google Analytics — Mali to decide) + Google Search Console, sitemap.xml/robots.txt.
+  OLD ADDRESSES (6.12): the old WordPress site ran for years (backup: Desktop\רה דיאז\c295263_wp_rediez.sql, permalinks /%postname%/).
+  `python3 dev/old_links.py ../malieli.github.io` (after site_pages) re-creates the 4 old song PDFs at their old /wp-content/uploads/… paths,
+  printed from the new song pages (old חנוכה PDF had Kipnis' protected words — not re-published), and writes redirects for old page slugs in PAGES (empty: Mali to decide where old articles go, e.g. קריאת-תווים, פיתוח-שמיעה).
+- Google Search Console (6.12): property https://rediez.co.il/ in mali.aroesti@gmail.com, verified by the file googlefe6e88f11fa3be97.html in malieli.github.io (never delete it); sitemap.xml submitted.
+  First indexing request failed with "DNS error" (Google still had the old 'no such domain' cached) — request indexing again from 7.12. An old property http://rediez.co.il/ exists there too (old site).
+- Next: measurement (GoatCounter vs Google Analytics — Mali to decide).
 
 ## Song status
 The list doc (https://claude.ai/artifact/DzrVd6gENAuk3dAMSikwib) has, at the top, "מה כבר במשחק" and "הבאים בתור" — keep those two sections
