@@ -263,6 +263,9 @@ h1{{font:800 clamp(28px,5.2vw,44px)/1.1 Rubik,system-ui,sans-serif;margin:0 0 10
 .go:active{{transform:translateY(3px);box-shadow:0 2px 0 #b8322b}}.go svg{{width:18px;height:18px}}
 .count{{display:inline-block;font-size:15px;opacity:.7}}
 main{{max-width:900px;margin:0 auto;padding:4px 18px 40px}}
+.mine[hidden]{{display:none}}.mine h2{{margin-top:22px}}.mine .ml{{display:flex;flex-wrap:wrap;gap:8px}}
+.mine .ms{{display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;background:#fff;color:#1f2340;text-decoration:none;font-size:15px;box-shadow:0 1px 6px #1f234014}}
+.mine .ms:before{{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}}.mine .ms:hover{{box-shadow:0 3px 12px #1f234022}}.mine .ms b{{font-weight:500}}
 .chips{{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}}.chips a{{padding:6px 14px;border-radius:999px;background:#fff;color:#1f2340;text-decoration:none;font-weight:500;font-size:15px;box-shadow:inset 0 0 0 2px var(--c)}}
 .chips a:hover{{background:var(--c);color:#fff}}
 section{{scroll-margin-top:80px}}h2{{display:flex;align-items:center;gap:10px;font-size:22px;margin:30px 0 10px}}
@@ -280,9 +283,11 @@ footer{{max-width:900px;margin:0 auto;padding:10px 18px 34px;font-size:13px;opac
 <div><h1>תווים לשירים להורדה</h1>
 <p>שירים מוכרים בתווים פשוטים, עם שם מתחת לכל תו – להדפסה, לנגינה ולתרגול.</p>
 <span class="count">{n} שירים · לכל שיר אפשר להאזין, להדפיס ולתרגל במשחק</span></div></div></div>
-<main><nav class="chips" aria-label="חגים">{chips}</nav>
+<main><section id="mine" class="mine" data-feature="related" data-href="ID/" hidden><h2 style="--c:#1f2340">השירים שלי</h2><div class="ml"></div></section>
+<nav class="chips" aria-label="חגים">{chips}</nav>
 {cards}</main>
 <footer><span>תו-לי · רה דיאז – מדברים מוזיקה</span><a href="../">המשחק</a><a href="./">תווים לשירים</a></footer>
+<script src="list.js?v={LIST_V}" defer></script>
 </body></html>
 '''
 def order():   # the songs in the list page's order: by holiday (calendar order of song_pages.json), no holiday last
@@ -306,15 +311,32 @@ def more_songs(sid,data):
     out+='<h3>'+'שירים נוספים'+'</h3><div class="ml">'+''.join(a(x) for x in rest)+'</div></div></aside>'
     return out+f'<script src="../list.js?v={LIST_V}" defer></script>'
 
-LIST_JS=r'''// shared by every song page: the list of songs, and the side list "השיר הבא / שירים נוספים" chosen for this visitor.
-// Built by dev/song_pages.py from songs.js + song_pages.json - don't edit by hand.
+LIST_JS=r'''// shared by the song pages and the songs list: the list of songs, the side list ("השיר הבא / שירים נוספים") chosen for this visitor,
+// and "השירים שלי" - the songs this visitor played, kept on this device only (localStorage). Built by dev/song_pages.py - don't edit by hand.
 (()=>{
 const SONGS=__SONGS__;   // [id, title, holiday, colour, difficulty], in the list page's order
+const BY=Object.fromEntries(SONGS.map(s=>[s[0],s]));
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const E=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const link=(el,s,c='')=>`<a class="ms${c}" href="${el.dataset.href.replace('ID',s[0])}" style="--c:${s[3]}"><b>${E(s[1])}</b></a>`;
+// ---- "my songs": a song counts once the visitor listened to it, played along with the mic, or stayed on its page 45 seconds (only while it was on screen)
+const MIN_SEC=45;
+const mine=()=>{const m=get('rediez-mine',{});return Object.keys(m).filter(id=>BY[id]&&(m[id].t>=MIN_SEC||m[id].l||m[id].p)).sort((a,b)=>m[b].at-m[a].at)};
+function track(me){
+  const rec=f=>{const m=get('rediez-mine',{}),r=m[me]=m[me]||{t:0};f(r);r.at=Date.now();put('rediez-mine',m)};
+  let t0=document.hidden?0:Date.now();
+  const flush=()=>{if(t0){const d=(Date.now()-t0)/1000;if(d>0&&d<120)rec(r=>r.t=Math.round((r.t||0)+d))}t0=document.hidden?0:Date.now()};   // a long gap = the computer slept: not counted
+  setInterval(flush,10000);document.addEventListener('visibilitychange',flush);addEventListener('pagehide',flush);
+  for(const[id,k]of[['listen','l'],['followGame','p']]){const b=document.getElementById(id);if(b)b.addEventListener('click',()=>rec(r=>r[k]=1))}
+}
+// ---- the songs list page: "השירים שלי" on top, the last played first
+const M=document.getElementById('mine');
+if(M){const ids=mine();if(ids.length){M.querySelector('.ml').innerHTML=ids.map(id=>link(M,BY[id])).join('');M.hidden=false}}
+// ---- a song page: the side list
 const box=document.querySelector('.more[data-me]');if(!box)return;
-const me=box.dataset.me,href=id=>box.dataset.href.replace('ID',id),I=SONGS.findIndex(s=>s[0]===me);if(I<0)return;
-// songs this visitor already opened (on this device)
-let seen={};try{seen=JSON.parse(localStorage.getItem('rediez-seen')||'{}')}catch(e){}
-seen[me]=Date.now();try{localStorage.setItem('rediez-seen',JSON.stringify(seen))}catch(e){}
+const me=box.dataset.me,I=SONGS.findIndex(s=>s[0]===me);if(I<0)return;
+track(me);
+let seen=get('rediez-seen',{});seen[me]=Date.now();put('rediez-seen',seen);   // pages this visitor opened
 const S=SONGS[I],H=S[2],fresh=s=>!seen[s[0]],shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 // the next song: the next one in the list that this visitor hasn't opened yet (or simply the next one)
 const after=[...SONGS.slice(I+1),...SONGS.slice(0,I)],next=after.find(fresh)||after[0];
@@ -322,14 +344,14 @@ const others=SONGS.filter(s=>s!==S&&s!==next);
 // the same holiday: new ones first, in a different order each visit
 const same=H?[...shuffle(others.filter(s=>s[2]===H&&fresh(s))),...shuffle(others.filter(s=>s[2]===H&&!fresh(s)))].slice(0,3):[];
 // more songs: other holidays, new ones first, then the nearest in difficulty to this song
-const near=s=>Math.round(Math.abs(s[4]-S[4])/2);   // difficulty, in rough steps (so similar songs still mix)
+const near=s=>Math.round(Math.abs(s[4]-S[4])/2);
 const rest=shuffle(others.filter(s=>!same.includes(s)))
   .sort((a,b)=>((a[2]===H)-(b[2]===H))||(fresh(b)-fresh(a))||(near(a)-near(b))).slice(0,Math.max(2,4-same.length));
-const E=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const a=(s,c='')=>`<a class="ms${c}" href="${href(s[0])}" style="--c:${s[3]}"><b>${E(s[1])}</b></a>`;
-box.firstElementChild.innerHTML='<h2>השיר הבא</h2><div class="ml">'+a(next,' next')+'</div>'+
-  (same.length?`<h3>שירים נוספים ל${E(H)}</h3><div class="ml">`+same.map(x=>a(x)).join('')+'</div>':'')+
-  '<h3>שירים נוספים</h3><div class="ml">'+rest.map(x=>a(x)).join('')+'</div>';
+const my=mine().filter(id=>id!==me).slice(0,4).map(id=>BY[id]);
+box.firstElementChild.innerHTML='<h2>השיר הבא</h2><div class="ml">'+link(box,next,' next')+'</div>'+
+  (same.length?`<h3>שירים נוספים ל${E(H)}</h3><div class="ml">`+same.map(x=>link(box,x)).join('')+'</div>':'')+
+  '<h3>שירים נוספים</h3><div class="ml">'+rest.map(x=>link(box,x)).join('')+'</div>'+
+  (my.length?'<h3>השירים שלי</h3><div class="ml">'+my.map(x=>link(box,x)).join('')+'</div>':'');
 })();
 '''
 def list_js(data):

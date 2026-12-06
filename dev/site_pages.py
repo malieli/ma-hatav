@@ -49,6 +49,7 @@ t = rep(t, '<link rel="canonical" href="https://rediez.co.il/ma-hatav/shirim/">'
 t = rep(t, '| תו-לי</title>', '| רה דיאז</title>')
 t = re.sub(r'href="([a-z0-9-]+)/"', lambda m: f'href="/{m.group(1)}"' if m.group(1) in ids else m.group(0), t)
 t = t.replace('href="../"', 'href="/ma-hatav/"').replace('href="./"', 'href="/"')
+t = rep(t, 'src="list.js?v=', 'src="/list.js?v=').replace('data-href="ID/"', 'data-href="/ID"')   # the shared song list ("השירים שלי")
 assert '../' not in t
 t = rep(t, '<span><b>תו-לי</b><small>רה דיאז – מדברים מוזיקה</small></span>', '<span><b>רה דיאז</b><small>מדברים מוזיקה</small></span>')
 t = rep(t, '<footer><span>תו-לי · רה דיאז – מדברים מוזיקה</span>', '<footer><span>רה דיאז – מדברים מוזיקה</span>')
