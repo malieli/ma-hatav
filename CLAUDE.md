@@ -82,7 +82,9 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
   `malieli/malieli.github.io` = Re Diez home page; game at rediez.co.il/ma-hatav/. The custom domain was REMOVED again (DNS not live yet → all github.io links broke).
   When rediez.co.il shows a GitHub 404 instead of NXDOMAIN: re-add the custom domain in malieli.github.io Settings → Pages, then Enforce HTTPS.
   DONE 6.12: DNS live, custom domain re-added, Enforce HTTPS on — https://rediez.co.il works.
-  Home page rediez.co.il/ = the songs list + a game card, generated: after build_main, `python3 dev/home_page.py ../malieli.github.io/index.html`, then commit/push malieli.github.io (Mali's idea, 6.12). Home is indexable; song pages still noindex.
+  SITE (6.12, Mali): short addresses, no folders — rediez.co.il/ = songs list + game card, rediez.co.il/<id> = song page (<id>.html in repo malieli.github.io).
+  After every build_main: `python3 dev/site_pages.py ../malieli.github.io` (writes index.html, <id>.html, sitemap.xml, robots.txt, the old /תווים/ → / redirect,
+  and turns ma-hatav/shirim/ into redirects), then commit + push BOTH repos. Pages are indexable now. The game stays at /ma-hatav/ for now.
 - Next after that: measurement (GoatCounter vs Google Analytics — Mali to decide) + Google Search Console, sitemap.xml/robots.txt.
 
 ## Song status

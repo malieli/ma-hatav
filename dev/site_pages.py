@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Publishes the Re Diez site pages (repo malieli.github.io = rediez.co.il) from the production song pages.
+
+Run after build_main.py --approved (which writes shirim/ here):
+    python3 dev/site_pages.py ../malieli.github.io
+It writes, in the site repo:
+    index.html      = the songs list + a card for the game   -> rediez.co.il/
+    <song-id>.html  = one page per song                       -> rediez.co.il/<song-id>  (short, no folders - Mali, 6.12)
+    תווים/index.html = redirect to / (the old Re Diez list address that ranked well)
+    sitemap.xml, robots.txt
+and replaces shirim/ here with small redirects to the new addresses.
+Then commit + push both repos.
+"""
+import re, sys, os, glob, shutil, pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SITE = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ROOT.parent / 'malieli.github.io')
+DOM = 'https://rediez.co.il/'
+assert (SITE / 'CNAME').read_text().strip() == 'rediez.co.il', 'not the site repo'
+
+def rep(t, a, b, c=1):
+    n = t.count(a); assert n == c, (a[:60], n); return t.replace(a, b)
+
+def common(t):
+    t = rep(t, '<meta name="robots" content="noindex">\n', '')   # the domain is live: Google may read these pages
+    t = t.replace('src="../../logo-clef.png"', 'src="/logo-clef.png"').replace('src="../logo-clef.png"', 'src="/logo-clef.png"')
+    t = re.sub(r'href="(?:\.\./)+(favicon-clef-32\.png|apple-touch-icon-clef\.png)"', r'href="/\1"', t)
+    return t
+
+ids = sorted(os.path.basename(os.path.dirname(p)) for p in glob.glob(str(ROOT / 'shirim/*/index.html')))
+assert ids, 'run build_main.py first'
+
+# ---- one page per song: /<id> ----
+for sid in ids:
+    t = common((ROOT / f'shirim/{sid}/index.html').read_text(encoding='utf-8'))
+    t = t.replace(f'https://rediez.co.il/ma-hatav/shirim/{sid}/', DOM + sid)
+    t = t.replace('https://rediez.co.il/ma-hatav/shirim/', DOM)
+    t = t.replace("'../../", "'/ma-hatav/").replace('"../../', '"/ma-hatav/')   # the game, its sounds
+    t = t.replace('href="../"', 'href="/"')                                        # back to the list
+    assert '../' not in t, (sid, t[t.index('../') - 60:t.index('../') + 30])
+    (SITE / f'{sid}.html').write_text(t, encoding='utf-8')
+
+# ---- the list = home page ----
+t = common((ROOT / 'shirim/index.html').read_text(encoding='utf-8'))
+t = rep(t, '<link rel="canonical" href="https://rediez.co.il/ma-hatav/shirim/">', f'<link rel="canonical" href="{DOM}">')
+t = rep(t, '| תו-לי</title>', '| רה דיאז</title>')
+t = re.sub(r'href="([a-z0-9-]+)/"', lambda m: f'href="/{m.group(1)}"' if m.group(1) in ids else m.group(0), t)
+t = t.replace('href="../"', 'href="/ma-hatav/"').replace('href="./"', 'href="/"')
+assert '../' not in t
+t = rep(t, '<span><b>תו-לי</b><small>רה דיאז – מדברים מוזיקה</small></span>', '<span><b>רה דיאז</b><small>מדברים מוזיקה</small></span>')
+t = rep(t, '<footer><span>תו-לי · רה דיאז – מדברים מוזיקה</span>', '<footer><span>רה דיאז – מדברים מוזיקה</span>')
+card = ('<a class="game" href="/ma-hatav/"><img src="/logo-clef.png" alt="" width="54" height="57">'
+        '<span><b>תו-לי</b><small>משחק ללימוד קריאת תווים לילדים – אפשר גם לנגן על כלי אמיתי</small></span><em>לשחק ▸</em></a>')
+t = rep(t, '<span class="count">', card + '\n<span class="count">')
+css = ('.game{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:14px 18px;margin:0 0 14px;max-width:520px;'
+       'box-shadow:0 2px 14px #1f234012;color:inherit;text-decoration:none;transition:transform .25s cubic-bezier(.45,0,.2,1)}'
+       '.game:hover{transform:translateY(-2px)}.game img{width:46px;height:auto;flex:none}.game b{display:block;font-size:20px;line-height:1.2}'
+       '.game small{display:block;font-size:14px;opacity:.72;line-height:1.35}.game em{margin-inline-start:auto;font-style:normal;font-weight:700;'
+       'background:#ffc928;border-radius:999px;padding:8px 16px;white-space:nowrap}'
+       '@media (max-width:600px){.game{gap:10px;padding:12px 14px}.game img{width:38px}.game b{font-size:18px}.game small{font-size:13px}.game em{padding:7px 12px;font-size:14px}}\n</style>')
+t = rep(t, '</style>', css)
+(SITE / 'index.html').write_text(t, encoding='utf-8')
+
+# ---- redirects ----
+def redirect(to):
+    return (f'<!doctype html><html lang="he"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
+            f'<link rel="canonical" href="{DOM}{to.lstrip("/")}"><meta http-equiv="refresh" content="0;url={to}">'
+            f'<script>location.replace("{to}"+location.search)</script></head><body><a href="{to}">{DOM}{to.lstrip("/")}</a></body></html>\n')
+os.makedirs(SITE / 'תווים', exist_ok=True)
+(SITE / 'תווים' / 'index.html').write_text(redirect('/'), encoding='utf-8')
+shutil.rmtree(ROOT / 'shirim')
+os.makedirs(ROOT / 'shirim')
+(ROOT / 'shirim' / 'index.html').write_text(redirect('/'), encoding='utf-8')
+for sid in ids:
+    os.makedirs(ROOT / 'shirim' / sid)
+    (ROOT / 'shirim' / sid / 'index.html').write_text(redirect('/' + sid), encoding='utf-8')
+# ---- for Google: sitemap + robots ----
+import datetime
+day = datetime.date.today().isoformat()
+urls = [DOM] + [DOM + s for s in ids] + [DOM + 'ma-hatav/']
+(SITE / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + ''.join(f'<url><loc>{u}</loc><lastmod>{day}</lastmod></url>\n' for u in urls) + '</urlset>\n', encoding='utf-8')
+(SITE / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /ma-hatav/beta/\n\nSitemap: {DOM}sitemap.xml\n', encoding='utf-8')
+print('site pages:', len(ids), 'songs + home page ->', SITE)

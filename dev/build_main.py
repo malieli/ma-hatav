@@ -69,3 +69,4 @@ for sid in [k for k in pages if not k.startswith('_')]:
 t=open('beta/shirim/index.html').read();assert t.count('../../')>=2
 open('shirim/index.html','w').write(t.replace('../../','../'))
 print('song pages:',len(glob.glob('shirim/*/index.html')))
+print('NEXT: python3 dev/site_pages.py ../malieli.github.io  (publishes them at rediez.co.il/<id>), then commit + push both repos')
