@@ -4,6 +4,7 @@
     "songlink": true,
     "songks": false,
     "songkeys": true,
-    "mic": true
+    "mic": true,
+    "follow": false
   }
 }

@@ -78,8 +78,11 @@ function micTick(){if(!MIC.live)return;const a=AC,b=MIC.buf;MIC.an.getFloatTimeD
   let r=0;for(let i=0;i<b.length;i++)r+=b[i]*b[i];r=Math.sqrt(r/b.length);MIC.lvl=r;
   if(r<MIC.floor*2.5){MIC.floor+=(Math.max(.0015,r)-MIC.floor)*.05}   // learn the room's background noise while it is quiet
   const loud=r>Math.max(.006,MIC.floor*3);
-  if(!loud){if(++MIC.quiet>=3){MIC.armed=true;MIC.peak=0}MIC.hist=[];micPill(-1,r);return}
+  if(!loud){MIC.quiet++;MIC.armed=true;MIC.peak=0;MIC.hist=[];micPill(-1,r);return}
   MIC.quiet=0;
+  // a short gap inside the last ~45ms, then the sound comes back = a new note (tonguing, a new bow stroke), even on the same pitch
+  const bl=[];for(let k=0;k<8;k++){let s=0;for(let i=k*256;i<k*256+256;i++)s+=b[i]*b[i];bl.push(Math.sqrt(s/256))}
+  const top=Math.max(...bl);for(let k=0;k<7;k++)if(bl[k]<top*.3&&Math.max(...bl.slice(k+1))>top*.8){MIC.armed=true;MIC.hist=[];break}
   if(MIC.peak&&r>MIC.peak*1.8&&r>MIC.peak+.02)MIC.armed=true;   // the same note played again (a new strike after it faded a little)
   MIC.peak=MIC.peak?Math.min(MIC.peak,r)*.6+r*.4:r;
   if(a.currentTime<MIC.deaf){MIC.hist=[];micPill(-1,r);return}
@@ -97,7 +100,16 @@ function micTick(){if(!MIC.live)return;const a=AC,b=MIC.buf;MIC.an.getFloatTimeD
 const snd=m=>{if(!MIC.live||!OPT.tr)return m;const s=m-OPT.tr;return s<60?s+12:s};   // listening with a transposing instrument: play the note as it sounds on that instrument
 function heard(p){if(paused||document.hidden)return;
   if(intro){introKey(p);return}
+  if(song&&on('follow')){followHeard(p);return}
   if(st==='play'&&active.length)answer(p,undefined,true)}
+// follow the player through a song: the marker moves with what they play, and the page turns by itself
+function followHeard(p){if(st!=='play')return;
+  let c=active[0];if(!c){if(done>=song.notes.length)return;c=SV.objs[done];c.arrivedAt=c.born=now;active.push(c)}
+  if(p===pc(c)){answer(p,undefined,true);return}
+  const nx=SV.objs[done+1];
+  if(nx&&p===pc(nx)){finish(c);c.st='';   // no mark: not right, not wrong
+  nx.arrivedAt=nx.born=now;active.push(nx);answer(p,undefined,true);return}   // we missed a note (or they skipped it): catch up
+  flash(p,'bad')}   // a wrong note: just show it, keep waiting
 let pillT=0;
 function micPill(p,r){const el=$('micPill');if(!el)return;el.style.setProperty('--lv',Math.min(1,r*12).toFixed(2));
   if(p>=0){$('micNote').textContent=PCN[p];el.classList.add('hit');clearTimeout(pillT);pillT=setTimeout(()=>{el.classList.remove('hit');$('micNote').textContent='…'},700)}}
