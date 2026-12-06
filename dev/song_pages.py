@@ -62,7 +62,7 @@ ICO_LISTEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0
 ICO_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>'
 ICO_STOP='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>'
 ICO_PRINT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
-def page(sid,P,s):
+def page(sid,P,s,more=''):
     names=note_names(s['notes']);V=s['vars'];multi=len(V)>1;minor='מינור' in P.get('key','')
     # several keys (switch songkeys): every key's sheet is in the page, the chosen one shows; ?key=G opens that one
     keyrow=('<div class="chip keysel" data-feature="songkeys" role="group" aria-label="סולם"><span class="lbl">סולם</span><span class="seg">'+''.join(f'<button type="button" data-k="{v["k"]}"{" class=on" if i==0 else ""}>{key_full(v["k"],minor)}</button>' for i,v in enumerate(V))+'</span></div>') if multi else ''
@@ -96,6 +96,13 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .game{{position:fixed;inset:0;z-index:10;background:#f4f7fb;display:flex;flex-direction:column}}.game[hidden]{{display:none}}.game iframe{{border:0;width:100%;flex:1;display:block}}
 .close{{flex:none;font:600 14px Rubik,system-ui,sans-serif;border:0;padding:8px 16px;background:#1f2340;color:#fff;cursor:pointer;text-align:left}}
 .mono .nh{{fill:#1f2340}}.sheet{{position:relative}}.mark{{position:absolute;width:26px;margin-left:-13px;border-radius:9px;background:#2fa6d833;pointer-events:none;transition:left .08s linear,top .15s}}.mark.follow{{background:#ffc92866;transition:left .25s cubic-bezier(.45,0,.2,1),top .3s cubic-bezier(.45,0,.2,1),background .2s}}.mark.miss{{background:#e5483f40}}.cta .follow.on{{background:#ffc928;color:#1f2340}}.trsel{{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}}.trsel[hidden]{{display:none}}.heard{{font-weight:600;min-width:3em;opacity:.8}}.mark[hidden]{{display:none}}.nonames .nn{{display:none}}
+.more{{max-width:860px;margin:0 auto;padding:0 18px 30px}}.more h2{{font-size:19px;margin:0 0 10px}}.more h3{{font-size:15px;margin:18px 0 8px;opacity:.7;font-weight:500}}
+.more .ml{{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}}
+.ms{{display:flex;flex-direction:column;background:#fff;border-radius:14px;padding:9px 13px 10px;box-shadow:0 1px 8px #1f234012;color:inherit;text-decoration:none;border-inline-start:4px solid var(--c);transition:transform .2s cubic-bezier(.45,0,.2,1),box-shadow .2s}}
+.ms:hover{{transform:translateY(-2px);box-shadow:0 6px 18px #1f23401f}}.ms b{{font-size:16px;line-height:1.3}}.ms span{{font-size:13px;opacity:.65}}.ms .tune{{height:22px;width:auto;align-self:flex-start;margin-bottom:3px}}
+.ms.next{{background:#ffc928;box-shadow:none;border-inline-start-color:#1f2340}}.ms.next span{{opacity:.8}}.ms.next b{{font-size:18px}}
+@media (max-width:600px){{.more{{padding:0 12px 26px}}.more .ml{{grid-template-columns:1fr 1fr;gap:8px}}.ms{{padding:8px 10px}}.ms b{{font-size:15px}}.ms.next{{grid-column:1/-1}}}}
+@media (min-width:1260px){{.more{{position:absolute;top:96px;left:max(16px,calc(50% - 430px - 250px));width:220px;padding:0;bottom:0}}.more .ml{{grid-template-columns:1fr}}.more>div{{position:sticky;top:80px}}body{{position:relative}}}}
 .tools{{margin:18px 0 16px;display:flex;flex-direction:column;gap:12px}}
 .cta{{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}}
 .cta a,.cta button{{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 16px Rubik,system-ui,sans-serif;border:0;border-radius:12px;padding:11px 18px;cursor:pointer;text-decoration:none;color:#1f2340;transition:background .15s,box-shadow .15s}}
@@ -124,7 +131,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <div class="tools noprint">
 <div class="cta"><a class="play" id="playGame" href="../../?song={sid}">{ICO_PLAY}לתרגל במשחק</a><button class="sec" id="listen">{ICO_LISTEN}<span>האזנה</span></button><button class="sec" onclick="print()">{ICO_PRINT}<span>הדפסה</span></button><button class="sec follow" id="followGame" data-feature="follow">{ICO_MIC}<span>לנגן על כלי – הסמן עוקב</span></button></div>
 <div class="chip trsel" id="trBox" data-feature="follow" hidden role="group" aria-label="הכלי שלי"><span class="lbl">הכלי שלי</span><span class="seg tr"><button type="button" data-tr="0">בדו</button><button type="button" data-tr="2">בסי♭</button><button type="button" data-tr="9">במי♭</button><button type="button" data-tr="7">בפה</button></span><span class="heard" id="heard" aria-live="polite"></span></div>
-<div class="row2"><div class="opts">{keyrow}<label class="chip"><input type="checkbox" id="mono" checked><i></i>צבעים</label><label class="chip"><input type="checkbox" id="nonames" checked><i></i>שמות התווים</label><label class="chip" data-feature="tabs"><input type="checkbox" id="tabs"><i></i>טאבים לגיטרה</label></div></div>
+<div class="row2"><div class="opts">{keyrow}<div class="chip keysel spd" data-feature="speed" role="group" aria-label="מהירות ההאזנה"><span class="lbl">מהירות</span><span class="seg sp"><button type="button" data-sp=".7">איטי</button><button type="button" data-sp="1">רגיל</button><button type="button" data-sp="1.3">מהיר</button></span></div><label class="chip"><input type="checkbox" id="mono" checked><i></i>צבעים</label><label class="chip"><input type="checkbox" id="nonames" checked><i></i>שמות התווים</label><label class="chip" data-feature="tabs"><input type="checkbox" id="tabs"><i></i>טאבים לגיטרה</label></div></div>
 </div>
 <div class="sheet" id="sheet">{sheets}</div>
 {lyrics(P)}
@@ -132,6 +139,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <section class="noprint"><h2>אילו תווים יש בשיר?</h2><p class="notes" id="noteNames">{E(names)}</p>
 <h2>על השיר</h2><p>{E(P['about'])}</p></section>
 </main>
+{more}
 <footer>תו-לי · רה דיאז – מדברים מוזיקה · משחק ללימוד קריאת תווים לילדים</footer>
 <div class="pbar noprint" id="pbar" hidden><button type="button" id="pp"></button><button type="button" id="ps">{ICO_STOP}<span>עצירה</span></button><small>רווח = הפסקה / המשך</small></div>
 <div class="game" id="game" hidden><button class="close" id="closeGame">✕ חזרה לתווים</button><iframe id="gameFrame" title="תו-לי – {E(s['t'])}" allow="autoplay; microphone"></iframe></div>
@@ -151,11 +159,16 @@ function stop(){{srcs.forEach(x=>{{try{{x.stop()}}catch(e){{}}}});srcs=[];tm.for
 // the marker follows the sound itself (AudioContext time), so pausing the sound pauses the marker too
 function tick(){{if(!playing)return;const t=AC.currentTime;let i=-1;while(i+1<starts.length&&starts[i+1]<=t)i++;if(i>=0&&i!==tick.i){{tick.i=i;mark(i)}}if(t>endT){{stop();return}}raf=requestAnimationFrame(tick)}}
 function pause(){{if(!playing)return;paused=!paused;if(paused){{AC.suspend();PP.innerHTML=PRI}}else{{AC.resume();PP.innerHTML=PPI}}}}
-async function listen(){{if(playing)return stop();if(EAR&&EAR.live)fstop();AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();LB.querySelector('span').textContent='…';
-  const B=await piano();playing=true;paused=false;LB.innerHTML=LBS;LB.classList.add('on');PB.hidden=false;PP.innerHTML=PPI;const beat=60/BPM;let t=AC.currentTime+.15,at=0;starts=[];tick.i=-1;
-  NOTES.forEach(([m,len],i)=>{{const b=B[m-60];starts.push(t+at);if(b){{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,t+at);g.gain.setTargetAtTime(0,t+at+Math.max(.3,len*beat*.9),.15);s.start(t+at);s.stop(t+at+len*beat+1);srcs.push(s)}}
+async function listen(from){{from=typeof from==='number'?from:0;if(playing)return stop();if(EAR&&EAR.live)fstop();AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();LB.querySelector('span').textContent='…';
+  const B=await piano();playing=true;paused=false;LB.innerHTML=LBS;LB.classList.add('on');PB.hidden=false;PP.innerHTML=PPI;const beat=60/(BPM*SPD);let t=AC.currentTime+.15,at=0;starts=[];tick.i=-1;
+  NOTES.forEach(([m,len],i)=>{{if(i<from){{starts.push(-1);return}}const b=B[m-60];starts.push(t+at);if(b){{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,t+at);g.gain.setTargetAtTime(0,t+at+Math.max(.3,len*beat*.9),.15);s.start(t+at);s.stop(t+at+len*beat+1);srcs.push(s)}}
     at+=len*beat}});endT=t+at+.5;raf=requestAnimationFrame(tick)}}
 LB.addEventListener('click',listen);
+// listening speed: slow / normal / fast (saved for every song page); changing it while the tune plays goes on from the same note
+let SPD=1;try{{SPD=+(localStorage.getItem('rediez-speed')||1)||1}}catch(e){{}}
+const paintSp=()=>document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',+b.dataset.sp===SPD));paintSp();
+document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{{SPD=+b.dataset.sp;try{{localStorage.setItem('rediez-speed',SPD)}}catch(e){{}}paintSp();
+  if(playing){{const at=Math.max(0,tick.i),wasP=paused;stop();listen(at).then(()=>{{if(wasP)pause()}})}}}}));
 PP.addEventListener('click',pause);document.getElementById('ps').addEventListener('click',stop);
 // space bar: pause / go on while the tune plays; start it when nothing plays
 addEventListener('keydown',e=>{{const ae=document.activeElement;if(e.code!=='Space'||e.repeat||ae&&(ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'||ae.tagName==='INPUT'&&!/checkbox|radio/.test(ae.type))||!G.hidden)return;e.preventDefault();   // also when a toggle or button has the focus
@@ -197,9 +210,9 @@ FB.addEventListener('click',async()=>{{if(EAR&&EAR.live)return fstop();stop();
   EAR=EAR||makeEar({{ac:()=>AC,tr:()=>TR,target:()=>fpc(FI),note:fheard,level:flevel}});
   try{{await EAR.start()}}catch(e){{FB.querySelector('span').textContent=e&&e.name==='NotAllowedError'?'אין אישור למיקרופון':'המיקרופון לא נפתח';return}}
   FI=0;lastT=0;guard=0;REC=[];MISS=0;MK.classList.add('follow');mark(0);FB.classList.add('on');FB.innerHTML='{ICO_MIC}<span>מקשיבים · עצירה</span>';TB.hidden=false;HD.textContent='🎤 …'}});
-function setKey(k){{if(!KD[k])return;stop();if(EAR&&EAR.live){{FI=0;setTimeout(()=>mark(0),50)}}KEY=k===Object.keys(KD)[0]?'':k;NOTES=KD[k].n;document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+function setKey(k){{if(!KD[k])return;stop();if(EAR&&EAR.live){{FI=0;setTimeout(()=>mark(0),50)}}KEY=k===Object.keys(KD)[0]?'':k;NOTES=KD[k].n;document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.keysel:not(.spd) .seg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
   document.getElementById('keyName').textContent=KD[k].key;document.getElementById('noteNames').textContent=KD[k].names;history.replaceState(null,'',KEY?'?key='+encodeURIComponent(KEY):location.pathname)}}
-document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>setKey(b.dataset.k)));
+document.querySelectorAll('[data-k]').forEach(b=>b.tagName==='BUTTON'&&b.addEventListener('click',()=>setKey(b.dataset.k)));
 {{const k=new URLSearchParams(location.search).get('key');if(k)setKey(k)}}
 document.getElementById('closeGame').addEventListener('click',()=>{{G.hidden=true;F.src='about:blank';document.body.style.overflow=''}});
 </script>
@@ -269,9 +282,28 @@ footer{{max-width:900px;margin:0 auto;padding:10px 18px 34px;font-size:13px;opac
 <footer><span>תו-לי · רה דיאז – מדברים מוזיקה</span><a href="../">המשחק</a><a href="./">תווים לשירים</a></footer>
 </body></html>
 '''
+def order():   # the songs in the list page's order: by holiday (calendar order of song_pages.json), no holiday last
+    g={}
+    for sid in PAGES: g.setdefault(PAGES[sid].get('holiday',''),[]).append(sid)
+    return [x for h in sorted(g,key=lambda h:h=='') for x in g[h]]
+def more_songs(sid,data):
+    """other songs, in the empty side space (wide screens) or at the end of the page: the next song, more for the same holiday, then a few others.
+    The 'others' are picked at random but stay the same on every build (seeded by the song id), so Google sees steady links."""
+    import random
+    O=order();i=O.index(sid);nxt=O[(i+1)%len(O)];h=PAGES[sid].get('holiday','');E=html.escape
+    same=[x for x in O if x not in (sid,nxt) and h and PAGES[x].get('holiday')==h][:3]
+    rest=[x for x in O if x not in (sid,nxt) and x not in same];random.Random(sid).shuffle(rest)
+    rest=sorted(rest,key=lambda x:bool(h) and PAGES[x].get('holiday')==h)[:max(2,4-len(same))]   # other holidays first, for variety
+    def a(x,cls=''):
+        hx=PAGES[x].get('holiday','');col=HOL_COL.get(hx,'#f28c28');sub=('שיר ל'+hx) if hx else data[x]['c'].split(' · ')[0]
+        return f'<a class="ms{cls}" href="../{x}/" style="--c:{col}">{contour(data[x]["notes"],7)}<b>{E(data[x]["t"])}</b><span>{E(sub)}</span></a>'
+    out='<aside class="more noprint" data-feature="related" aria-label="שירים נוספים"><div><h2>השיר הבא</h2><div class="ml">'+a(nxt,' next')+'</div>'
+    if same:out+=f'<h3>עוד שירים ל{E(h)}</h3><div class="ml">'+''.join(a(x) for x in same)+'</div>'
+    out+='<h3>'+('ועוד שירים' if same else 'עוד שירים')+'</h3><div class="ml">'+''.join(a(x) for x in rest)+'</div></div></aside>'
+    return out
 data=asyncio.run(grab())
 for sid,P in PAGES.items():
     s=data[sid];assert s,('no song with id',sid)
     os.makedirs(f'beta/shirim/{sid}',exist_ok=True)
-    open(f'beta/shirim/{sid}/index.html','w').write(page(sid,P,s));print('wrote',f'beta/shirim/{sid}/index.html')
+    open(f'beta/shirim/{sid}/index.html','w').write(page(sid,P,s,more_songs(sid,data)));print('wrote',f'beta/shirim/{sid}/index.html')
 open('beta/shirim/index.html','w').write(index(data));print('wrote beta/shirim/index.html')

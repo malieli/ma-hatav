@@ -6,6 +6,8 @@
     "songkeys": true,
     "mic": true,
     "follow": true,
-    "tabs": true
+    "tabs": true,
+    "related": false,
+    "speed": false
   }
 }

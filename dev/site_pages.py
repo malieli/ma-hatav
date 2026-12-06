@@ -37,6 +37,7 @@ for sid in ids:
     t = t.replace('https://rediez.co.il/ma-hatav/shirim/', DOM)
     t = t.replace("'../../", "'/ma-hatav/").replace('"../../', '"/ma-hatav/')   # the game, its sounds
     t = t.replace('href="../"', 'href="/"')                                        # back to the list
+    t = re.sub(r'href="\.\./([a-z0-9-]+)/"', lambda m: f'href="/{m.group(1)}"' if m.group(1) in ids else m.group(0), t)   # other songs (side list)
     assert '../' not in t, (sid, t[t.index('../') - 60:t.index('../') + 30])
     (SITE / f'{sid}.html').write_text(t, encoding='utf-8')
 
