@@ -62,7 +62,7 @@ css = ('.game{display:flex;align-items:center;gap:14px;background:#fff;border-ra
        '.game small{display:block;font-size:14px;opacity:.72;line-height:1.35}.game em{margin-inline-start:auto;font-style:normal;font-weight:700;'
        'background:#ffc928;border-radius:999px;padding:8px 16px;white-space:nowrap}'
        '@media (max-width:600px){.game{gap:10px;padding:12px 14px}.game img{width:38px}.game b{font-size:18px}.game small{font-size:13px}.game em{padding:7px 12px;font-size:14px}}\n</style>')
-t = rep(t, '</style>', css)
+assert '</style>' in t; t = t.replace('</style>', css, 1)   # the page's own style block (build_main may add a second one for switches that are off)
 (SITE / 'index.html').write_text(t, encoding='utf-8')
 
 # ---- redirects ----
