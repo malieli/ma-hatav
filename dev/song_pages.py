@@ -128,7 +128,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <h2>על השיר</h2><p>{E(P['about'])}</p></section>
 </main>
 <footer>תו-לי · רה דיאז – מדברים מוזיקה · משחק ללימוד קריאת תווים לילדים</footer>
-<div class="game" id="game" hidden><button class="close" id="closeGame">✕ חזרה לתווים</button><iframe id="gameFrame" title="תו-לי – {E(s['t'])}" allow="autoplay"></iframe></div>
+<div class="game" id="game" hidden><button class="close" id="closeGame">✕ חזרה לתווים</button><iframe id="gameFrame" title="תו-לי – {E(s['t'])}" allow="autoplay; microphone"></iframe></div>
 <script>
 let NOTES={json.dumps(midis(s))},KEY='';const BPM={s['bpm']},KD={kdata};
 const LBI={json.dumps(ICO_LISTEN+'<span>האזנה</span>')},LBS={json.dumps(ICO_STOP+'<span>עצירה</span>')};let AC,BUF=null,srcs=[],tm=[],playing=false;const LB=document.getElementById('listen'),SH=document.getElementById('sheet'),MK=document.createElement('div');MK.className='mark';MK.hidden=true;SH.appendChild(MK);

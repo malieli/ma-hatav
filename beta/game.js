@@ -700,7 +700,8 @@ function toReady(){start();firstWait=true;pauseUntil=Infinity;   // nothing else
   active.push({d:0,a:0,b:0,x:Math.max(W*.55,charX+gap*4),v:(W-gap*1.4-charX-gap*2.2)/travel(),st:'',answered:false,landed:false,arrivedAt:now,rt:0,wait:Infinity,born:now-1,opening:true});
   last=ITEMS[0];$('readyHint').classList.add('on')}
 $('kbHelpBtn').addEventListener('click',e=>{const o=$('kbHelp').hidden;$('kbHelp').hidden=!o;e.currentTarget.setAttribute('aria-expanded',o)});
-$('goBtn').addEventListener('click',()=>EMBED?startSong(SONGS[LINKED]):toReady());$('howBtn').addEventListener('click',()=>{$('start').classList.remove('home');$('goBtn').textContent='הבנתי'});$('resetBtn').addEventListener('click',()=>{L=0;S={};F=.4;save();resumeText();toReady()});$('endTitle').after($('stars'));
+$('goBtn').addEventListener('click',()=>EMBED?startSong(SONGS[LINKED]):toReady());
+$('followBtn').addEventListener('click',()=>{startSong(SONGS[LINKED]);if(!MIC.live)micOn()});   // song page: play on a real instrument, the marker follows$('howBtn').addEventListener('click',()=>{$('start').classList.remove('home');$('goBtn').textContent='הבנתי'});$('resetBtn').addEventListener('click',()=>{L=0;S={};F=.4;save();resumeText();toReady()});$('endTitle').after($('stars'));
 $('stars').addEventListener('click',e=>{const c=e.target.closest('.noteChip');if(c){e.stopPropagation();ac();play(+c.dataset.m,.9)}});
 $('againBtn').addEventListener('click',toReady);
 function goHome(){$('end').classList.add('hide');st='menu';done=0;song=null;active=[];leaving=[];old=[];save();resumeText();hud();$('start').classList.remove('hide')}
@@ -847,7 +848,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseGame(
 if(on('mic'))document.body.classList.add('hasMic');   // one more toolbar button: phones squeeze the buttons a little
 $('micBtn').addEventListener('click',e=>{e.stopPropagation();MIC.live?micOff():micOn()});   // leaving the tab pauses the game
 ch.fy=feetY(6);
-function resumeText(){const ps=pool();const home=EMBED||L>0||PROF.rounds>0;$('start').classList.toggle('home',home);
+function resumeText(){const ps=pool();const home=EMBED||L>0||PROF.rounds>0;$('followBtn').hidden=!(EMBED&&on('follow'));$('start').classList.toggle('home',home);
   $('homeLvl').textContent=EMBED?SONGS[LINKED].t:`רמה ${L+1}`;$('homeSub').textContent=EMBED?SONGS[LINKED].c:`${ps.length} צלילים פתוחים · סבב של 20 תווים`;$('goBtn').textContent=EMBED?`▶ לנגן את ${SONGS[LINKED].t}`:home?'▶ מתחילים':'הבנתי';$('resume').textContent=L>0?`ממשיכים מרמה ${L+1}`:'מתחילים ב־3 צלילים';$('resetBtn').style.display=L>0?'':'none'}
 restore();resumeText();paintInsts();
 function applyOpt(){document.querySelectorAll('[data-tr]').forEach(b=>{const on=+b.dataset.tr===(OPT.tr||0);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});document.querySelectorAll('[data-spd]').forEach(b=>{const on=b.dataset.spd===OPT.speed;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('optChar').checked=OPT.char;$('optColor').checked=OPT.color;$('kbWrap').classList.toggle('colored',OPT.color);
