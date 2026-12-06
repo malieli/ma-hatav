@@ -32,12 +32,15 @@ assert ids, 'run build_main.py first'
 
 # ---- one page per song: /<id> ----
 shutil.copy(ROOT / 'shirim/list.js', SITE / 'list.js')   # shared by the song pages: the list of songs + the side list
+for f in ('song.js', 'song.css'): shutil.copy(ROOT / 'shirim' / f, SITE / f)   # style + code shared by every song page
+shutil.rmtree(SITE / 'sheets', ignore_errors=True); shutil.copytree(ROOT / 'shirim/sheets', SITE / 'sheets')   # other keys + guitar tab, loaded on demand
 for sid in ids:
     t = common((ROOT / f'shirim/{sid}/index.html').read_text(encoding='utf-8'))
     t = t.replace(f'https://rediez.co.il/ma-hatav/shirim/{sid}/', DOM + sid)
     t = t.replace('https://rediez.co.il/ma-hatav/shirim/', DOM)
     t = t.replace("'../../", "'/ma-hatav/").replace('"../../', '"/ma-hatav/')   # the game, its sounds
     t = t.replace('href="../"', 'href="/"')                                        # back to the list
+    t = t.replace('src="../song.js', 'src="/song.js').replace('href="../song.css', 'href="/song.css').replace('"more": "../sheets/', '"more": "/sheets/')
     t = t.replace('src="../list.js', 'src="/list.js').replace('data-href="../ID/"', 'data-href="/ID"')   # the shared song list
     t = re.sub(r'href="\.\./([a-z0-9-]+)/"', lambda m: f'href="/{m.group(1)}"' if m.group(1) in ids else m.group(0), t)   # other songs (side list)
     assert '../' not in t, (sid, t[t.index('../') - 60:t.index('../') + 30])
@@ -84,5 +87,5 @@ day = datetime.date.today().isoformat()
 urls = [DOM] + [DOM + s for s in ids] + [DOM + 'ma-hatav/']
 (SITE / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + ''.join(f'<url><loc>{u}</loc><lastmod>{day}</lastmod></url>\n' for u in urls) + '</urlset>\n', encoding='utf-8')
-(SITE / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /ma-hatav/beta/\n\nSitemap: {DOM}sitemap.xml\n', encoding='utf-8')
+(SITE / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /ma-hatav/beta/\nDisallow: /sheets/\n\nSitemap: {DOM}sitemap.xml\n', encoding='utf-8')
 print('site pages:', len(ids), 'songs + home page ->', SITE)

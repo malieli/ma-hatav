@@ -1,0 +1,118 @@
+// shared by every song page - built by dev/song_pages.py, do not edit by hand. The page gives PAGE = {id, bpm, notes, kd, root, game, more}.
+let NOTES=PAGE.notes,KEY='';const BPM=PAGE.bpm,KD=PAGE.kd;
+const LBI="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z\" fill=\"currentColor\"/></svg><span>\u05d4\u05d0\u05d6\u05e0\u05d4</span>",LBS="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\" fill=\"currentColor\"/></svg><span>\u05e2\u05e6\u05d9\u05e8\u05d4</span>",PPI="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\" fill=\"currentColor\"/><rect x=\"14\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\" fill=\"currentColor\"/></svg><span>\u05d4\u05e4\u05e1\u05e7\u05d4</span>",PRI="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z\" fill=\"currentColor\"/></svg><span>\u05d4\u05de\u05e9\u05da</span>";let AC,BUF=null,srcs=[],tm=[],playing=false;const LB=document.getElementById('listen'),SH=document.getElementById('sheet'),MK=document.createElement('div');MK.className='mark';MK.hidden=true;SH.appendChild(MK);
+async function piano(){if(BUF)return BUF;const l=await (await fetch(PAGE.root+'sounds/piano.json')).json();
+  BUF=await Promise.all(l.map(u=>new Promise(ok=>{const b=atob(u.includes(',')?u.split(',')[1]:u),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))})));return BUF}
+function mark(i){const V=[...SH.querySelectorAll('.kv:not([hidden]) .wide,.kv:not([hidden]) .narrow')].find(e=>e.offsetParent)||SH,h=V.querySelectorAll('.nh')[i];if(!h){MK.hidden=true;return}const r=h.getBoundingClientRect(),sv=h.closest('svg').getBoundingClientRect(),o=SH.getBoundingClientRect();
+  MK.hidden=false;MK.style.left=(r.left+r.width/2-o.left)+'px';MK.style.top=(sv.top-o.top+sv.height*.12)+'px';MK.style.height=(sv.height*.62)+'px';MK.style.width=(sv.width*.045)+'px';MK.style.marginLeft=(-sv.width*.0225)+'px';
+  // keep the line being played near the top, so the next line is always in view
+  const sy=h.closest('.sys'),all=[...V.querySelectorAll('.sys')],nx=all[all.indexOf(sy)+1],st=sy.getBoundingClientRect(),end=(nx||sy).getBoundingClientRect().bottom;
+  if(st.top<60||end>innerHeight-8)scrollTo({top:scrollY+st.top-70,behavior:'smooth'})}
+let starts=[],endT=0,raf=0,paused=false;const PB=document.getElementById('pbar'),PP=document.getElementById('pp');
+function stop(){srcs.forEach(x=>{try{x.stop()}catch(e){}});srcs=[];tm.forEach(clearTimeout);tm=[];cancelAnimationFrame(raf);playing=false;MK.hidden=true;LB.innerHTML=LBI;LB.classList.remove('on');PB.hidden=true;
+  if(paused&&AC){AC.resume()}paused=false;PP.innerHTML=PPI}
+// the marker follows the sound itself (AudioContext time), so pausing the sound pauses the marker too
+function tick(){if(!playing)return;const t=AC.currentTime;let i=-1;while(i+1<starts.length&&starts[i+1]<=t)i++;if(i>=0&&i!==tick.i){tick.i=i;mark(i)}if(t>endT){stop();return}raf=requestAnimationFrame(tick)}
+function pause(){if(!playing)return;paused=!paused;if(paused){AC.suspend();PP.innerHTML=PRI}else{AC.resume();PP.innerHTML=PPI}}
+async function listen(from){from=typeof from==='number'?from:0;if(playing)return stop();if(EAR&&EAR.live)fstop();AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();LB.querySelector('span').textContent='…';
+  const B=await piano();playing=true;paused=false;LB.innerHTML=LBS;LB.classList.add('on');PB.hidden=false;PP.innerHTML=PPI;const beat=60/(BPM*SPD);let t=AC.currentTime+.15,at=0;starts=[];tick.i=-1;
+  NOTES.forEach(([m,len],i)=>{if(i<from){starts.push(-1);return}const b=B[m-60];starts.push(t+at);if(b){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,t+at);g.gain.setTargetAtTime(0,t+at+Math.max(.3,len*beat*.9),.15);s.start(t+at);s.stop(t+at+len*beat+1);srcs.push(s)}
+    at+=len*beat});endT=t+at+.5;raf=requestAnimationFrame(tick)}
+LB.addEventListener('click',listen);
+// listening speed: slow / normal / fast (saved for every song page); changing it while the tune plays goes on from the same note
+let SPD=1;try{SPD=+(localStorage.getItem('rediez-speed')||1)||1}catch(e){}
+const paintSp=()=>document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',+b.dataset.sp===SPD));paintSp();
+document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{SPD=+b.dataset.sp;try{localStorage.setItem('rediez-speed',SPD)}catch(e){}paintSp();
+  if(playing){const at=Math.max(0,tick.i),wasP=paused;stop();listen(at).then(()=>{if(wasP)pause()})}}));
+PP.addEventListener('click',pause);document.getElementById('ps').addEventListener('click',stop);
+// space bar: pause / go on while the tune plays; start it when nothing plays
+addEventListener('keydown',e=>{const ae=document.activeElement;if(e.code!=='Space'||e.repeat||ae&&(ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'||ae.tagName==='INPUT'&&!/checkbox|radio/.test(ae.type))||!G.hidden)return;e.preventDefault();   // also when a toggle or button has the focus
+  if(playing)pause();else if(!(EAR&&EAR.live))listen()});
+for(const id of['mono','nonames'])document.getElementById(id).addEventListener('change',e=>document.getElementById('sheet').classList.toggle(id,!e.target.checked));
+// the page holds only the first key's music; the other keys and the guitar tab come from one more file, the first time they're needed
+let FULL=null;function full(){return FULL=FULL||fetch(PAGE.more).then(r=>{if(!r.ok)throw r.status;return r.text()}).then(h=>{const cur=KEY||Object.keys(KD)[0]||'',t=document.createElement('template');t.innerHTML=h;
+  SH.querySelectorAll('.kv').forEach(e=>e.remove());SH.prepend(t.content);SH.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==cur)}).catch(e=>{FULL=null;throw e})}
+document.getElementById('tabs').addEventListener('change',async e=>{if(e.target.checked)await full();SH.classList.toggle('tabs',e.target.checked);if(!MK.hidden&&EAR&&EAR.live)mark(FI)});   // guitar tab under the music (fret numbers, first position)
+const G=document.getElementById('game'),F=document.getElementById('gameFrame');
+const openGame=()=>{if(EAR&&EAR.live)fstop();stop();F.src=PAGE.game+'?song='+PAGE.id+'&embed=1'+(KEY?'&key='+encodeURIComponent(KEY):'');G.hidden=false;document.body.style.overflow='hidden'};
+document.getElementById('playGame').addEventListener('click',e=>{e.preventDefault();openGame()});
+// ---- play on an instrument: the page listens and the marker follows the player on this sheet ----
+//EAR — hears one note at a time from the mic. YIN pitch detection, all on the device; nothing is recorded or sent anywhere.
+// Shared: dev/song_pages.py copies this block (//EAR … //EAR-END) into every song page, so the game and the pages hear the same way.
+// o: {ac:()=>AudioContext, tr:()=>semitones from the sound to the written note, target:()=>the asked note name 0-11 or -1, note:p=>…, level:(p,r)=>…}
+function makeEar(o){
+  const E={live:false,deaf:0,tick:0,ht:[],hist:[],last:-1,armed:true,quiet:0,floor:.004,peak:0,lvl:0};let stream=null,an=null,buf=null,timer=0;
+  const md=(a,n)=>((a%n)+n)%n;
+  function yin(b,sr){const N=b.length>>1,minT=Math.floor(sr/1500),maxT=Math.min(N-1,Math.ceil(sr/70)),d=new Float32Array(maxT+1);
+    let run=0;d[0]=1;for(let t=1;t<=maxT;t++){let s=0;for(let i=0;i<N;i++){const x=b[i]-b[i+t];s+=x*x}run+=s;d[t]=run?s*t/run:1}   // cumulative mean normalised difference
+    let t=minT;while(t<maxT&&d[t]>=.15)t++;
+    if(t>=maxT){let best=minT;for(let k=minT+1;k<maxT;k++)if(d[k]<d[best])best=k;if(d[best]>.45)return null;t=best}   // a voice is less "clean" than a piano: take the deepest dip if it's good enough
+    while(t+1<maxT&&d[t+1]<d[t])t++;
+    const a=d[t-1],c=d[t+1],den=a+c-2*d[t],sh=den?(a-c)/(2*den):0;return {f:sr/(t+sh),q:1-d[t]}}
+  function tick(){if(!E.live)return;const a=o.ac(),b=buf,now=a.currentTime;
+    if(now-E.tick<.02)return;E.tick=now;   // timers can fire in bunches (a busy or hidden page): only fresh sound counts
+    an.getFloatTimeDomainData(b);
+    let r=0;for(let i=0;i<b.length;i++)r+=b[i]*b[i];r=Math.sqrt(r/b.length);E.lvl=r;
+    if(r<E.floor*2.5){E.floor+=(Math.max(.0015,r)-E.floor)*.05}   // learn the room's background noise while it is quiet
+    const loud=r>Math.max(.006,E.floor*3);
+    if(!loud){E.quiet++;E.armed=true;E.peak=0;E.hist=[];o.level(-1,r);return}
+    E.quiet=0;
+    // a short gap inside the last ~45ms, then the sound comes back = a new note (tonguing, a new bow stroke), even on the same pitch
+    const bl=[];for(let k=0;k<8;k++){let s=0;for(let i=k*256;i<k*256+256;i++)s+=b[i]*b[i];bl.push(Math.sqrt(s/256))}
+    const top=Math.max(...bl);for(let k=0;k<7;k++)if(bl[k]<top*.3&&Math.max(...bl.slice(k+1))>top*.8){E.armed=true;E.hist=[];break}
+    if(E.peak&&r>E.peak*1.8&&r>E.peak+.02)E.armed=true;   // the same note played again (a new strike after it faded a little)
+    E.peak=E.peak?Math.min(E.peak,r)*.6+r*.4:r;
+    if(a.currentTime<E.deaf){E.hist=[];o.level(-1,r);return}
+    const y=yin(b,a.sampleRate);if(!y||y.q<.55){E.hist=[];o.level(-1,r);return}
+    const fm=69+12*Math.log2(y.f/440)+(o.tr()||0);   // a transposing instrument: turn the sound into the written note
+    E.hist=E.hist.concat(fm).slice(-4);E.ht=E.ht.concat(now).slice(-4);
+    // octave jumps don't matter (only the name counts), so compare positions within the octave
+    const h=E.hist,ref=h[h.length-1],w=h.map(x=>ref+md(x-ref+6,12)-6),med=[...w].sort((x,y)=>x-y)[w.length>>1];
+    let p=md(Math.round(med),12);const tg=o.target();
+    if(tg>=0&&Math.abs(md(med-tg+6,12)-6)<=.75)p=tg;   // close enough to the asked note (singing a little off is fine: up to three quarters of a tone)
+    o.level(p,r);
+    if(h.length<4||now-E.ht[0]<.09||Math.max(...w)-Math.min(...w)>.9)return;   // wait until the pitch holds steady for ~120ms of sound (a voice wobbles a bit)
+    if(p!==E.last)E.armed=true;
+    if(E.armed){E.armed=false;E.last=p;E.peak=r;o.note(p)}}
+  E.start=async()=>{const a=o.ac();
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});   // throws if not allowed
+    if(a.state==='suspended')a.resume();
+    const src=a.createMediaStreamSource(stream);an=a.createAnalyser();an.fftSize=2048;src.connect(an);   // not connected to the speakers
+    buf=new Float32Array(an.fftSize);E.live=true;E.armed=true;E.last=-1;E.hist=[];E.floor=.004;E.deaf=a.currentTime+.3;timer=setInterval(tick,35)};
+  E.stop=()=>{E.live=false;clearInterval(timer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null};
+  return E}
+const PCN=['דו','דו♯','רה','מי♭','מי','פה','פה♯','סול','סול♯','לה','סי♭','סי'],FB=document.getElementById('followGame'),FBI=FB.innerHTML,TB=document.getElementById('trBox'),HD=document.getElementById('heard');
+let EAR=null,FI=0,TR=0;try{TR=+(localStorage.getItem('rediez-tr')||0)}catch(e){}
+const fpc=i=>NOTES[i]?((NOTES[i][0]%12)+12)%12:-1;
+function paintTr(){TB.querySelectorAll('[data-tr]').forEach(b=>b.classList.toggle('on',+b.dataset.tr===TR))}
+TB.querySelectorAll('[data-tr]').forEach(b=>b.addEventListener('click',()=>{TR=+b.dataset.tr;try{localStorage.setItem('rediez-tr',TR)}catch(e){}paintTr()}));paintTr();
+function fstop(){if(EAR)EAR.stop();FB.classList.remove('on');FB.innerHTML=FBI;MK.hidden=true;MK.classList.remove('follow','miss');TB.hidden=true;HD.textContent=''}
+let lastT=0,beat=60/BPM,guard=0,REC=[],MISS=0;   // REC = the last notes heard, to find our place again   // when the last note was heard, the player's own tempo (seconds a beat), and a short "already counted" window
+function fgo(n){const t=AC.currentTime;
+  if(lastT&&n===FI+1&&FI>0){const b=(t-lastT)/NOTES[FI-1][1];if(b>.12&&b<4)beat=beat*.6+b*.4}   // learn the player's tempo from how long the last note took
+  lastT=t;FI=n;
+  if(FI>=NOTES.length){fstop();HD.textContent='';FB.querySelector('span').textContent='כל הכבוד! 🎉 לנגן שוב';return}
+  mark(FI)}
+function fheard(p){const t=AC.currentTime;
+  if(t<guard&&p===fpc(FI-1))return;   // this note was already counted by its length (see flevel)
+  REC=REC.concat(p).slice(-4);
+  for(let k=0;k<3;k++)if(p===fpc(FI+k)){MISS=0;fgo(FI+k+1);return}   // the next note, or up to two notes further (notes we missed or the player skipped)
+  // lost? the player went on playing (2 notes in a row that don't fit): look for the last 4 notes heard as a run in the song, the nearest one to where we are
+  if(++MISS>=2)for(const n of[4]){if(REC.length<n)continue;const r=REC.slice(-n);let best=-1,bs=0;
+    for(let j=n-1;j<NOTES.length;j++){let ok=true;for(let q=0;q<n;q++)if(fpc(j-n+1+q)!==r[q]){ok=false;break}
+      const d=j+1-FI,s=d>=0?d:-2*d;if(ok&&(best<0||s<bs)){best=j;bs=s}}   // the nearest run; going back counts double
+    if(best>=0&&best+1!==FI){MISS=0;lastT=0;fgo(best+1);return}}
+  MK.classList.add('miss');setTimeout(()=>MK.classList.remove('miss'),350)}   // another note: the marker waits
+function flevel(p){if(p>=0)HD.textContent='🎤 '+PCN[p];if(p<0||!lastT||FI<1)return;const t=AC.currentTime,L=NOTES[FI-1][1];
+  // the same note again, played without a gap (legato): once it has lasted its length in the player's tempo, count the next one
+  if(p===fpc(FI-1)&&p===fpc(FI)&&t-lastT>.9*L*beat){guard=t+.35*L*beat+.2;fgo(FI+1)}}
+FB.addEventListener('click',async()=>{if(EAR&&EAR.live)return fstop();stop();
+  AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();
+  EAR=EAR||makeEar({ac:()=>AC,tr:()=>TR,target:()=>fpc(FI),note:fheard,level:flevel});
+  try{await EAR.start()}catch(e){FB.querySelector('span').textContent=e&&e.name==='NotAllowedError'?'אין אישור למיקרופון':'המיקרופון לא נפתח';return}
+  FI=0;lastT=0;guard=0;REC=[];MISS=0;MK.classList.add('follow');mark(0);FB.classList.add('on');FB.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>מקשיבים · עצירה</span>';TB.hidden=false;HD.textContent='🎤 …'});
+async function setKey(k){if(!KD[k])return;await full();stop();if(EAR&&EAR.live){FI=0;setTimeout(()=>mark(0),50)}KEY=k===Object.keys(KD)[0]?'':k;NOTES=KD[k].n;document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.keysel:not(.spd) .seg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  document.getElementById('keyName').textContent=KD[k].key;document.getElementById('noteNames').textContent=KD[k].names;history.replaceState(null,'',KEY?'?key='+encodeURIComponent(KEY):location.pathname)}
+document.querySelectorAll('[data-k]').forEach(b=>b.tagName==='BUTTON'&&b.addEventListener('click',()=>setKey(b.dataset.k)));
+{const k=new URLSearchParams(location.search).get('key');if(k)setKey(k)}
+document.getElementById('closeGame').addEventListener('click',()=>{G.hidden=true;F.src='about:blank';document.body.style.overflow=''});

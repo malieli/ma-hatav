@@ -2,9 +2,10 @@
 # Writes a web page for each song in dev/song_pages.json: beta/shirim/<id>/index.html
 # (the beta copy says noindex; build_main.py copies approved ones to shirim/<id>/ for Google).
 # It opens the beta game in headless Chrome (Playwright) to draw the sheet with the game's own code.
-import asyncio,json,html,subprocess,sys,time,os
+import asyncio,json,html,subprocess,sys,time,os,re,hashlib
 from playwright.async_api import async_playwright
 SITE='https://rediez.co.il/ma-hatav/'          # change here when the domain is connected
+SHEETS={}
 PAGES={k:v for k,v in json.load(open('dev/song_pages.json')).items() if not k.startswith('_')}
 NAMES=['דו','רה','מי','פה','סול','לה','סי']
 def nm(n): return NAMES[n['d']%7]+('♯' if n['a']>0 else '♭' if n['a']<0 else '')
@@ -66,9 +67,13 @@ def page(sid,P,s,more=''):
     names=note_names(s['notes']);V=s['vars'];multi=len(V)>1;minor='מינור' in P.get('key','')
     # several keys (switch songkeys): every key's sheet is in the page, the chosen one shows; ?key=G opens that one
     keyrow=('<div class="chip keysel" data-feature="songkeys" role="group" aria-label="סולם"><span class="lbl">סולם</span><span class="seg">'+''.join(f'<button type="button" data-k="{v["k"]}"{" class=on" if i==0 else ""}>{key_full(v["k"],minor)}</button>' for i,v in enumerate(V))+'</span></div>') if multi else ''
+    first=f'<div class="kv" data-k="{V[0]["k"] or ""}"><div class="wide nt">{V[0]["sheet"]}</div><div class="narrow nt">{V[0]["sheet2"]}</div></div>'
     sheets=''.join(f'<div class="kv" data-k="{v["k"] or ""}"{"" if i==0 else " hidden"}><div class="wide nt">{v["sheet"]}</div><div class="narrow nt">{v["sheet2"]}</div><div class="wide tb" data-feature="tabs">{v["tab"]}</div><div class="narrow tb" data-feature="tabs">{v["tab2"]}</div></div>' for i,v in enumerate(V))
     kdata=json.dumps({v['k']:{'n':midis(v),'names':note_names(v['notes']),'key':(P.get('key','') if i==0 else key_full(v['k'],minor))} for i,v in enumerate(V)},ensure_ascii=False) if multi else '{}'
+    SHEETS[sid]=sheets
     url=f'{SITE}shirim/{sid}/'
+    # paths are written so build_main ('../../../' -> '../../') and site_pages ('"../../' -> '"/ma-hatav/') can fix them like the rest of the page
+    pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'notes':midis(s),'kd':json.loads(kdata),'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
     ld=json.dumps({"@context":"https://schema.org","@type":"MusicComposition","name":s['t'],"inLanguage":"he","composer":{"@type":"Person","name":"לחן עממי"} if 'עממי' in s['c'] else None,
         "musicalKey":P.get('key'),"url":url,"isPartOf":{"@type":"WebApplication","name":"תו-לי","url":SITE,"publisher":{"@type":"Organization","name":"רה דיאז"}}},ensure_ascii=False)
     ld=json.dumps({k:v for k,v in json.loads(ld).items() if v is not None},ensure_ascii=False)
@@ -136,7 +141,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <div class="chip trsel" id="trBox" data-feature="follow" hidden role="group" aria-label="הכלי שלי"><span class="lbl">הכלי שלי</span><span class="seg tr"><button type="button" data-tr="0">בדו</button><button type="button" data-tr="2">בסי♭</button><button type="button" data-tr="9">במי♭</button><button type="button" data-tr="7">בפה</button></span><span class="heard" id="heard" aria-live="polite"></span></div>
 <div class="row2"><div class="opts">{keyrow}<div class="chip keysel spd" data-feature="speed" role="group" aria-label="מהירות ההאזנה"><span class="lbl">מהירות</span><span class="seg sp"><button type="button" data-sp=".7">איטי</button><button type="button" data-sp="1">רגיל</button><button type="button" data-sp="1.3">מהיר</button></span></div><label class="chip"><input type="checkbox" id="mono" checked><i></i>צבעים</label><label class="chip"><input type="checkbox" id="nonames" checked><i></i>שמות התווים</label><label class="chip" data-feature="tabs"><input type="checkbox" id="tabs"><i></i>טאבים לגיטרה</label></div></div>
 </div>
-<div class="sheet" id="sheet">{sheets}</div>
+<div class="sheet" id="sheet">{first}</div>
 {lyrics(P)}
 {video(P)}
 <section class="noprint"><h2>אילו תווים יש בשיר?</h2><p class="notes" id="noteNames">{E(names)}</p>
@@ -146,10 +151,11 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <footer>תו-לי · רה דיאז – מדברים מוזיקה · משחק ללימוד קריאת תווים לילדים</footer>
 <div class="pbar noprint" id="pbar" hidden><button type="button" id="pp"></button><button type="button" id="ps">{ICO_STOP}<span>עצירה</span></button><small>רווח = הפסקה / המשך</small></div>
 <div class="game" id="game" hidden><button class="close" id="closeGame">✕ חזרה לתווים</button><iframe id="gameFrame" title="תו-לי – {E(s['t'])}" allow="autoplay; microphone"></iframe></div>
+<script>const PAGE={pagedata};</script>
 <script>
-let NOTES={json.dumps(midis(s))},KEY='';const BPM={s['bpm']},KD={kdata};
+let NOTES=PAGE.notes,KEY='';const BPM=PAGE.bpm,KD=PAGE.kd;
 const LBI={json.dumps(ICO_LISTEN+'<span>האזנה</span>')},LBS={json.dumps(ICO_STOP+'<span>עצירה</span>')},PPI={json.dumps(ICO_PAUSE+'<span>הפסקה</span>')},PRI={json.dumps(ICO_LISTEN+'<span>המשך</span>')};let AC,BUF=null,srcs=[],tm=[],playing=false;const LB=document.getElementById('listen'),SH=document.getElementById('sheet'),MK=document.createElement('div');MK.className='mark';MK.hidden=true;SH.appendChild(MK);
-async function piano(){{if(BUF)return BUF;const l=await (await fetch('../../../sounds/piano.json')).json();
+async function piano(){{if(BUF)return BUF;const l=await (await fetch(PAGE.root+'sounds/piano.json')).json();
   BUF=await Promise.all(l.map(u=>new Promise(ok=>{{const b=atob(u.includes(',')?u.split(',')[1]:u),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))}})));return BUF}}
 function mark(i){{const V=[...SH.querySelectorAll('.kv:not([hidden]) .wide,.kv:not([hidden]) .narrow')].find(e=>e.offsetParent)||SH,h=V.querySelectorAll('.nh')[i];if(!h){{MK.hidden=true;return}}const r=h.getBoundingClientRect(),sv=h.closest('svg').getBoundingClientRect(),o=SH.getBoundingClientRect();
   MK.hidden=false;MK.style.left=(r.left+r.width/2-o.left)+'px';MK.style.top=(sv.top-o.top+sv.height*.12)+'px';MK.style.height=(sv.height*.62)+'px';MK.style.width=(sv.width*.045)+'px';MK.style.marginLeft=(-sv.width*.0225)+'px';
@@ -177,9 +183,12 @@ PP.addEventListener('click',pause);document.getElementById('ps').addEventListene
 addEventListener('keydown',e=>{{const ae=document.activeElement;if(e.code!=='Space'||e.repeat||ae&&(ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'||ae.tagName==='INPUT'&&!/checkbox|radio/.test(ae.type))||!G.hidden)return;e.preventDefault();   // also when a toggle or button has the focus
   if(playing)pause();else if(!(EAR&&EAR.live))listen()}});
 for(const id of['mono','nonames'])document.getElementById(id).addEventListener('change',e=>document.getElementById('sheet').classList.toggle(id,!e.target.checked));
-document.getElementById('tabs').addEventListener('change',e=>{{SH.classList.toggle('tabs',e.target.checked);if(!MK.hidden&&EAR&&EAR.live)mark(FI)}});   // guitar tab under the music (fret numbers, first position)
+// the page holds only the first key's music; the other keys and the guitar tab come from one more file, the first time they're needed
+let FULL=null;function full(){{return FULL=FULL||fetch(PAGE.more).then(r=>{{if(!r.ok)throw r.status;return r.text()}}).then(h=>{{const cur=KEY||Object.keys(KD)[0]||'',t=document.createElement('template');t.innerHTML=h;
+  SH.querySelectorAll('.kv').forEach(e=>e.remove());SH.prepend(t.content);SH.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==cur)}}).catch(e=>{{FULL=null;throw e}})}}
+document.getElementById('tabs').addEventListener('change',async e=>{{if(e.target.checked)await full();SH.classList.toggle('tabs',e.target.checked);if(!MK.hidden&&EAR&&EAR.live)mark(FI)}});   // guitar tab under the music (fret numbers, first position)
 const G=document.getElementById('game'),F=document.getElementById('gameFrame');
-const openGame=()=>{{if(EAR&&EAR.live)fstop();stop();F.src='../../?song={sid}&embed=1'+(KEY?'&key='+encodeURIComponent(KEY):'');G.hidden=false;document.body.style.overflow='hidden'}};
+const openGame=()=>{{if(EAR&&EAR.live)fstop();stop();F.src=PAGE.game+'?song='+PAGE.id+'&embed=1'+(KEY?'&key='+encodeURIComponent(KEY):'');G.hidden=false;document.body.style.overflow='hidden'}};
 document.getElementById('playGame').addEventListener('click',e=>{{e.preventDefault();openGame()}});
 // ---- play on an instrument: the page listens and the marker follows the player on this sheet ----
 {EAR}
@@ -213,7 +222,7 @@ FB.addEventListener('click',async()=>{{if(EAR&&EAR.live)return fstop();stop();
   EAR=EAR||makeEar({{ac:()=>AC,tr:()=>TR,target:()=>fpc(FI),note:fheard,level:flevel}});
   try{{await EAR.start()}}catch(e){{FB.querySelector('span').textContent=e&&e.name==='NotAllowedError'?'אין אישור למיקרופון':'המיקרופון לא נפתח';return}}
   FI=0;lastT=0;guard=0;REC=[];MISS=0;MK.classList.add('follow');mark(0);FB.classList.add('on');FB.innerHTML='{ICO_MIC}<span>מקשיבים · עצירה</span>';TB.hidden=false;HD.textContent='🎤 …'}});
-function setKey(k){{if(!KD[k])return;stop();if(EAR&&EAR.live){{FI=0;setTimeout(()=>mark(0),50)}}KEY=k===Object.keys(KD)[0]?'':k;NOTES=KD[k].n;document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.keysel:not(.spd) .seg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+async function setKey(k){{if(!KD[k])return;await full();stop();if(EAR&&EAR.live){{FI=0;setTimeout(()=>mark(0),50)}}KEY=k===Object.keys(KD)[0]?'':k;NOTES=KD[k].n;document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.keysel:not(.spd) .seg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
   document.getElementById('keyName').textContent=KD[k].key;document.getElementById('noteNames').textContent=KD[k].names;history.replaceState(null,'',KEY?'?key='+encodeURIComponent(KEY):location.pathname)}}
 document.querySelectorAll('[data-k]').forEach(b=>b.tagName==='BUTTON'&&b.addEventListener('click',()=>setKey(b.dataset.k)));
 {{const k=new URLSearchParams(location.search).get('key');if(k)setKey(k)}}
@@ -364,8 +373,39 @@ data=asyncio.run(grab())
 import hashlib
 LJ=list_js(data);LIST_V=hashlib.md5(LJ.encode()).hexdigest()[:8]
 open('beta/shirim/list.js','w').write(LJ);print('wrote beta/shirim/list.js')
-for sid,P in PAGES.items():
-    s=data[sid];assert s,('no song with id',sid)
+HTML={sid:page(sid,P,data[sid],more_songs(sid,data)) for sid,P in PAGES.items() if data[sid] or sys.exit('no song with id '+sid)}
+# ---- what is the same on every song page goes to shared files (the browser loads them once for all songs) ----
+def cut(t,a,b):
+    i=t.index(a)+len(a);j=t.index(b,i);return t[i:j],t[:i-len(a)],t[j+len(b):]
+CSS=set();JS=set()
+for sid,t in HTML.items():
+    css,pre,post=cut(t,'<style>\n','</style>');CSS.add(css);t=pre+'@@CSS@@'+post
+    js,pre,post=cut(t,'<script>\nlet NOTES=','\n</script>');JS.add('let NOTES='+js);t=pre+'@@JS@@'+post
+    HTML[sid]=t
+assert len(CSS)==1 and len(JS)==1,'the style or code differs between song pages - it must not hold anything page-specific'
+CSS=CSS.pop();JS=JS.pop()
+open('beta/shirim/song.css','w').write('/* shared by every song page - built by dev/song_pages.py, do not edit by hand */\n'+CSS)
+open('beta/shirim/song.js','w').write('// shared by every song page - built by dev/song_pages.py, do not edit by hand. The page gives PAGE = {id, bpm, notes, kd, root, game, more}.\n'+JS+'\n')
+vh=lambda x:hashlib.md5(x.encode()).hexdigest()[:8]
+# ---- the music: shapes that repeat (the clef, note heads, rests, flags…) are drawn once per page and reused ----
+GLYPH=re.compile(r'<path( class="[^"]*")? d="([^"]+)"( fill="[^"]*" transform="translate)')
+from collections import Counter
+cnt=Counter(m.group(2) for t in list(HTML.values())+list(SHEETS.values()) for m in GLYPH.finditer(t))
+GID={d:f'g{i}' for i,(d,n) in enumerate(cnt.most_common()) if n>1}
+def reuse(t,used):
+    def f(m):
+        d=m.group(2)
+        if d not in GID:return m.group(0)
+        used.add(d);return f'<use{m.group(1) or ""} href="#{GID[d]}"{m.group(3)}'
+    return GLYPH.sub(f,t)
+os.makedirs('beta/shirim/sheets',exist_ok=True)
+for sid,t in HTML.items():
+    used=set();t=reuse(t,used);more=reuse(SHEETS[sid],used)
+    defs='<svg class="defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+''.join(f'<path id="{GID[d]}" d="{d}"/>' for d in sorted(used,key=lambda d:GID[d]))+'</defs></svg>'
+    t=t.replace('@@CSS@@',f'<link rel="stylesheet" href="../song.css?v={vh(CSS)}">',1)
+    t=t.replace('@@JS@@',f'<script src="../song.js?v={vh(JS)}"></script>',1)
+    t=t.replace('<body>\n','<body>\n'+defs+'\n',1)
     os.makedirs(f'beta/shirim/{sid}',exist_ok=True)
-    open(f'beta/shirim/{sid}/index.html','w').write(page(sid,P,s,more_songs(sid,data)));print('wrote',f'beta/shirim/{sid}/index.html')
+    open(f'beta/shirim/{sid}/index.html','w').write(t);open(f'beta/shirim/sheets/{sid}.html','w').write(more)
+    print('wrote',f'beta/shirim/{sid}/index.html',len(t)//1024,'KB + sheets',len(more)//1024,'KB')
 open('beta/shirim/index.html','w').write(index(data));print('wrote beta/shirim/index.html')
