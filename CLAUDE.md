@@ -110,6 +110,7 @@ beta/songs.js and puts a draft in song_pages.json with TODO texts. Steps 1–2 (
 Two INDEPENDENT switches per song in beta/songs.js (Mali, 7.12): `game:0` = not in the game's song list, `site:0` = no page on the site (default: both on).
 New songs come in with `game:0` (page only) — remove it when she wants the song in the game. MAIN_SONGS in build_main = songs approved for production;
 the switches only decide where an approved song shows.
+It also offers 3 keys (`keys:[...]`, offer_keys: written key + two with ≤2 sharps/flats inside C4–A5, closest first).
 MIDI loses the pickup (give --pickup in the file's beats) and the spelling — prefer MusicXML/ABC. Always run --dry first and look at it.
 1. **Source**: Mali sends sheet music (or you find one and show her first). Never from memory.
 2. **Copyright** (melody only matters for the game): folk/traditional, or composer dead 70+ years (Israel: life + 70, to end of that year).

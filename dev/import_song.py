@@ -134,10 +134,33 @@ nb, tail = bars(out)
 fmt = lambda x: (f'{float(x):g}'.lstrip('0') if x < 1 else f'{float(x):g}')
 n = ','.join(f'{nm} {fmt(d)}' + (f' r{fmt(r)}' if r else '') for nm, d, r in out)
 lo = min(spell(p)[1] for p, _ in mel); hi = max(spell(p)[1] for p, _ in mel)
+# the keys offered on the song page (Mali's rules: 3 keys, few sharps/flats, not too low): the written key first, then two more
+# with at most 2 sharps/flats that keep the melody inside C4–A5, the closest first. '+' / '-' = move up / down when that isn't the nearest way.
+MAJ = {'C': 0, 'G': 7, 'D': 2, 'F': 5, 'Bb': 10}; KS = {'C': 0, 'G': 1, 'D': 2, 'F': -1, 'Bb': -2}
+def offer_keys(ks, lo, hi):
+    names = {0: 'C', 1: 'G', 2: 'D', 3: 'A', 4: 'E', -1: 'F', -2: 'Bb', -3: 'Eb', -4: 'Ab'}
+    k0 = names.get(ks)
+    if k0 is None: return None
+    pc0 = {'C': 0, 'G': 7, 'D': 2, 'A': 9, 'E': 4, 'F': 5, 'Bb': 10, 'Eb': 3, 'Ab': 8}[k0]
+    opts = []
+    for k, pc in MAJ.items():
+        if k == k0: continue
+        near = (pc - pc0 + 6) % 12 - 6
+        for sh in {near, near + 12 if near < 0 else near, near - 12 if near > 0 else near}:
+            if lo + sh < 60 or hi + sh > 81: continue
+            tag = '' if sh == near else ('+' if sh > 0 else '-')
+            opts.append((abs(KS[k]), abs(sh), k + tag))
+    out, seen = [k0], set()
+    for _, _, k in sorted(opts):
+        if k.rstrip('+-') in seen: continue
+        seen.add(k.rstrip('+-')); out.append(k)
+        if len(out) == 3: break
+    return out if len(out) > 1 else None
 HEB = {'C': 'דו', 'D': 'רה', 'E': 'מי', 'F': 'פה', 'G': 'סול', 'A': 'לה', 'B': 'סי'}
 tn = K1.tonic.name.replace('-', 'b')
 kname = HEB[tn[0]] + {'b': '♭', '#': '♯'}.get(tn[1:], '') + (" מז'ור" if K1.mode == 'major' else ' מינור')
-song = f"{{id:'{A.id}',t:'{A.title}',m:'{NUM}/{DEN}',ks:{K1.sharps},bar:{BAR},pk:{fmt(pk) if pk else 0},game:0,c:'{A.composer}" + (f" · {A.holiday}" if A.holiday else '') + f"',bpm:{A.bpm},n:'{n}'}},"
+KEYS = offer_keys(K1.sharps, lo, hi)
+song = f"{{id:'{A.id}',t:'{A.title}',m:'{NUM}/{DEN}',ks:{K1.sharps},bar:{BAR},pk:{fmt(pk) if pk else 0},game:0,c:'{A.composer}" + (f" · {A.holiday}" if A.holiday else '') + f"',bpm:{A.bpm}," + (f"keys:{KEYS}," if KEYS else '') + f"n:'{n}'}},"
 
 md = sc.metadata
 who = (md.composer if md and md.composer else '') or ''
