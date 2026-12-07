@@ -81,7 +81,7 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
   song_pages.py writes beta/shirim/beginners.html = index(data,'מתחילים',…) — the same list with only מתחילים songs; the list links to it ("תווים למתחילים ←").
   On the site it is rediez.co.il/תווים-למתחילים (Mali, 7.12; /מתחילים redirects there) (site_pages listpage(), in the sitemap). build_main scans index.html + beginners.html for switches.
   LEVEL PAGES (7.12, beta): beginners.html / intermediate.html / advanced.html (LEVELS in song_pages.py) + a row of level buttons on the list and on each level page (marked + "כל השירים" back).
-  Site addresses (proposed, Mali to confirm): /תווים-למתחילים, /תווים-ברמה-בינונית, /תווים-למתקדמים (LVL in site_pages.py, all in the sitemap).
+  Site addresses (Mali confirmed 8.12): /תווים-למתחילים, /תווים-ברמה-בינונית (/תווים-למתקדמים once a song is מתקדם) (LVL in site_pages.py, all in the sitemap).
   PRODUCTION PAGES = APPROVED SONGS ONLY: build_main runs `song_pages.py --main` (pages for MAIN_SONGS only → beta/shirim-main, git-ignored) and copies from there,
   so the beta can hold pages of songs Mali hasn't approved (e.g. the classical pieces) without breaking links on the site.
   Song lengths are in quarter notes everywhere (`bar` = bar length in quarters, also for 3/8 / 6/8); pickup() and the metronome read `bar`, import_song writes it.
@@ -169,8 +169,7 @@ NEXT (Mali, 6.12) — song pages, in this order, one at a time in the beta:
   2. Speed choice for listening: 3 buttons איטי · רגיל · מהיר (not a slider).
   IN BETA 7.12 (switch `metro` = false): 3 — toggle "מטרונום" next to the speed (localStorage `rediez-metro`): one bar count-in (a pickup — PAGE.pk, quarter notes — plays inside it), then a click on every beat (x/4 quarters, 6/8 dotted quarters, high click on bar starts), scheduled with the notes in listen(), so speed/pause/stop follow; switching mid-tune goes on from the same note. Listening only — not with the mic follow.
   3. Metronome while listening (one bar count-in); while following with the mic the clicks reach the mic — test, suggest headphones.
-  WAITING (Mali, 7.12): the new level borders + level pages/buttons are in the beta only — Mali: "wait, we need to put things in order first".
-    For a production build before she approves them: set dev/song_pages.py, build_main.py, site_pages.py aside to 7b176f6 (as done 7.12), build, then restore.
+  IN PRODUCTION 8.12 (approved by Mali): levels (new formula) + level pages on the site.
   TODO (Mali, 7.12): site statistics (visits) — add to the list.
   NEXT (Mali, 8.12): האביב + בוקר (two of the older classical pieces, no checked source, only the first phrase, moved to C) — find the original on IMSLP, show Mali, rewrite with the continuation; she asks whether to halve האביב's speed (it has sixteenths).
   TODO (Mali, 7.12): the game's song list is getting long — Mali is thinking how it should look (e.g. grouped / by level / a search).
