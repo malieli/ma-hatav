@@ -25,6 +25,8 @@ def common(t):
     t = rep(t, '<meta name="robots" content="noindex">\n', '')   # the domain is live: Google may read these pages
     t = t.replace('src="../../logo-clef.png"', 'src="/logo-clef.png"').replace('src="../logo-clef.png"', 'src="/logo-clef.png"')
     t = re.sub(r'href="(?:\.\./)+(favicon-clef-32\.png|apple-touch-icon-clef\.png)"', r'href="/\1"', t)
+    assert t.count('</head>') == 1
+    t = t.replace('</head>', '<script data-goatcounter="https://mali.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n</head>')   # visit statistics (GoatCounter, Mali's account 'mali', 8.12)
     return t
 
 ids = sorted(os.path.basename(os.path.dirname(p)) for p in glob.glob(str(ROOT / 'shirim/*/index.html')))

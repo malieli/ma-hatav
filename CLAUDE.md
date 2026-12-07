@@ -106,7 +106,7 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
   build_main copies song.js/css + sheets/ to shirim/; site_pages copies them to the site root (/song.js, /song.css, /sheets/, robots: Disallow /sheets/).
 - Google Search Console (6.12): property https://rediez.co.il/ in mali.aroesti@gmail.com, verified by the file googlefe6e88f11fa3be97.html in malieli.github.io (never delete it); sitemap.xml submitted.
   First indexing request failed with "DNS error" (Google still had the old 'no such domain' cached) — request indexing again from 7.12. 7.12: home page indexed; Mali requested indexing for the 5 Hanukkah song pages (maoz-tzur, hanerot-halalu, yemei-hahanukkah, lichvod-hahanukkah, mi-yemalel). An old property http://rediez.co.il/ exists there too (old site).
-- Next: measurement (GoatCounter vs Google Analytics — Mali to decide).
+- Measurement (8.12, Mali chose GoatCounter): her account code `mali` → dashboard https://mali.goatcounter.com. The script is added by build_main (game index.html, main version only — the beta is not counted) and by site_pages common() (every site page). No cookies → no consent banner.
 
 ## Song status
 The list doc (https://claude.ai/artifact/DzrVd6gENAuk3dAMSikwib) has, at the top, "מה כבר במשחק" and "הבאים בתור" — keep those two sections
@@ -170,7 +170,8 @@ NEXT (Mali, 6.12) — song pages, in this order, one at a time in the beta:
   IN BETA 7.12 (switch `metro` = false): 3 — toggle "מטרונום" next to the speed (localStorage `rediez-metro`): one bar count-in (a pickup — PAGE.pk, quarter notes — plays inside it), then a click on every beat (x/4 quarters, 6/8 dotted quarters, high click on bar starts), scheduled with the notes in listen(), so speed/pause/stop follow; switching mid-tune goes on from the same note. Listening only — not with the mic follow.
   3. Metronome while listening (one bar count-in); while following with the mic the clicks reach the mic — test, suggest headphones.
   IN PRODUCTION 8.12 (approved by Mali): levels (new formula) + level pages on the site.
-  TODO (Mali, 7.12): site statistics (visits) — add to the list.
+  DONE 8.12: site statistics (GoatCounter).
+  NEXT (Claude's suggestion 8.12, Mali to decide): current/next holiday first on the list page (automatic) · ט"ו בשבט songs before late January (Google needs weeks) · song pages on the site still show the 'תו-לי' header while the home page shows 'רה דיאז' — make it one.
   NEXT (Mali, 8.12): האביב + בוקר (two of the older classical pieces, no checked source, only the first phrase, moved to C) — find the original on IMSLP, show Mali, rewrite with the continuation; she asks whether to halve האביב's speed (it has sixteenths).
   TODO (Mali, 7.12): the game's song list is getting long — Mali is thinking how it should look (e.g. grouped / by level / a search).
   TODO (Mali, 7.12): tidy the song-page controls — the toggles are split over two rows (מטרונום/צבעים on one, שמות התווים/טאבים below) and the row looks scattered; group them (key · speed · metronome | colours · names · tabs) so it reads as one tidy panel, also on the phone.

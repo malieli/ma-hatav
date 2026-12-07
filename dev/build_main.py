@@ -54,6 +54,8 @@ MAIN_SONGS=['מעוז צור','שיר השמחה','סביבון','חנוכה ח�
 rep("SONGS.forEach(s=>s.notes=s.n.split(',')","SONGS.splice(0,SONGS.length,...SONGS.filter(s=>"+repr(MAIN_SONGS)+".includes(s.t)));\nSONGS.forEach(s=>s.notes=s.n.split(',')")
 rep("const FEAT={};","const FEAT="+json.dumps({f:False for f in off})+";")
 if off: rep('.betaOnly{display:none!important}','.betaOnly{display:none!important}\n'+','.join(f'[data-feature="{f}"]' for f in off)+'{display:none!important}')
+# visit statistics (GoatCounter, Mali's account 'mali', 8.12) — main version only, the beta is not counted
+assert F['index.html'].count('</head>')==1;F['index.html']=F['index.html'].replace('</head>','<script data-goatcounter="https://mali.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n</head>')
 for f in FILES: open(f,'w').write(F[f])
 subprocess.run([sys.executable,'dev/stamp.py','.'],check=True)
 print('main built:',', '.join(f'{f} {len(F[f])}' for f in FILES))
