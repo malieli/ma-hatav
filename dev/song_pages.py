@@ -276,26 +276,30 @@ def contour(notes,k=9):
     dots=''.join(f'<circle cx="{8+i*14}" cy="{30-(n["d"]-lo)*22/span:.1f}" r="5" fill="{NOTE_COL[n["d"]%7]}"/>' for i,n in enumerate(ns))
     lines=''.join(f'<line x1="0" x2="{16+(len(ns)-1)*14}" y1="{y}" y2="{y}"/>' for y in (8,19,30))
     return f'<svg class="tune" viewBox="0 0 {16+(len(ns)-1)*14} 38" aria-hidden="true"><g stroke="#1f234018">{lines}</g>{dots}</svg>'
-def index(data):
+def index(data,only=None,T=None):
+    """the songs list. only = a level ('מתחילים') for the beginners page (Mali, 7.12): the same list, with only that level's songs"""
+    T=T or dict(title='תווים לשירים להורדה – עם שמות התווים, להדפסה ולנגינה | תו-לי',desc='תווים לשירים לילדים, עם שם מתחת לכל תו: שירי חגים, שיר השמחה ועוד. להאזנה, להדפסה ולתרגול במשחק תו-לי.',
+        canon=f'{SITE}shirim/',h1='תווים לשירים להורדה',p='שירים מוכרים בתווים פשוטים, עם שם מתחת לכל תו – להדפסה, לנגינה ולתרגול.',link='<a class="beg" href="beginners.html">תווים למתחילים ←</a>')
     E=html.escape
     def card(sid,col):
         d=data[sid];c=d['c'].split(' · ')[0]
         return (f'<a class="song" href="{sid}/" data-lv="{level(d)[1]}" style="--c:{col}">{contour(d["notes"])}<b>{E(d["t"])}</b>'
                 f'<span>{E(c)}<i class="lv" data-feature="levels"> · {level(d)[1]}</i></span><small>{E(PAGES[sid].get("key",""))}</small></a>')
     groups={}                                   # one section per holiday, in the order they appear in song_pages.json; songs with no holiday go last
-    for sid in PAGES: groups.setdefault(PAGES[sid].get('holiday',''),[]).append(sid)
+    for sid in PAGES:
+        if not only or level(data[sid])[1]==only: groups.setdefault(PAGES[sid].get('holiday',''),[]).append(sid)
     order=sorted(groups,key=lambda h:h=='')
     slug=lambda h:'h'+str(order.index(h))
     chips=''.join(f'<a href="#{slug(h)}" style="--c:{HOL_COL.get(h,"#f28c28")}">{E(h or "נוספים")}</a>' for h in order)
     cards=''.join(f'<section id="{slug(h)}"><h2 style="--c:{HOL_COL.get(h,"#f28c28")}">{E(h if h.startswith("מוזיקה") else "שירים ל"+h if h else "שירים נוספים")}<em>{len(groups[h])}</em></h2>'
                   f'<div class="list">{"".join(card(x,HOL_COL.get(h,"#f28c28")) for x in groups[h])}</div></section>' for h in order)
-    n=len(PAGES)
+    n=sum(len(v) for v in groups.values())
     return f'''<!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>תווים לשירים להורדה – עם שמות התווים, להדפסה ולנגינה | תו-לי</title>
-<meta name="description" content="תווים לשירים לילדים, עם שם מתחת לכל תו: שירי חגים, שיר השמחה ועוד. להאזנה, להדפסה ולתרגול במשחק תו-לי.">
-<link rel="canonical" href="{SITE}shirim/">
+<title>{T["title"]}</title>
+<meta name="description" content="{T["desc"]}">
+<link rel="canonical" href="{T["canon"]}">
 <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-clef-32.png"><link rel="apple-touch-icon" href="../../apple-touch-icon-clef.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -314,10 +318,7 @@ main{{max-width:900px;margin:0 auto;padding:4px 18px 40px}}
 .ext ul{{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}}
 .ext li{{display:flex}}.ext a{{display:flex;flex-direction:column;flex:1;background:#fff;border-radius:14px;padding:11px 15px;box-shadow:0 1px 6px #1f234012;color:#1f2340;text-decoration:none;transition:box-shadow .2s}}.ext a:hover{{box-shadow:0 4px 14px #1f234022}}
 .ext b{{display:block;font-size:16px}}.ext span{{display:block;font-size:14px;opacity:.7;margin-top:2px}}.ext small{{direction:ltr;display:block;text-align:end;font-size:12px;opacity:.45;margin-top:auto;padding-top:4px}}
-.bar{{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px}}.bar .chips{{margin:0}}
-.lvf{{display:flex;align-items:center;gap:2px;font-size:14px}}.lvf button{{border:0;background:none;font:inherit;color:#1f234099;padding:5px 9px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}}
-.lvf button i{{width:7px;height:7px;border-radius:50%;background:var(--c)}}.lvf button:hover{{color:#1f2340}}.lvf button.on{{color:#1f2340;font-weight:600;background:#1f23400d}}
-.song[hidden],section[hidden],.chips a[hidden]{{display:none}}
+.beg{{display:inline-block;margin-inline-start:14px;font-size:15px;font-weight:600;color:#1e7a45;text-decoration:none;border-bottom:1.5px solid #3fae5a66}}.beg:hover{{border-color:#3fae5a}}
 .mine[hidden]{{display:none}}.mine h2{{margin-top:22px}}.mine .ml{{display:flex;flex-wrap:wrap;gap:8px}}
 .mine .ms{{display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;background:#fff;color:#1f2340;text-decoration:none;font-size:15px;box-shadow:0 1px 6px #1f234014}}
 .mine .ms:before{{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}}.mine .ms:hover{{box-shadow:0 3px 12px #1f234022}}.mine .ms b{{font-weight:500}}
@@ -335,23 +336,16 @@ footer{{max-width:900px;margin:0 auto;padding:10px 18px 34px;font-size:13px;opac
 </style></head><body>
 {nav('../','./','../../','songs')}
 <div class="hero"><div class="hin">
-<div><h1>תווים לשירים להורדה</h1>
-<p>שירים מוכרים בתווים פשוטים, עם שם מתחת לכל תו – להדפסה, לנגינה ולתרגול.</p>
-<span class="count">{n} שירים · לכל שיר אפשר להאזין, להדפיס ולתרגל במשחק</span></div></div></div>
+<div><h1>{T["h1"]}</h1>
+<p>{T["p"]}</p>
+<span class="count">{n} שירים · לכל שיר אפשר להאזין, להדפיס ולתרגל במשחק</span>{T["link"]}</div></div></div>
 <main><section id="mine" class="mine" data-feature="related" data-href="ID/" hidden><h2 style="--c:#1f2340">השירים שלי</h2><div class="ml"></div></section>
-<div class="bar"><nav class="chips" aria-label="חגים">{chips}</nav>
-<div class="lvf" data-feature="bylevel" role="group" aria-label="סינון לפי רמה"><button type="button" data-lv="" class="on">כל הרמות</button><button type="button" data-lv="מתחילים"><i style="--c:#3fae5a"></i>מתחילים</button><button type="button" data-lv="בינוני"><i style="--c:#e0a800"></i>בינוני</button><button type="button" data-lv="מתקדם"><i style="--c:#e5483f"></i>מתקדם</button></div></div>
+<nav class="chips" aria-label="חגים">{chips}</nav>
 {cards}
 <section class="ext" aria-labelledby="extH"><h2 id="extH" style="--c:#1f2340">מאגרי תווים נוספים</h2>
 <p class="sub">אתרים טובים שכדאי להכיר</p>
 <ul>{EXT}</ul></section></main>
 <footer><span>תו-לי · רה דיאז – מדברים מוזיקה</span><a href="../">המשחק</a><a href="./">תווים לשירים</a></footer>
-<script>(()=>{{   // level filter: hide the songs of the other levels, and the sections / holiday chips left empty (remembered in localStorage rediez-lv)
-  const B=document.querySelectorAll('[data-lv]:not(a)');if(!B.length||getComputedStyle(B[0].parentNode).display==='none')return;
-  const set=v=>{{B.forEach(b=>b.classList.toggle('on',b.dataset.lv===v));document.querySelectorAll('.song[data-lv]').forEach(a=>a.hidden=!!v&&a.dataset.lv!==v);
-    document.querySelectorAll('main section[id]').forEach(sc=>{{const vis=sc.querySelectorAll('.song:not([hidden])').length,empty=!vis;sc.hidden=empty;const em=sc.querySelector('h2 em');if(em)em.textContent=vis;const c=document.querySelector('.chips a[href="#'+sc.id+'"]');if(c)c.hidden=empty}});
-    try{{localStorage.setItem('rediez-lv',v)}}catch(e){{}}}};
-  let v0='';try{{v0=localStorage.getItem('rediez-lv')||''}}catch(e){{}};set(v0);B.forEach(b=>b.addEventListener('click',()=>set(b.dataset.lv)))}})();</script>
 <script src="list.js?v={LIST_V}" defer></script>
 </body></html>
 '''
@@ -426,9 +420,14 @@ def list_js(data):
     rows=[[x,data[x]['t'],PAGES[x].get('holiday',''),HOL_COL.get(PAGES[x].get('holiday',''),'#f28c28'),round(diff(x),1)] for x in order()]
     return LIST_JS.replace('__SONGS__',json.dumps(rows,ensure_ascii=False))
 data=asyncio.run(grab())
+OUT='beta/shirim'
+if '--main' in sys.argv:   # for build_main: the same pages, but only the songs approved for production, into beta/shirim-main (same depth, same paths)
+    MAIN=eval(re.search(r"MAIN_SONGS=(\[[^\]]*\])",open('dev/build_main.py').read()).group(1))
+    PAGES={k:v for k,v in PAGES.items() if data[k] and data[k]['t'] in MAIN};OUT='beta/shirim-main'
+    import shutil;shutil.rmtree(OUT,ignore_errors=True);os.makedirs(OUT)
 import hashlib
 LJ=list_js(data);LIST_V=hashlib.md5(LJ.encode()).hexdigest()[:8]
-open('beta/shirim/list.js','w').write(LJ);print('wrote beta/shirim/list.js')
+open(f'{OUT}/list.js','w').write(LJ);print(f'wrote {OUT}/list.js')
 HTML={sid:page(sid,P,data[sid],more_songs(sid,data)) for sid,P in PAGES.items() if data[sid] or sys.exit('no song with id '+sid)}
 # ---- what is the same on every song page goes to shared files (the browser loads them once for all songs) ----
 def cut(t,a,b):
@@ -440,8 +439,8 @@ for sid,t in HTML.items():
     HTML[sid]=t
 assert len(CSS)==1 and len(JS)==1,'the style or code differs between song pages - it must not hold anything page-specific'
 CSS=CSS.pop();JS=JS.pop()
-open('beta/shirim/song.css','w').write('/* shared by every song page - built by dev/song_pages.py, do not edit by hand */\n'+CSS)
-open('beta/shirim/song.js','w').write('// shared by every song page - built by dev/song_pages.py, do not edit by hand. The page gives PAGE = {id, bpm, notes, kd, root, game, more}.\n'+JS+'\n')
+open(f'{OUT}/song.css','w').write('/* shared by every song page - built by dev/song_pages.py, do not edit by hand */\n'+CSS)
+open(f'{OUT}/song.js','w').write('// shared by every song page - built by dev/song_pages.py, do not edit by hand. The page gives PAGE = {id, bpm, notes, kd, root, game, more}.\n'+JS+'\n')
 vh=lambda x:hashlib.md5(x.encode()).hexdigest()[:8]
 # ---- the music: shapes that repeat (the clef, note heads, rests, flags…) are drawn once per page and reused ----
 GLYPH=re.compile(r'<path( class="[^"]*")? d="([^"]+)"( fill="[^"]*" transform="translate)')
@@ -454,14 +453,18 @@ def reuse(t,used):
         if d not in GID:return m.group(0)
         used.add(d);return f'<use{m.group(1) or ""} href="#{GID[d]}"{m.group(3)}'
     return GLYPH.sub(f,t)
-os.makedirs('beta/shirim/sheets',exist_ok=True)
+os.makedirs(f'{OUT}/sheets',exist_ok=True)
 for sid,t in HTML.items():
     used=set();t=reuse(t,used);more=reuse(SHEETS[sid],used)
     defs='<svg class="defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+''.join(f'<path id="{GID[d]}" d="{d}"/>' for d in sorted(used,key=lambda d:GID[d]))+'</defs></svg>'
     t=t.replace('@@CSS@@',f'<link rel="stylesheet" href="../song.css?v={vh(CSS)}">',1)
     t=t.replace('@@JS@@',f'<script src="../song.js?v={vh(JS)}"></script>',1)
     t=t.replace('<body>\n','<body>\n'+defs+'\n',1)
-    os.makedirs(f'beta/shirim/{sid}',exist_ok=True)
-    open(f'beta/shirim/{sid}/index.html','w').write(t);open(f'beta/shirim/sheets/{sid}.html','w').write(more)
-    print('wrote',f'beta/shirim/{sid}/index.html',len(t)//1024,'KB + sheets',len(more)//1024,'KB')
-open('beta/shirim/index.html','w').write(index(data));print('wrote beta/shirim/index.html')
+    os.makedirs(f'{OUT}/{sid}',exist_ok=True)
+    open(f'{OUT}/{sid}/index.html','w').write(t);open(f'{OUT}/sheets/{sid}.html','w').write(more)
+    print('wrote',f'{OUT}/{sid}/index.html',len(t)//1024,'KB + sheets',len(more)//1024,'KB')
+open(f'{OUT}/beginners.html','w').write(index(data,'מתחילים',dict(title='תווים למתחילים – שירים קלים עם שמות התווים, להדפסה ולנגינה | תו-לי',
+    desc='תווים למתחילים: שירים קלים ומוכרים, עם שם מתחת לכל תו – להאזנה, להדפסה ולנגינה בפסנתר, בחליל או בכל כלי.',canon=f'{SITE}shirim/beginners.html',
+    h1='תווים למתחילים',p='שירים קלים ומוכרים לנגינה ראשונה: מעט תווים שונים, בלי קפיצות גדולות ובלי דיאזים ובמולים. מתחת לכל תו מופיע השם שלו.',
+    link='<a class="beg" href="./">כל השירים ←</a>')));print(f'wrote {OUT}/beginners.html')
+open(f'{OUT}/index.html','w').write(index(data));print(f'wrote {OUT}/index.html')

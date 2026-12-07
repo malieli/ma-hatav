@@ -22,7 +22,7 @@ F={f:open('beta/'+f).read() for f in FILES}
 FEATS=json.load(open('dev/features.json'))['features']
 used=set(re.findall(r"\bon\('([\w-]+)'\)",F['game.js']))|set(re.findall(r'data-feature="([\w-]+)"',F['index.html']+F['game.js']))
 import glob as _g
-used|=set(re.findall(r'data-feature="([\w-]+)"',''.join(open(x).read() for x in _g.glob('beta/shirim/*/index.html')+['beta/shirim/index.html'])))   # switches used only on the song pages / the songs list
+used|=set(re.findall(r'data-feature="([\w-]+)"',''.join(open(x).read() for x in _g.glob('beta/shirim/*/index.html')+['beta/shirim/index.html','beta/shirim/beginners.html'])))   # switches used only on the song pages / the songs list
 assert not used-set(FEATS),('switches used in the beta but missing from dev/features.json:',used-set(FEATS))
 assert not set(FEATS)-used,('switches in dev/features.json that the beta no longer uses (remove them):',set(FEATS)-used)
 off=[f for f,v in FEATS.items() if v is False]
@@ -58,21 +58,25 @@ for f in FILES: open(f,'w').write(F[f])
 subprocess.run([sys.executable,'dev/stamp.py','.'],check=True)
 print('main built:',', '.join(f'{f} {len(F[f])}' for f in FILES))
 
-# song pages (beta/shirim -> shirim): only songs that are in the main game. They stay noindex until the domain is connected.
-import os,shutil,glob
+# song pages: built again with only the songs approved for production (song_pages.py --main -> beta/shirim-main), then copied to shirim/
+import os,shutil,glob,subprocess
+subprocess.run([sys.executable,'dev/song_pages.py','--main'],check=True,stdout=subprocess.DEVNULL)
 pages=json.load(open('dev/song_pages.json'))
 titles={m.group(1):m.group(2) for m in re.finditer(r"\{id:'([\w-]+)',t:'([^']+)'",F['songs.js'])}
 shutil.rmtree('shirim',ignore_errors=True);os.makedirs('shirim')
-for sid in [k for k in pages if not k.startswith('_')]:
+for sid in sorted(os.path.basename(os.path.dirname(x)) for x in glob.glob('beta/shirim-main/*/index.html')):
     assert titles.get(sid) in MAIN_SONGS,('song page for a song not in the main game:',sid)
-    t=open(f'beta/shirim/{sid}/index.html').read();assert t.count('../../../')>=3
+    t=open(f'beta/shirim-main/{sid}/index.html').read();assert t.count('../../../')>=3
     if off: t=t.replace('</head>','<style>'+','.join(f'[data-feature="{f}"]' for f in off)+'{display:none!important}</style></head>',1)
     os.makedirs(f'shirim/{sid}');open(f'shirim/{sid}/index.html','w').write(t.replace('../../../','../../'))
-shutil.copy('beta/shirim/list.js','shirim/list.js')   # the shared song list + side list (song pages load ../list.js)
-for f in ('song.js','song.css'):shutil.copy(f'beta/shirim/{f}',f'shirim/{f}')   # style + code shared by every song page
-shutil.copytree('beta/shirim/sheets','shirim/sheets')   # other keys + guitar tab, loaded by a song page when asked for
-t=open('beta/shirim/index.html').read();assert t.count('../../')>=2
+shutil.copy('beta/shirim-main/list.js','shirim/list.js')   # the shared song list + side list (song pages load ../list.js)
+for f in ('song.js','song.css'):shutil.copy(f'beta/shirim-main/{f}',f'shirim/{f}')   # style + code shared by every song page
+shutil.copytree('beta/shirim-main/sheets','shirim/sheets')   # other keys + guitar tab, loaded by a song page when asked for
+t=open('beta/shirim-main/index.html').read();assert t.count('../../')>=2
 if off: t=t.replace('</head>','<style>'+','.join(f'[data-feature="{f}"]' for f in off)+'{display:none!important}</style></head>',1)
 open('shirim/index.html','w').write(t.replace('../../','../'))
+t=open('beta/shirim-main/beginners.html').read()   # the beginners page (same folder, same paths as the list)
+if off: t=t.replace('</head>','<style>'+','.join(f'[data-feature="{f}"]' for f in off)+'{display:none!important}</style></head>',1)
+open('shirim/beginners.html','w').write(t.replace('../../','../'))
 print('song pages:',len(glob.glob('shirim/*/index.html')))
 print('NEXT: python3 dev/site_pages.py ../malieli.github.io  (publishes them at rediez.co.il/<id>), then commit + push both repos')

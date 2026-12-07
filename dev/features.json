@@ -10,7 +10,6 @@
     "related": true,
     "speed": true,
     "metro": true,
-    "levels": true,
-    "bylevel": false
+    "levels": true
   }
 }
