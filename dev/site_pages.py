@@ -11,6 +11,7 @@ It writes, in the site repo:
 and replaces shirim/ here with small redirects to the new addresses.
 Then commit + push both repos.
 """
+from urllib.parse import quote
 import re, sys, os, glob, shutil, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
