@@ -73,6 +73,14 @@ def pickup(v):   # length of an opening part-bar (quarter notes), 0 when the son
         if i and n['bar']:break
         q+=n['b']+n['r']
     return 0 if abs(q-bar)<.01 or q>bar else round(q,3)
+def level(v):
+    """how hard a song is to read and play: different notes, sharps/flats, range, the biggest leap, short and dotted notes, length.
+    -> (score, label). Mali, 7.12. The borders were set on the first 15 songs: שיר השמחה / חנוכה חנוכה / אחי יעקב = מתחילים, מעוז צור / הבה נרימה / מי ימלל = מתקדם."""
+    ns=v['notes'];ms=[60+12*(n['d']//7)+[0,2,4,5,7,9,11][n['d']%7]+n['a'] for n in ns];bs=[n['b'] for n in ns]
+    names={(n['d']%7,n['a']) for n in ns};acc=sum(1 for _,a in names if a)
+    leap=max([abs(a-b) for a,b in zip(ms,ms[1:])] or [0]);short=min(bs);dotted=any(abs(b-1.5)<.01 or abs(b-.75)<.01 for b in bs)
+    sc=len(names)*.6+acc*1.5+(max(ms)-min(ms))/4+leap/4+(2 if short<.5 else 1 if short<1 else 0)+(1 if dotted else 0)+len(ns)/40
+    return round(sc,1),('מתחילים' if sc<11 else 'בינוני' if sc<15 else 'מתקדם')
 def midis(v): return [[60+12*(n['d']//7)+[0,2,4,5,7,9,11][n['d']%7]+n['a'],n['b']+n['r']] for n in v['notes']]
 ICO_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>'
 ICO_MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
@@ -151,7 +159,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 {nav('../../','../','../../../','')}
 <main>
 <h1>{E(P['h1'])}</h1>
-<p class="sub">{E(s['c'])} · <span id="keyName">{E(P.get('key',''))}</span> · משקל {E(s['m'])}</p>
+<p class="sub">{E(s['c'])} · <span id="keyName">{E(P.get('key',''))}</span> · משקל {E(s['m'])}<span data-feature="levels"> · רמה: {level(s)[1]}</span></p>
 <p>{E(P['intro'])}</p>
 <div class="tools noprint">
 <div class="cta"><a class="play" id="playGame" href="../../?song={sid}">{ICO_PLAY}לתרגל במשחק</a><button class="sec" id="listen">{ICO_LISTEN}<span>האזנה</span></button><button class="sec" onclick="print()">{ICO_PRINT}<span>הדפסה</span></button><button class="sec follow" id="followGame" data-feature="follow">{ICO_MIC}<span>לנגן על כלי – הסמן עוקב</span></button></div>
@@ -272,7 +280,7 @@ def index(data):
     def card(sid,col):
         d=data[sid];c=d['c'].split(' · ')[0]
         return (f'<a class="song" href="{sid}/" style="--c:{col}">{contour(d["notes"])}<b>{E(d["t"])}</b>'
-                f'<span>{E(c)}</span><small>{E(PAGES[sid].get("key",""))}</small></a>')
+                f'<span>{E(c)}<i class="lv" data-feature="levels"> · {level(d)[1]}</i></span><small>{E(PAGES[sid].get("key",""))}</small></a>')
     groups={}                                   # one section per holiday, in the order they appear in song_pages.json; songs with no holiday go last
     for sid in PAGES: groups.setdefault(PAGES[sid].get('holiday',''),[]).append(sid)
     order=sorted(groups,key=lambda h:h=='')
@@ -316,7 +324,7 @@ h2:before{{content:"";width:12px;height:12px;border-radius:50%;background:var(--
 .song{{position:relative;background:#fff;border-radius:18px;padding:14px 18px 14px;box-shadow:0 2px 14px #1f234012;color:inherit;text-decoration:none;display:flex;flex-direction:column;border-top:5px solid var(--c);transition:transform .25s cubic-bezier(.45,0,.2,1),box-shadow .25s}}
 .song:hover{{transform:translateY(-3px);box-shadow:0 10px 26px #1f23401f}}
 .tune{{height:34px;width:auto;align-self:flex-start;margin:2px 0 6px}}.tune line{{stroke-width:1}}
-.song b{{font-size:21px;line-height:1.25}}.song span{{opacity:.72}}.song small{{position:absolute;top:14px;inset-inline-end:16px;font-size:12px;padding:2px 9px;border-radius:999px;background:#1f23400b}}
+.song i.lv{{font-style:normal}}.song b{{font-size:21px;line-height:1.25}}.song span{{opacity:.72}}.song small{{position:absolute;top:14px;inset-inline-end:16px;font-size:12px;padding:2px 9px;border-radius:999px;background:#1f23400b}}
 footer{{max-width:900px;margin:0 auto;padding:10px 18px 34px;font-size:13px;opacity:.65;display:flex;flex-wrap:wrap;gap:6px 16px}}footer a{{color:inherit}}
 @media (max-width:600px){{.hin{{padding:22px 16px 34px;gap:14px}}.hin img{{width:96px}}.hin p{{font-size:15px}}.list{{grid-template-columns:1fr 1fr;gap:10px}}.song{{padding:10px 12px}}.song b{{font-size:17px}}.song span{{font-size:13px}}.song small{{position:static;align-self:flex-start;margin-top:4px}}}}
 </style></head><body>
@@ -402,7 +410,7 @@ box.firstElementChild.innerHTML='<h2>השיר הבא</h2><div class="ml">'+link(
 def list_js(data):
     """difficulty = how many different notes the song uses + how many of them are sharps/flats (counted double) + length"""
     def diff(x):
-        ns=data[x]['notes'];u={(n['d'],n['a']) for n in ns};return len(u)+sum(1 for d,a in u if a)+len(ns)/40
+        ns=data[x]['notes'];u={(n['d'],n['a']) for n in ns};return level(data[x])[0]   # the same score as the level shown on the pages
     rows=[[x,data[x]['t'],PAGES[x].get('holiday',''),HOL_COL.get(PAGES[x].get('holiday',''),'#f28c28'),round(diff(x),1)] for x in order()]
     return LIST_JS.replace('__SONGS__',json.dumps(rows,ensure_ascii=False))
 data=asyncio.run(grab())
