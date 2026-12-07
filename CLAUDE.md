@@ -171,7 +171,10 @@ NEXT (Mali, 6.12) — song pages, in this order, one at a time in the beta:
   3. Metronome while listening (one bar count-in); while following with the mic the clicks reach the mic — test, suggest headphones.
   IN PRODUCTION 8.12 (approved by Mali): levels (new formula) + level pages on the site.
   DONE 8.12: site statistics (GoatCounter).
-  NEXT (Claude's suggestion 8.12, Mali to decide): current/next holiday first on the list page (automatic) · ט"ו בשבט songs before late January (Google needs weeks) · song pages on the site still show the 'תו-לי' header while the home page shows 'רה דיאז' — make it one.
+  IN BETA 8.12 (switch `season` = false): the coming holiday first on the list page — inline script after the cards in song_pages.py index():
+    today's Hebrew date from Intl ('en-u-ca-hebrew'), END table by holiday name (data-hol on sections + chips; add a name there when a new holiday gets songs),
+    each holiday first until it ends, then the next one with songs (Hanukkah = 8 days from 25 Kislev). HTML keeps the calendar order for Google. Tested with fixed dates 2026-2028.
+  NEXT (Claude's suggestion 8.12, Mali to decide): ט"ו בשבט songs before late January (Google needs weeks) · song pages on the site still show the 'תו-לי' header while the home page shows 'רה דיאז' — make it one.
   NEXT (Mali, 8.12): האביב + בוקר (two of the older classical pieces, no checked source, only the first phrase, moved to C) — find the original on IMSLP, show Mali, rewrite with the continuation; she asks whether to halve האביב's speed (it has sixteenths).
   TODO (Mali, 7.12): the game's song list is getting long — Mali is thinking how it should look (e.g. grouped / by level / a search).
   TODO (Mali, 7.12): tidy the song-page controls — the toggles are split over two rows (מטרונום/צבעים on one, שמות התווים/טאבים below) and the row looks scattered; group them (key · speed · metronome | colours · names · tabs) so it reads as one tidy panel, also on the phone.
