@@ -539,7 +539,8 @@ function drawSongSheet(dt){
       const bm=(a2,b2,o2)=>{const yy=by+(up?1:-1)*o2;g.fillRect(Math.min(a2,b2)-1,up?yy:yy-th,Math.abs(b2-a2)+2,th)};
       if(gr.length===1&&gr[0].base<1){const fl=gr[0].base===.5?1:2,dr=up?1:-1,ey=by;g.strokeStyle=gr[0].col;g.lineWidth=Math.max(1.6,sg*.18);g.lineCap='round';
         for(let f=0;f<fl;f++){const fy=ey+dr*f*sg*.6;g.beginPath();g.moveTo(sx[0],fy);g.bezierCurveTo(sx[0]+sg*.1,fy+dr*sg*.45,sx[0]+sg*.95,fy+dr*sg*.7,sx[0]+sg*.55,fy+dr*sg*1.5);g.stroke()}g.lineCap='butt'}
-      if(gr.length>1)bm(sx[0],sx[sx.length-1],0);for(let i=0;i<gr.length-1;i++)if(gr[i].base<.5&&gr[i+1].base<.5)bm(sx[i],sx[i+1],th*1.6)});
+      if(gr.length>1)bm(sx[0],sx[sx.length-1],0);for(let i=0;i<gr.length-1;i++)if(gr[i].base<.5&&gr[i+1].base<.5)bm(sx[i],sx[i+1],th*1.6);
+      if(gr.length>1)gr.forEach((p,i)=>{if(p.base<.5&&!(gr[i-1]&&gr[i-1].base<.5)&&!(gr[i+1]&&gr[i+1].base<.5)){const st=sg*.9;bm(sx[i],i?sx[i]-st:sx[i]+st,th*1.6)}})});
     g.restore()});
 }
 
@@ -628,7 +629,8 @@ function sheetSVG(s,per=4,W=520,tab=false){   // per = bars on a line (4 like a 
       const sx=g2.map(p=>up?p.hx+p.hw-.6:p.hx+.6);g2.forEach((p,i)=>ln(sx[i],up?p.y-1.7:p.y+1.7,sx[i],by,1.2));
       const bm=(a,b,off)=>o+=`<rect x="${f(Math.min(a,b)-.6)}" y="${f(up?by+off:by-off-5)}" width="${f(Math.abs(b-a)+1.2)}" height="5" fill="${INK}"/>`;
       if(g2.length===1&&g2[0].base<1)gl((g2[0].base===.5?'flag8':'flag16')+(up?'Up':'Down'),sx[0]-.6,by);
-      if(g2.length>1)bm(sx[0],sx[sx.length-1],0);for(let i=0;i<g2.length-1;i++)if(g2[i].base<.5&&g2[i+1].base<.5)bm(sx[i],sx[i+1],7.5)});
+      if(g2.length>1)bm(sx[0],sx[sx.length-1],0);for(let i=0;i<g2.length-1;i++)if(g2[i].base<.5&&g2[i+1].base<.5)bm(sx[i],sx[i+1],7.5);
+      if(g2.length>1)g2.forEach((p,i)=>{if(p.base<.5&&!(g2[i-1]&&g2[i-1].base<.5)&&!(g2[i+1]&&g2[i+1].base<.5)){const st=7;bm(sx[i],i?sx[i]-st:sx[i]+st,7.5)}})});   // a lone sixteenth in a beamed group (dotted eighth + sixteenth): a short second beam
     parts.push(o)});
   return parts.map(p=>`<div class="sys"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 6 ${W} ${sysH}" width="100%" style="display:block;direction:ltr;font-family:Rubik,system-ui,sans-serif;color:${INK}">${p}</svg></div>`).join('')}
 function printSong(s){
