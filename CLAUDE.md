@@ -77,7 +77,11 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
   Old site PDFs lived at /wp-content/uploads/<yyyy>/<mm>/<name>.pdf — keep them at those paths when the domain is live. Old archive: Desktop\רה דיאז on her PC.
   LEVELS (7.12, beta, switch `levels`): song_pages.py `level(v)` scores a song (different notes, sharps/flats, range, biggest leap, short/dotted notes, length) → מתחילים <11 ≤ בינוני <15 ≤ מתקדם; shown in the page's details line and on the list cards; list.js uses the same score for 'near in difficulty'.
   CLASSICAL (7.12, beta): holiday 'מוזיקה קלאסית' = its own section on the list page (heading without 'שירים ל', colour #b08d57): שיר השמחה, ברהמס + the 8 older beta pieces (pages only in the beta until Mali approves them — their notes predate the source-first rule, ask her to review). יונתן הקטן was tried and dropped (too childish, Mali).
-  BY LEVEL (7.12, beta, switch `bylevel`): the list page has "סידור: לפי נושא · לפי רמה" (localStorage `rediez-group`); build_main now also scans beta/shirim/index.html for switches.
+  BEGINNERS PAGE (7.12, Mali chose it after looking at 8notes / flowkey / Musicnotes / Virtual Sheet Music; the level switch and the filter row were tried and dropped):
+  song_pages.py writes beta/shirim/beginners.html = index(data,'מתחילים',…) — the same list with only מתחילים songs; the list links to it ("תווים למתחילים ←").
+  On the site it is rediez.co.il/מתחילים (site_pages listpage(), in the sitemap). build_main scans index.html + beginners.html for switches.
+  PRODUCTION PAGES = APPROVED SONGS ONLY: build_main runs `song_pages.py --main` (pages for MAIN_SONGS only → beta/shirim-main, git-ignored) and copies from there,
+  so the beta can hold pages of songs Mali hasn't approved (e.g. the classical pieces) without breaking links on the site.
   Song lengths are in quarter notes everywhere (`bar` = bar length in quarters, also for 3/8 / 6/8); pickup() and the metronome read `bar`, import_song writes it.
   Mali's layout rule (7.12): a song with a pickup gets the pickup + 4 full bars on its first line, so line 2 starts at bar 5 (phone: pickup + 2). Lives in sheetSVG (`p0`, `fits`), so every song gets it; it falls back to pickup + 3 only when the note names wouldn't fit.
   Mali's arranging taste (Dec 2026): no rests, a tone up when it sits better (e.g. F→G major). 7.12: STOP halving the speed — new songs keep their written values (the older songs stay doubled).
