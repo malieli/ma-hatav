@@ -308,7 +308,7 @@ footer{{max-width:900px;margin:0 auto;padding:10px 18px 34px;font-size:13px;opac
 <nav class="chips" aria-label="חגים">{chips}</nav>
 {cards}
 <section class="ext" data-feature="extlinks" aria-labelledby="extH"><h2 id="extH" style="--c:#1f2340">מאגרי תווים נוספים</h2>
-<p class="sub">אתרים טובים שכדאי להכיר, כשמחפשים תווים שאין כאן:</p>
+<p class="sub">אתרים טובים שכדאי להכיר</p>
 <ul>{EXT}</ul></section></main>
 <footer><span>תו-לי · רה דיאז – מדברים מוזיקה</span><a href="../">המשחק</a><a href="./">תווים לשירים</a></footer>
 <script src="list.js?v={LIST_V}" defer></script>
