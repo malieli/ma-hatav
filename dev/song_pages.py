@@ -187,7 +187,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <h2>על השיר</h2><p>{E(P['about'])}</p>{zmr(P)}</section>
 </main>
 {more}
-<footer>תו-לי · רה דיאז – מדברים מוזיקה · משחק ללימוד קריאת תווים לילדים</footer>
+<footer>תו-לי · רה דיאז – מדברים מוזיקה · משחק ללימוד קריאת תווים לילדים <a href="../contact.html" data-feature="contact">צור קשר</a></footer>
 <div class="pbar noprint" id="pbar" hidden><button type="button" id="pp"></button><button type="button" id="ps">{ICO_STOP}<span>עצירה</span></button><small>רווח = הפסקה / המשך</small></div>
 <div class="game" id="game" hidden><button class="close" id="closeGame">✕ חזרה לתווים</button><iframe id="gameFrame" title="תו-לי – {E(s['t'])}" allow="autoplay; microphone"></iframe></div>
 <script>const PAGE={pagedata};</script>
@@ -386,7 +386,7 @@ order([].slice.call(document.querySelectorAll('section[data-hol]')));order([].sl
 <section class="ext" aria-labelledby="extH"><h2 id="extH" style="--c:#1f2340">מאגרי תווים נוספים</h2>
 <p class="sub">אתרים טובים שכדאי להכיר</p>
 <ul>{EXT}</ul></section></main>
-<footer><span>תו-לי · רה דיאז – מדברים מוזיקה</span><a href="../">המשחק</a><a href="./">תווים לשירים</a></footer>
+<footer><span>תו-לי · רה דיאז – מדברים מוזיקה</span><a href="../">המשחק</a><a href="./">תווים לשירים</a><a href="contact.html" data-feature="contact">צור קשר</a></footer>
 <script src="list.js?v={LIST_V}" defer></script>
 </body></html>
 '''
@@ -520,3 +520,30 @@ for l,(f,_) in LEVELS.items():
     T=dict(LEVEL_T[l],canon=f'{SITE}shirim/{f}')
     open(f'{OUT}/{f}','w').write(index(data,l,T));print(f'wrote {OUT}/{f}')
 open(f'{OUT}/index.html','w').write(index(data));print(f'wrote {OUT}/index.html')
+# contact page (Mali, 8.12): the list page's frame with a form instead of the songs; messages go to her e-mail through Formspree (her form xaejnjnl)
+FORM='https://formspree.io/f/xaejnjnl'
+def contact():
+    t=index(data,None,dict(title='צור קשר | תו-לי',desc='שאלה, הערה או בקשה לשיר? כתבו לנו.',canon=f'{SITE}shirim/contact.html',h1='צור קשר',p=''))
+    i=t.index('<div class="hero">');j=t.index('</main>')+len('</main>')
+    body=f"""<div class="hero"><div class="hin"><div><h1>צור קשר</h1>
+<p>שאלה, הערה, טעות בתווים או בקשה לשיר? נשמח לשמוע.</p></div></div></div>
+<main><form id="cf" class="cf" action="{FORM}" method="POST">
+<label>שם<input name="name" autocomplete="name"></label>
+<label>מייל, אם תרצו תשובה<input name="email" type="email" autocomplete="email" dir="ltr"></label>
+<label>ההודעה<textarea name="message" rows="6" required></textarea></label>
+<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+<input type="hidden" name="_subject" value="הודעה מאתר רה דיאז">
+<button type="submit">שליחה</button><p class="st" role="status"></p></form></main>
+<script>(function(){{var f=document.getElementById('cf'),st=f.querySelector('.st'),b=f.querySelector('button');
+f.addEventListener('submit',function(e){{e.preventDefault();b.disabled=true;st.textContent='שולח…';
+fetch(f.action,{{method:'POST',body:new FormData(f),headers:{{Accept:'application/json'}}}}).then(function(r){{if(!r.ok)throw 0;
+f.innerHTML='<p class="ok">תודה! ההודעה נשלחה, ונחזור אליכם אם השארתם מייל.</p>'}}).catch(function(){{b.disabled=false;st.textContent='משהו השתבש. נסו שוב בעוד רגע.'}})}})}})();</script>"""
+    css=""".cf{max-width:560px;display:flex;flex-direction:column;gap:14px;margin:6px 0 30px}.cf label{display:flex;flex-direction:column;gap:6px;font-weight:500}
+.cf input,.cf textarea{font:inherit;font-size:16px;padding:11px 13px;border:1.5px solid #1f234024;border-radius:12px;background:#fff;color:#1f2340}
+.cf input:focus,.cf textarea:focus{outline:none;border-color:#2fa6d8}.cf .hp{display:none}
+.cf button{align-self:flex-start;font:inherit;font-weight:700;font-size:17px;background:#ffc928;border:0;border-radius:999px;padding:11px 28px;cursor:pointer;color:#1f2340}
+.cf button:disabled{opacity:.6}.cf .st{margin:0;font-size:15px;opacity:.8}.cf .ok{font-size:18px;background:#fff;border-radius:16px;padding:18px 20px;box-shadow:0 2px 14px #1f234012}
+</style>"""
+    t=t[:i]+body+t[j:]
+    return t.replace('</style>',css,1)
+open(f'{OUT}/contact.html','w').write(contact());print(f'wrote {OUT}/contact.html')

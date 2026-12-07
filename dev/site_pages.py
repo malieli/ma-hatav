@@ -42,6 +42,7 @@ for sid in ids:
     t = t.replace('https://rediez.co.il/ma-hatav/shirim/', DOM)
     t = t.replace("'../../", "'/ma-hatav/").replace('"../../', '"/ma-hatav/')   # the game, its sounds
     t = t.replace('href="../"', 'href="/"')                                        # back to the list
+    t = t.replace('href="../contact.html"', f'href="/{quote("צור-קשר")}"')            # contact page (8.12)
     t = t.replace('src="../song.js', 'src="/song.js').replace('href="../song.css', 'href="/song.css').replace('"more": "../sheets/', '"more": "/sheets/')
     t = t.replace('src="../list.js', 'src="/list.js').replace('data-href="../ID/"', 'data-href="/ID"')   # the shared song list
     t = re.sub(r'href="\.\./([a-z0-9-]+)/"', lambda m: f'href="/{m.group(1)}"' if m.group(1) in ids else m.group(0), t)   # other songs (side list)
@@ -60,6 +61,7 @@ def listpage(src, canon_from, canon_to, game_card):
     t = re.sub(r'href="([a-z0-9-]+)/"', lambda m: f'href="/{m.group(1)}"' if m.group(1) in ids else m.group(0), t)
     t = t.replace('href="../"', 'href="/ma-hatav/"').replace('href="./"', 'href="/"')
     for f, n in LVL.items(): t = t.replace(f'href="{f}.html"', f'href="/{quote(n)}"')
+    t = t.replace('href="contact.html"', f'href="/{quote("צור-קשר")}"')   # contact page (8.12)
     t = rep(t, 'src="list.js?v=', 'src="/list.js?v=').replace('data-href="ID/"', 'data-href="/ID"')   # the shared song list ("השירים שלי")
     assert '../' not in t
     t = rep(t, '<span><b>תו-לי</b><small>רה דיאז – מדברים מוזיקה</small></span>', '<span><b>רה דיאז</b><small>מדברים מוזיקה</small></span>')
@@ -76,6 +78,8 @@ def listpage(src, canon_from, canon_to, game_card):
            '@media (max-width:600px){.game{gap:10px;padding:12px 14px}.game img{width:38px}.game b{font-size:18px}.game small{font-size:13px}.game em{padding:7px 12px;font-size:14px}}\n</style>')
     assert '</style>' in t; return t.replace('</style>', css, 1)   # the page's own style block (build_main may add a second one for switches that are off)
 (SITE / 'index.html').write_text(listpage('shirim/index.html', 'https://rediez.co.il/ma-hatav/shirim/', DOM, True), encoding='utf-8')
+if (ROOT / 'shirim/contact.html').exists():   # contact page, rediez.co.il/צור-קשר (8.12)
+    (SITE / 'צור-קשר.html').write_text(listpage('shirim/contact.html', 'https://rediez.co.il/ma-hatav/shirim/contact.html', DOM + quote('צור-קשר'), False), encoding='utf-8')
 for f, n in LVL.items():
     (SITE / f'{n}.html').write_text(listpage(f'shirim/{f}.html', f'https://rediez.co.il/ma-hatav/shirim/{f}.html', DOM + quote(n), False), encoding='utf-8')
 
