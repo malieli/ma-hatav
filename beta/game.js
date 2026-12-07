@@ -563,6 +563,7 @@ const printSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const lockSvg='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const playSvg='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',stopSvg='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 function renderSongs(){$('songList').innerHTML=SONGS.map((s,i)=>{const open=L>=s.need||i===LINKED;
+  if(s.list===0&&i!==LINKED)return '';   // list:0 = a song that has a page on the site but isn't in the game's list (yet)
   return `<li class="${open?'':'locked'}${i===LINKED?' linked':''}"><button type="button" class="hear" data-hear="${i}" aria-label="להאזין ל${s.t}">${previewing===i?stopSvg:playSvg}</button>`+
   `<button type="button" class="pick" data-song="${i}" ${open?'':'disabled'}><span>${s.t}<small>${s.c}</small></span>${open?'':`<em>${lockSvg} רמה ${s.need+1}</em>`}</button></li>`}).join('')}
 // ---------- printable sheet (beta) ----------

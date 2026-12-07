@@ -12,7 +12,8 @@ What it does (the "Adding a new song" checklist in CLAUDE.md, done by a machine)
   4. no rests: a rest is added to the note before it,
   5. no note crosses a bar line (there are no ties): a note that would cross is cut at the bar line and a short
      rest opens the next bar; the last note of the song ends at the end of its bar,
-  6. checks every bar adds up, then writes the song into beta/songs.js and a draft page into dev/song_pages.json
+  6. marks it list:0 — it gets a page on the site but is NOT in the game's song list until Mali says so (remove list:0 then),
+  7. checks every bar adds up, then writes the song into beta/songs.js and a draft page into dev/song_pages.json
      (texts marked TODO — write them before showing Mali). --dry prints the result and writes nothing.
 The copyright check is NOT done here: only import tunes that are folk/traditional or whose composer died 70+ years ago.
 """
@@ -135,7 +136,7 @@ lo = min(spell(p)[1] for p, _ in mel); hi = max(spell(p)[1] for p, _ in mel)
 HEB = {'C': 'דו', 'D': 'רה', 'E': 'מי', 'F': 'פה', 'G': 'סול', 'A': 'לה', 'B': 'סי'}
 tn = K1.tonic.name.replace('-', 'b')
 kname = HEB[tn[0]] + {'b': '♭', '#': '♯'}.get(tn[1:], '') + (" מז'ור" if K1.mode == 'major' else ' מינור')
-song = f"{{id:'{A.id}',t:'{A.title}',m:'{NUM}/{DEN}',ks:{K1.sharps},bar:{BAR},pk:{fmt(pk) if pk else 0},c:'{A.composer}" + (f" · {A.holiday}" if A.holiday else '') + f"',bpm:{A.bpm},n:'{n}'}},"
+song = f"{{id:'{A.id}',t:'{A.title}',m:'{NUM}/{DEN}',ks:{K1.sharps},bar:{BAR},pk:{fmt(pk) if pk else 0},list:0,c:'{A.composer}" + (f" · {A.holiday}" if A.holiday else '') + f"',bpm:{A.bpm},n:'{n}'}},"
 
 print(f'{A.title}: {NUM}/{DEN}, {kname} (ks {K1.sharps}, moved {SHIFT:+d} semitones), range {m21pitch.Pitch(lo).nameWithOctave}–{m21pitch.Pitch(hi).nameWithOctave}, '
       f'{"doubled values, " if dbl else ""}pickup {fmt(pk) if pk else 0}, {len(out)} notes, {len(nb)} full bars' + (f' + {fmt(tail)} at the end' if tail else ''))

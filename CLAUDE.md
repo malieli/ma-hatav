@@ -105,6 +105,8 @@ up to date whenever a song is added or approved. Production songs = MAIN_SONGS i
 **Shortcut (7.12): `dev/import_song.py FILE --id ID --title "שם" [--holiday ..] [--composer ..] [--start G4] [--pickup 1] [--dry]`** —
 reads MusicXML/ABC/MIDI (pip install music21) and does steps 3–5 by itself (key with fewest sharps/flats in C4–A5, values as written (--double to halve the speed), rests folded into the note before, cut at bar lines with a rest opening the next bar, bar check), appends to
 beta/songs.js and puts a draft in song_pages.json with TODO texts. Steps 1–2 (source, copyright) and the texts stay with you.
+New songs come in with `list:0` = a page on the site, but NOT in the game's song list (Mali, 7.12) — remove `list:0` when she wants a song in the game.
+MAIN_SONGS in build_main = songs approved for production (pages + game); `list:0` only hides one from the game's list.
 MIDI loses the pickup (give --pickup in the file's beats) and the spelling — prefer MusicXML/ABC. Always run --dry first and look at it.
 1. **Source**: Mali sends sheet music (or you find one and show her first). Never from memory.
 2. **Copyright** (melody only matters for the game): folk/traditional, or composer dead 70+ years (Israel: life + 70, to end of that year).
