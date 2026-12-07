@@ -75,6 +75,7 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
   Approved 5.12: build_main copies them to `shirim/` (paths fixed), but they stay `noindex` until the domain is live.
   Open: final URLs. Old site list was rediez.co.il/תווים/ (ranked well) — keep that path; song URL form (/תווים/<song>/ or /<song>/) is Mali's call.
   Old site PDFs lived at /wp-content/uploads/<yyyy>/<mm>/<name>.pdf — keep them at those paths when the domain is live. Old archive: Desktop\רה דיאז on her PC.
+  LEVELS (7.12, beta, switch `levels`): song_pages.py `level(v)` scores a song (different notes, sharps/flats, range, biggest leap, short/dotted notes, length) → מתחילים <11 ≤ בינוני <15 ≤ מתקדם; shown in the page's details line and on the list cards; list.js uses the same score for 'near in difficulty'.
   Mali's layout rule (7.12): a song with a pickup gets the pickup + 4 full bars on its first line, so line 2 starts at bar 5 (phone: pickup + 2). Lives in sheetSVG (`p0`, `fits`), so every song gets it; it falls back to pickup + 3 only when the note names wouldn't fit.
   Mali's arranging taste (Dec 2026): no rests, a tone up when it sits better (e.g. F→G major). 7.12: STOP halving the speed — new songs keep their written values (the older songs stay doubled).
   Lyrics section ("lines" in song_pages.json) only for free words; Kipnis' words (סביבון, חנוכה חנוכה) are protected. שנה טובה = Nardi's tune, protected.
