@@ -171,7 +171,7 @@ NEXT (Mali, 6.12) — song pages, in this order, one at a time in the beta:
   3. Metronome while listening (one bar count-in); while following with the mic the clicks reach the mic — test, suggest headphones.
   IN PRODUCTION 8.12 (approved by Mali): levels (new formula) + level pages on the site.
   DONE 8.12: site statistics (GoatCounter).
-  IN BETA 8.12 (switch `season` = false): the coming holiday first on the list page — inline script after the cards in song_pages.py index():
+  IN PRODUCTION 8.12 (switch `season` = true, approved): the coming holiday first on the list page — inline script after the cards in song_pages.py index():
     today's Hebrew date from Intl ('en-u-ca-hebrew'), END table by holiday name (data-hol on sections + chips; add a name there when a new holiday gets songs),
     each holiday first until 3 days after it ends (Mali: still in the holiday mood), then the next one with songs; the holidays keep their round-the-year order behind it (Mali), other groups stay last (Hanukkah = 8 days from 25 Kislev). HTML keeps the calendar order for Google. `?date=YYYY-MM-DD` shows the list as on that day (for checking). Tested 2026-2028.
   NEXT (Claude's suggestion 8.12, Mali to decide): ט"ו בשבט songs before late January (Google needs weeks) · song pages on the site still show the 'תו-לי' header while the home page shows 'רה דיאז' — make it one.
