@@ -139,6 +139,9 @@ tn = K1.tonic.name.replace('-', 'b')
 kname = HEB[tn[0]] + {'b': '♭', '#': '♯'}.get(tn[1:], '') + (" מז'ור" if K1.mode == 'major' else ' מינור')
 song = f"{{id:'{A.id}',t:'{A.title}',m:'{NUM}/{DEN}',ks:{K1.sharps},bar:{BAR},pk:{fmt(pk) if pk else 0},game:0,c:'{A.composer}" + (f" · {A.holiday}" if A.holiday else '') + f"',bpm:{A.bpm},n:'{n}'}},"
 
+md = sc.metadata
+who = (md.composer if md and md.composer else '') or ''
+print(f'composer in the file: {who or "(none)"} — check the copyright before adding (folk, or died 70+ years ago)')
 print(f'{A.title}: {NUM}/{DEN}, {kname} (ks {K1.sharps}, moved {SHIFT:+d} semitones), range {m21pitch.Pitch(lo).nameWithOctave}–{m21pitch.Pitch(hi).nameWithOctave}, '
       f'{"doubled values, " if dbl else ""}pickup {fmt(pk) if pk else 0}, {len(out)} notes, {len(nb)} full bars' + (f' + {fmt(tail)} at the end' if tail else ''))
 print(song)
