@@ -158,7 +158,7 @@ const pool=()=>ITEMS.slice(0,3+L);
 const TOTAL=20;
 
 const LET={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
-SONGS.splice(0,SONGS.length,...SONGS.filter(s=>['מעוז צור', 'שיר השמחה', 'סביבון', 'חנוכה חנוכה', 'הנרות הללו', 'משנכנס אדר', 'אדון הסליחות', 'אין אדיר', 'ימי החנוכה', 'לכבוד החנוכה', 'הנה מה טוב', 'הבה נרימה', 'מי ימלל'].includes(s.t)));
+SONGS.splice(0,SONGS.length,...SONGS.filter(s=>['מעוז צור', 'שיר השמחה', 'סביבון', 'חנוכה חנוכה', 'הנרות הללו', 'משנכנס אדר', 'אדון הסליחות', 'אין אדיר', 'ימי החנוכה', 'לכבוד החנוכה', 'הנה מה טוב', 'הבה נרימה', 'מי ימלל', 'יום הולדת שמח', 'אחי יעקב'].includes(s.t)));
 SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const [nt,b,r]=x.trim().split(' ');const m=/^([A-G])([#b]?)(\d)$/.exec(nt);
   return {d:LET[m[1]]+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,b:+b,r:r?+r.slice(1):0}}));   // r = rest after the note, in beats
 // beam groups: eighths and sixteenths that sit inside the same beat are joined
@@ -540,7 +540,8 @@ function drawSongSheet(dt){
       const bm=(a2,b2,o2)=>{const yy=by+(up?1:-1)*o2;g.fillRect(Math.min(a2,b2)-1,up?yy:yy-th,Math.abs(b2-a2)+2,th)};
       if(gr.length===1&&gr[0].base<1){const fl=gr[0].base===.5?1:2,dr=up?1:-1,ey=by;g.strokeStyle=gr[0].col;g.lineWidth=Math.max(1.6,sg*.18);g.lineCap='round';
         for(let f=0;f<fl;f++){const fy=ey+dr*f*sg*.6;g.beginPath();g.moveTo(sx[0],fy);g.bezierCurveTo(sx[0]+sg*.1,fy+dr*sg*.45,sx[0]+sg*.95,fy+dr*sg*.7,sx[0]+sg*.55,fy+dr*sg*1.5);g.stroke()}g.lineCap='butt'}
-      if(gr.length>1)bm(sx[0],sx[sx.length-1],0);for(let i=0;i<gr.length-1;i++)if(gr[i].base<.5&&gr[i+1].base<.5)bm(sx[i],sx[i+1],th*1.6)});
+      if(gr.length>1)bm(sx[0],sx[sx.length-1],0);for(let i=0;i<gr.length-1;i++)if(gr[i].base<.5&&gr[i+1].base<.5)bm(sx[i],sx[i+1],th*1.6);
+      if(gr.length>1)gr.forEach((p,i)=>{if(p.base<.5&&!(gr[i-1]&&gr[i-1].base<.5)&&!(gr[i+1]&&gr[i+1].base<.5)){const st=sg*.9;bm(sx[i],i?sx[i]-st:sx[i]+st,th*1.6)}})});
     g.restore()});
 }
 
@@ -564,6 +565,7 @@ const printSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const lockSvg='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const playSvg='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',stopSvg='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 function renderSongs(){$('songList').innerHTML=SONGS.map((s,i)=>{const open=L>=s.need||i===LINKED;
+  if(s.game===0&&i!==LINKED)return '';   // game:0 = not in the game's song list (it may still have a page on the site: site:0 / site:1)
   return `<li class="${open?'':'locked'}${i===LINKED?' linked':''}"><button type="button" class="hear" data-hear="${i}" aria-label="להאזין ל${s.t}">${previewing===i?stopSvg:playSvg}</button>`+
   `<button type="button" class="pick" data-song="${i}" ${open?'':'disabled'}><span>${s.t}<small>${s.c}</small></span>${open?'':`<em>${lockSvg} רמה ${s.need+1}</em>`}</button></li>`}).join('')}
 // ---------- printable sheet (beta) ----------
@@ -575,7 +577,9 @@ function sheetSVG(s,per=4,W=520,tab=false){   // per = bars on a line (4 like a 
   const S=10,L0=8,top=34,sysH=tab?190:118,TS=9,ty0=top+4*S+44,K=S/250,INK='#1f2340';           // S = space between staff lines
   const bars=[];s.notes.forEach(n=>{if(n.bar||!bars.length)bars.push([]);bars[bars.length-1].push(n)});
   const nw=n=>29+14*Math.sqrt(Math.min(n.b,4))+(n.r?26:0)+(n.sa!=null?9:0);          // room a note takes, by its length (and its sharp/flat)
-  const sys=[];for(let i=0;i<bars.length;i+=per)sys.push(bars.slice(i,i+per));   // four bars on a line, like a printed songbook
+  const fits=bs=>{const ns=bs.flat(),tot=ns.reduce((a,n)=>a+nw(n),0),mn=Math.min(...ns.map(nw));return (W-110-Math.abs(s.ks||0)*10)*mn/tot>=18};   // the shortest note still gets room for its name
+  // four bars on a line, like a printed songbook; a pickup doesn't count, so the first line has it + four full bars (Mali, 7.12), if there's room
+  const p0=s.pk&&fits(bars.slice(0,per+1))?per+1:per,sys=[bars.slice(0,p0)];for(let i=p0;i<bars.length;i+=per)sys.push(bars.slice(i,i+per));
   let o='';const f=v=>(+v).toFixed(1);
   const ln=(x1,y1,x2,y2,w=1.3)=>o+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${INK}" stroke-width="${w}"/>`;
   const gl=(k,x,y,c=INK,cl='')=>o+=`<path${cl?` class="${cl}"`:''} d="${MG[k].p}" fill="${c}" transform="translate(${f(x)} ${f(y)}) scale(${K} ${-K})"/>`;
@@ -628,7 +632,8 @@ function sheetSVG(s,per=4,W=520,tab=false){   // per = bars on a line (4 like a 
       const sx=g2.map(p=>up?p.hx+p.hw-.6:p.hx+.6);g2.forEach((p,i)=>ln(sx[i],up?p.y-1.7:p.y+1.7,sx[i],by,1.2));
       const bm=(a,b,off)=>o+=`<rect x="${f(Math.min(a,b)-.6)}" y="${f(up?by+off:by-off-5)}" width="${f(Math.abs(b-a)+1.2)}" height="5" fill="${INK}"/>`;
       if(g2.length===1&&g2[0].base<1)gl((g2[0].base===.5?'flag8':'flag16')+(up?'Up':'Down'),sx[0]-.6,by);
-      if(g2.length>1)bm(sx[0],sx[sx.length-1],0);for(let i=0;i<g2.length-1;i++)if(g2[i].base<.5&&g2[i+1].base<.5)bm(sx[i],sx[i+1],7.5)});
+      if(g2.length>1)bm(sx[0],sx[sx.length-1],0);for(let i=0;i<g2.length-1;i++)if(g2[i].base<.5&&g2[i+1].base<.5)bm(sx[i],sx[i+1],7.5);
+      if(g2.length>1)g2.forEach((p,i)=>{if(p.base<.5&&!(g2[i-1]&&g2[i-1].base<.5)&&!(g2[i+1]&&g2[i+1].base<.5)){const st=7;bm(sx[i],i?sx[i]-st:sx[i]+st,7.5)}})});   // a lone sixteenth in a beamed group (dotted eighth + sixteenth): a short second beam
     parts.push(o)});
   return parts.map(p=>`<div class="sys"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 6 ${W} ${sysH}" width="100%" style="display:block;direction:ltr;font-family:Rubik,system-ui,sans-serif;color:${INK}">${p}</svg></div>`).join('')}
 function printSong(s){
