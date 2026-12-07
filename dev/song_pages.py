@@ -189,8 +189,9 @@ async function listen(from){{from=typeof from==='number'?from:0;if(playing)retur
     let q0=from?Math.ceil((pos-PAGE.pk)/bq-1e-6)*bq+PAGE.pk:PAGE.pk-barQ;   // from the start: one bar to count in (a pickup is played inside it)
     if(!from)t+=(pos-q0)*beat;
     for(let q=q0;q<end-1e-6;q+=bq){{const tt=t+(q-pos)*beat,up=Math.abs(((q-PAGE.pk)%barQ+barQ)%barQ)<1e-6||Math.abs(((q-PAGE.pk)%barQ+barQ)%barQ-barQ)<1e-6;
-      const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=up?1760:1175;o.connect(g);g.connect(AC.destination);
-      g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(up?.32:.2,tt+.002);g.gain.exponentialRampToValueAtTime(.001,tt+.05);o.start(tt);o.stop(tt+.06);srcs.push(o)}}}}
+      // a dry wooden click: a very short burst of noise through a narrow filter (a plain tone sounds like water drops)
+      const o=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();o.buffer=CLICK();f.type='bandpass';f.frequency.value=up?2600:1900;f.Q.value=4;
+      o.connect(f);f.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(up?1.6:1,tt);g.gain.exponentialRampToValueAtTime(.001,tt+.03);o.start(tt);o.stop(tt+.04);srcs.push(o)}}}}
   NOTES.forEach(([m,len],i)=>{{if(i<from){{starts.push(-1);return}}const b=B[m-60];starts.push(t+at);if(b){{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,t+at);g.gain.setTargetAtTime(0,t+at+Math.max(.3,len*beat*.9),.15);s.start(t+at);s.stop(t+at+len*beat+1);srcs.push(s)}}
     at+=len*beat}});endT=t+at+.5;raf=requestAnimationFrame(tick)}}
 LB.addEventListener('click',listen);
@@ -200,6 +201,7 @@ const paintSp=()=>document.querySelectorAll('[data-sp]').forEach(b=>b.classList.
 document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{{SPD=+b.dataset.sp;try{{localStorage.setItem('rediez-speed',SPD)}}catch(e){{}}paintSp();
   if(playing){{const at=Math.max(0,tick.i),wasP=paused;stop();listen(at).then(()=>{{if(wasP)pause()}})}}}}));
 // metronome: one bar to count in, then a click on every beat; saved for every song page; switching it while the tune plays goes on from the same note
+let CK=null;const CLICK=()=>{{if(!CK){{CK=AC.createBuffer(1,Math.round(AC.sampleRate*.04),AC.sampleRate);const d=CK.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(AC.sampleRate*.004))}}return CK}};
 let METRO=false;try{{METRO=localStorage.getItem('rediez-metro')==='1'}}catch(e){{}}
 const MT=document.getElementById('metro');if(MT){{MT.checked=METRO;MT.addEventListener('change',()=>{{METRO=MT.checked;try{{localStorage.setItem('rediez-metro',METRO?'1':'0')}}catch(e){{}}
   if(playing){{const at=Math.max(0,tick.i),wasP=paused;stop();listen(at).then(()=>{{if(wasP)pause()}})}}}})}}
