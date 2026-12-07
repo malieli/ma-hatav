@@ -169,6 +169,9 @@ NEXT (Mali, 6.12) — song pages, in this order, one at a time in the beta:
   2. Speed choice for listening: 3 buttons איטי · רגיל · מהיר (not a slider).
   IN BETA 7.12 (switch `metro` = false): 3 — toggle "מטרונום" next to the speed (localStorage `rediez-metro`): one bar count-in (a pickup — PAGE.pk, quarter notes — plays inside it), then a click on every beat (x/4 quarters, 6/8 dotted quarters, high click on bar starts), scheduled with the notes in listen(), so speed/pause/stop follow; switching mid-tune goes on from the same note. Listening only — not with the mic follow.
   3. Metronome while listening (one bar count-in); while following with the mic the clicks reach the mic — test, suggest headphones.
+  WAITING (Mali, 7.12): the new level borders + level pages/buttons are in the beta only — Mali: "wait, we need to put things in order first".
+    For a production build before she approves them: set dev/song_pages.py, build_main.py, site_pages.py aside to 7b176f6 (as done 7.12), build, then restore.
+  TODO (Mali, 7.12): site statistics (visits) — add to the list.
   TODO (Mali, 7.12): the game's song list is getting long — Mali is thinking how it should look (e.g. grouped / by level / a search).
   TODO (Mali, 7.12): tidy the song-page controls — the toggles are split over two rows (מטרונום/צבעים on one, שמות התווים/טאבים below) and the row looks scattered; group them (key · speed · metronome | colours · names · tabs) so it reads as one tidy panel, also on the phone.
   4. Tabs in a guitar-friendly key (G/D/C/A/E, open strings): when tabs are on, pick/offer the key that sits best in first position — Mali to choose: switch automatically, or a marked "🎸 נוח לגיטרה" key option.
