@@ -11,6 +11,6 @@
     "speed": true,
     "metro": true,
     "levels": true,
-    "season": false
+    "season": true
   }
 }
