@@ -100,7 +100,8 @@ def spell(p):
 dbl = A.double
 if dbl: ev = [[p, d * 2] for p, d in ev]; pk *= 2   # the bar stays the same, so the song gets twice as many bars
 
-# ---- 4. no rests: a rest goes to the note before it ----
+# ---- 4. no rests: a rest goes to the note before it (a rest at the very end is just dropped) ----
+while ev and ev[-1][0] is None: ev.pop()
 mel = []
 for p, d in ev:
     if p is None: mel[-1][1] += d
