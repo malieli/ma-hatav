@@ -38,7 +38,7 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
 - Paths: beta uses `../img/`, `../sounds/`, `../avatars/`, `../results/`, `../logo-note.png`; production uses them without `../`.
 - localStorage keys: beta `ma-hatav-beta*`, production `ma-hatav*` (so the two versions keep separate progress).
 - Hides beta-only features: speed choice, character option, debug buttons (all `.betaOnly`).
-- Songs mode is in production, but only with the songs listed in `MAIN_SONGS` in build_main.py (now: מעוז צור, שיר השמחה, סביבון, חנוכה חנוכה, הנרות הללו, משנכנס אדר, אדון הסליחות, אין אדיר, ימי החנוכה, לכבוד החנוכה, הנה מה טוב, הבה נרימה, מי ימלל). Add a song there when Mali approves it for production.
+- Songs mode is in production, but only with the songs listed in `MAIN_SONGS` in build_main.py (now: מעוז צור, שיר השמחה, סביבון, חנוכה חנוכה, הנרות הללו, משנכנס אדר, אדון הסליחות, אין אדיר, ימי החנוכה, לכבוד החנוכה, הנה מה טוב, הבה נרימה, מי ימלל, יום הולדת שמח, אחי יעקב). Add a song there when Mali approves it for production.
 - Production instrument list = piano + xylophone only (marimba, vibraphone, celesta, harp stay beta-only until approved).
 - Every replacement is asserted with an exact count. If the build fails with an AssertionError, the beta text it looks
   for was changed — update the matching line in build_main.py, don't skip it.
@@ -160,6 +160,7 @@ NEXT (Mali, 6.12) — song pages, in this order, one at a time in the beta:
   2. Speed choice for listening: 3 buttons איטי · רגיל · מהיר (not a slider).
   IN BETA 7.12 (switch `metro` = false): 3 — toggle "מטרונום" next to the speed (localStorage `rediez-metro`): one bar count-in (a pickup — PAGE.pk, quarter notes — plays inside it), then a click on every beat (x/4 quarters, 6/8 dotted quarters, high click on bar starts), scheduled with the notes in listen(), so speed/pause/stop follow; switching mid-tune goes on from the same note. Listening only — not with the mic follow.
   3. Metronome while listening (one bar count-in); while following with the mic the clicks reach the mic — test, suggest headphones.
+  TODO (Mali, 7.12): the game's song list is getting long — Mali is thinking how it should look (e.g. grouped / by level / a search).
   TODO (Mali, 7.12): tidy the song-page controls — the toggles are split over two rows (מטרונום/צבעים on one, שמות התווים/טאבים below) and the row looks scattered; group them (key · speed · metronome | colours · names · tabs) so it reads as one tidy panel, also on the phone.
   4. Tabs in a guitar-friendly key (G/D/C/A/E, open strings): when tabs are on, pick/offer the key that sits best in first position — Mali to choose: switch automatically, or a marked "🎸 נוח לגיטרה" key option.
   Also open: old articles (קריאת תווים etc.) — Mali thinking · measurement — Mali: "nobody comes yet", later.
