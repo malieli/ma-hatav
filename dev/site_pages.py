@@ -50,6 +50,7 @@ for sid in ids:
 from urllib.parse import quote
 BEG = quote('תווים-למתחילים')   # Mali, 7.12: 'תווים למתחילים' is what people search for (was /מתחילים for a few minutes - that address redirects here)
 LVL = {'beginners': 'תווים-למתחילים', 'intermediate': 'תווים-ברמה-בינונית', 'advanced': 'תווים-למתקדמים'}   # level pages (7.12)
+LVL = {f: n for f, n in LVL.items() if (ROOT / 'shirim' / f'{f}.html').exists()}   # a level with no songs has no page (מתקדם, 8.12)
 def listpage(src, canon_from, canon_to, game_card):
     t = common((ROOT / src).read_text(encoding='utf-8'))
     t = rep(t, f'<link rel="canonical" href="{canon_from}">', f'<link rel="canonical" href="{canon_to}">')

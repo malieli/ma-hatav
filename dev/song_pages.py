@@ -73,14 +73,25 @@ def pickup(v):   # length of an opening part-bar (quarter notes), 0 when the son
         if i and n['bar']:break
         q+=n['b']+n['r']
     return 0 if abs(q-bar)<.01 or q>bar else round(q,3)
+# key signatures by title, straight from beta/songs.js (the page data has no ks)
+KSMAP=json.loads(subprocess.run(['node','-e',"global.window={};eval(require('fs').readFileSync('beta/songs.js','utf8').replace(/^const SONGS/m,'global.SONGS'));console.log(JSON.stringify(Object.fromEntries(SONGS.map(s=>[s.t,s.ks||0]))))"],capture_output=True,text=True,check=True).stdout)
+FL7,SH7=[6,2,5,1,4,0,3],[3,0,4,1,5,2,6]   # degree (C=0) of each flat / sharp, in key-signature order
 def level(v):
-    """how hard a song is to read and play: different notes, sharps/flats, range, the biggest leap, short and dotted notes, length.
-    -> (score, label). Mali, 7.12. Borders moved on 7.12 so most songs are מתחילים or בינוני: <12 מתחילים, <17 בינוני, else מתקדם (הבה נרימה, מי ימלל, לאליזה)."""
-    ns=v['notes'];ms=[60+12*(n['d']//7)+[0,2,4,5,7,9,11][n['d']%7]+n['a'] for n in ns];bs=[n['b'] for n in ns]
-    names={(n['d']%7,n['a']) for n in ns};acc=sum(1 for _,a in names if a)
-    leap=max([abs(a-b) for a,b in zip(ms,ms[1:])] or [0]);short=min(bs);dotted=any(abs(b-1.5)<.01 or abs(b-.75)<.01 for b in bs)
-    sc=len(names)*.6+acc*1.5+(max(ms)-min(ms))/4+leap/4+(2 if short<.5 else 1 if short<1 else 0)+(1 if dotted else 0)+len(ns)/40
-    return round(sc,1),('מתחילים' if sc<12 else 'בינוני' if sc<17 else 'מתקדם')   # 7.12 (Mali): most songs should be מתחילים / בינוני
+    """how hard a song is to read and play -> (score, label). Mali, 7.12 (second round, approved 8.12):
+    different notes · sharps/flats IN THE KEY SIGNATURE + every note outside the key · range · biggest leap ·
+    RHYTHM, weighted: eighths add, how much of the song is eighths adds more, sixteenths add a lot · dotted notes · length.
+    Values are read as written on the page (the older songs are doubled there, and the reader reads the page).
+    Borders: <13 מתחילים, <25 בינוני, else מתקדם (Mali: no advanced songs yet, maybe later)."""
+    ns=v['notes'];ks=KSMAP.get(v['t'],0)
+    ms=[60+12*(n['d']//7)+[0,2,4,5,7,9,11][n['d']%7]+n['a'] for n in ns];bs=[n['b'] for n in ns]
+    kacc=lambda d:-1 if ks<0 and d%7 in FL7[:-ks] else 1 if ks>0 and d%7 in SH7[:ks] else 0
+    names={(n['d']%7,n['a']) for n in ns};chrom={(n['d']%7,n['a']) for n in ns if n['a']!=kacc(n['d'])}
+    leap=max([abs(a-b) for a,b in zip(ms,ms[1:])] or [0]);N=len(bs)
+    eighths=sum(b<1 for b in bs)/N;sixteenths=sum(b<.5 for b in bs)/N
+    dotted=any(abs(b-x)<.01 for b in bs for x in (1.5,.75,.375))
+    rhythm=(4 if sixteenths else 0)+(1.5 if eighths else 0)+eighths*5+sixteenths*8+(1 if dotted else 0)
+    sc=len(names)*.6+abs(ks)*1.2+len(chrom)*1.5+(max(ms)-min(ms))/4+leap/4+rhythm+N/40
+    return round(sc,1),('מתחילים' if sc<13 else 'בינוני' if sc<25 else 'מתקדם')
 def midis(v): return [[60+12*(n['d']//7)+[0,2,4,5,7,9,11][n['d']%7]+n['a'],n['b']+n['r']] for n in v['notes']]
 ICO_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>'
 ICO_MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
@@ -284,7 +295,7 @@ def index(data,only=None,T=None):
     # the level buttons (Mali, 7.12): each leads to its own page; on a level page its button is marked and "כל השירים" leads back
     cnt={l:sum(1 for x in PAGES if level(data[x])[1]==l) for l in LEVELS}
     T['link']='<nav class="lvls" aria-label="לפי רמה"><span>לפי רמה:</span>'+''.join(
-        f'<a href="{LEVELS[l][0]}"{" aria-current=page class=on" if l==only else ""} style="--c:{LEVELS[l][1]}"><i></i>{l}<em>{cnt[l]}</em></a>' for l in LEVELS)+(
+        f'<a href="{LEVELS[l][0]}"{" aria-current=page class=on" if l==only else ""} style="--c:{LEVELS[l][1]}"><i></i>{l}<em>{cnt[l]}</em></a>' for l in LEVELS if cnt[l])+(
         '<a href="./" class="all">כל השירים</a>' if only else '')+'</nav>'
     E=html.escape
     def card(sid,col):
@@ -482,6 +493,9 @@ LEVEL_T={'מתחילים':dict(title='תווים למתחילים – שירים
     desc='תווים למתקדמים: שירים ויצירות עם שם מתחת לכל תו, עם יותר דיאזים ובמולים וקצב מורכב – להאזנה, להדפסה ולנגינה.',h1='תווים למתקדמים',
     p='שירים ויצירות לנגנים מנוסים: יותר דיאזים ובמולים, טווח רחב וקצב מורכב יותר. מתחת לכל תו מופיע השם שלו.')}
 for l,(f,_) in LEVELS.items():
+    if not any(level(data[x])[1]==l for x in PAGES):   # no songs at this level yet (מתקדם, 8.12): no page, no button
+        if os.path.exists(f'{OUT}/{f}'):os.remove(f'{OUT}/{f}')
+        continue
     T=dict(LEVEL_T[l],canon=f'{SITE}shirim/{f}')
     open(f'{OUT}/{f}','w').write(index(data,l,T));print(f'wrote {OUT}/{f}')
 open(f'{OUT}/index.html','w').write(index(data));print(f'wrote {OUT}/index.html')
