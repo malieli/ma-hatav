@@ -2,7 +2,7 @@
 #                         python3 dev/build_main.py --approved   (builds it, after Mali approved that list)
 # Builds the main game from the beta: beta/{index.html,style.css,songs.js,game.js} -> the same four files in the repo root.
 # Same game, without the test buttons, speed and character options, the new instruments, and songs not yet approved.
-import subprocess,sys,json,re
+import subprocess,sys,json,re,os
 FILES=['index.html','style.css','songs.js','game.js']
 def git(*a): return subprocess.run(['git',*a],capture_output=True,text=True,check=True).stdout.strip()
 
@@ -22,7 +22,7 @@ F={f:open('beta/'+f).read() for f in FILES}
 FEATS=json.load(open('dev/features.json'))['features']
 used=set(re.findall(r"\bon\('([\w-]+)'\)",F['game.js']))|set(re.findall(r'data-feature="([\w-]+)"',F['index.html']+F['game.js']))
 import glob as _g
-used|=set(re.findall(r'data-feature="([\w-]+)"',''.join(open(x).read() for x in _g.glob('beta/shirim/*/index.html')+[f'beta/shirim/{f}.html' for f in ('index','beginners','intermediate','advanced')])))   # switches used only on the song pages / the songs list
+used|=set(re.findall(r'data-feature="([\w-]+)"',''.join(open(x).read() for x in _g.glob('beta/shirim/*/index.html')+[f'beta/shirim/{f}.html' for f in ('index','beginners','intermediate','advanced') if os.path.exists(f'beta/shirim/{f}.html')])))   # switches used only on the song pages / the songs list
 assert not used-set(FEATS),('switches used in the beta but missing from dev/features.json:',used-set(FEATS))
 assert not set(FEATS)-used,('switches in dev/features.json that the beta no longer uses (remove them):',set(FEATS)-used)
 off=[f for f,v in FEATS.items() if v is False]
@@ -76,6 +76,9 @@ t=open('beta/shirim-main/index.html').read();assert t.count('../../')>=2
 if off: t=t.replace('</head>','<style>'+','.join(f'[data-feature="{f}"]' for f in off)+'{display:none!important}</style></head>',1)
 open('shirim/index.html','w').write(t.replace('../../','../'))
 for lp in ('beginners','intermediate','advanced'):   # the level pages (same folder, same paths as the list)
+    if not os.path.exists(f'beta/shirim-main/{lp}.html'):   # a level with no songs has no page (מתקדם, 8.12)
+        if os.path.exists(f'shirim/{lp}.html'):os.remove(f'shirim/{lp}.html')
+        continue
     t=open(f'beta/shirim-main/{lp}.html').read()
     if off: t=t.replace('</head>','<style>'+','.join(f'[data-feature="{f}"]' for f in off)+'{display:none!important}</style></head>',1)
     open(f'shirim/{lp}.html','w').write(t.replace('../../','../'))
