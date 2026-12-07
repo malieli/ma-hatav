@@ -102,6 +102,11 @@ The list doc (https://claude.ai/artifact/DzrVd6gENAuk3dAMSikwib) has, at the top
 up to date whenever a song is added or approved. Production songs = MAIN_SONGS in build_main.py; beta-only extras: 9 classical pieces.
 
 ## Adding a new song (checklist)
+**Shortcut (7.12): `dev/import_song.py FILE --id ID --title "שם" [--holiday ..] [--composer ..] [--start G4] [--pickup 1] [--dry]`** —
+reads MusicXML/ABC/MIDI (pip install music21) and does steps 3–5 by itself (key with fewest sharps/flats in C4–A5, doubling when there are
+notes shorter than a beat, rests folded into the note before, cut at bar lines with a rest opening the next bar, bar check), appends to
+beta/songs.js and puts a draft in song_pages.json with TODO texts. Steps 1–2 (source, copyright) and the texts stay with you.
+MIDI loses the pickup (give --pickup in the file's beats) and the spelling — prefer MusicXML/ABC. Always run --dry first and look at it.
 1. **Source**: Mali sends sheet music (or you find one and show her first). Never from memory.
 2. **Copyright** (melody only matters for the game): folk/traditional, or composer dead 70+ years (Israel: life + 70, to end of that year).
    Check before writing; update the list doc https://claude.ai/artifact/DzrVd6gENAuk3dAMSikwib (מותר / אסור / לבדוק).
