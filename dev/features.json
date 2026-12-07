@@ -12,6 +12,6 @@
     "metro": true,
     "levels": true,
     "season": true,
-    "contact": false
+    "contact": true
   }
 }
