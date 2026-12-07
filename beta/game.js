@@ -576,7 +576,8 @@ function sheetSVG(s,per=4,W=520,tab=false){   // per = bars on a line (4 like a 
   const S=10,L0=8,top=34,sysH=tab?190:118,TS=9,ty0=top+4*S+44,K=S/250,INK='#1f2340';           // S = space between staff lines
   const bars=[];s.notes.forEach(n=>{if(n.bar||!bars.length)bars.push([]);bars[bars.length-1].push(n)});
   const nw=n=>29+14*Math.sqrt(Math.min(n.b,4))+(n.r?26:0)+(n.sa!=null?9:0);          // room a note takes, by its length (and its sharp/flat)
-  const sys=[];for(let i=0;i<bars.length;i+=per)sys.push(bars.slice(i,i+per));   // four bars on a line, like a printed songbook
+  const fits=bs=>{const ns=bs.flat(),tot=ns.reduce((a,n)=>a+nw(n),0),mn=Math.min(...ns.map(nw));return (W-110-Math.abs(s.ks||0)*10)*mn/tot>=18};   // the shortest note still gets room for its name
+  const p0=s.pk&&fits(bars.slice(0,per+1))?per+1:per,sys=[bars.slice(0,p0)];   // the extra bar only if the line isn't fuller than the othersfor(let i=p0;i<bars.length;i+=per)sys.push(bars.slice(i,i+per));   // four bars on a line, like a printed songbook; a pickup doesn't count, so the first line has it + four full bars (Mali, 7.12)
   let o='';const f=v=>(+v).toFixed(1);
   const ln=(x1,y1,x2,y2,w=1.3)=>o+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${INK}" stroke-width="${w}"/>`;
   const gl=(k,x,y,c=INK,cl='')=>o+=`<path${cl?` class="${cl}"`:''} d="${MG[k].p}" fill="${c}" transform="translate(${f(x)} ${f(y)}) scale(${K} ${-K})"/>`;
