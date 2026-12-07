@@ -9,6 +9,6 @@
     "tabs": true,
     "related": true,
     "speed": true,
-    "extlinks": false
+    "extlinks": true
   }
 }
