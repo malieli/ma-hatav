@@ -280,7 +280,7 @@ def index(data):
     E=html.escape
     def card(sid,col):
         d=data[sid];c=d['c'].split(' · ')[0]
-        return (f'<a class="song" href="{sid}/" style="--c:{col}">{contour(d["notes"])}<b>{E(d["t"])}</b>'
+        return (f'<a class="song" href="{sid}/" data-lv="{level(d)[1]}" style="--c:{col}">{contour(d["notes"])}<b>{E(d["t"])}</b>'
                 f'<span>{E(c)}<i class="lv" data-feature="levels"> · {level(d)[1]}</i></span><small>{E(PAGES[sid].get("key",""))}</small></a>')
     groups={}                                   # one section per holiday, in the order they appear in song_pages.json; songs with no holiday go last
     for sid in PAGES: groups.setdefault(PAGES[sid].get('holiday',''),[]).append(sid)
@@ -289,13 +289,6 @@ def index(data):
     chips=''.join(f'<a href="#{slug(h)}" style="--c:{HOL_COL.get(h,"#f28c28")}">{E(h or "נוספים")}</a>' for h in order)
     cards=''.join(f'<section id="{slug(h)}"><h2 style="--c:{HOL_COL.get(h,"#f28c28")}">{E(h if h.startswith("מוזיקה") else "שירים ל"+h if h else "שירים נוספים")}<em>{len(groups[h])}</em></h2>'
                   f'<div class="list">{"".join(card(x,HOL_COL.get(h,"#f28c28")) for x in groups[h])}</div></section>' for h in order)
-    # the same songs again, by level (Mali, 7.12): the visitor picks "לפי נושא" or "לפי רמה" (remembered in localStorage rediez-group)
-    LVC={'מתחילים':'#3fae5a','בינוני':'#e0a800','מתקדם':'#e5483f'};byl={}
-    for sid in [x for h in order for x in groups[h]]: byl.setdefault(level(data[sid])[1],[]).append(sid)
-    lvs=[l for l in LVC if l in byl]
-    chips_lv=''.join(f'<a href="#l{i}" style="--c:{LVC[l]}">{E(l)}</a>' for i,l in enumerate(lvs))
-    cards_lv=''.join(f'<section id="l{i}"><h2 style="--c:{LVC[l]}">{E("רמה: "+l)}<em>{len(byl[l])}</em></h2>'
-                     f'<div class="list">{"".join(card(x,HOL_COL.get(PAGES[x].get("holiday",""),"#f28c28")) for x in byl[l])}</div></section>' for i,l in enumerate(lvs))
     n=len(PAGES)
     return f'''<!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -321,9 +314,10 @@ main{{max-width:900px;margin:0 auto;padding:4px 18px 40px}}
 .ext ul{{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}}
 .ext li{{display:flex}}.ext a{{display:flex;flex-direction:column;flex:1;background:#fff;border-radius:14px;padding:11px 15px;box-shadow:0 1px 6px #1f234012;color:#1f2340;text-decoration:none;transition:box-shadow .2s}}.ext a:hover{{box-shadow:0 4px 14px #1f234022}}
 .ext b{{display:block;font-size:16px}}.ext span{{display:block;font-size:14px;opacity:.7;margin-top:2px}}.ext small{{direction:ltr;display:block;text-align:end;font-size:12px;opacity:.45;margin-top:auto;padding-top:4px}}
-.grp{{display:inline-flex;align-items:center;gap:4px;margin:18px 0 2px;padding:4px;border-radius:999px;background:#1f23400d;font-size:15px}}.grp span{{padding:0 8px 0 4px;opacity:.7}}
-.grp button{{border:0;background:none;font:inherit;color:inherit;padding:6px 14px;border-radius:999px;cursor:pointer}}.grp button.on{{background:#fff;box-shadow:0 1px 4px #1f234022;font-weight:600}}
-.by-level[hidden],.by-topic[hidden]{{display:none}}
+.bar{{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px}}.bar .chips{{margin:0}}
+.lvf{{display:flex;align-items:center;gap:2px;font-size:14px}}.lvf button{{border:0;background:none;font:inherit;color:#1f234099;padding:5px 9px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}}
+.lvf button i{{width:7px;height:7px;border-radius:50%;background:var(--c)}}.lvf button:hover{{color:#1f2340}}.lvf button.on{{color:#1f2340;font-weight:600;background:#1f23400d}}
+.song[hidden],section[hidden],.chips a[hidden]{{display:none}}
 .mine[hidden]{{display:none}}.mine h2{{margin-top:22px}}.mine .ml{{display:flex;flex-wrap:wrap;gap:8px}}
 .mine .ms{{display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;background:#fff;color:#1f2340;text-decoration:none;font-size:15px;box-shadow:0 1px 6px #1f234014}}
 .mine .ms:before{{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}}.mine .ms:hover{{box-shadow:0 3px 12px #1f234022}}.mine .ms b{{font-weight:500}}
@@ -345,18 +339,19 @@ footer{{max-width:900px;margin:0 auto;padding:10px 18px 34px;font-size:13px;opac
 <p>שירים מוכרים בתווים פשוטים, עם שם מתחת לכל תו – להדפסה, לנגינה ולתרגול.</p>
 <span class="count">{n} שירים · לכל שיר אפשר להאזין, להדפיס ולתרגל במשחק</span></div></div></div>
 <main><section id="mine" class="mine" data-feature="related" data-href="ID/" hidden><h2 style="--c:#1f2340">השירים שלי</h2><div class="ml"></div></section>
-<div class="grp" data-feature="bylevel" role="group" aria-label="סידור השירים"><span>סידור:</span><button type="button" data-g="topic" class="on">לפי נושא</button><button type="button" data-g="level">לפי רמה</button></div>
-<div class="by-topic"><nav class="chips" aria-label="חגים">{chips}</nav>
-{cards}</div>
-<div class="by-level" hidden><nav class="chips" aria-label="רמות">{chips_lv}</nav>{cards_lv}</div>
+<div class="bar"><nav class="chips" aria-label="חגים">{chips}</nav>
+<div class="lvf" data-feature="bylevel" role="group" aria-label="סינון לפי רמה"><button type="button" data-lv="" class="on">כל הרמות</button><button type="button" data-lv="מתחילים"><i style="--c:#3fae5a"></i>מתחילים</button><button type="button" data-lv="בינוני"><i style="--c:#e0a800"></i>בינוני</button><button type="button" data-lv="מתקדם"><i style="--c:#e5483f"></i>מתקדם</button></div></div>
+{cards}
 <section class="ext" aria-labelledby="extH"><h2 id="extH" style="--c:#1f2340">מאגרי תווים נוספים</h2>
 <p class="sub">אתרים טובים שכדאי להכיר</p>
 <ul>{EXT}</ul></section></main>
 <footer><span>תו-לי · רה דיאז – מדברים מוזיקה</span><a href="../">המשחק</a><a href="./">תווים לשירים</a></footer>
-<script>(()=>{{const B=document.querySelectorAll('[data-g]'),T=document.querySelector('.by-topic'),L=document.querySelector('.by-level');if(!B.length||!T||!L)return;
-  const set=g=>{{T.hidden=g==='level';L.hidden=g!=='level';B.forEach(b=>b.classList.toggle('on',b.dataset.g===g));try{{localStorage.setItem('rediez-group',g)}}catch(e){{}}}};
-  let g0='topic';try{{g0=localStorage.getItem('rediez-group')||'topic'}}catch(e){{}};if(getComputedStyle(B[0].parentNode).display!=='none')set(g0);
-  B.forEach(b=>b.addEventListener('click',()=>set(b.dataset.g)))}})();</script>
+<script>(()=>{{   // level filter: hide the songs of the other levels, and the sections / holiday chips left empty (remembered in localStorage rediez-lv)
+  const B=document.querySelectorAll('[data-lv]:not(a)');if(!B.length||getComputedStyle(B[0].parentNode).display==='none')return;
+  const set=v=>{{B.forEach(b=>b.classList.toggle('on',b.dataset.lv===v));document.querySelectorAll('.song[data-lv]').forEach(a=>a.hidden=!!v&&a.dataset.lv!==v);
+    document.querySelectorAll('main section[id]').forEach(sc=>{{const vis=sc.querySelectorAll('.song:not([hidden])').length,empty=!vis;sc.hidden=empty;const em=sc.querySelector('h2 em');if(em)em.textContent=vis;const c=document.querySelector('.chips a[href="#'+sc.id+'"]');if(c)c.hidden=empty}});
+    try{{localStorage.setItem('rediez-lv',v)}}catch(e){{}}}};
+  let v0='';try{{v0=localStorage.getItem('rediez-lv')||''}}catch(e){{}};set(v0);B.forEach(b=>b.addEventListener('click',()=>set(b.dataset.lv)))}})();</script>
 <script src="list.js?v={LIST_V}" defer></script>
 </body></html>
 '''
