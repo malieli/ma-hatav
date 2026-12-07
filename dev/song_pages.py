@@ -11,7 +11,7 @@ EXT_LINKS=[  # outside sheet-music libraries, on the songs list page (Mali, 7.12
   ('8notes','תווים לכלים שונים, הרבה מהם למתחילים','https://www.8notes.com/'),
   ('Mutopia Project','תווים קלאסיים חופשיים, בהדפסה נקייה','https://www.mutopiaproject.org/'),
   ('CPDL','ספרייה חופשית של תווים למקהלות','https://www.cpdl.org/'),
-  ('תווים ישראליים','תווים לשירים ישראליים מוכרים','https://new.tavisraeli.co.il/'),
+  ('תווים ישראליים','תווים לשירים ישראליים מוכרים','https://tavisraeli.co.il/'),
 ]
 EXT=''.join(f'<li><a href="{u}" target="_blank" rel="noopener"><b>{html.escape(n)}</b><span>{html.escape(d)}</span><small>{u.split("//")[1].rstrip("/")}</small></a></li>' for n,d,u in EXT_LINKS)
 PAGES={k:v for k,v in json.load(open('dev/song_pages.json')).items() if not k.startswith('_')}
