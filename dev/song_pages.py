@@ -363,18 +363,23 @@ footer{{max-width:900px;margin:0 auto;padding:10px 18px 34px;font-size:13px;opac
 <nav class="chips" aria-label="חגים">{chips}</nav>
 {cards}
 <b id="seasonOn" data-feature="season" style="display:contents"></b>
-<script>/* the coming holiday first (Mali, 8.12): today's Hebrew date from the browser's own Hebrew calendar; each holiday stays first until it ends,
-then the next holiday that has songs takes its place. The HTML keeps the calendar order (that's what Google reads); only the visitor's view changes. */
+<script>/* the coming holiday first (Mali, 8.12): today's Hebrew date from the browser's own Hebrew calendar. Each holiday stays first until
+3 days after it ends (people are still in the holiday mood), then the next holiday that has songs takes its place; the holidays keep their
+round-the-year order after it (Hanukkah, Purim, Rosh Hashana, Sukkot…), the other groups stay last. The HTML keeps the calendar order (that's what Google reads).
+?date=2027-03-20 shows the page as on that day (for checking). */
 (function(){{var on=document.getElementById('seasonOn');if(!on||getComputedStyle(on).display=='none')return;
 var M={{Tishri:1,Heshvan:2,Kislev:3,Tevet:4,Shevat:5,'Adar I':6,Adar:7,'Adar II':7,Nisan:8,Iyar:9,Sivan:10,Tamuz:11,Av:12,Elul:13}};
 var END={{'ראש השנה':[1,10],'סוכות ושמחת תורה':[1,23],'חנוכה':[3,30],'ט"ו בשבט':[5,15],'טו בשבט':[5,15],'פורים':[7,15],'פסח':[8,22],'יום העצמאות':[9,5],'ל"ג בעומר':[9,18],'שבועות':[10,7]}};
 try{{var F=new Intl.DateTimeFormat('en-u-ca-hebrew',{{day:'numeric',month:'long'}}),hd=function(x){{var r=[0,0];F.formatToParts(x).forEach(function(p){{if(p.type=='month')r[0]=M[p.value];if(p.type=='day')r[1]=+p.value}});return r}};
-var n=new Date(),h=hd(n),w=hd(new Date(n-7*864e5));if(!h[0]||!h[1])return;
-var t=h[0]==4&&w[0]==3&&w[1]<=25?3*40+30:h[0]*40+h[1],   /* Hanukkah runs into Tevet: 8 days from 25 Kislev */
-    best=null,bv=1e9,first=null,fv=1e9;
-document.querySelectorAll('section[data-hol]').forEach(function(s){{var e=END[s.getAttribute('data-hol')];if(!e)return;var v=e[0]*40+e[1];if(v>=t&&v<bv){{bv=v;best=s}}if(v<fv){{fv=v;first=s}}}});
-best=best||first;if(!best)return;var f=best.parentNode.querySelector('section[data-hol]');if(f!==best)best.parentNode.insertBefore(best,f);
-var c=document.querySelector('.chips a[href="#'+best.id+'"]');if(c)c.parentNode.insertBefore(c,c.parentNode.firstChild)}}catch(e){{}}}})();
+var q=/[?&]date=(\d{{4}}-\d\d-\d\d)/.exec(location.search),n=q?new Date(q[1]+'T12:00'):new Date();
+n=new Date(n-3*864e5);   /* 3 days of grace after a holiday ends */
+var h=hd(n),w=hd(new Date(n-7*864e5));if(!h[0]||!h[1])return;
+var t=h[0]==4&&w[0]==3&&w[1]<=25?3*40+30:h[0]*40+h[1];   /* Hanukkah runs into Tevet: 8 days from 25 Kislev */
+var key=function(el){{var e=END[el.getAttribute('data-hol')];if(!e)return null;var v=e[0]*40+e[1];return v>=t?v-t:v-t+600}};
+var order=function(els){{var hol=[],rest=null;els.forEach(function(el){{var k=key(el);if(k===null){{if(!rest)rest=el}}else hol.push([k,el])}});
+  if(!hol.length)return;hol.sort(function(a,b){{return a[0]-b[0]}});var par=hol[0][1].parentNode,at=rest||hol[hol.length-1][1].nextSibling;
+  hol.forEach(function(x){{par.insertBefore(x[1],at)}})}};
+order([].slice.call(document.querySelectorAll('section[data-hol]')));order([].slice.call(document.querySelectorAll('.chips a[data-hol]')))}}catch(e){{}}}})();
 </script>
 <section class="ext" aria-labelledby="extH"><h2 id="extH" style="--c:#1f2340">מאגרי תווים נוספים</h2>
 <p class="sub">אתרים טובים שכדאי להכיר</p>

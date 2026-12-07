@@ -173,7 +173,7 @@ NEXT (Mali, 6.12) — song pages, in this order, one at a time in the beta:
   DONE 8.12: site statistics (GoatCounter).
   IN BETA 8.12 (switch `season` = false): the coming holiday first on the list page — inline script after the cards in song_pages.py index():
     today's Hebrew date from Intl ('en-u-ca-hebrew'), END table by holiday name (data-hol on sections + chips; add a name there when a new holiday gets songs),
-    each holiday first until it ends, then the next one with songs (Hanukkah = 8 days from 25 Kislev). HTML keeps the calendar order for Google. Tested with fixed dates 2026-2028.
+    each holiday first until 3 days after it ends (Mali: still in the holiday mood), then the next one with songs; the holidays keep their round-the-year order behind it (Mali), other groups stay last (Hanukkah = 8 days from 25 Kislev). HTML keeps the calendar order for Google. `?date=YYYY-MM-DD` shows the list as on that day (for checking). Tested 2026-2028.
   NEXT (Claude's suggestion 8.12, Mali to decide): ט"ו בשבט songs before late January (Google needs weeks) · song pages on the site still show the 'תו-לי' header while the home page shows 'רה דיאז' — make it one.
   NEXT (Mali, 8.12): האביב + בוקר (two of the older classical pieces, no checked source, only the first phrase, moved to C) — find the original on IMSLP, show Mali, rewrite with the continuation; she asks whether to halve האביב's speed (it has sixteenths).
   TODO (Mali, 7.12): the game's song list is getting long — Mali is thinking how it should look (e.g. grouped / by level / a search).
