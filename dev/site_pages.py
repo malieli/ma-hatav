@@ -49,14 +49,12 @@ for sid in ids:
 # ---- the list = home page, and the beginners page (the same list, only the easy songs) -> /מתחילים ----
 from urllib.parse import quote
 BEG = quote('תווים-למתחילים')   # Mali, 7.12: 'תווים למתחילים' is what people search for (was /מתחילים for a few minutes - that address redirects here)
-LVL = {'beginners': 'תווים-למתחילים', 'intermediate': 'תווים-ברמה-בינונית', 'advanced': 'תווים-למתקדמים'}   # level pages (7.12)
 def listpage(src, canon_from, canon_to, game_card):
     t = common((ROOT / src).read_text(encoding='utf-8'))
     t = rep(t, f'<link rel="canonical" href="{canon_from}">', f'<link rel="canonical" href="{canon_to}">')
     t = rep(t, '| תו-לי</title>', '| רה דיאז</title>')
     t = re.sub(r'href="([a-z0-9-]+)/"', lambda m: f'href="/{m.group(1)}"' if m.group(1) in ids else m.group(0), t)
-    t = t.replace('href="../"', 'href="/ma-hatav/"').replace('href="./"', 'href="/"')
-    for f, n in LVL.items(): t = t.replace(f'href="{f}.html"', f'href="/{quote(n)}"')
+    t = t.replace('href="../"', 'href="/ma-hatav/"').replace('href="./"', 'href="/"').replace('href="beginners.html"', f'href="/{BEG}"')
     t = rep(t, 'src="list.js?v=', 'src="/list.js?v=').replace('data-href="ID/"', 'data-href="/ID"')   # the shared song list ("השירים שלי")
     assert '../' not in t
     t = rep(t, '<span><b>תו-לי</b><small>רה דיאז – מדברים מוזיקה</small></span>', '<span><b>רה דיאז</b><small>מדברים מוזיקה</small></span>')
@@ -73,8 +71,7 @@ def listpage(src, canon_from, canon_to, game_card):
            '@media (max-width:600px){.game{gap:10px;padding:12px 14px}.game img{width:38px}.game b{font-size:18px}.game small{font-size:13px}.game em{padding:7px 12px;font-size:14px}}\n</style>')
     assert '</style>' in t; return t.replace('</style>', css, 1)   # the page's own style block (build_main may add a second one for switches that are off)
 (SITE / 'index.html').write_text(listpage('shirim/index.html', 'https://rediez.co.il/ma-hatav/shirim/', DOM, True), encoding='utf-8')
-for f, n in LVL.items():
-    (SITE / f'{n}.html').write_text(listpage(f'shirim/{f}.html', f'https://rediez.co.il/ma-hatav/shirim/{f}.html', DOM + quote(n), False), encoding='utf-8')
+(SITE / 'תווים-למתחילים.html').write_text(listpage('shirim/beginners.html', 'https://rediez.co.il/ma-hatav/shirim/beginners.html', DOM + BEG, False), encoding='utf-8')
 
 # ---- redirects ----
 def redirect(to):
@@ -86,7 +83,7 @@ os.makedirs(SITE / 'תווים', exist_ok=True)
 shutil.rmtree(ROOT / 'shirim')
 os.makedirs(ROOT / 'shirim')
 (ROOT / 'shirim' / 'index.html').write_text(redirect('/'), encoding='utf-8')
-for f, n in LVL.items(): (ROOT / 'shirim' / f'{f}.html').write_text(redirect('/' + quote(n)), encoding='utf-8')
+(ROOT / 'shirim' / 'beginners.html').write_text(redirect('/' + BEG), encoding='utf-8')
 (SITE / 'מתחילים.html').write_text(redirect('/' + BEG), encoding='utf-8')   # the first address, live for a few minutes on 7.12
 for sid in ids:
     os.makedirs(ROOT / 'shirim' / sid)
@@ -94,7 +91,7 @@ for sid in ids:
 # ---- for Google: sitemap + robots ----
 import datetime
 day = datetime.date.today().isoformat()
-urls = [DOM] + [DOM + quote(n) for n in LVL.values()] + [DOM + s for s in ids] + [DOM + 'ma-hatav/']
+urls = [DOM, DOM + BEG] + [DOM + s for s in ids] + [DOM + 'ma-hatav/']
 (SITE / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + ''.join(f'<url><loc>{u}</loc><lastmod>{day}</lastmod></url>\n' for u in urls) + '</urlset>\n', encoding='utf-8')
 (SITE / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /ma-hatav/beta/\nDisallow: /sheets/\n\nSitemap: {DOM}sitemap.xml\n', encoding='utf-8')

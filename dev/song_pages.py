@@ -75,12 +75,12 @@ def pickup(v):   # length of an opening part-bar (quarter notes), 0 when the son
     return 0 if abs(q-bar)<.01 or q>bar else round(q,3)
 def level(v):
     """how hard a song is to read and play: different notes, sharps/flats, range, the biggest leap, short and dotted notes, length.
-    -> (score, label). Mali, 7.12. Borders moved on 7.12 so most songs are מתחילים or בינוני: <12 מתחילים, <17 בינוני, else מתקדם (הבה נרימה, מי ימלל, לאליזה)."""
+    -> (score, label). Mali, 7.12. The borders were set on the first 15 songs: שיר השמחה / חנוכה חנוכה / אחי יעקב = מתחילים, מעוז צור / הבה נרימה / מי ימלל = מתקדם."""
     ns=v['notes'];ms=[60+12*(n['d']//7)+[0,2,4,5,7,9,11][n['d']%7]+n['a'] for n in ns];bs=[n['b'] for n in ns]
     names={(n['d']%7,n['a']) for n in ns};acc=sum(1 for _,a in names if a)
     leap=max([abs(a-b) for a,b in zip(ms,ms[1:])] or [0]);short=min(bs);dotted=any(abs(b-1.5)<.01 or abs(b-.75)<.01 for b in bs)
     sc=len(names)*.6+acc*1.5+(max(ms)-min(ms))/4+leap/4+(2 if short<.5 else 1 if short<1 else 0)+(1 if dotted else 0)+len(ns)/40
-    return round(sc,1),('מתחילים' if sc<12 else 'בינוני' if sc<17 else 'מתקדם')   # 7.12 (Mali): most songs should be מתחילים / בינוני
+    return round(sc,1),('מתחילים' if sc<11 else 'בינוני' if sc<15 else 'מתקדם')
 def midis(v): return [[60+12*(n['d']//7)+[0,2,4,5,7,9,11][n['d']%7]+n['a'],n['b']+n['r']] for n in v['notes']]
 ICO_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>'
 ICO_MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
@@ -276,16 +276,10 @@ def contour(notes,k=9):
     dots=''.join(f'<circle cx="{8+i*14}" cy="{30-(n["d"]-lo)*22/span:.1f}" r="5" fill="{NOTE_COL[n["d"]%7]}"/>' for i,n in enumerate(ns))
     lines=''.join(f'<line x1="0" x2="{16+(len(ns)-1)*14}" y1="{y}" y2="{y}"/>' for y in (8,19,30))
     return f'<svg class="tune" viewBox="0 0 {16+(len(ns)-1)*14} 38" aria-hidden="true"><g stroke="#1f234018">{lines}</g>{dots}</svg>'
-LEVELS={'מתחילים':('beginners.html','#3fae5a'),'בינוני':('intermediate.html','#e0a800'),'מתקדם':('advanced.html','#e5483f')}   # page in beta/shirim, colour
 def index(data,only=None,T=None):
     """the songs list. only = a level ('מתחילים') for the beginners page (Mali, 7.12): the same list, with only that level's songs"""
     T=T or dict(title='תווים לשירים להורדה – עם שמות התווים, להדפסה ולנגינה | תו-לי',desc='תווים לשירים לילדים, עם שם מתחת לכל תו: שירי חגים, שיר השמחה ועוד. להאזנה, להדפסה ולתרגול במשחק תו-לי.',
-        canon=f'{SITE}shirim/',h1='תווים לשירים להורדה',p='שירים מוכרים בתווים פשוטים, עם שם מתחת לכל תו – להדפסה, לנגינה ולתרגול.')
-    # the level buttons (Mali, 7.12): each leads to its own page; on a level page its button is marked and "כל השירים" leads back
-    cnt={l:sum(1 for x in PAGES if level(data[x])[1]==l) for l in LEVELS}
-    T['link']='<nav class="lvls" aria-label="לפי רמה"><span>לפי רמה:</span>'+''.join(
-        f'<a href="{LEVELS[l][0]}"{" aria-current=page class=on" if l==only else ""} style="--c:{LEVELS[l][1]}"><i></i>{l}<em>{cnt[l]}</em></a>' for l in LEVELS)+(
-        '<a href="./" class="all">כל השירים</a>' if only else '')+'</nav>'
+        canon=f'{SITE}shirim/',h1='תווים לשירים להורדה',p='שירים מוכרים בתווים פשוטים, עם שם מתחת לכל תו – להדפסה, לנגינה ולתרגול.',link='<a class="beg" href="beginners.html">תווים למתחילים ←</a>')
     E=html.escape
     def card(sid,col):
         d=data[sid];c=d['c'].split(' · ')[0]
@@ -324,10 +318,7 @@ main{{max-width:900px;margin:0 auto;padding:4px 18px 40px}}
 .ext ul{{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}}
 .ext li{{display:flex}}.ext a{{display:flex;flex-direction:column;flex:1;background:#fff;border-radius:14px;padding:11px 15px;box-shadow:0 1px 6px #1f234012;color:#1f2340;text-decoration:none;transition:box-shadow .2s}}.ext a:hover{{box-shadow:0 4px 14px #1f234022}}
 .ext b{{display:block;font-size:16px}}.ext span{{display:block;font-size:14px;opacity:.7;margin-top:2px}}.ext small{{direction:ltr;display:block;text-align:end;font-size:12px;opacity:.45;margin-top:auto;padding-top:4px}}
-.lvls{{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:22px 0 4px}}.lvls span{{font-size:15px;opacity:.7;margin-inline-end:2px}}
-.lvls a{{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:14px;background:#fff;color:#1f2340;text-decoration:none;font-weight:600;font-size:15px;box-shadow:0 1px 6px #1f234014;border:1.5px solid transparent;transition:box-shadow .2s,border-color .2s}}
-.lvls a:hover{{box-shadow:0 3px 12px #1f234022}}.lvls a i{{width:9px;height:9px;border-radius:50%;background:var(--c)}}.lvls a em{{font-style:normal;font-weight:500;font-size:13px;opacity:.5}}
-.lvls a.on{{border-color:var(--c)}}@media (max-width:600px){{.lvls{{gap:6px}}.lvls span{{display:none}}.lvls a{{padding:7px 11px;font-size:14px;gap:6px}}.lvls a em{{font-size:12px}}}}.lvls a.all{{background:none;box-shadow:none;font-weight:500;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#1f234040;padding:8px 6px}}
+.beg{{display:inline-block;margin-inline-start:14px;font-size:15px;font-weight:600;color:#1e7a45;text-decoration:none;border-bottom:1.5px solid #3fae5a66}}.beg:hover{{border-color:#3fae5a}}
 .mine[hidden]{{display:none}}.mine h2{{margin-top:22px}}.mine .ml{{display:flex;flex-wrap:wrap;gap:8px}}
 .mine .ms{{display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;background:#fff;color:#1f2340;text-decoration:none;font-size:15px;box-shadow:0 1px 6px #1f234014}}
 .mine .ms:before{{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}}.mine .ms:hover{{box-shadow:0 3px 12px #1f234022}}.mine .ms b{{font-weight:500}}
@@ -347,8 +338,8 @@ footer{{max-width:900px;margin:0 auto;padding:10px 18px 34px;font-size:13px;opac
 <div class="hero"><div class="hin">
 <div><h1>{T["h1"]}</h1>
 <p>{T["p"]}</p>
-<span class="count">{n} שירים · לכל שיר אפשר להאזין, להדפיס ולתרגל במשחק</span></div></div></div>
-<main>{T["link"]}<section id="mine" class="mine" data-feature="related" data-href="ID/" hidden><h2 style="--c:#1f2340">השירים שלי</h2><div class="ml"></div></section>
+<span class="count">{n} שירים · לכל שיר אפשר להאזין, להדפיס ולתרגל במשחק</span>{T["link"]}</div></div></div>
+<main><section id="mine" class="mine" data-feature="related" data-href="ID/" hidden><h2 style="--c:#1f2340">השירים שלי</h2><div class="ml"></div></section>
 <nav class="chips" aria-label="חגים">{chips}</nav>
 {cards}
 <section class="ext" aria-labelledby="extH"><h2 id="extH" style="--c:#1f2340">מאגרי תווים נוספים</h2>
@@ -472,16 +463,8 @@ for sid,t in HTML.items():
     os.makedirs(f'{OUT}/{sid}',exist_ok=True)
     open(f'{OUT}/{sid}/index.html','w').write(t);open(f'{OUT}/sheets/{sid}.html','w').write(more)
     print('wrote',f'{OUT}/{sid}/index.html',len(t)//1024,'KB + sheets',len(more)//1024,'KB')
-LEVEL_T={'מתחילים':dict(title='תווים למתחילים – שירים קלים עם שמות התווים, להדפסה ולנגינה | תו-לי',
-    desc='תווים למתחילים: שירים קלים ומוכרים, עם שם מתחת לכל תו – להאזנה, להדפסה ולנגינה בפסנתר, בחליל או בכל כלי.',h1='תווים למתחילים',
-    p='שירים קלים ומוכרים לנגינה ראשונה: מעט תווים שונים, בלי קפיצות גדולות, ובלי הרבה דיאזים ובמולים. מתחת לכל תו מופיע השם שלו.'),
-  'בינוני':dict(title='תווים ברמה בינונית – שירים עם שמות התווים, להדפסה ולנגינה | תו-לי',
-    desc='תווים ברמה בינונית: שירים מוכרים עם שם מתחת לכל תו, לנגנים שכבר מכירים את התווים – להאזנה, להדפסה ולנגינה.',h1='תווים ברמה בינונית',
-    p='שירים לנגנים שכבר מכירים את התווים: טווח רחב יותר, קפיצות, תווים קצרים, ולפעמים דיאז או במול. מתחת לכל תו מופיע השם שלו.'),
-  'מתקדם':dict(title='תווים למתקדמים – שירים עם שמות התווים, להדפסה ולנגינה | תו-לי',
-    desc='תווים למתקדמים: שירים ויצירות עם שם מתחת לכל תו, עם יותר דיאזים ובמולים וקצב מורכב – להאזנה, להדפסה ולנגינה.',h1='תווים למתקדמים',
-    p='שירים ויצירות לנגנים מנוסים: יותר דיאזים ובמולים, טווח רחב וקצב מורכב יותר. מתחת לכל תו מופיע השם שלו.')}
-for l,(f,_) in LEVELS.items():
-    T=dict(LEVEL_T[l],canon=f'{SITE}shirim/{f}')
-    open(f'{OUT}/{f}','w').write(index(data,l,T));print(f'wrote {OUT}/{f}')
+open(f'{OUT}/beginners.html','w').write(index(data,'מתחילים',dict(title='תווים למתחילים – שירים קלים עם שמות התווים, להדפסה ולנגינה | תו-לי',
+    desc='תווים למתחילים: שירים קלים ומוכרים, עם שם מתחת לכל תו – להאזנה, להדפסה ולנגינה בפסנתר, בחליל או בכל כלי.',canon=f'{SITE}shirim/beginners.html',
+    h1='תווים למתחילים',p='שירים קלים ומוכרים לנגינה ראשונה: מעט תווים שונים, בלי קפיצות גדולות ובלי דיאזים ובמולים. מתחת לכל תו מופיע השם שלו.',
+    link='<a class="beg" href="./">כל השירים ←</a>')));print(f'wrote {OUT}/beginners.html')
 open(f'{OUT}/index.html','w').write(index(data));print(f'wrote {OUT}/index.html')

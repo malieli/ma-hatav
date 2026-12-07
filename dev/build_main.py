@@ -22,7 +22,7 @@ F={f:open('beta/'+f).read() for f in FILES}
 FEATS=json.load(open('dev/features.json'))['features']
 used=set(re.findall(r"\bon\('([\w-]+)'\)",F['game.js']))|set(re.findall(r'data-feature="([\w-]+)"',F['index.html']+F['game.js']))
 import glob as _g
-used|=set(re.findall(r'data-feature="([\w-]+)"',''.join(open(x).read() for x in _g.glob('beta/shirim/*/index.html')+[f'beta/shirim/{f}.html' for f in ('index','beginners','intermediate','advanced')])))   # switches used only on the song pages / the songs list
+used|=set(re.findall(r'data-feature="([\w-]+)"',''.join(open(x).read() for x in _g.glob('beta/shirim/*/index.html')+['beta/shirim/index.html','beta/shirim/beginners.html'])))   # switches used only on the song pages / the songs list
 assert not used-set(FEATS),('switches used in the beta but missing from dev/features.json:',used-set(FEATS))
 assert not set(FEATS)-used,('switches in dev/features.json that the beta no longer uses (remove them):',set(FEATS)-used)
 off=[f for f,v in FEATS.items() if v is False]
@@ -75,9 +75,8 @@ shutil.copytree('beta/shirim-main/sheets','shirim/sheets')   # other keys + guit
 t=open('beta/shirim-main/index.html').read();assert t.count('../../')>=2
 if off: t=t.replace('</head>','<style>'+','.join(f'[data-feature="{f}"]' for f in off)+'{display:none!important}</style></head>',1)
 open('shirim/index.html','w').write(t.replace('../../','../'))
-for lp in ('beginners','intermediate','advanced'):   # the level pages (same folder, same paths as the list)
-    t=open(f'beta/shirim-main/{lp}.html').read()
-    if off: t=t.replace('</head>','<style>'+','.join(f'[data-feature="{f}"]' for f in off)+'{display:none!important}</style></head>',1)
-    open(f'shirim/{lp}.html','w').write(t.replace('../../','../'))
+t=open('beta/shirim-main/beginners.html').read()   # the beginners page (same folder, same paths as the list)
+if off: t=t.replace('</head>','<style>'+','.join(f'[data-feature="{f}"]' for f in off)+'{display:none!important}</style></head>',1)
+open('shirim/beginners.html','w').write(t.replace('../../','../'))
 print('song pages:',len(glob.glob('shirim/*/index.html')))
 print('NEXT: python3 dev/site_pages.py ../malieli.github.io  (publishes them at rediez.co.il/<id>), then commit + push both repos')
