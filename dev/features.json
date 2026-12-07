@@ -8,7 +8,6 @@
     "follow": true,
     "tabs": true,
     "related": true,
-    "speed": true,
-    "extlinks": true
+    "speed": true
   }
 }
