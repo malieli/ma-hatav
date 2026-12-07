@@ -38,7 +38,7 @@ h2:before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c
 .song:hover{transform:translateY(-3px);box-shadow:0 10px 26px #1f23401f}
 .tune{height:34px;width:auto;align-self:flex-start;margin:2px 0 6px}.tune line{stroke-width:1}
 .song i.lv{font-style:normal}.song b{font-size:21px;line-height:1.25}.song span{opacity:.72}.song small{position:absolute;top:14px;inset-inline-end:16px;font-size:12px;padding:2px 9px;border-radius:999px;background:#1f23400b}
-footer{max-width:900px;margin:0 auto;padding:10px 18px 34px;font-size:13px;opacity:.65;display:flex;flex-wrap:wrap;gap:6px 16px}footer a{color:inherit}
+footer{margin-top:44px;border-top:1px solid #1f234014;background:#fff}.fi{max-width:900px;margin:0 auto;padding:22px 18px 28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px}.fl{display:flex;flex-wrap:wrap;gap:6px 22px}.fl a{color:#1f2340;text-decoration:none;font-weight:500;font-size:15px;transition:color .2s}.fl a:hover{color:#2fa6d8}.fc{margin:0;font-size:13px;opacity:.55}
 @media (max-width:600px){.hin{padding:22px 16px 34px;gap:14px}.hin img{width:96px}.hin p{font-size:15px}.list{grid-template-columns:1fr 1fr;gap:10px}.song{padding:10px 12px}.song b{font-size:17px}.song span{font-size:13px}.song small{position:static;align-self:flex-start;margin-top:4px}}
 .cf{max-width:560px;display:flex;flex-direction:column;gap:14px;margin:6px 0 30px}.cf label{display:flex;flex-direction:column;gap:6px;font-weight:500}
 .cf input,.cf textarea{font:inherit;font-size:16px;padding:11px 13px;border:1.5px solid #1f234024;border-radius:12px;background:#fff;color:#1f2340}
@@ -60,6 +60,6 @@ footer{max-width:900px;margin:0 auto;padding:10px 18px 34px;font-size:13px;opaci
 f.addEventListener('submit',function(e){e.preventDefault();b.disabled=true;st.textContent='שולח…';
 fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}}).then(function(r){if(!r.ok)throw 0;
 f.innerHTML='<div class="ok"><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>תודה!</b><span>ההודעה נשלחה</span></div>'}).catch(function(){b.disabled=false;st.textContent='משהו השתבש. נסו שוב בעוד רגע.'})})})();</script>
-<footer><span>תו-לי · רה דיאז – מדברים מוזיקה</span><a href="../">המשחק</a><a href="./">תווים לשירים</a><a href="contact.html" data-feature="contact">צור קשר</a></footer>
+<footer><div class="fi"><nav class="fl" aria-label="קישורים"><a href="./">תווים לשירים</a><a href="../">משחק קריאת תווים</a><a href="contact.html" data-feature="contact">צור קשר</a></nav><p class="fc">© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות</p></div></footer>
 <script src="list.js?v=0b133413" defer></script>
 </body></html>

@@ -135,7 +135,7 @@ h1{{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:8px 0 4px}}.sub{{marg
 .play{{background:#ffc928;color:#1f2340}}.print{{background:#fff;color:#1f2340;box-shadow:inset 0 0 0 2px #1f234026}}
 .sheet{{background:#fff;border-radius:16px;padding:14px 12px;box-shadow:0 2px 14px #1f234012}}
 h2{{font-size:21px;margin:28px 0 8px}}
-.notes{{font-weight:500}}.lyrics p{{font-size:18px;line-height:1.9;margin:0}}.yt{{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#1f234010}}.yt iframe{{position:absolute;inset:0;width:100%;height:100%;border:0}}.video .by{{margin:0 0 8px;opacity:.7}}footer{{max-width:860px;margin:0 auto;padding:0 18px 30px;font-size:13px;opacity:.6}}
+.notes{{font-weight:500}}.lyrics p{{font-size:18px;line-height:1.9;margin:0}}.yt{{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#1f234010}}.yt iframe{{position:absolute;inset:0;width:100%;height:100%;border:0}}.video .by{{margin:0 0 8px;opacity:.7}}footer{{margin-top:44px;border-top:1px solid #1f234014;background:#fff}}.fi{{max-width:900px;margin:0 auto;padding:22px 18px 28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px}}.fl{{display:flex;flex-wrap:wrap;gap:6px 22px}}.fl a{{color:#1f2340;text-decoration:none;font-weight:500;font-size:15px;transition:color .2s}}.fl a:hover{{color:#2fa6d8}}.fc{{margin:0;font-size:13px;opacity:.55}}
 .game{{position:fixed;inset:0;z-index:10;background:#f4f7fb;display:flex;flex-direction:column}}.game[hidden]{{display:none}}.game iframe{{border:0;width:100%;flex:1;display:block}}
 .close{{flex:none;font:600 14px Rubik,system-ui,sans-serif;border:0;padding:8px 16px;background:#1f2340;color:#fff;cursor:pointer;text-align:left}}
 .lvl{{display:inline-block;margin-inline-start:8px;padding:2px 11px;border-radius:999px;font-size:13px;font-weight:600;vertical-align:1px;background:#e7f5ec;color:#1e7a45}}.lvl.lv1{{background:#fff4d6;color:#8a6100}}.lvl.lv2{{background:#fde8e6;color:#b23a2e}}
@@ -187,7 +187,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <h2>על השיר</h2><p>{E(P['about'])}</p>{zmr(P)}</section>
 </main>
 {more}
-<footer>תו-לי · רה דיאז – מדברים מוזיקה · משחק ללימוד קריאת תווים לילדים <a href="../contact.html" data-feature="contact">צור קשר</a></footer>
+<footer><div class="fi"><nav class="fl" aria-label="קישורים"><a href="../">תווים לשירים</a><a href="../../">משחק קריאת תווים</a><a href="../contact.html" data-feature="contact">צור קשר</a></nav><p class="fc">© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות</p></div></footer>
 <div class="pbar noprint" id="pbar" hidden><button type="button" id="pp"></button><button type="button" id="ps">{ICO_STOP}<span>עצירה</span></button><small>רווח = הפסקה / המשך</small></div>
 <div class="game" id="game" hidden><button class="close" id="closeGame">✕ חזרה לתווים</button><iframe id="gameFrame" title="תו-לי – {E(s['t'])}" allow="autoplay; microphone"></iframe></div>
 <script>const PAGE={pagedata};</script>
@@ -353,7 +353,7 @@ h2:before{{content:"";width:12px;height:12px;border-radius:50%;background:var(--
 .song:hover{{transform:translateY(-3px);box-shadow:0 10px 26px #1f23401f}}
 .tune{{height:34px;width:auto;align-self:flex-start;margin:2px 0 6px}}.tune line{{stroke-width:1}}
 .song i.lv{{font-style:normal}}.song b{{font-size:21px;line-height:1.25}}.song span{{opacity:.72}}.song small{{position:absolute;top:14px;inset-inline-end:16px;font-size:12px;padding:2px 9px;border-radius:999px;background:#1f23400b}}
-footer{{max-width:900px;margin:0 auto;padding:10px 18px 34px;font-size:13px;opacity:.65;display:flex;flex-wrap:wrap;gap:6px 16px}}footer a{{color:inherit}}
+footer{{margin-top:44px;border-top:1px solid #1f234014;background:#fff}}.fi{{max-width:900px;margin:0 auto;padding:22px 18px 28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px}}.fl{{display:flex;flex-wrap:wrap;gap:6px 22px}}.fl a{{color:#1f2340;text-decoration:none;font-weight:500;font-size:15px;transition:color .2s}}.fl a:hover{{color:#2fa6d8}}.fc{{margin:0;font-size:13px;opacity:.55}}
 @media (max-width:600px){{.hin{{padding:22px 16px 34px;gap:14px}}.hin img{{width:96px}}.hin p{{font-size:15px}}.list{{grid-template-columns:1fr 1fr;gap:10px}}.song{{padding:10px 12px}}.song b{{font-size:17px}}.song span{{font-size:13px}}.song small{{position:static;align-self:flex-start;margin-top:4px}}}}
 </style></head><body>
 {nav('../','./','../../','songs')}
@@ -386,7 +386,7 @@ order([].slice.call(document.querySelectorAll('section[data-hol]')));order([].sl
 <section class="ext" aria-labelledby="extH"><h2 id="extH" style="--c:#1f2340">מאגרי תווים נוספים</h2>
 <p class="sub">אתרים טובים שכדאי להכיר</p>
 <ul>{EXT}</ul></section></main>
-<footer><span>תו-לי · רה דיאז – מדברים מוזיקה</span><a href="../">המשחק</a><a href="./">תווים לשירים</a><a href="contact.html" data-feature="contact">צור קשר</a></footer>
+<footer><div class="fi"><nav class="fl" aria-label="קישורים"><a href="./">תווים לשירים</a><a href="../">משחק קריאת תווים</a><a href="contact.html" data-feature="contact">צור קשר</a></nav><p class="fc">© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות</p></div></footer>
 <script src="list.js?v={LIST_V}" defer></script>
 </body></html>
 '''

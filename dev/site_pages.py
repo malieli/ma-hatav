@@ -65,7 +65,6 @@ def listpage(src, canon_from, canon_to, game_card):
     t = rep(t, 'src="list.js?v=', 'src="/list.js?v=').replace('data-href="ID/"', 'data-href="/ID"')   # the shared song list ("השירים שלי")
     assert '../' not in t
     t = rep(t, '<span><b>תו-לי</b><small>רה דיאז – מדברים מוזיקה</small></span>', '<span><b>רה דיאז</b><small>מדברים מוזיקה</small></span>')
-    t = rep(t, '<footer><span>תו-לי · רה דיאז – מדברים מוזיקה</span>', '<footer><span>רה דיאז – מדברים מוזיקה</span>')
     if game_card:
         card = ('<a class="game" href="/ma-hatav/"><img src="/logo-clef.png" alt="" width="54" height="57">'
                 '<span><b>תו-לי</b><small>משחק ללימוד קריאת תווים לילדים – אפשר גם לנגן על כלי אמיתי</small></span><em>לשחק ▸</em></a>')
