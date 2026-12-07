@@ -40,6 +40,8 @@ def video(P):   # a recording of the song on YouTube (song_pages.json "youtube" 
     return ('<section class="video noprint"><h2>להאזנה ביוטיוב</h2>'+(f'<p class="by">בביצוע {E(who)}</p>' if who else '')+
       f'<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/{E(P["youtube"])}" title="{E(P["h1"])} ביוטיוב" loading="lazy" '
       'allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></section>')
+def zmr(P):   # link to the song's page on Zemereshet (song_pages.json "zemereshet" = its id), Mali 8.12
+    z=P.get('zemereshet');return f'<p class="zmr"><a href="https://www.zemereshet.co.il/song.asp?id={html.escape(z)}" target="_blank" rel="noopener">עוד על השיר, הקלטות ותולדותיו – באתר זמרשת ←</a></p>' if z else ''
 def lyrics(P):   # the words, for songs whose words are free to use (song_pages.json "lines")
     if not P.get('lines'):return ''
     return '<section class="lyrics"><h2>מילים</h2><p>'+'<br>'.join(html.escape(l) for l in P['lines'])+'</p></section>'
@@ -182,7 +184,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 {lyrics(P)}
 {video(P)}
 <section class="noprint"><h2>אילו תווים יש בשיר?</h2><p class="notes" id="noteNames">{E(names)}</p>
-<h2>על השיר</h2><p>{E(P['about'])}</p></section>
+<h2>על השיר</h2><p>{E(P['about'])}</p>{zmr(P)}</section>
 </main>
 {more}
 <footer>תו-לי · רה דיאז – מדברים מוזיקה · משחק ללימוד קריאת תווים לילדים</footer>
