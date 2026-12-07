@@ -9,6 +9,6 @@
     "tabs": true,
     "related": true,
     "speed": true,
-    "metro": false
+    "metro": true
   }
 }
