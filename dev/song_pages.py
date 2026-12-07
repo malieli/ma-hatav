@@ -65,6 +65,12 @@ def note_names(notes):
     used=sorted({(n['d'],n['a']) for n in notes});return ' · '.join(dict.fromkeys(nm({'d':d,'a':a}) for d,a in used))
 G=open('beta/game.js').read()
 EAR=G[G.index('//EAR —'):G.index('\n//EAR-END')]   # the game's listening code, so the pages hear exactly like the game
+def pickup(v):   # length of an opening part-bar (quarter notes), 0 when the song starts on a full bar
+    a,b=map(int,v['m'].split('/'));bar=a*4/b;q=0
+    for i,n in enumerate(v['notes']):
+        if i and n['bar']:break
+        q+=n['b']+n['r']
+    return 0 if abs(q-bar)<.01 or q>bar else round(q,3)
 def midis(v): return [[60+12*(n['d']//7)+[0,2,4,5,7,9,11][n['d']%7]+n['a'],n['b']+n['r']] for n in v['notes']]
 ICO_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>'
 ICO_MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
@@ -82,7 +88,7 @@ def page(sid,P,s,more=''):
     SHEETS[sid]=sheets
     url=f'{SITE}shirim/{sid}/'
     # paths are written so build_main ('../../../' -> '../../') and site_pages ('"../../' -> '"/ma-hatav/') can fix them like the rest of the page
-    pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'notes':midis(s),'kd':json.loads(kdata),'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
+    pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'pk':pickup(s),'notes':midis(s),'kd':json.loads(kdata),'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
     ld=json.dumps({"@context":"https://schema.org","@type":"MusicComposition","name":s['t'],"inLanguage":"he","composer":{"@type":"Person","name":"לחן עממי"} if 'עממי' in s['c'] else None,
         "musicalKey":P.get('key'),"url":url,"isPartOf":{"@type":"WebApplication","name":"תו-לי","url":SITE,"publisher":{"@type":"Organization","name":"רה דיאז"}}},ensure_ascii=False)
     ld=json.dumps({k:v for k,v in json.loads(ld).items() if v is not None},ensure_ascii=False)
@@ -148,7 +154,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <div class="tools noprint">
 <div class="cta"><a class="play" id="playGame" href="../../?song={sid}">{ICO_PLAY}לתרגל במשחק</a><button class="sec" id="listen">{ICO_LISTEN}<span>האזנה</span></button><button class="sec" onclick="print()">{ICO_PRINT}<span>הדפסה</span></button><button class="sec follow" id="followGame" data-feature="follow">{ICO_MIC}<span>לנגן על כלי – הסמן עוקב</span></button></div>
 <div class="chip trsel" id="trBox" data-feature="follow" hidden role="group" aria-label="הכלי שלי"><span class="lbl">הכלי שלי</span><span class="seg tr"><button type="button" data-tr="0">בדו</button><button type="button" data-tr="2">בסי♭</button><button type="button" data-tr="9">במי♭</button><button type="button" data-tr="7">בפה</button></span><span class="heard" id="heard" aria-live="polite"></span></div>
-<div class="row2"><div class="opts">{keyrow}<div class="chip keysel spd" data-feature="speed" role="group" aria-label="מהירות ההאזנה"><span class="lbl">מהירות</span><span class="seg sp"><button type="button" data-sp=".7">איטי</button><button type="button" data-sp="1">רגיל</button><button type="button" data-sp="1.3">מהיר</button></span></div><label class="chip"><input type="checkbox" id="mono" checked><i></i>צבעים</label><label class="chip"><input type="checkbox" id="nonames" checked><i></i>שמות התווים</label><label class="chip" data-feature="tabs"><input type="checkbox" id="tabs"><i></i>טאבים לגיטרה</label></div></div>
+<div class="row2"><div class="opts">{keyrow}<div class="chip keysel spd" data-feature="speed" role="group" aria-label="מהירות ההאזנה"><span class="lbl">מהירות</span><span class="seg sp"><button type="button" data-sp=".7">איטי</button><button type="button" data-sp="1">רגיל</button><button type="button" data-sp="1.3">מהיר</button></span></div><label class="chip" data-feature="metro"><input type="checkbox" id="metro"><i></i>מטרונום</label><label class="chip"><input type="checkbox" id="mono" checked><i></i>צבעים</label><label class="chip"><input type="checkbox" id="nonames" checked><i></i>שמות התווים</label><label class="chip" data-feature="tabs"><input type="checkbox" id="tabs"><i></i>טאבים לגיטרה</label></div></div>
 </div>
 <div class="sheet" id="sheet">{first}</div>
 {lyrics(P)}
@@ -179,6 +185,12 @@ function tick(){{if(!playing)return;const t=AC.currentTime;let i=-1;while(i+1<st
 function pause(){{if(!playing)return;paused=!paused;if(paused){{AC.suspend();PP.innerHTML=PRI}}else{{AC.resume();PP.innerHTML=PPI}}}}
 async function listen(from){{from=typeof from==='number'?from:0;if(playing)return stop();if(EAR&&EAR.live)fstop();AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();LB.querySelector('span').textContent='…';
   const B=await piano();playing=true;paused=false;LB.innerHTML=LBS;LB.classList.add('on');PB.hidden=false;PP.innerHTML=PPI;const beat=60/(BPM*SPD);let t=AC.currentTime+.15,at=0;starts=[];tick.i=-1;
+  if(METRO){{const[na,nb]=PAGE.meter.split('/').map(Number),barQ=na*4/nb,bq=nb===8?(na%3===0?1.5:.5):4/nb,pos=NOTES.slice(0,from).reduce((a,n)=>a+n[1],0),end=NOTES.reduce((a,n)=>a+n[1],0);
+    let q0=from?Math.ceil((pos-PAGE.pk)/bq-1e-6)*bq+PAGE.pk:PAGE.pk-barQ;   // from the start: one bar to count in (a pickup is played inside it)
+    if(!from)t+=(pos-q0)*beat;
+    for(let q=q0;q<end-1e-6;q+=bq){{const tt=t+(q-pos)*beat,up=Math.abs(((q-PAGE.pk)%barQ+barQ)%barQ)<1e-6||Math.abs(((q-PAGE.pk)%barQ+barQ)%barQ-barQ)<1e-6;
+      const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=up?1760:1175;o.connect(g);g.connect(AC.destination);
+      g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(up?.32:.2,tt+.002);g.gain.exponentialRampToValueAtTime(.001,tt+.05);o.start(tt);o.stop(tt+.06);srcs.push(o)}}}}
   NOTES.forEach(([m,len],i)=>{{if(i<from){{starts.push(-1);return}}const b=B[m-60];starts.push(t+at);if(b){{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,t+at);g.gain.setTargetAtTime(0,t+at+Math.max(.3,len*beat*.9),.15);s.start(t+at);s.stop(t+at+len*beat+1);srcs.push(s)}}
     at+=len*beat}});endT=t+at+.5;raf=requestAnimationFrame(tick)}}
 LB.addEventListener('click',listen);
@@ -187,6 +199,10 @@ let SPD=1;try{{SPD=+(localStorage.getItem('rediez-speed')||1)||1}}catch(e){{}}
 const paintSp=()=>document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',+b.dataset.sp===SPD));paintSp();
 document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{{SPD=+b.dataset.sp;try{{localStorage.setItem('rediez-speed',SPD)}}catch(e){{}}paintSp();
   if(playing){{const at=Math.max(0,tick.i),wasP=paused;stop();listen(at).then(()=>{{if(wasP)pause()}})}}}}));
+// metronome: one bar to count in, then a click on every beat; saved for every song page; switching it while the tune plays goes on from the same note
+let METRO=false;try{{METRO=localStorage.getItem('rediez-metro')==='1'}}catch(e){{}}
+const MT=document.getElementById('metro');if(MT){{MT.checked=METRO;MT.addEventListener('change',()=>{{METRO=MT.checked;try{{localStorage.setItem('rediez-metro',METRO?'1':'0')}}catch(e){{}}
+  if(playing){{const at=Math.max(0,tick.i),wasP=paused;stop();listen(at).then(()=>{{if(wasP)pause()}})}}}})}}
 PP.addEventListener('click',pause);document.getElementById('ps').addEventListener('click',stop);
 // space bar: pause / go on while the tune plays; start it when nothing plays
 addEventListener('keydown',e=>{{const ae=document.activeElement;if(e.code!=='Space'||e.repeat||ae&&(ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'||ae.tagName==='INPUT'&&!/checkbox|radio/.test(ae.type))||!G.hidden)return;e.preventDefault();   // also when a toggle or button has the focus
