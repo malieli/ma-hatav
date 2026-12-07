@@ -6,6 +6,14 @@ import asyncio,json,html,subprocess,sys,time,os,re,hashlib
 from playwright.async_api import async_playwright
 SITE='https://rediez.co.il/ma-hatav/'          # change here when the domain is connected
 SHEETS={}
+EXT_LINKS=[  # outside sheet-music libraries, on the songs list page (Mali, 7.12; the first two were on the old Re Diez page)
+  ('IMSLP','ספרייה ענקית של תווים קלאסיים שעברו את זכויות היוצרים','https://imslp.org/'),
+  ('8notes','תווים לכלים שונים, הרבה מהם למתחילים','https://www.8notes.com/'),
+  ('Mutopia Project','תווים קלאסיים חופשיים, בהדפסה נקייה','https://www.mutopiaproject.org/'),
+  ('CPDL','ספרייה חופשית של תווים למקהלות','https://www.cpdl.org/'),
+  ('תווים ישראליים','תווים לשירים ישראליים מוכרים','https://new.tavisraeli.co.il/'),
+]
+EXT=''.join(f'<li><a href="{u}" target="_blank" rel="noopener"><b>{html.escape(n)}</b><span>{html.escape(d)}</span><small>{u.split("//")[1].rstrip("/")}</small></a></li>' for n,d,u in EXT_LINKS)
 PAGES={k:v for k,v in json.load(open('dev/song_pages.json')).items() if not k.startswith('_')}
 NAMES=['דו','רה','מי','פה','סול','לה','סי']
 def nm(n): return NAMES[n['d']%7]+('♯' if n['a']>0 else '♭' if n['a']<0 else '')
@@ -272,6 +280,10 @@ h1{{font:800 clamp(28px,5.2vw,44px)/1.1 Rubik,system-ui,sans-serif;margin:0 0 10
 .go:active{{transform:translateY(3px);box-shadow:0 2px 0 #b8322b}}.go svg{{width:18px;height:18px}}
 .count{{display:inline-block;font-size:15px;opacity:.7}}
 main{{max-width:900px;margin:0 auto;padding:4px 18px 40px}}
+.ext{{margin:44px 0 10px;padding-top:22px;border-top:1px solid #1f234014}}.ext h2{{margin:0 0 4px}}.ext .sub{{margin:0 0 12px;opacity:.7;font-size:15px}}
+.ext ul{{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}}
+.ext a{{display:block;background:#fff;border-radius:14px;padding:11px 15px;box-shadow:0 1px 6px #1f234012;color:#1f2340;text-decoration:none;transition:box-shadow .2s}}.ext a:hover{{box-shadow:0 4px 14px #1f234022}}
+.ext b{{display:block;font-size:16px}}.ext span{{display:block;font-size:14px;opacity:.7;margin-top:2px}}.ext small{{direction:ltr;display:block;text-align:end;font-size:12px;opacity:.45;margin-top:4px}}
 .mine[hidden]{{display:none}}.mine h2{{margin-top:22px}}.mine .ml{{display:flex;flex-wrap:wrap;gap:8px}}
 .mine .ms{{display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;background:#fff;color:#1f2340;text-decoration:none;font-size:15px;box-shadow:0 1px 6px #1f234014}}
 .mine .ms:before{{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}}.mine .ms:hover{{box-shadow:0 3px 12px #1f234022}}.mine .ms b{{font-weight:500}}
@@ -294,7 +306,10 @@ footer{{max-width:900px;margin:0 auto;padding:10px 18px 34px;font-size:13px;opac
 <span class="count">{n} שירים · לכל שיר אפשר להאזין, להדפיס ולתרגל במשחק</span></div></div></div>
 <main><section id="mine" class="mine" data-feature="related" data-href="ID/" hidden><h2 style="--c:#1f2340">השירים שלי</h2><div class="ml"></div></section>
 <nav class="chips" aria-label="חגים">{chips}</nav>
-{cards}</main>
+{cards}
+<section class="ext" data-feature="extlinks" aria-labelledby="extH"><h2 id="extH" style="--c:#1f2340">מאגרי תווים נוספים</h2>
+<p class="sub">אתרים טובים שכדאי להכיר, כשמחפשים תווים שאין כאן:</p>
+<ul>{EXT}</ul></section></main>
 <footer><span>תו-לי · רה דיאז – מדברים מוזיקה</span><a href="../">המשחק</a><a href="./">תווים לשירים</a></footer>
 <script src="list.js?v={LIST_V}" defer></script>
 </body></html>
