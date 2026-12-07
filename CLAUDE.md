@@ -75,7 +75,7 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
   Approved 5.12: build_main copies them to `shirim/` (paths fixed), but they stay `noindex` until the domain is live.
   Open: final URLs. Old site list was rediez.co.il/תווים/ (ranked well) — keep that path; song URL form (/תווים/<song>/ or /<song>/) is Mali's call.
   Old site PDFs lived at /wp-content/uploads/<yyyy>/<mm>/<name>.pdf — keep them at those paths when the domain is live. Old archive: Desktop\רה דיאז on her PC.
-  Mali's arranging taste (Dec 2026): half speed (doubled values), no rests, a tone up when it sits better (e.g. F→G major).
+  Mali's arranging taste (Dec 2026): no rests, a tone up when it sits better (e.g. F→G major). 7.12: STOP halving the speed — new songs keep their written values (the older songs stay doubled).
   Lyrics section ("lines" in song_pages.json) only for free words; Kipnis' words (סביבון, חנוכה חנוכה) are protected. שנה טובה = Nardi's tune, protected.
   שושנת יעקב: her old sheet looks like Admon's 1926 tune (protected) — not added.
 - Domain **rediez.co.il** (bought at starltd.net, DNS there: 4 A records 185.199.108-111.153 + www CNAME). Plan B agreed: user-site repo
@@ -103,15 +103,14 @@ up to date whenever a song is added or approved. Production songs = MAIN_SONGS i
 
 ## Adding a new song (checklist)
 **Shortcut (7.12): `dev/import_song.py FILE --id ID --title "שם" [--holiday ..] [--composer ..] [--start G4] [--pickup 1] [--dry]`** —
-reads MusicXML/ABC/MIDI (pip install music21) and does steps 3–5 by itself (key with fewest sharps/flats in C4–A5, doubling when there are
-notes shorter than a beat, rests folded into the note before, cut at bar lines with a rest opening the next bar, bar check), appends to
+reads MusicXML/ABC/MIDI (pip install music21) and does steps 3–5 by itself (key with fewest sharps/flats in C4–A5, values as written (--double to halve the speed), rests folded into the note before, cut at bar lines with a rest opening the next bar, bar check), appends to
 beta/songs.js and puts a draft in song_pages.json with TODO texts. Steps 1–2 (source, copyright) and the texts stay with you.
 MIDI loses the pickup (give --pickup in the file's beats) and the spelling — prefer MusicXML/ABC. Always run --dry first and look at it.
 1. **Source**: Mali sends sheet music (or you find one and show her first). Never from memory.
 2. **Copyright** (melody only matters for the game): folk/traditional, or composer dead 70+ years (Israel: life + 70, to end of that year).
    Check before writing; update the list doc https://claude.ai/artifact/DzrVd6gENAuk3dAMSikwib (מותר / אסור / לבדוק).
 3. **Arrange** the way she likes: start on the note she asks for (transpose; pick the key with the fewest sharps/flats that fits C4–A5),
-   doubled values (quarters instead of eighths) and no rests — BUT no note may cross a bar line (there are no ties):
+   no rests (values as written — no more doubling since 7.12) — BUT no note may cross a bar line (there are no ties):
    where a held note would cross, keep it to the end of the bar and put a short rest at the start of the next bar;
    a long note at the end of a phrase/song is cut to one bar. If the song is already quarters/halves (e.g. 3/4), don't double it.
    Run the bar-line check (sum of each bar = bar length; no note crosses) before building.

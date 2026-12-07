@@ -8,7 +8,7 @@
 What it does (the "Adding a new song" checklist in CLAUDE.md, done by a machine):
   1. reads the melody (the top note when there are chords; tied notes become one note),
   2. moves it to the key with the fewest sharps/flats that fits C4–A5 (or so it starts on --start),
-  3. doubles the values when the song has notes shorter than a beat (half speed; --double / --no-double to force),
+  3. keeps the note values as written (Mali, 7.12: no more half speed); --double doubles them when asked,
   4. no rests: a rest is added to the note before it,
   5. no note crosses a bar line (there are no ties): a note that would cross is cut at the bar line and a short
      rest opens the next bar; the last note of the song ends at the end of its bar,
@@ -27,7 +27,7 @@ ap.add_argument('--start', help='the note the song should start on, e.g. G4')
 ap.add_argument('--bpm', type=int, default=100)
 ap.add_argument('--pickup', help='length of the opening part-bar in beats of the file (MIDI files lose it), e.g. 1')
 ap.add_argument('--part', type=int, default=0, help='which part holds the melody (0 = the first)')
-g = ap.add_mutually_exclusive_group(); g.add_argument('--double', action='store_true'); g.add_argument('--no-double', action='store_true')
+ap.add_argument('--double', action='store_true', help='double every value (half speed) - off by default')
 ap.add_argument('--dry', action='store_true')
 A = ap.parse_args()
 
@@ -94,9 +94,8 @@ def spell(p):
     nm = q.step + {-1: 'b', 1: '#'}.get(int(q.accidental.alter) if q.accidental else 0, '')
     return f'{nm}{q.octave}', int(q.ps)
 
-# ---- 3. half speed when there are notes shorter than a beat ----
-short = min(d for p, d in ev if p is not None) < 1
-dbl = A.double or (short and not A.no_double)
+# ---- 3. half speed only when asked ----
+dbl = A.double
 if dbl: ev = [[p, d * 2] for p, d in ev]; pk *= 2   # the bar stays the same, so the song gets twice as many bars
 
 # ---- 4. no rests: a rest goes to the note before it ----
