@@ -15,7 +15,9 @@ EXT_LINKS=[  # outside sheet-music libraries, on the songs list page (Mali, 7.12
   ('תווים ישראליים','תווים לשירים ישראליים מוכרים','https://tavisraeli.co.il/'),
 ]
 EXT=''.join(f'<li><a href="{u}" target="_blank" rel="noopener"><b>{html.escape(n)}</b><span>{html.escape(d)}</span><small>{u.split("//")[1].rstrip("/")}</small></a></li>' for n,d,u in EXT_LINKS)
-PAGES={k:v for k,v in json.load(open('dev/song_pages.json')).items() if not k.startswith('_')}
+# two independent switches per song in beta/songs.js: game:0 = not in the game's song list, site:0 = no page on the site
+NO_SITE=set(re.findall(r"id:'([^']+)'[^}]*?\bsite:0",open('beta/songs.js').read()))
+PAGES={k:v for k,v in json.load(open('dev/song_pages.json')).items() if not k.startswith('_') and k not in NO_SITE}
 NAMES=['דו','רה','מי','פה','סול','לה','סי']
 def nm(n): return NAMES[n['d']%7]+('♯' if n['a']>0 else '♭' if n['a']<0 else '')
 async def grab():
