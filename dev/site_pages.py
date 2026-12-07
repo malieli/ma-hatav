@@ -48,7 +48,7 @@ for sid in ids:
 
 # ---- the list = home page, and the beginners page (the same list, only the easy songs) -> /מתחילים ----
 from urllib.parse import quote
-BEG = quote('מתחילים')
+BEG = quote('תווים-למתחילים')   # Mali, 7.12: 'תווים למתחילים' is what people search for (was /מתחילים for a few minutes - that address redirects here)
 def listpage(src, canon_from, canon_to, game_card):
     t = common((ROOT / src).read_text(encoding='utf-8'))
     t = rep(t, f'<link rel="canonical" href="{canon_from}">', f'<link rel="canonical" href="{canon_to}">')
@@ -71,7 +71,7 @@ def listpage(src, canon_from, canon_to, game_card):
            '@media (max-width:600px){.game{gap:10px;padding:12px 14px}.game img{width:38px}.game b{font-size:18px}.game small{font-size:13px}.game em{padding:7px 12px;font-size:14px}}\n</style>')
     assert '</style>' in t; return t.replace('</style>', css, 1)   # the page's own style block (build_main may add a second one for switches that are off)
 (SITE / 'index.html').write_text(listpage('shirim/index.html', 'https://rediez.co.il/ma-hatav/shirim/', DOM, True), encoding='utf-8')
-(SITE / 'מתחילים.html').write_text(listpage('shirim/beginners.html', 'https://rediez.co.il/ma-hatav/shirim/beginners.html', DOM + BEG, False), encoding='utf-8')
+(SITE / 'תווים-למתחילים.html').write_text(listpage('shirim/beginners.html', 'https://rediez.co.il/ma-hatav/shirim/beginners.html', DOM + BEG, False), encoding='utf-8')
 
 # ---- redirects ----
 def redirect(to):
@@ -84,6 +84,7 @@ shutil.rmtree(ROOT / 'shirim')
 os.makedirs(ROOT / 'shirim')
 (ROOT / 'shirim' / 'index.html').write_text(redirect('/'), encoding='utf-8')
 (ROOT / 'shirim' / 'beginners.html').write_text(redirect('/' + BEG), encoding='utf-8')
+(SITE / 'מתחילים.html').write_text(redirect('/' + BEG), encoding='utf-8')   # the first address, live for a few minutes on 7.12
 for sid in ids:
     os.makedirs(ROOT / 'shirim' / sid)
     (ROOT / 'shirim' / sid / 'index.html').write_text(redirect('/' + sid), encoding='utf-8')

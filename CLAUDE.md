@@ -79,7 +79,7 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
   CLASSICAL (7.12, beta): holiday 'מוזיקה קלאסית' = its own section on the list page (heading without 'שירים ל', colour #b08d57): שיר השמחה, ברהמס + the 8 older beta pieces (pages only in the beta until Mali approves them — their notes predate the source-first rule, ask her to review). יונתן הקטן was tried and dropped (too childish, Mali).
   BEGINNERS PAGE (7.12, Mali chose it after looking at 8notes / flowkey / Musicnotes / Virtual Sheet Music; the level switch and the filter row were tried and dropped):
   song_pages.py writes beta/shirim/beginners.html = index(data,'מתחילים',…) — the same list with only מתחילים songs; the list links to it ("תווים למתחילים ←").
-  On the site it is rediez.co.il/מתחילים (site_pages listpage(), in the sitemap). build_main scans index.html + beginners.html for switches.
+  On the site it is rediez.co.il/תווים-למתחילים (Mali, 7.12; /מתחילים redirects there) (site_pages listpage(), in the sitemap). build_main scans index.html + beginners.html for switches.
   PRODUCTION PAGES = APPROVED SONGS ONLY: build_main runs `song_pages.py --main` (pages for MAIN_SONGS only → beta/shirim-main, git-ignored) and copies from there,
   so the beta can hold pages of songs Mali hasn't approved (e.g. the classical pieces) without breaking links on the site.
   Song lengths are in quarter notes everywhere (`bar` = bar length in quarters, also for 3/8 / 6/8); pickup() and the metronome read `bar`, import_song writes it.
