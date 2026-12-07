@@ -75,11 +75,13 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
   Approved 5.12: build_main copies them to `shirim/` (paths fixed), but they stay `noindex` until the domain is live.
   Open: final URLs. Old site list was rediez.co.il/תווים/ (ranked well) — keep that path; song URL form (/תווים/<song>/ or /<song>/) is Mali's call.
   Old site PDFs lived at /wp-content/uploads/<yyyy>/<mm>/<name>.pdf — keep them at those paths when the domain is live. Old archive: Desktop\רה דיאז on her PC.
-  LEVELS (7.12, beta, switch `levels`): song_pages.py `level(v)` scores a song (different notes, sharps/flats, range, biggest leap, short/dotted notes, length) → מתחילים <11 ≤ בינוני <15 ≤ מתקדם; shown in the page's details line and on the list cards; list.js uses the same score for 'near in difficulty'.
+  LEVELS (7.12, beta, switch `levels`): song_pages.py `level(v)` scores a song (different notes, sharps/flats, range, biggest leap, short/dotted notes, length) → מתחילים <12 ≤ בינוני <17 ≤ מתקדם (moved 7.12 — Mali wants most songs מתחילים/בינוני); shown in the page's details line and on the list cards; list.js uses the same score for 'near in difficulty'.
   CLASSICAL (7.12, beta): holiday 'מוזיקה קלאסית' = its own section on the list page (heading without 'שירים ל', colour #b08d57): שיר השמחה, ברהמס + the 8 older beta pieces (pages only in the beta until Mali approves them — their notes predate the source-first rule, ask her to review). יונתן הקטן was tried and dropped (too childish, Mali).
   BEGINNERS PAGE (7.12, Mali chose it after looking at 8notes / flowkey / Musicnotes / Virtual Sheet Music; the level switch and the filter row were tried and dropped):
   song_pages.py writes beta/shirim/beginners.html = index(data,'מתחילים',…) — the same list with only מתחילים songs; the list links to it ("תווים למתחילים ←").
   On the site it is rediez.co.il/תווים-למתחילים (Mali, 7.12; /מתחילים redirects there) (site_pages listpage(), in the sitemap). build_main scans index.html + beginners.html for switches.
+  LEVEL PAGES (7.12, beta): beginners.html / intermediate.html / advanced.html (LEVELS in song_pages.py) + a row of level buttons on the list and on each level page (marked + "כל השירים" back).
+  Site addresses (proposed, Mali to confirm): /תווים-למתחילים, /תווים-ברמה-בינונית, /תווים-למתקדמים (LVL in site_pages.py, all in the sitemap).
   PRODUCTION PAGES = APPROVED SONGS ONLY: build_main runs `song_pages.py --main` (pages for MAIN_SONGS only → beta/shirim-main, git-ignored) and copies from there,
   so the beta can hold pages of songs Mali hasn't approved (e.g. the classical pieces) without breaking links on the site.
   Song lengths are in quarter notes everywhere (`bar` = bar length in quarters, also for 3/8 / 6/8); pickup() and the metronome read `bar`, import_song writes it.
