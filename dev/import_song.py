@@ -40,8 +40,8 @@ parts = getattr(sc, 'parts', None) or [sc]
 part = parts[A.part].stripTies()
 ts = (part.recurse().getElementsByClass(meter.TimeSignature) or [meter.TimeSignature('4/4')])[0]
 NUM, DEN = ts.numerator, ts.denominator
-UNIT = Fr(4, DEN)                     # one counting unit (a beat of the denominator), in quarter notes
-BAR = NUM                             # bar length in units
+UNIT = Fr(1)                          # lengths are counted in quarter notes, like every song in songs.js (bar:3 = three quarters, also for 6/8)
+BAR = Fr(NUM * 4, DEN)                # bar length in quarter notes
 
 # ---- 1. the melody: [pitch or None (rest), length in units], in order ----
 ev = []
@@ -161,7 +161,7 @@ HEB = {'C': 'דו', 'D': 'רה', 'E': 'מי', 'F': 'פה', 'G': 'סול', 'A': '
 tn = K1.tonic.name.replace('-', 'b')
 kname = HEB[tn[0]] + {'b': '♭', '#': '♯'}.get(tn[1:], '') + (" מז'ור" if K1.mode == 'major' else ' מינור')
 KEYS = offer_keys(K1.sharps, lo, hi)
-song = f"{{id:'{A.id}',t:'{A.title}',m:'{NUM}/{DEN}',ks:{K1.sharps},bar:{BAR},pk:{fmt(pk) if pk else 0},game:0,c:'{A.composer}" + (f" · {A.holiday}" if A.holiday else '') + f"',bpm:{A.bpm}," + (f"keys:{KEYS}," if KEYS else '') + f"n:'{n}'}},"
+song = f"{{id:'{A.id}',t:'{A.title}',m:'{NUM}/{DEN}',ks:{K1.sharps},bar:{fmt(BAR)},pk:{fmt(pk) if pk else 0},game:0,c:'{A.composer}" + (f" · {A.holiday}" if A.holiday else '') + f"',bpm:{A.bpm}," + (f"keys:{KEYS}," if KEYS else '') + f"n:'{n}'}},"
 
 md = sc.metadata
 who = (md.composer if md and md.composer else '') or ''

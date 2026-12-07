@@ -16,7 +16,7 @@ function tick(){if(!playing)return;const t=AC.currentTime;let i=-1;while(i+1<sta
 function pause(){if(!playing)return;paused=!paused;if(paused){AC.suspend();PP.innerHTML=PRI}else{AC.resume();PP.innerHTML=PPI}}
 async function listen(from){from=typeof from==='number'?from:0;if(playing)return stop();if(EAR&&EAR.live)fstop();AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();LB.querySelector('span').textContent='…';
   const B=await piano();playing=true;paused=false;LB.innerHTML=LBS;LB.classList.add('on');PB.hidden=false;PP.innerHTML=PPI;const beat=60/(BPM*SPD);let t=AC.currentTime+.15,at=0;starts=[];tick.i=-1;
-  if(METRO){const[na,nb]=PAGE.meter.split('/').map(Number),barQ=na*4/nb,bq=nb===8?(na%3===0?1.5:.5):4/nb,pos=NOTES.slice(0,from).reduce((a,n)=>a+n[1],0),end=NOTES.reduce((a,n)=>a+n[1],0);
+  if(METRO){const[na,nb]=PAGE.meter.split('/').map(Number),barQ=PAGE.bar||na*4/nb,bq=barQ/(nb===8&&na%3===0&&na>3?na/3:na),pos=NOTES.slice(0,from).reduce((a,n)=>a+n[1],0),end=NOTES.reduce((a,n)=>a+n[1],0);
     let q0=from?Math.ceil((pos-PAGE.pk)/bq-1e-6)*bq+PAGE.pk:PAGE.pk-barQ;   // from the start: one bar to count in (a pickup is played inside it)
     if(!from)t+=(pos-q0)*beat;
     for(let q=q0;q<end-1e-6;q+=bq){const tt=t+(q-pos)*beat,up=Math.abs(((q-PAGE.pk)%barQ+barQ)%barQ)<1e-6||Math.abs(((q-PAGE.pk)%barQ+barQ)%barQ-barQ)<1e-6;

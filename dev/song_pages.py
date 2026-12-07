@@ -68,7 +68,7 @@ def note_names(notes):
 G=open('beta/game.js').read()
 EAR=G[G.index('//EAR —'):G.index('\n//EAR-END')]   # the game's listening code, so the pages hear exactly like the game
 def pickup(v):   # length of an opening part-bar (quarter notes), 0 when the song starts on a full bar
-    a,b=map(int,v['m'].split('/'));bar=a*4/b;q=0
+    bar=v.get('bar') or (lambda a,b:a*4/b)(*map(int,v['m'].split('/')));q=0
     for i,n in enumerate(v['notes']):
         if i and n['bar']:break
         q+=n['b']+n['r']
@@ -98,7 +98,7 @@ def page(sid,P,s,more=''):
     SHEETS[sid]=sheets
     url=f'{SITE}shirim/{sid}/'
     # paths are written so build_main ('../../../' -> '../../') and site_pages ('"../../' -> '"/ma-hatav/') can fix them like the rest of the page
-    pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'pk':pickup(s),'notes':midis(s),'kd':json.loads(kdata),'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
+    pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'bar':s.get('bar'),'pk':pickup(s),'notes':midis(s),'kd':json.loads(kdata),'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
     ld=json.dumps({"@context":"https://schema.org","@type":"MusicComposition","name":s['t'],"inLanguage":"he","composer":{"@type":"Person","name":"לחן עממי"} if 'עממי' in s['c'] else None,
         "musicalKey":P.get('key'),"url":url,"isPartOf":{"@type":"WebApplication","name":"תו-לי","url":SITE,"publisher":{"@type":"Organization","name":"רה דיאז"}}},ensure_ascii=False)
     ld=json.dumps({k:v for k,v in json.loads(ld).items() if v is not None},ensure_ascii=False)
@@ -196,7 +196,7 @@ function tick(){{if(!playing)return;const t=AC.currentTime;let i=-1;while(i+1<st
 function pause(){{if(!playing)return;paused=!paused;if(paused){{AC.suspend();PP.innerHTML=PRI}}else{{AC.resume();PP.innerHTML=PPI}}}}
 async function listen(from){{from=typeof from==='number'?from:0;if(playing)return stop();if(EAR&&EAR.live)fstop();AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();LB.querySelector('span').textContent='…';
   const B=await piano();playing=true;paused=false;LB.innerHTML=LBS;LB.classList.add('on');PB.hidden=false;PP.innerHTML=PPI;const beat=60/(BPM*SPD);let t=AC.currentTime+.15,at=0;starts=[];tick.i=-1;
-  if(METRO){{const[na,nb]=PAGE.meter.split('/').map(Number),barQ=na*4/nb,bq=nb===8?(na%3===0?1.5:.5):4/nb,pos=NOTES.slice(0,from).reduce((a,n)=>a+n[1],0),end=NOTES.reduce((a,n)=>a+n[1],0);
+  if(METRO){{const[na,nb]=PAGE.meter.split('/').map(Number),barQ=PAGE.bar||na*4/nb,bq=barQ/(nb===8&&na%3===0&&na>3?na/3:na),pos=NOTES.slice(0,from).reduce((a,n)=>a+n[1],0),end=NOTES.reduce((a,n)=>a+n[1],0);
     let q0=from?Math.ceil((pos-PAGE.pk)/bq-1e-6)*bq+PAGE.pk:PAGE.pk-barQ;   // from the start: one bar to count in (a pickup is played inside it)
     if(!from)t+=(pos-q0)*beat;
     for(let q=q0;q<end-1e-6;q+=bq){{const tt=t+(q-pos)*beat,up=Math.abs(((q-PAGE.pk)%barQ+barQ)%barQ)<1e-6||Math.abs(((q-PAGE.pk)%barQ+barQ)%barQ-barQ)<1e-6;
@@ -268,7 +268,7 @@ document.getElementById('closeGame').addEventListener('click',()=>{{G.hidden=tru
 </script>
 </body></html>
 '''
-HOL_COL={'ראש השנה':'#e5483f','סוכות ושמחת תורה':'#3fae5a','חנוכה':'#2fa6d8','פורים':'#e35d9c','שבת ושמחות':'#7e57c2','':'#f28c28'}
+HOL_COL={'ראש השנה':'#e5483f','סוכות ושמחת תורה':'#3fae5a','חנוכה':'#2fa6d8','פורים':'#e35d9c','שבת ושמחות':'#7e57c2','מוזיקה קלאסית':'#b08d57','':'#f28c28'}
 NOTE_COL=['#e5483f','#f28c28','#f2c21b','#3fae5a','#2fa6d8','#7e57c2','#e35d9c']   # דו…סי, the game's colours
 def contour(notes,k=9):
     """a tiny picture of how the tune starts: the first k notes as coloured dots, higher note = higher dot"""
@@ -287,8 +287,15 @@ def index(data):
     order=sorted(groups,key=lambda h:h=='')
     slug=lambda h:'h'+str(order.index(h))
     chips=''.join(f'<a href="#{slug(h)}" style="--c:{HOL_COL.get(h,"#f28c28")}">{E(h or "נוספים")}</a>' for h in order)
-    cards=''.join(f'<section id="{slug(h)}"><h2 style="--c:{HOL_COL.get(h,"#f28c28")}">{E("שירים ל"+h if h else "שירים נוספים")}<em>{len(groups[h])}</em></h2>'
+    cards=''.join(f'<section id="{slug(h)}"><h2 style="--c:{HOL_COL.get(h,"#f28c28")}">{E(h if h.startswith("מוזיקה") else "שירים ל"+h if h else "שירים נוספים")}<em>{len(groups[h])}</em></h2>'
                   f'<div class="list">{"".join(card(x,HOL_COL.get(h,"#f28c28")) for x in groups[h])}</div></section>' for h in order)
+    # the same songs again, by level (Mali, 7.12): the visitor picks "לפי נושא" or "לפי רמה" (remembered in localStorage rediez-group)
+    LVC={'מתחילים':'#3fae5a','בינוני':'#e0a800','מתקדם':'#e5483f'};byl={}
+    for sid in [x for h in order for x in groups[h]]: byl.setdefault(level(data[sid])[1],[]).append(sid)
+    lvs=[l for l in LVC if l in byl]
+    chips_lv=''.join(f'<a href="#l{i}" style="--c:{LVC[l]}">{E(l)}</a>' for i,l in enumerate(lvs))
+    cards_lv=''.join(f'<section id="l{i}"><h2 style="--c:{LVC[l]}">{E("רמה: "+l)}<em>{len(byl[l])}</em></h2>'
+                     f'<div class="list">{"".join(card(x,HOL_COL.get(PAGES[x].get("holiday",""),"#f28c28")) for x in byl[l])}</div></section>' for i,l in enumerate(lvs))
     n=len(PAGES)
     return f'''<!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -314,6 +321,9 @@ main{{max-width:900px;margin:0 auto;padding:4px 18px 40px}}
 .ext ul{{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}}
 .ext li{{display:flex}}.ext a{{display:flex;flex-direction:column;flex:1;background:#fff;border-radius:14px;padding:11px 15px;box-shadow:0 1px 6px #1f234012;color:#1f2340;text-decoration:none;transition:box-shadow .2s}}.ext a:hover{{box-shadow:0 4px 14px #1f234022}}
 .ext b{{display:block;font-size:16px}}.ext span{{display:block;font-size:14px;opacity:.7;margin-top:2px}}.ext small{{direction:ltr;display:block;text-align:end;font-size:12px;opacity:.45;margin-top:auto;padding-top:4px}}
+.grp{{display:inline-flex;align-items:center;gap:4px;margin:18px 0 2px;padding:4px;border-radius:999px;background:#1f23400d;font-size:15px}}.grp span{{padding:0 8px 0 4px;opacity:.7}}
+.grp button{{border:0;background:none;font:inherit;color:inherit;padding:6px 14px;border-radius:999px;cursor:pointer}}.grp button.on{{background:#fff;box-shadow:0 1px 4px #1f234022;font-weight:600}}
+.by-level[hidden],.by-topic[hidden]{{display:none}}
 .mine[hidden]{{display:none}}.mine h2{{margin-top:22px}}.mine .ml{{display:flex;flex-wrap:wrap;gap:8px}}
 .mine .ms{{display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;background:#fff;color:#1f2340;text-decoration:none;font-size:15px;box-shadow:0 1px 6px #1f234014}}
 .mine .ms:before{{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}}.mine .ms:hover{{box-shadow:0 3px 12px #1f234022}}.mine .ms b{{font-weight:500}}
@@ -335,12 +345,18 @@ footer{{max-width:900px;margin:0 auto;padding:10px 18px 34px;font-size:13px;opac
 <p>שירים מוכרים בתווים פשוטים, עם שם מתחת לכל תו – להדפסה, לנגינה ולתרגול.</p>
 <span class="count">{n} שירים · לכל שיר אפשר להאזין, להדפיס ולתרגל במשחק</span></div></div></div>
 <main><section id="mine" class="mine" data-feature="related" data-href="ID/" hidden><h2 style="--c:#1f2340">השירים שלי</h2><div class="ml"></div></section>
-<nav class="chips" aria-label="חגים">{chips}</nav>
-{cards}
+<div class="grp" data-feature="bylevel" role="group" aria-label="סידור השירים"><span>סידור:</span><button type="button" data-g="topic" class="on">לפי נושא</button><button type="button" data-g="level">לפי רמה</button></div>
+<div class="by-topic"><nav class="chips" aria-label="חגים">{chips}</nav>
+{cards}</div>
+<div class="by-level" hidden><nav class="chips" aria-label="רמות">{chips_lv}</nav>{cards_lv}</div>
 <section class="ext" aria-labelledby="extH"><h2 id="extH" style="--c:#1f2340">מאגרי תווים נוספים</h2>
 <p class="sub">אתרים טובים שכדאי להכיר</p>
 <ul>{EXT}</ul></section></main>
 <footer><span>תו-לי · רה דיאז – מדברים מוזיקה</span><a href="../">המשחק</a><a href="./">תווים לשירים</a></footer>
+<script>(()=>{{const B=document.querySelectorAll('[data-g]'),T=document.querySelector('.by-topic'),L=document.querySelector('.by-level');if(!B.length||!T||!L)return;
+  const set=g=>{{T.hidden=g==='level';L.hidden=g!=='level';B.forEach(b=>b.classList.toggle('on',b.dataset.g===g));try{{localStorage.setItem('rediez-group',g)}}catch(e){{}}}};
+  let g0='topic';try{{g0=localStorage.getItem('rediez-group')||'topic'}}catch(e){{}};if(getComputedStyle(B[0].parentNode).display!=='none')set(g0);
+  B.forEach(b=>b.addEventListener('click',()=>set(b.dataset.g)))}})();</script>
 <script src="list.js?v={LIST_V}" defer></script>
 </body></html>
 '''
