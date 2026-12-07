@@ -529,7 +529,7 @@ def contact():
 <p>שאלה, הערה, טעות בתווים או בקשה לשיר? נשמח לשמוע.</p></div></div></div>
 <main><form id="cf" class="cf" action="{FORM}" method="POST">
 <label>שם<input name="name" autocomplete="name"></label>
-<label>מייל, אם תרצו תשובה<input name="email" type="email" autocomplete="email" dir="ltr"></label>
+<label>מייל (לא חובה)<input name="email" type="email" autocomplete="email" dir="ltr"></label>
 <label>ההודעה<textarea name="message" rows="6" required></textarea></label>
 <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
 <input type="hidden" name="_subject" value="הודעה מאתר רה דיאז">
@@ -537,12 +537,12 @@ def contact():
 <script>(function(){{var f=document.getElementById('cf'),st=f.querySelector('.st'),b=f.querySelector('button');
 f.addEventListener('submit',function(e){{e.preventDefault();b.disabled=true;st.textContent='שולח…';
 fetch(f.action,{{method:'POST',body:new FormData(f),headers:{{Accept:'application/json'}}}}).then(function(r){{if(!r.ok)throw 0;
-f.innerHTML='<p class="ok">תודה! ההודעה נשלחה, ונחזור אליכם אם השארתם מייל.</p>'}}).catch(function(){{b.disabled=false;st.textContent='משהו השתבש. נסו שוב בעוד רגע.'}})}})}})();</script>"""
+f.innerHTML='<div class="ok"><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>תודה!</b><span>ההודעה נשלחה</span></div>'}}).catch(function(){{b.disabled=false;st.textContent='משהו השתבש. נסו שוב בעוד רגע.'}})}})}})();</script>"""
     css=""".cf{max-width:560px;display:flex;flex-direction:column;gap:14px;margin:6px 0 30px}.cf label{display:flex;flex-direction:column;gap:6px;font-weight:500}
 .cf input,.cf textarea{font:inherit;font-size:16px;padding:11px 13px;border:1.5px solid #1f234024;border-radius:12px;background:#fff;color:#1f2340}
 .cf input:focus,.cf textarea:focus{outline:none;border-color:#2fa6d8}.cf .hp{display:none}
 .cf button{align-self:flex-start;font:inherit;font-weight:700;font-size:17px;background:#ffc928;border:0;border-radius:999px;padding:11px 28px;cursor:pointer;color:#1f2340}
-.cf button:disabled{opacity:.6}.cf .st{margin:0;font-size:15px;opacity:.8}.cf .ok{font-size:18px;background:#fff;border-radius:16px;padding:18px 20px;box-shadow:0 2px 14px #1f234012}
+.cf button:disabled{opacity:.6}.cf .st{margin:0;font-size:15px;opacity:.8}.cf .ok{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:#fff;border-radius:22px;padding:34px 24px 30px;box-shadow:0 4px 22px #1f234014;border-top:5px solid #3fae5a;animation:okIn .5s cubic-bezier(.45,0,.2,1)}.cf .ok .tick{width:58px;height:58px;border-radius:50%;background:#3fae5a1f;display:grid;place-items:center;margin-bottom:8px}.cf .ok svg{width:32px;height:32px;fill:none;stroke:#3fae5a;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.cf .ok b{font-size:28px;line-height:1.2}.cf .ok span:last-child{font-size:18px;opacity:.75}@keyframes okIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 </style>"""
     t=t[:i]+body+t[j:]
     return t.replace('</style>',css,1)
