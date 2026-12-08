@@ -158,7 +158,7 @@ const pool=()=>ITEMS.slice(0,3+L);
 const TOTAL=20;
 
 const LET={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
-SONGS.splice(0,SONGS.length,...SONGS.filter(s=>['אחד מי יודע', 'חג פורים', 'מעוז צור', 'שיר השמחה', 'סביבון', 'חנוכה חנוכה', 'הנרות הללו', 'משנכנס אדר', 'אדון הסליחות', 'אין אדיר', 'ימי החנוכה', 'לכבוד החנוכה', 'הנה מה טוב', 'הבה נרימה', 'מי ימלל', 'יום הולדת שמח', 'אחי יעקב'].includes(s.t)));
+SONGS.splice(0,SONGS.length,...SONGS.filter(s=>['דיינו', 'אחד מי יודע', 'חג פורים', 'מעוז צור', 'שיר השמחה', 'סביבון', 'חנוכה חנוכה', 'הנרות הללו', 'משנכנס אדר', 'אדון הסליחות', 'אין אדיר', 'ימי החנוכה', 'לכבוד החנוכה', 'הנה מה טוב', 'הבה נרימה', 'מי ימלל', 'יום הולדת שמח', 'אחי יעקב'].includes(s.t)));
 SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const [nt,b,r]=x.trim().split(' ');const m=/^([A-G])([#b]?)(\d)$/.exec(nt);
   return {d:LET[m[1]]+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,b:+b,r:r?+r.slice(1):0}}));   // r = rest after the note, in beats
 // beam groups: eighths and sixteenths that sit inside the same beat are joined
@@ -586,7 +586,7 @@ function sheetSVG(s,per=4,W=520,tab=false){   // per = bars on a line (4 like a 
   const nw=n=>29+14*Math.sqrt(Math.min(n.b,4))+(n.r?26:0)+(n.sa!=null?9:0);          // room a note takes, by its length (and its sharp/flat)
   const fits=bs=>{const ns=bs.flat(),tot=ns.reduce((a,n)=>a+nw(n),0),mn=Math.min(...ns.map(nw));return (W-110-Math.abs(s.ks||0)*10)*mn/tot>=18};   // the shortest note still gets room for its name
   // four bars on a line, like a printed songbook; a pickup doesn't count, so the first line has it + four full bars (Mali, 7.12), if there's room
-  const p0=s.pk&&fits(bars.slice(0,per+1))?per+1:per,sys=[bars.slice(0,p0)];for(let i=p0;i<bars.length;i+=per)sys.push(bars.slice(i,i+per));
+  const p0=s.pk&&fits(bars.slice(0,per+1))?per+1:per,sys=[];for(let i=0,n;i<bars.length;i+=n){n=i?per:p0;while(n>1&&!fits(bars.slice(i,i+n)))n--;sys.push(bars.slice(i,i+n))}   // a line with many short notes gets fewer bars, so every name still fits
   let o='';const f=v=>(+v).toFixed(1);
   const ln=(x1,y1,x2,y2,w=1.3)=>o+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${INK}" stroke-width="${w}"/>`;
   const gl=(k,x,y,c=INK,cl='')=>o+=`<path${cl?` class="${cl}"`:''} d="${MG[k].p}" fill="${c}" transform="translate(${f(x)} ${f(y)}) scale(${K} ${-K})"/>`;
