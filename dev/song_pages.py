@@ -29,7 +29,7 @@ async def grab():
             out={}
             for sid in PAGES:
                 out[sid]=await pg.evaluate("""id=>{const s=tavli.songs.find(x=>x.id===id);if(!s)return null;
-                  const v=x=>({k:x.key||(s.keys||[])[0]||null,notes:x.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar})),sheet:tavli.sheet(x),sheet2:tavli.sheet(x,2,330),tab:tavli.sheet(x,4,520,true),tab2:tavli.sheet(x,2,330,true)});
+                  const v=x=>({k:x.key||(s.keys||[])[0]||null,notes:x.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar,ts:n.ts||null})),sheet:tavli.sheet(x),sheet2:tavli.sheet(x,2,330),tab:tavli.sheet(x,4,520,true),tab2:tavli.sheet(x,2,330,true)});
                   return {t:s.t,c:s.c,m:s.m,need:s.need,bpm:s.bpm,vars:(s.keys||[null]).map(k=>v(k?tavli.transpose(s,k.replace(/[+-]$/,'')):s))}}""",sid)
                 if out[sid]:out[sid].update(out[sid]['vars'][0])
             await b.close();return out
@@ -69,6 +69,13 @@ def note_names(notes):
     used=sorted({(n['d'],n['a']) for n in notes});return ' · '.join(dict.fromkeys(nm({'d':d,'a':a}) for d,a in used))
 G=open('beta/game.js').read()
 EAR=G[G.index('//EAR —'):G.index('\n//EAR-END')]   # the game's listening code, so the pages hear exactly like the game
+def barstarts(v):   # where each bar starts (quarter notes) — only for songs that change their time signature, so the metronome stresses the right beat
+    if not any(n.get('ts') for n in v['notes']) and not v.get('mc'):return None
+    q=0;out=[]
+    for n in v['notes']:
+        if n['bar']:out.append(round(q,3))
+        q+=n['b']+n['r']
+    return out
 def pickup(v):   # length of an opening part-bar (quarter notes), 0 when the song starts on a full bar
     bar=v.get('bar') or (lambda a,b:a*4/b)(*map(int,v['m'].split('/')));q=0
     for i,n in enumerate(v['notes']):
@@ -112,7 +119,7 @@ def page(sid,P,s,more=''):
     SHEETS[sid]=sheets
     url=f'{SITE}shirim/{sid}/'
     # paths are written so build_main ('../../../' -> '../../') and site_pages ('"../../' -> '"/ma-hatav/') can fix them like the rest of the page
-    pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'bar':s.get('bar'),'pk':pickup(s),'notes':midis(s),'kd':json.loads(kdata),'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
+    pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'bar':s.get('bar'),'pk':pickup(s),'bs':barstarts(s),'notes':midis(s),'kd':json.loads(kdata),'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
     ld=json.dumps({"@context":"https://schema.org","@type":"MusicComposition","name":s['t'],"inLanguage":"he","composer":{"@type":"Person","name":"לחן עממי"} if 'עממי' in s['c'] else None,
         "musicalKey":P.get('key'),"url":url,"isPartOf":{"@type":"WebApplication","name":"תו-לי","url":SITE,"publisher":{"@type":"Organization","name":"רה דיאז"}}},ensure_ascii=False)
     ld=json.dumps({k:v for k,v in json.loads(ld).items() if v is not None},ensure_ascii=False)
@@ -229,7 +236,7 @@ async function listen(from){{from=typeof from==='number'?from:0;if(playing)retur
   if(METRO){{const[na,nb]=PAGE.meter.split('/').map(Number),barQ=PAGE.bar||na*4/nb,bq=barQ/(nb===8&&na%3===0&&na>3?na/3:na),pos=NOTES.slice(0,from).reduce((a,n)=>a+n[1],0),end=NOTES.reduce((a,n)=>a+n[1],0);
     let q0=from?Math.ceil((pos-PAGE.pk)/bq-1e-6)*bq+PAGE.pk:PAGE.pk-barQ;   // from the start: one bar to count in (a pickup is played inside it)
     if(!from)t+=(pos-q0)*beat;
-    for(let q=q0;q<end-1e-6;q+=bq){{const tt=t+(q-pos)*beat,up=Math.abs(((q-PAGE.pk)%barQ+barQ)%barQ)<1e-6||Math.abs(((q-PAGE.pk)%barQ+barQ)%barQ-barQ)<1e-6;
+    for(let q=q0;q<end-1e-6;q+=bq){{const tt=t+(q-pos)*beat,up=PAGE.bs?(q<PAGE.pk+1e-6?Math.abs(((q-PAGE.pk)%barQ+barQ)%barQ)<1e-6:PAGE.bs.concat(PAGE.pk).some(b=>Math.abs(b-q)<1e-6)):Math.abs(((q-PAGE.pk)%barQ+barQ)%barQ)<1e-6||Math.abs(((q-PAGE.pk)%barQ+barQ)%barQ-barQ)<1e-6;
       // a dry wooden click: a very short burst of noise through a narrow filter (a plain tone sounds like water drops)
       const o=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();o.buffer=CLICK();f.type='bandpass';f.frequency.value=up?2600:1900;f.Q.value=4;
       o.connect(f);f.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(up?1.6:1,tt);g.gain.exponentialRampToValueAtTime(.001,tt+.03);o.start(tt);o.stop(tt+.04);srcs.push(o)}}}}
@@ -299,7 +306,7 @@ document.getElementById('closeGame').addEventListener('click',()=>{{G.hidden=tru
 </script>
 </body></html>
 '''
-HOL_COL={'ראש השנה':'#e5483f','סוכות ושמחת תורה':'#3fae5a','חנוכה':'#2fa6d8','פורים':'#e35d9c','שבת ושמחות':'#7e57c2','מוזיקה קלאסית':'#b08d57','':'#f28c28'}
+HOL_COL={'ראש השנה':'#e5483f','סוכות ושמחת תורה':'#3fae5a','חנוכה':'#2fa6d8','פורים':'#e35d9c','פסח':'#4caf8a','שבת ושמחות':'#7e57c2','מוזיקה קלאסית':'#b08d57','':'#f28c28'}
 NOTE_COL=['#e5483f','#f28c28','#f2c21b','#3fae5a','#2fa6d8','#7e57c2','#e35d9c']   # דו…סי, the game's colours
 def contour(notes,k=9):
     """a tiny picture of how the tune starts: the first k notes as coloured dots, higher note = higher dot"""
