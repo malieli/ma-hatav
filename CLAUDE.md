@@ -130,6 +130,7 @@ MIDI loses the pickup (give --pickup in the file's beats) and the spelling — p
    where a held note would cross, keep it to the end of the bar and put a short rest at the start of the next bar;
    a long note at the end of a phrase/song is cut to one bar. If the song is already quarters/halves (e.g. 3/4), don't double it.
    Run the bar-line check (sum of each bar = bar length; no note crosses) before building.
+   METER CHANGES (8.12, אחד מי יודע): `mc:'11:3/4,12:2/4'` = from bar 11 in 3/4, from bar 12 in 2/4 (bars counted WITHOUT the pickup, as on tavim.net); game.js barMap()/onBar() place the bar lines, n.ts = new meter → sheetSVG draws it in the bar; song_pages passes PAGE.bs (bar starts) so the metronome stresses the right beat.
 4. **beta/songs.js**: `{id, t, m, ks, bar, pk, c:'לחן … · <holiday>', bpm, n}` (+ optional `keys:['F','G']` = keys offered on the song page, first = the written key; switch `songkeys`, game takes `&key=G`; one canonical page per song, key only in `?key=`) (note `D5 1`, rest after a note `C5 1 r1`).
 5. **dev/song_pages.json** (same id): title, description, h1, key, holiday (list page groups by it, calendar order = file order), intro, about;
    `lines` = the words, ONLY if the words are free too (poet dead 70+ years, prayer/Bible/piyut); `youtube` (+ `youtube_by`) = a video id.
@@ -180,6 +181,7 @@ NEXT (Mali, 6.12) — song pages, in this order, one at a time in the beta:
   DONE 8.12: חג פורים page (source: tavim.net sheet Mali sent; zemereshet id 230 → new "zemereshet" field in song_pages.json = link under 'על השיר'). No YouTube yet (Mali may send one).
   8.12 Mali's own piece "Invention" (piano, Desktop\רה דיאז\…\תווים להורדה\images\Invention.Piano_.pdf) — Mali: needs two hands, not now.
   NEXT (Mali, for the next chat): tidy the song-page buttons · Pesach songs (מה נשתנה, אחד מי יודע, חד גדיא ספרדי, דיינו — sources first) · הבה נגילה / התקווה later · song pages on the site still show the 'תו-לי' header while the home page shows 'רה דיאז' — make it one.
+  PESACH (8.12): copyright checked — דיינו, אחד מי יודע, חד גדיא (Sephardic) = folk; מה נשתנה = Ephraim Abileah 1936 (d. 1953 → free since 2024). IN BETA: אחד מי יודע (source tavim.net sheet Mali sent, zemereshet 410, verses 1–2 as on the sheet, game:0) — waiting for Mali's review. TODO: add the four to the list doc.
   NEXT (Mali, 8.12): האביב + בוקר (two of the older classical pieces, no checked source, only the first phrase, moved to C) — find the original on IMSLP, show Mali, rewrite with the continuation; she asks whether to halve האביב's speed (it has sixteenths).
   TODO (Mali, 7.12): the game's song list is getting long — Mali is thinking how it should look (e.g. grouped / by level / a search).
   TODO (Mali, 7.12): tidy the song-page controls — the toggles are split over two rows (מטרונום/צבעים on one, שמות התווים/טאבים below) and the row looks scattered; group them (key · speed · metronome | colours · names · tabs) so it reads as one tidy panel, also on the phone.
