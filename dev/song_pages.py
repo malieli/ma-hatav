@@ -327,8 +327,8 @@ def index(data,only=None,T=None):
     E=html.escape
     def card(sid,col):
         d=data[sid];c=d['c'].split(' · ')[0]
-        return (f'<a class="song" href="{sid}/" data-lv="{level(d)[1]}" style="--c:{col}">{contour(d["notes"])}<b>{E(d["t"])}</b>'
-                f'<span>{E(c)}<i class="lv" data-feature="levels"> · {level(d)[1]}</i></span><small>{E(PAGES[sid].get("key",""))}</small></a>')
+        return (f'<a class="song" href="{sid}/" data-lv="{level(d)[1]}" style="--c:{col}"><span class="st"><b>{E(d["t"])}</b>'
+                f'<span>{E(c)}<i class="lv" data-feature="levels"> · {level(d)[1]}</i></span><small>{E(PAGES[sid].get("key",""))}</small></span>{contour(d["notes"])}</a>')
     groups={}                                   # one section per holiday, in the order they appear in song_pages.json; songs with no holiday go last
     for sid in PAGES:
         if not only or level(data[sid])[1]==only: groups.setdefault(PAGES[sid].get('holiday',''),[]).append(sid)
@@ -350,42 +350,47 @@ def index(data,only=None,T=None):
 *{{box-sizing:border-box}}body{{margin:0;font-family:Rubik,system-ui,sans-serif;color:#1f2340;background:#f4f7fb;line-height:1.6}}
 {NAV_CSS}
 .hero{{background:none}}
-.hin{{position:relative;max-width:900px;margin:0 auto;padding:34px 18px 40px;display:flex;align-items:center;gap:26px}}
+.hin{{position:relative;max-width:1000px;margin:0 auto;padding:34px 18px 8px;display:flex;align-items:center;gap:26px}}.hin>div{{flex:1}}
+.game{{display:flex;align-items:center;gap:14px;flex:0 1 400px;background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 2px 14px #1f234012;color:inherit;text-decoration:none;transition:transform .25s cubic-bezier(.45,0,.2,1)}}
+.game:hover{{transform:translateY(-2px)}}.hin .game img{{width:46px;height:auto;flex:none;filter:none}}.game b{{display:block;font-size:20px;line-height:1.2}}
+.game small{{display:block;font-size:14px;opacity:.72;line-height:1.35}}.game em{{margin-inline-start:auto;font-style:normal;font-weight:700;background:#ffc928;border-radius:999px;padding:8px 16px;white-space:nowrap}}
 .hin img{{width:clamp(120px,22vw,190px);height:auto;flex:none;filter:drop-shadow(0 10px 18px #1f234022)}}
 h1{{font:800 clamp(28px,5.2vw,44px)/1.1 Rubik,system-ui,sans-serif;margin:0 0 10px;text-wrap:balance}}
 .hin p{{margin:0 0 18px;font-size:17px;max-width:520px}}
 .go{{display:inline-flex;align-items:center;gap:8px;background:#e8453c;color:#fff;font-weight:700;font-size:17px;padding:11px 24px;border-radius:999px;text-decoration:none;box-shadow:0 5px 0 #b8322b,0 10px 22px #e8453c40}}
 .go:active{{transform:translateY(3px);box-shadow:0 2px 0 #b8322b}}.go svg{{width:18px;height:18px}}
 .count{{display:inline-block;font-size:15px;opacity:.7}}
-main{{max-width:900px;margin:0 auto;padding:4px 18px 40px}}
+main{{max-width:1000px;margin:0 auto;padding:4px 18px 40px}}
 .ext{{margin:44px 0 10px;padding-top:22px;border-top:1px solid #1f234014}}.ext h2{{margin:0 0 4px}}.ext .sub{{margin:0 0 12px;opacity:.7;font-size:15px}}
 .ext ul{{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}}
 .ext li{{display:flex}}.ext a{{display:flex;flex-direction:column;flex:1;background:#fff;border-radius:14px;padding:11px 15px;box-shadow:0 1px 6px #1f234012;color:#1f2340;text-decoration:none;transition:box-shadow .2s}}.ext a:hover{{box-shadow:0 4px 14px #1f234022}}
 .ext b{{display:block;font-size:16px}}.ext span{{display:block;font-size:14px;opacity:.7;margin-top:2px}}.ext small{{direction:ltr;display:block;text-align:end;font-size:12px;opacity:.45;margin-top:auto;padding-top:4px}}
-.lvls{{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:22px 0 4px}}.lvls span{{font-size:15px;opacity:.7;margin-inline-end:2px}}
+.lvls{{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 4px}}.lvls span{{font-size:15px;opacity:.7;margin-inline-end:2px}}
 .lvls a{{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:14px;background:#fff;color:#1f2340;text-decoration:none;font-weight:600;font-size:15px;box-shadow:0 1px 6px #1f234014;border:1.5px solid transparent;transition:box-shadow .2s,border-color .2s}}
 .lvls a:hover{{box-shadow:0 3px 12px #1f234022}}.lvls a i{{width:9px;height:9px;border-radius:50%;background:var(--c)}}.lvls a em{{font-style:normal;font-weight:500;font-size:13px;opacity:.5}}
 .lvls a.on{{border-color:var(--c)}}@media (max-width:600px){{.lvls{{gap:6px}}.lvls span{{display:none}}.lvls a{{padding:7px 11px;font-size:14px;gap:6px}}.lvls a em{{font-size:12px}}}}.lvls a.all{{background:none;box-shadow:none;font-weight:500;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#1f234040;padding:8px 6px}}
 .mine[hidden]{{display:none}}.mine h2{{margin-top:22px}}.mine .ml{{display:flex;flex-wrap:wrap;gap:8px}}
 .mine .ms{{display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;background:#fff;color:#1f2340;text-decoration:none;font-size:15px;box-shadow:0 1px 6px #1f234014}}
 .mine .ms:before{{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}}.mine .ms:hover{{box-shadow:0 3px 12px #1f234022}}.mine .ms b{{font-weight:500}}
-.chips{{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}}.chips a{{padding:6px 14px;border-radius:999px;background:#fff;color:#1f2340;text-decoration:none;font-weight:500;font-size:15px;box-shadow:inset 0 0 0 2px var(--c)}}
+.chips{{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px;padding-bottom:18px;border-bottom:1px solid #1f234014}}.chips a{{padding:6px 14px;border-radius:999px;background:#fff;color:#1f2340;text-decoration:none;font-weight:500;font-size:15px;box-shadow:inset 0 0 0 2px var(--c)}}
 .chips a:hover{{background:var(--c);color:#fff}}
-section{{scroll-margin-top:80px}}h2{{display:flex;align-items:center;gap:10px;font-size:22px;margin:30px 0 10px}}
+section{{scroll-margin-top:80px}}h2{{display:flex;align-items:center;gap:10px;font-size:20px;margin:28px 0 10px}}
 h2:before{{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}}h2 em{{font-style:normal;font-size:13px;font-weight:500;opacity:.5}}
-.list{{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}}
-.song{{position:relative;background:#fff;border-radius:18px;padding:14px 18px 14px;box-shadow:0 2px 14px #1f234012;color:inherit;text-decoration:none;display:flex;flex-direction:column;border-top:5px solid var(--c);transition:transform .25s cubic-bezier(.45,0,.2,1),box-shadow .25s}}
-.song:hover{{transform:translateY(-3px);box-shadow:0 10px 26px #1f23401f}}
-.tune{{height:34px;width:auto;align-self:flex-start;margin:2px 0 6px}}.tune line{{stroke-width:1}}
-.song i.lv{{font-style:normal}}.song b{{font-size:21px;line-height:1.25}}.song span{{opacity:.72}}.song small{{position:absolute;top:14px;inset-inline-end:16px;font-size:12px;padding:2px 9px;border-radius:999px;background:#1f23400b}}
+.list{{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}}
+.song{{position:relative;background:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 1px 8px #1f234010;color:inherit;text-decoration:none;display:flex;align-items:center;gap:14px;border-inline-start:4px solid var(--c);transition:transform .25s cubic-bezier(.45,0,.2,1),box-shadow .25s}}.song .st{{flex:1;min-width:0;display:flex;flex-direction:column}}
+.song:hover{{transform:translateY(-2px);box-shadow:0 8px 20px #1f23401c}}
+.tune{{height:30px;width:auto;flex:none;opacity:.9}}.tune line{{stroke-width:1}}
+.song i.lv{{font-style:normal}}.song b{{font-size:18px;line-height:1.3}}.song .st>span{{opacity:.68;font-size:14px}}.song small{{font-size:12.5px;opacity:.55}}
 footer{{margin-top:44px;border-top:1px solid #1f234014;background:#fff}}.fi{{max-width:900px;margin:0 auto;padding:22px 18px 28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px}}.fl{{display:flex;flex-wrap:wrap;gap:6px 22px}}.fl a{{color:#1f2340;text-decoration:none;font-weight:500;font-size:15px;transition:color .2s}}.fl a:hover{{color:#2fa6d8}}.fc{{margin:0;font-size:13px;opacity:.55}}
-@media (max-width:600px){{.hin{{padding:22px 16px 34px;gap:14px}}.hin img{{width:96px}}.hin p{{font-size:15px}}.list{{grid-template-columns:1fr 1fr;gap:10px}}.song{{padding:10px 12px}}.song b{{font-size:17px}}.song span{{font-size:13px}}.song small{{position:static;align-self:flex-start;margin-top:4px}}}}
+@media (max-width:760px){{.hin{{flex-direction:column;align-items:stretch}}.game{{flex:none}}}}
+@media (max-width:600px){{.game{{gap:10px;padding:12px 14px}}.hin .game img{{width:38px}}.game b{{font-size:18px}}.game small{{font-size:13px}}.game em{{padding:7px 12px;font-size:14px}}.hin{{padding:22px 16px 6px;gap:14px}}.hin img{{width:96px}}.hin p{{font-size:15px}}.list{{grid-template-columns:1fr;gap:8px}}.song{{padding:10px 14px}}.song b{{font-size:17px}}.song .st>span{{font-size:13px}}.tune{{height:26px}}}}
 </style></head><body>
 {nav('../','./','../../','songs')}
 <div class="hero"><div class="hin">
 <div><h1>{T["h1"]}</h1>
 <p>{T["p"]}</p>
-<span class="count">{n} שירים · לכל שיר אפשר להאזין, להדפיס ולתרגל במשחק</span></div></div></div>
+<span class="count">{n} שירים · לכל שיר אפשר להאזין, להדפיס ולתרגל במשחק</span></div>
+<a class="game" href="../"><img src="../../logo-clef.png" alt="" width="54" height="57"><span><b>תו-לי</b><small>משחק ללימוד קריאת תווים – אפשר גם לנגן על כלי אמיתי</small></span><em>לשחק ▸</em></a></div></div>
 <main>{T["link"]}<section id="mine" class="mine" data-feature="related" data-href="ID/" hidden><h2 style="--c:#1f2340">השירים שלי</h2><div class="ml"></div></section>
 <nav class="chips" aria-label="חגים">{chips}</nav>
 {cards}

@@ -64,17 +64,7 @@ def listpage(src, canon_from, canon_to, game_card):
     t = t.replace('href="contact.html"', f'href="/{quote("צור-קשר")}"')   # contact page (8.12)
     t = rep(t, 'src="list.js?v=', 'src="/list.js?v=').replace('data-href="ID/"', 'data-href="/ID"')   # the shared song list ("השירים שלי")
     assert '../' not in t
-    if game_card:
-        card = ('<a class="game" href="/ma-hatav/"><img src="/logo-clef.png" alt="" width="54" height="57">'
-                '<span><b>תו-לי</b><small>משחק ללימוד קריאת תווים לילדים – אפשר גם לנגן על כלי אמיתי</small></span><em>לשחק ▸</em></a>')
-        t = rep(t, '<span class="count">', card + '\n<span class="count">')
-    css = ('.game{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:14px 18px;margin:0 0 14px;max-width:520px;'
-           'box-shadow:0 2px 14px #1f234012;color:inherit;text-decoration:none;transition:transform .25s cubic-bezier(.45,0,.2,1)}'
-           '.game:hover{transform:translateY(-2px)}.game img{width:46px;height:auto;flex:none}.game b{display:block;font-size:20px;line-height:1.2}'
-           '.game small{display:block;font-size:14px;opacity:.72;line-height:1.35}.game em{margin-inline-start:auto;font-style:normal;font-weight:700;'
-           'background:#ffc928;border-radius:999px;padding:8px 16px;white-space:nowrap}'
-           '@media (max-width:600px){.game{gap:10px;padding:12px 14px}.game img{width:38px}.game b{font-size:18px}.game small{font-size:13px}.game em{padding:7px 12px;font-size:14px}}\n</style>')
-    assert '</style>' in t; return t.replace('</style>', css, 1)   # the page's own style block (build_main may add a second one for switches that are off)
+    return t   # the game card now comes from song_pages.py index() itself (8.12), next to the title
 (SITE / 'index.html').write_text(listpage('shirim/index.html', 'https://rediez.co.il/ma-hatav/shirim/', DOM, True), encoding='utf-8')
 if (ROOT / 'shirim/contact.html').exists():   # contact page, rediez.co.il/צור-קשר (8.12)
     (SITE / 'צור-קשר.html').write_text(listpage('shirim/contact.html', 'https://rediez.co.il/ma-hatav/shirim/contact.html', DOM + quote('צור-קשר'), False), encoding='utf-8')
