@@ -582,8 +582,8 @@ function sheetSVG(s,per=4,W=520,tab=false){   // per = bars on a line (4 like a 
   per=Math.min(per,s.per||per);   // a crowded song may ask for fewer bars a line (songs.js per:2, e.g. הנרות הללו)
   const TSW=24,S=10,L0=8,top=34,sysH=tab?190:118,TS=9,ty0=top+4*S+44,K=S/250,INK='#1f2340';           // S = space between staff lines
   const bars=[];s.notes.forEach(n=>{if(n.bar||!bars.length)bars.push([]);bars[bars.length-1].push(n)});
-  const nw=n=>29+14*Math.sqrt(Math.min(n.b,4))+(n.r?26:0)+(n.sa!=null?9:0);          // room a note takes, by its length (and its sharp/flat)
-  const fits=bs=>{const ns=bs.flat(),tot=ns.reduce((a,n)=>a+nw(n),0),mn=Math.min(...ns.map(nw));return (W-110-Math.abs(s.ks||0)*10)*mn/tot>=18};   // the shortest note still gets room for its name
+  const nw=n=>29+14*Math.sqrt(Math.min(n.b,4))+(n.r?26:0)+(n.sa!=null?9:0)+(n.a?7:0);          // room a note takes, by its length (and its sharp/flat)
+  const fits=bs=>{const ns=bs.flat(),tot=ns.reduce((a,n)=>a+nw(n),0),mn=Math.min(...ns.map(nw));return (W-110-Math.abs(s.ks||0)*10)*mn/tot>=18&&ns.every(n=>!n.a||(W-110-Math.abs(s.ks||0)*10)*nw(n)/tot>=27)};   // the shortest note still gets room for its name
   // four bars on a line, like a printed songbook; a pickup doesn't count, so the first line has it + four full bars (Mali, 7.12), if there's room
   const p0=s.pk&&fits(bars.slice(0,per+1))?per+1:per,sys=[];for(let i=0,n;i<bars.length;i+=n){n=i?per:p0;while(n>1&&!fits(bars.slice(i,i+n)))n--;sys.push(bars.slice(i,i+n))}   // a line with many short notes gets fewer bars, so every name still fits
   let o='';const f=v=>(+v).toFixed(1);
@@ -604,7 +604,7 @@ function sheetSVG(s,per=4,W=520,tab=false){   // per = bars on a line (4 like a 
     const room=x1-x0-head-8,k=last&&need<room*.7?1.15:room/need;   // a short last line keeps natural spacing
     let x=x0+head;const placed=[],bl=[],rests=[];
     bs.forEach(bar=>{x+=5*k;if(bar[0].ts){tsig(bar[0].ts,x+TSW*k/2-7);x+=TSW*k}if(carry){const r=26*k;rests.push([x+r*.45,carry.r]);x+=r;carry=null}
-      bar.forEach(n=>{const w=(nw(n)-(n.rnext?26:0))*k,r=n.r&&!n.rnext?26*k:0;placed.push({n,x:x+(w-r)*.35+(n.sa!=null?5*k:0),y:yD(n.d),rx:r?x+w-r*.55:0});if(n.rnext)carry=n;x+=w});x+=5*k;
+      bar.forEach(n=>{const w=(nw(n)-(n.rnext?26:0))*k,r=n.r&&!n.rnext?26*k:0;placed.push({n,x:Math.max(x+(w-r)*.35+(n.sa!=null?5*k:0),n.sa!=null?x+gw('nhBlack')/2+gw(n.sa<0?'flat':n.sa>0?'sharp':'natural')+5:0),y:yD(n.d),rx:r?x+w-r*.55:0});if(n.rnext)carry=n;x+=w});x+=5*k;
       if(bar[bar.length-1].fin){bl.push([x-5,1.4]);bl.push([x+.5,5]);x+=2.5}else bl.push([x,1.4])});
     barNo+=bs.length;
     if(tab){   // guitar tab: 6 lines (high E on top), a fret number on the string for each note, first position
