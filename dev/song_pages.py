@@ -372,24 +372,25 @@ main{{max-width:1000px;margin:0 auto;padding:4px 18px 40px}}
 .mine[hidden]{{display:none}}.mine h2{{margin-top:22px}}.mine .ml{{display:flex;flex-wrap:wrap;gap:8px}}
 .mine .ms{{display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;background:#fff;color:#1f2340;text-decoration:none;font-size:15px;box-shadow:0 1px 6px #1f234014}}
 .mine .ms:before{{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}}.mine .ms:hover{{box-shadow:0 3px 12px #1f234022}}.mine .ms b{{font-weight:500}}
-.chips{{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px;padding-bottom:18px;border-bottom:1px solid #1f234014}}.chips a{{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;background:#fff;color:#1f2340;text-decoration:none;font-weight:500;font-size:15px;box-shadow:0 1px 6px #1f234012;transition:box-shadow .2s}}
-.chips a:before{{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}}.chips a:hover{{box-shadow:0 3px 12px #1f234022}}
+.chips{{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px;padding-bottom:18px;border-bottom:1px solid #1f234014}}.chips a{{padding:6px 14px;border-radius:999px;background:#fff;color:#1f2340;text-decoration:none;font-weight:500;font-size:15px;box-shadow:inset 0 0 0 2px var(--c)}}
+.chips a:hover{{background:var(--c);color:#fff}}
 section{{scroll-margin-top:80px}}h2{{display:flex;align-items:center;gap:10px;font-size:20px;margin:28px 0 10px}}
 h2:before{{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}}h2 em{{font-style:normal;font-size:13px;font-weight:500;opacity:.5}}
 .list{{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}}
-.song{{position:relative;background:#fff;border-radius:14px;padding:11px 15px;box-shadow:0 1px 6px #1f234012;color:#1f2340;text-decoration:none;display:flex;align-items:center;gap:14px;transition:box-shadow .2s}}.song .st{{flex:1;min-width:0;display:flex;flex-direction:column}}
-.song:hover{{box-shadow:0 4px 14px #1f234022}}
-.tune{{height:22px;width:auto;flex:none;opacity:.8}}.tune line{{stroke-width:1}}
-.song i.lv{{font-style:normal}}.song b{{font-size:16px;line-height:1.35;font-weight:600}}.song .st>span{{opacity:.7;font-size:14px}}.song small{{font-size:12px;opacity:.45}}
+.song{{position:relative;background:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 1px 8px #1f234010;color:inherit;text-decoration:none;display:flex;align-items:center;gap:14px;border-inline-start:4px solid var(--c);transition:transform .25s cubic-bezier(.45,0,.2,1),box-shadow .25s}}.song .st{{flex:1;min-width:0;display:flex;flex-direction:column}}
+.song:hover{{transform:translateY(-2px);box-shadow:0 8px 20px #1f23401c}}
+.tune{{height:30px;width:auto;flex:none;opacity:.9}}.tune line{{stroke-width:1}}
+.song i.lv{{font-style:normal}}.song b{{font-size:18px;line-height:1.3}}.song .st>span{{opacity:.68;font-size:14px}}.song small{{font-size:12.5px;opacity:.55}}
 footer{{margin-top:44px;border-top:1px solid #1f234014;background:#fff}}.fi{{max-width:900px;margin:0 auto;padding:22px 18px 28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px}}.fl{{display:flex;flex-wrap:wrap;gap:6px 22px}}.fl a{{color:#1f2340;text-decoration:none;font-weight:500;font-size:15px;transition:color .2s}}.fl a:hover{{color:#2fa6d8}}.fc{{margin:0;font-size:13px;opacity:.55}}
 @media (max-width:760px){{.hin{{flex-direction:column;align-items:stretch}}.game{{flex:none}}}}
-@media (max-width:600px){{.game{{gap:10px;padding:12px 14px}}.hin .game img{{width:38px}}.game b{{font-size:18px}}.game small{{font-size:13px}}.game em{{padding:7px 12px;font-size:14px}}.hin{{padding:22px 16px 6px;gap:14px}}.hin img{{width:96px}}.hin p{{font-size:15px}}.list{{grid-template-columns:1fr;gap:8px}}.song{{padding:10px 14px}}.song b{{font-size:16px}}.song .st>span{{font-size:13px}}.tune{{height:20px}}}}
+@media (max-width:600px){{.game{{gap:10px;padding:12px 14px}}.hin .game img{{width:38px}}.game b{{font-size:18px}}.game small{{font-size:13px}}.game em{{padding:7px 12px;font-size:14px}}.hin{{padding:22px 16px 6px;gap:14px}}.hin img{{width:96px}}.hin p{{font-size:15px}}.list{{grid-template-columns:1fr;gap:8px}}.song{{padding:10px 14px}}.song b{{font-size:17px}}.song .st>span{{font-size:13px}}.tune{{height:26px}}}}
 </style></head><body>
 {nav('../','./','../../','songs')}
 <div class="hero"><div class="hin">
 <div><h1>{T["h1"]}</h1>
 <p>{T["p"]}</p>
-<span class="count">{n} שירים · לכל שיר אפשר להאזין, להדפיס ולתרגל במשחק</span></div></div></div>
+<span class="count">{n} שירים · לכל שיר אפשר להאזין, להדפיס ולתרגל במשחק</span></div>
+<a class="game" href="../"><img src="../../logo-clef.png" alt="" width="54" height="57"><span><b>תו-לי</b><small>משחק ללימוד קריאת תווים – אפשר גם לנגן על כלי אמיתי</small></span><em>לשחק ▸</em></a></div></div>
 <main>{T["link"]}<section id="mine" class="mine" data-feature="related" data-href="ID/" hidden><h2 style="--c:#1f2340">השירים שלי</h2><div class="ml"></div></section>
 <nav class="chips" aria-label="חגים">{chips}</nav>
 {cards}
