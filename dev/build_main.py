@@ -50,7 +50,7 @@ rep("const INSTS=[['piano','פסנתר'],['xylophone','קסילופון'],['mari
 
 rep("AVDIR='../avatars/'","AVDIR='avatars/'");rep("RESDIR='../results/'","RESDIR='results/'")
 # songs in the main game: only the ones Mali approved (the rest stay in the beta)
-MAIN_SONGS=['אחד מי יודע','חג פורים','מעוז צור','שיר השמחה','סביבון','חנוכה חנוכה','הנרות הללו','משנכנס אדר','אדון הסליחות','אין אדיר','ימי החנוכה','לכבוד החנוכה','הנה מה טוב','הבה נרימה','מי ימלל','יום הולדת שמח','אחי יעקב']
+MAIN_SONGS=['דיינו','אחד מי יודע','חג פורים','מעוז צור','שיר השמחה','סביבון','חנוכה חנוכה','הנרות הללו','משנכנס אדר','אדון הסליחות','אין אדיר','ימי החנוכה','לכבוד החנוכה','הנה מה טוב','הבה נרימה','מי ימלל','יום הולדת שמח','אחי יעקב']
 rep("SONGS.forEach(s=>s.notes=s.n.split(',')","SONGS.splice(0,SONGS.length,...SONGS.filter(s=>"+repr(MAIN_SONGS)+".includes(s.t)));\nSONGS.forEach(s=>s.notes=s.n.split(',')")
 rep("const FEAT={};","const FEAT="+json.dumps({f:False for f in off})+";")
 if off: rep('.betaOnly{display:none!important}','.betaOnly{display:none!important}\n'+','.join(f'[data-feature="{f}"]' for f in off)+'{display:none!important}')
