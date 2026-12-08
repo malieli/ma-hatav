@@ -53,13 +53,13 @@ def nav(game,songs,assets,here):
     item=lambda href,ico,label,key:f'<a href="{href}"{' class="on" aria-current="page"' if here==key else ''}>{ico}<span>{label}</span></a>'
     return (f'<header class="bar"><a class="brand" href="{songs}"><img src="{assets}logo-clef.png" alt="" width="38" height="40">'
             f'<span><b>תו-לי</b><small>רה דיאז – מדברים מוזיקה</small></span></a>'
-            f'<nav>{item(game,ICO_GAME,"המשחק","game")}{item(songs,ICO_SONGS,"תווים לשירים","songs")}</nav></header>')
+            f'<nav>{item(game,ICO_GAME,"משחק קריאת תווים","game")}{item(songs,ICO_SONGS,"תווים לשירים","songs")}</nav></header>')
 NAV_CSS=(".bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid #1f234014;position:sticky;top:0;z-index:5}"
  ".bar .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}.bar img{height:40px;width:auto}"
  ".bar b{display:block;font-size:19px;line-height:1.1}.bar small{display:block;font-size:12px;opacity:.6}"
  ".bar nav{display:flex;gap:4px}.bar nav a{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;color:#1f2340;text-decoration:none;font-weight:600;font-size:15px}"
  ".bar nav a:hover{background:#1f23400d}.bar nav a.on{background:#ffc928}.bar nav svg{width:18px;height:18px}"
- "@media (max-width:600px){.bar{padding:8px 12px}.bar small{display:none}.bar nav a{padding:8px 11px;font-size:14px}}")
+ ".bar nav a,.bar b{white-space:nowrap}@media (max-width:600px){.bar{padding:8px 10px}.bar small{display:none}.bar nav{gap:0}.bar nav a{padding:8px 8px;font-size:14px}.bar nav svg{display:none}.bar img{height:34px}.bar .brand{gap:7px}}")
 
 KEY_HE={'C':'דו','D':'רה','E':'מי','F':'פה','G':'סול','A':'לה','B':'סי'}
 def key_he(k): return KEY_HE[k[0]]+('♯' if k[1:]=='#' else '♭' if k[1:]=='b' else '')
