@@ -75,7 +75,7 @@ def listpage(src, canon_from, canon_to, game_card):
            'background:#ffc928;border-radius:999px;padding:8px 16px;white-space:nowrap}'
            '@media (max-width:600px){.game{gap:10px;padding:12px 14px}.game img{width:38px}.game b{font-size:18px}.game small{font-size:13px}.game em{padding:7px 12px;font-size:14px}}\n</style>')
     assert '</style>' in t; return t.replace('</style>', css, 1)   # the page's own style block (build_main may add a second one for switches that are off)
-(SITE / 'index.html').write_text(listpage('shirim/index.html', 'https://rediez.co.il/ma-hatav/shirim/', DOM, True), encoding='utf-8')
+(SITE / 'index.html').write_text(listpage('shirim/index.html', 'https://rediez.co.il/ma-hatav/shirim/', DOM, False)   # no game card (Mali, 8.12: the header already links to the game), encoding='utf-8')
 if (ROOT / 'shirim/contact.html').exists():   # contact page, rediez.co.il/צור-קשר (8.12)
     (SITE / 'צור-קשר.html').write_text(listpage('shirim/contact.html', 'https://rediez.co.il/ma-hatav/shirim/contact.html', DOM + quote('צור-קשר'), False), encoding='utf-8')
 for f, n in LVL.items():
