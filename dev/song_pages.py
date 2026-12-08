@@ -100,11 +100,12 @@ ICO_MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6"
 ICO_LISTEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>'
 ICO_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>'
 ICO_STOP='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>'
+ICO_METRO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l4 18H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 15l5-8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.5 15h9" stroke="currentColor" stroke-width="1.6"/></svg>'
 ICO_PRINT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
 def page(sid,P,s,more=''):
     names=note_names(s['notes']);V=s['vars'];multi=len(V)>1;minor='מינור' in P.get('key','')
     # several keys (switch songkeys): every key's sheet is in the page, the chosen one shows; ?key=G opens that one
-    keyrow=('<div class="chip keysel" data-feature="songkeys" role="group" aria-label="סולם"><span class="lbl">סולם</span><span class="seg">'+''.join(f'<button type="button" data-k="{v["k"]}"{" class=on" if i==0 else ""}>{key_full(v["k"],minor)}</button>' for i,v in enumerate(V))+'</span></div>') if multi else ''
+    keyrow=('<div class="ktabs noprint" data-feature="songkeys" role="group" aria-label="סולם">'+''.join(f'<button type="button" data-k="{v["k"]}"{" class=on" if i==0 else ""}>{key_full(v["k"],minor)}</button>' for i,v in enumerate(V))+'</div>') if multi else ''
     first=f'<div class="kv" data-k="{V[0]["k"] or ""}"><div class="wide nt">{V[0]["sheet"]}</div><div class="narrow nt">{V[0]["sheet2"]}</div></div>'
     sheets=''.join(f'<div class="kv" data-k="{v["k"] or ""}"{"" if i==0 else " hidden"}><div class="wide nt">{v["sheet"]}</div><div class="narrow nt">{v["sheet2"]}</div><div class="wide tb" data-feature="tabs">{v["tab"]}</div><div class="narrow tb" data-feature="tabs">{v["tab2"]}</div></div>' for i,v in enumerate(V))
     kdata=json.dumps({v['k']:{'n':midis(v),'names':note_names(v['notes']),'key':(P.get('key','') if i==0 else key_full(v['k'],minor))} for i,v in enumerate(V)},ensure_ascii=False) if multi else '{}'
@@ -156,6 +157,18 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .cta svg{{width:18px;height:18px;flex:none}}
 .play{{background:#ffc928;font-weight:600!important;padding-inline:22px!important}}.play:hover{{background:#ffbf00}}
 .sec{{background:#fff;box-shadow:0 1px 3px #1f234014,inset 0 0 0 1px #1f23401f}}.sec:hover{{box-shadow:0 1px 3px #1f234014,inset 0 0 0 1px #1f234040}}.sec.on{{background:#1f2340;color:#fff;box-shadow:none}}
+.player{{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:10px 12px;box-shadow:0 1px 3px #1f234014,inset 0 0 0 1px #1f23401f;margin-top:6px}}
+#listen{{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;padding:0;font:600 17px Rubik,system-ui,sans-serif;color:#1f2340;cursor:pointer;text-align:start}}
+#listen svg{{width:48px;height:48px;padding:14px;border-radius:50%;background:#ffc928;flex:none;transition:background .15s}}#listen:hover svg{{background:#ffbf00}}#listen.on svg{{background:#1f2340;color:#fff}}#listen:focus-visible svg{{outline:2px solid #2fa6d8;outline-offset:2px}}
+.rate{{border:0;border-radius:999px;background:#1f2340;color:#fff;font:600 13px Rubik,system-ui,sans-serif;padding:6px 10px;min-width:50px;cursor:pointer;flex:none}}
+.ib{{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:40px;height:40px;border:0;border-radius:999px;background:#1f23400d;color:#1f2340;cursor:pointer;flex:none;padding:0 10px;font:500 14px Rubik,system-ui,sans-serif;transition:background .15s,color .15s}}.ib:hover{{background:#1f23401a}}
+.ib svg{{width:19px;height:19px;flex:none}}.ib input{{position:absolute;opacity:0;pointer-events:none}}.ib:has(input:checked){{background:#2fa6d8;color:#fff}}.ib:has(input:focus-visible){{outline:2px solid #2fa6d8}}
+.follow span{{display:none}}.follow.on,.follow.done{{background:#1f2340;color:#fff}}.follow.on span,.follow.done span{{display:inline}}@media (min-width:601px){{.follow span{{display:inline}}.follow{{padding:0 14px}}}}
+.trsel{{margin-top:8px}}
+.cfg{{display:flex;flex-wrap:wrap;gap:2px 16px;margin:12px 2px 0}}.cfg .chip{{padding-inline:2px}}
+.ktabs{{display:flex;gap:3px;margin-top:14px;padding-inline:0 0}}.ktabs button{{font:500 14px Rubik,system-ui,sans-serif;border:0;border-radius:12px 12px 0 0;padding:9px 15px;background:#1f23400d;color:#1f234099;cursor:pointer;white-space:nowrap}}.ktabs button:hover{{color:#1f2340}}.ktabs button.on{{background:#fff;color:#1f2340;font-weight:600;cursor:default}}.ktabs button:focus-visible{{outline:2px solid #2fa6d8;outline-offset:-2px}}
+.ktabs+.sheet{{border-top-right-radius:0;margin-top:0!important}}.sheet:not(.kt){{margin-top:14px}}
+.cta{{margin-top:14px}}
 .panel{{background:#fff;border-radius:14px;box-shadow:0 1px 3px #1f234014,inset 0 0 0 1px #1f23401f;padding:4px 10px}}
 .prow{{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:5px 0}}.prow+.prow{{border-top:1px solid #1f234014}}.prow .chip{{padding-inline:4px}}
 .lbl{{font-size:14px;color:#1f2340b3}}
@@ -167,7 +180,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .chip input{{position:absolute;opacity:0;pointer-events:none}}.chip i{{width:28px;height:16px;border-radius:9px;background:#1f234026;position:relative;transition:background .15s;flex:none}}
 .chip i::after{{content:"";position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:right .15s;box-shadow:0 1px 2px #0003}}
 .chip input:checked+i{{background:#2fa6d8}}.chip input:checked+i::after{{right:14px}}.chip input:focus-visible+i{{outline:2px solid #2fa6d8;outline-offset:2px}}
-.pbar{{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;background:#1f2340;color:#fff;border-radius:999px;padding:6px 8px 6px 14px;box-shadow:0 8px 24px #1f234040}}.pbar[hidden]{{display:none}}.pbar button{{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:8px 14px;font:600 15px Rubik,system-ui,sans-serif;cursor:pointer;background:#ffffff1a;color:#fff}}.pbar button:first-child{{background:#ffc928;color:#1f2340}}.pbar svg{{width:16px;height:16px}}.pbar small{{opacity:.6;font-size:12px;padding:0 6px}}@media (hover:none){{.pbar small{{display:none}}}}.sheet:not(.tabs) .tb,.sheet.tabs .nt{{display:none!important}}.narrow{{display:none}}@media (max-width:600px){{.wide{{display:none}}.narrow{{display:block}}main{{padding:16px 12px 32px}}.sheet{{padding:10px 6px}}.cta a,.cta button{{font-size:15px;padding:10px 12px;white-space:nowrap}}.play{{flex:1;padding-inline:12px!important}}.panel{{padding:2px 8px}}.prow{{gap:2px 10px}}.prow .keysel:not(.spd){{width:100%}}.seg button{{padding:3px 9px}}}}
+.pbar{{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;background:#1f2340;color:#fff;border-radius:999px;padding:6px 8px 6px 14px;box-shadow:0 8px 24px #1f234040}}.pbar[hidden]{{display:none}}.pbar button{{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:8px 14px;font:600 15px Rubik,system-ui,sans-serif;cursor:pointer;background:#ffffff1a;color:#fff}}.pbar button:first-child{{background:#ffc928;color:#1f2340}}.pbar svg{{width:16px;height:16px}}.pbar small{{opacity:.6;font-size:12px;padding:0 6px}}@media (hover:none){{.pbar small{{display:none}}}}.sheet:not(.tabs) .tb,.sheet.tabs .nt{{display:none!important}}.narrow{{display:none}}@media (max-width:600px){{.wide{{display:none}}.narrow{{display:block}}main{{padding:16px 12px 32px}}.sheet{{padding:10px 6px}}.cta a,.cta button{{font-size:15px;padding:10px 12px;white-space:nowrap}}.cta a,.cta button{{flex:1}}.ktabs button{{padding:8px 11px;font-size:13.5px}}.cfg{{gap:2px 12px}}.panel{{padding:2px 8px}}.prow{{gap:2px 10px}}.prow .keysel:not(.spd){{width:100%}}.seg button{{padding:3px 9px}}}}
 @media print{{.wide{{display:block}}.narrow{{display:none}}.tools,.bar,footer,.noprint{{display:none}}body{{background:#fff}}main{{padding:0}}.sheet{{box-shadow:none;padding:0}}.sys{{break-inside:avoid}}}}
 </style></head><body>
 {nav('../../','../','../../../','')}
@@ -176,11 +189,13 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <p class="sub">{E(s['c'])} · <span id="keyName">{E(P.get('key',''))}</span> · משקל {E(s['m'])} <span class="lvl lv{['מתחילים','בינוני','מתקדם'].index(level(s)[1])}" data-feature="levels">רמה: {level(s)[1]}</span></p>
 <p>{E(P['intro'])}</p>
 <div class="tools noprint">
-<div class="cta"><a class="play" id="playGame" href="../../?song={sid}">{ICO_PLAY}לתרגל במשחק</a><button class="sec" id="listen">{ICO_LISTEN}<span>האזנה</span></button><button class="sec" onclick="print()">{ICO_PRINT}<span>הדפסה</span></button><button class="sec follow" id="followGame" data-feature="follow">{ICO_MIC}<span>לנגן על כלי – הסמן עוקב</span></button></div>
+<div class="player"><button type="button" id="listen">{ICO_LISTEN}<span>האזנה</span></button><button type="button" class="rate" id="rate" data-feature="speed" dir="ltr" aria-label="מהירות ההאזנה" title="מהירות ההאזנה">1×</button><label class="ib" data-feature="metro" title="מטרונום"><input type="checkbox" id="metro" aria-label="מטרונום">{ICO_METRO}</label><button type="button" class="ib follow" id="followGame" data-feature="follow" title="לנגן על כלי – הסמן עוקב" aria-label="לנגן על כלי – הסמן עוקב">{ICO_MIC}<span>לנגן על כלי</span></button></div>
 <div class="chip trsel" id="trBox" data-feature="follow" hidden role="group" aria-label="הכלי שלי"><span class="lbl">הכלי שלי</span><span class="seg tr"><button type="button" data-tr="0">בדו</button><button type="button" data-tr="2">בסי♭</button><button type="button" data-tr="9">במי♭</button><button type="button" data-tr="7">בפה</button></span><span class="heard" id="heard" aria-live="polite"></span></div>
-<div class="panel"><div class="prow">{keyrow}<div class="chip keysel spd" data-feature="speed" role="group" aria-label="מהירות ההאזנה"><span class="lbl">מהירות</span><span class="seg sp"><button type="button" data-sp=".7">איטי</button><button type="button" data-sp="1">רגיל</button><button type="button" data-sp="1.3">מהיר</button></span></div><label class="chip" data-feature="metro"><input type="checkbox" id="metro"><i></i>מטרונום</label><label class="chip" data-feature="tabs"><input type="checkbox" id="tabs"><i></i>טאבים לגיטרה</label></div><div class="prow"><label class="chip"><input type="checkbox" id="mono" checked><i></i>צבעים</label><label class="chip"><input type="checkbox" id="nonames" checked><i></i>שמות התווים</label></div></div>
+<div class="cfg"><label class="chip"><input type="checkbox" id="mono" checked><i></i>צבעים</label><label class="chip"><input type="checkbox" id="nonames" checked><i></i>שמות התווים</label><label class="chip" data-feature="tabs"><input type="checkbox" id="tabs"><i></i>טאבים לגיטרה</label></div>
 </div>
-<div class="sheet" id="sheet">{first}</div>
+{keyrow}
+<div class="sheet{' kt' if multi else ''}" id="sheet">{first}</div>
+<div class="cta noprint"><a class="play" id="playGame" href="../../?song={sid}">{ICO_PLAY}לתרגל במשחק</a><button class="sec" onclick="print()">{ICO_PRINT}<span>הדפסה</span></button></div>
 {lyrics(P)}
 {video(P)}
 <section class="noprint"><h2>אילו תווים יש בשיר?</h2><p class="notes" id="noteNames">{E(names)}</p>
@@ -221,9 +236,10 @@ async function listen(from){{from=typeof from==='number'?from:0;if(playing)retur
 LB.addEventListener('click',listen);
 // listening speed: slow / normal / fast (saved for every song page); changing it while the tune plays goes on from the same note
 let SPD=1;try{{SPD=+(localStorage.getItem('rediez-speed')||1)||1}}catch(e){{}}
-const paintSp=()=>document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',+b.dataset.sp===SPD));paintSp();
-document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{{SPD=+b.dataset.sp;try{{localStorage.setItem('rediez-speed',SPD)}}catch(e){{}}paintSp();
-  if(playing){{const at=Math.max(0,tick.i),wasP=paused;stop();listen(at).then(()=>{{if(wasP)pause()}})}}}}));
+const RT=document.getElementById('rate'),SPS=[1,1.3,.7];if(!SPS.includes(SPD))SPD=1;
+const paintSp=()=>{{if(RT)RT.textContent=String(SPD).replace(/^0/,'0')+'×'}};paintSp();   // one button, like a voice message: 1× → 1.3× → 0.7× → 1×
+if(RT)RT.addEventListener('click',()=>{{SPD=SPS[(SPS.indexOf(SPD)+1)%SPS.length];try{{localStorage.setItem('rediez-speed',SPD)}}catch(e){{}}paintSp();
+  if(playing){{const at=Math.max(0,tick.i),wasP=paused;stop();listen(at).then(()=>{{if(wasP)pause()}})}}}});
 // metronome: one bar to count in, then a click on every beat; saved for every song page; switching it while the tune plays goes on from the same note
 let CK=null;const CLICK=()=>{{if(!CK){{CK=AC.createBuffer(1,Math.round(AC.sampleRate*.04),AC.sampleRate);const d=CK.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(AC.sampleRate*.004))}}return CK}};
 let METRO=false;try{{METRO=localStorage.getItem('rediez-metro')==='1'}}catch(e){{}}
@@ -248,12 +264,12 @@ let EAR=null,FI=0,TR=0;try{{TR=+(localStorage.getItem('rediez-tr')||0)}}catch(e)
 const fpc=i=>NOTES[i]?((NOTES[i][0]%12)+12)%12:-1;
 function paintTr(){{TB.querySelectorAll('[data-tr]').forEach(b=>b.classList.toggle('on',+b.dataset.tr===TR))}}
 TB.querySelectorAll('[data-tr]').forEach(b=>b.addEventListener('click',()=>{{TR=+b.dataset.tr;try{{localStorage.setItem('rediez-tr',TR)}}catch(e){{}}paintTr()}}));paintTr();
-function fstop(){{if(EAR)EAR.stop();FB.classList.remove('on');FB.innerHTML=FBI;MK.hidden=true;MK.classList.remove('follow','miss');TB.hidden=true;HD.textContent=''}}
+function fstop(){{if(EAR)EAR.stop();FB.classList.remove('on','done');FB.innerHTML=FBI;MK.hidden=true;MK.classList.remove('follow','miss');TB.hidden=true;HD.textContent=''}}
 let lastT=0,beat=60/BPM,guard=0,REC=[],MISS=0;   // REC = the last notes heard, to find our place again   // when the last note was heard, the player's own tempo (seconds a beat), and a short "already counted" window
 function fgo(n){{const t=AC.currentTime;
   if(lastT&&n===FI+1&&FI>0){{const b=(t-lastT)/NOTES[FI-1][1];if(b>.12&&b<4)beat=beat*.6+b*.4}}   // learn the player's tempo from how long the last note took
   lastT=t;FI=n;
-  if(FI>=NOTES.length){{fstop();HD.textContent='';FB.querySelector('span').textContent='כל הכבוד! 🎉 לנגן שוב';return}}
+  if(FI>=NOTES.length){{fstop();HD.textContent='';FB.querySelector('span').textContent='כל הכבוד! 🎉 שוב';FB.classList.add('done');return}}
   mark(FI)}}
 function fheard(p){{const t=AC.currentTime;
   if(t<guard&&p===fpc(FI-1))return;   // this note was already counted by its length (see flevel)
@@ -272,8 +288,8 @@ FB.addEventListener('click',async()=>{{if(EAR&&EAR.live)return fstop();stop();
   AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();
   EAR=EAR||makeEar({{ac:()=>AC,tr:()=>TR,target:()=>fpc(FI),note:fheard,level:flevel}});
   try{{await EAR.start()}}catch(e){{FB.querySelector('span').textContent=e&&e.name==='NotAllowedError'?'אין אישור למיקרופון':'המיקרופון לא נפתח';return}}
-  FI=0;lastT=0;guard=0;REC=[];MISS=0;MK.classList.add('follow');mark(0);FB.classList.add('on');FB.innerHTML='{ICO_MIC}<span>מקשיבים · עצירה</span>';TB.hidden=false;HD.textContent='🎤 …'}});
-async function setKey(k){{if(!KD[k])return;await full();stop();if(EAR&&EAR.live){{FI=0;setTimeout(()=>mark(0),50)}}KEY=k===Object.keys(KD)[0]?'':k;NOTES=KD[k].n;document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.keysel:not(.spd) .seg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  FI=0;lastT=0;guard=0;REC=[];MISS=0;MK.classList.add('follow');mark(0);FB.classList.remove('done');FB.classList.add('on');FB.innerHTML='{ICO_MIC}<span>מקשיבים · עצירה</span>';TB.hidden=false;HD.textContent='🎤 …'}});
+async function setKey(k){{if(!KD[k])return;await full();stop();if(EAR&&EAR.live){{FI=0;setTimeout(()=>mark(0),50)}}KEY=k===Object.keys(KD)[0]?'':k;NOTES=KD[k].n;document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.ktabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
   document.getElementById('keyName').textContent=KD[k].key;document.getElementById('noteNames').textContent=KD[k].names;history.replaceState(null,'',KEY?'?key='+encodeURIComponent(KEY):location.pathname)}}
 document.querySelectorAll('[data-k]').forEach(b=>b.tagName==='BUTTON'&&b.addEventListener('click',()=>setKey(b.dataset.k)));
 {{const k=new URLSearchParams(location.search).get('key');if(k)setKey(k)}}

@@ -28,9 +28,10 @@ async function listen(from){from=typeof from==='number'?from:0;if(playing)return
 LB.addEventListener('click',listen);
 // listening speed: slow / normal / fast (saved for every song page); changing it while the tune plays goes on from the same note
 let SPD=1;try{SPD=+(localStorage.getItem('rediez-speed')||1)||1}catch(e){}
-const paintSp=()=>document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',+b.dataset.sp===SPD));paintSp();
-document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{SPD=+b.dataset.sp;try{localStorage.setItem('rediez-speed',SPD)}catch(e){}paintSp();
-  if(playing){const at=Math.max(0,tick.i),wasP=paused;stop();listen(at).then(()=>{if(wasP)pause()})}}));
+const RT=document.getElementById('rate'),SPS=[1,1.3,.7];if(!SPS.includes(SPD))SPD=1;
+const paintSp=()=>{if(RT)RT.textContent=String(SPD).replace(/^0/,'0')+'×'};paintSp();   // one button, like a voice message: 1× → 1.3× → 0.7× → 1×
+if(RT)RT.addEventListener('click',()=>{SPD=SPS[(SPS.indexOf(SPD)+1)%SPS.length];try{localStorage.setItem('rediez-speed',SPD)}catch(e){}paintSp();
+  if(playing){const at=Math.max(0,tick.i),wasP=paused;stop();listen(at).then(()=>{if(wasP)pause()})}});
 // metronome: one bar to count in, then a click on every beat; saved for every song page; switching it while the tune plays goes on from the same note
 let CK=null;const CLICK=()=>{if(!CK){CK=AC.createBuffer(1,Math.round(AC.sampleRate*.04),AC.sampleRate);const d=CK.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(AC.sampleRate*.004))}return CK};
 let METRO=false;try{METRO=localStorage.getItem('rediez-metro')==='1'}catch(e){}
@@ -98,12 +99,12 @@ let EAR=null,FI=0,TR=0;try{TR=+(localStorage.getItem('rediez-tr')||0)}catch(e){}
 const fpc=i=>NOTES[i]?((NOTES[i][0]%12)+12)%12:-1;
 function paintTr(){TB.querySelectorAll('[data-tr]').forEach(b=>b.classList.toggle('on',+b.dataset.tr===TR))}
 TB.querySelectorAll('[data-tr]').forEach(b=>b.addEventListener('click',()=>{TR=+b.dataset.tr;try{localStorage.setItem('rediez-tr',TR)}catch(e){}paintTr()}));paintTr();
-function fstop(){if(EAR)EAR.stop();FB.classList.remove('on');FB.innerHTML=FBI;MK.hidden=true;MK.classList.remove('follow','miss');TB.hidden=true;HD.textContent=''}
+function fstop(){if(EAR)EAR.stop();FB.classList.remove('on','done');FB.innerHTML=FBI;MK.hidden=true;MK.classList.remove('follow','miss');TB.hidden=true;HD.textContent=''}
 let lastT=0,beat=60/BPM,guard=0,REC=[],MISS=0;   // REC = the last notes heard, to find our place again   // when the last note was heard, the player's own tempo (seconds a beat), and a short "already counted" window
 function fgo(n){const t=AC.currentTime;
   if(lastT&&n===FI+1&&FI>0){const b=(t-lastT)/NOTES[FI-1][1];if(b>.12&&b<4)beat=beat*.6+b*.4}   // learn the player's tempo from how long the last note took
   lastT=t;FI=n;
-  if(FI>=NOTES.length){fstop();HD.textContent='';FB.querySelector('span').textContent='כל הכבוד! 🎉 לנגן שוב';return}
+  if(FI>=NOTES.length){fstop();HD.textContent='';FB.querySelector('span').textContent='כל הכבוד! 🎉 שוב';FB.classList.add('done');return}
   mark(FI)}
 function fheard(p){const t=AC.currentTime;
   if(t<guard&&p===fpc(FI-1))return;   // this note was already counted by its length (see flevel)
@@ -122,8 +123,8 @@ FB.addEventListener('click',async()=>{if(EAR&&EAR.live)return fstop();stop();
   AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();
   EAR=EAR||makeEar({ac:()=>AC,tr:()=>TR,target:()=>fpc(FI),note:fheard,level:flevel});
   try{await EAR.start()}catch(e){FB.querySelector('span').textContent=e&&e.name==='NotAllowedError'?'אין אישור למיקרופון':'המיקרופון לא נפתח';return}
-  FI=0;lastT=0;guard=0;REC=[];MISS=0;MK.classList.add('follow');mark(0);FB.classList.add('on');FB.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>מקשיבים · עצירה</span>';TB.hidden=false;HD.textContent='🎤 …'});
-async function setKey(k){if(!KD[k])return;await full();stop();if(EAR&&EAR.live){FI=0;setTimeout(()=>mark(0),50)}KEY=k===Object.keys(KD)[0]?'':k;NOTES=KD[k].n;document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.keysel:not(.spd) .seg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  FI=0;lastT=0;guard=0;REC=[];MISS=0;MK.classList.add('follow');mark(0);FB.classList.remove('done');FB.classList.add('on');FB.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>מקשיבים · עצירה</span>';TB.hidden=false;HD.textContent='🎤 …'});
+async function setKey(k){if(!KD[k])return;await full();stop();if(EAR&&EAR.live){FI=0;setTimeout(()=>mark(0),50)}KEY=k===Object.keys(KD)[0]?'':k;NOTES=KD[k].n;document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.ktabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
   document.getElementById('keyName').textContent=KD[k].key;document.getElementById('noteNames').textContent=KD[k].names;history.replaceState(null,'',KEY?'?key='+encodeURIComponent(KEY):location.pathname)}
 document.querySelectorAll('[data-k]').forEach(b=>b.tagName==='BUTTON'&&b.addEventListener('click',()=>setKey(b.dataset.k)));
 {const k=new URLSearchParams(location.search).get('key');if(k)setKey(k)}
