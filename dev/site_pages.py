@@ -58,14 +58,12 @@ LVL = {f: n for f, n in LVL.items() if (ROOT / 'shirim' / f'{f}.html').exists()}
 def listpage(src, canon_from, canon_to, game_card):
     t = common((ROOT / src).read_text(encoding='utf-8'))
     t = rep(t, f'<link rel="canonical" href="{canon_from}">', f'<link rel="canonical" href="{canon_to}">')
-    t = rep(t, '| תו-לי</title>', '| רה דיאז</title>')
     t = re.sub(r'href="([a-z0-9-]+)/"', lambda m: f'href="/{m.group(1)}"' if m.group(1) in ids else m.group(0), t)
     t = t.replace('href="../"', 'href="/ma-hatav/"').replace('href="./"', 'href="/"')
     for f, n in LVL.items(): t = t.replace(f'href="{f}.html"', f'href="/{quote(n)}"')
     t = t.replace('href="contact.html"', f'href="/{quote("צור-קשר")}"')   # contact page (8.12)
     t = rep(t, 'src="list.js?v=', 'src="/list.js?v=').replace('data-href="ID/"', 'data-href="/ID"')   # the shared song list ("השירים שלי")
     assert '../' not in t
-    t = rep(t, '<span><b>תו-לי</b><small>רה דיאז – מדברים מוזיקה</small></span>', '<span><b>רה דיאז</b><small>מדברים מוזיקה</small></span>')
     if game_card:
         card = ('<a class="game" href="/ma-hatav/"><img src="/logo-clef.png" alt="" width="54" height="57">'
                 '<span><b>תו-לי</b><small>משחק ללימוד קריאת תווים לילדים – אפשר גם לנגן על כלי אמיתי</small></span><em>לשחק ▸</em></a>')

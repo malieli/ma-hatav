@@ -52,7 +52,7 @@ def nav(game,songs,assets,here):
     """the site header: logo + name on the right, a short menu on the left. game/songs/assets = relative paths from this page."""
     item=lambda href,ico,label,key:f'<a href="{href}"{' class="on" aria-current="page"' if here==key else ''}>{ico}<span>{label}</span></a>'
     return (f'<header class="bar"><a class="brand" href="{songs}"><img src="{assets}logo-clef.png" alt="" width="38" height="40">'
-            f'<span><b>תו-לי</b><small>רה דיאז – מדברים מוזיקה</small></span></a>'
+            f'<span><b>רה דיאז</b><small>מדברים מוזיקה</small></span></a>'
             f'<nav>{item(game,ICO_GAME,"משחק קריאת תווים","game")}{item(songs,ICO_SONGS,"תווים לשירים","songs")}</nav></header>')
 NAV_CSS=(".bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid #1f234014;position:sticky;top:0;z-index:5}"
  ".bar .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}.bar img{height:40px;width:auto}"
@@ -121,13 +121,13 @@ def page(sid,P,s,more=''):
     # paths are written so build_main ('../../../' -> '../../') and site_pages ('"../../' -> '"/ma-hatav/') can fix them like the rest of the page
     pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'bar':s.get('bar'),'pk':pickup(s),'bs':barstarts(s),'notes':midis(s),'kd':json.loads(kdata),'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
     ld=json.dumps({"@context":"https://schema.org","@type":"MusicComposition","name":s['t'],"inLanguage":"he","composer":{"@type":"Person","name":"לחן עממי"} if 'עממי' in s['c'] else None,
-        "musicalKey":P.get('key'),"url":url,"isPartOf":{"@type":"WebApplication","name":"תו-לי","url":SITE,"publisher":{"@type":"Organization","name":"רה דיאז"}}},ensure_ascii=False)
+        "musicalKey":P.get('key'),"url":url,"isPartOf":{"@type":"WebSite","name":"רה דיאז","url":SITE,"publisher":{"@type":"Organization","name":"רה דיאז"}}},ensure_ascii=False)
     ld=json.dumps({k:v for k,v in json.loads(ld).items() if v is not None},ensure_ascii=False)
     E=html.escape
     return f'''<!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>{E(P['title'])} | תו-לי</title>
+<title>{E(P['title'])} | רה דיאז</title>
 <meta name="description" content="{E(P['description'])}">
 <link rel="canonical" href="{url}">
 <meta name="tavli-song" content="{E(s['t'])}">
@@ -317,7 +317,7 @@ def contour(notes,k=9):
 LEVELS={'מתחילים':('beginners.html','#3fae5a'),'בינוני':('intermediate.html','#e0a800'),'מתקדם':('advanced.html','#e5483f')}   # page in beta/shirim, colour
 def index(data,only=None,T=None):
     """the songs list. only = a level ('מתחילים') for the beginners page (Mali, 7.12): the same list, with only that level's songs"""
-    T=T or dict(title='תווים לשירים להורדה – עם שמות התווים, להדפסה ולנגינה | תו-לי',desc='תווים לשירים לילדים, עם שם מתחת לכל תו: שירי חגים, שיר השמחה ועוד. להאזנה, להדפסה ולתרגול במשחק תו-לי.',
+    T=T or dict(title='תווים לשירים להורדה – עם שמות התווים, להדפסה ולנגינה | רה דיאז',desc='תווים לשירים לילדים, עם שם מתחת לכל תו: שירי חגים, שיר השמחה ועוד. להאזנה, להדפסה ולתרגול במשחק תו-לי.',
         canon=f'{SITE}shirim/',h1='תווים לשירים להורדה',p='שירים מוכרים בתווים פשוטים, עם שם מתחת לכל תו – להדפסה, לנגינה ולתרגול.')
     # the level buttons (Mali, 7.12): each leads to its own page; on a level page its button is marked and "כל השירים" leads back
     cnt={l:sum(1 for x in PAGES if level(data[x])[1]==l) for l in LEVELS}
@@ -529,13 +529,13 @@ for sid,t in HTML.items():
     os.makedirs(f'{OUT}/{sid}',exist_ok=True)
     open(f'{OUT}/{sid}/index.html','w').write(t);open(f'{OUT}/sheets/{sid}.html','w').write(more)
     print('wrote',f'{OUT}/{sid}/index.html',len(t)//1024,'KB + sheets',len(more)//1024,'KB')
-LEVEL_T={'מתחילים':dict(title='תווים למתחילים – שירים קלים עם שמות התווים, להדפסה ולנגינה | תו-לי',
+LEVEL_T={'מתחילים':dict(title='תווים למתחילים – שירים קלים עם שמות התווים, להדפסה ולנגינה | רה דיאז',
     desc='תווים למתחילים: שירים קלים ומוכרים, עם שם מתחת לכל תו – להאזנה, להדפסה ולנגינה בפסנתר, בחליל או בכל כלי.',h1='תווים למתחילים',
     p='שירים קלים ומוכרים לנגינה ראשונה: מעט תווים שונים, בלי קפיצות גדולות, ובלי הרבה דיאזים ובמולים. מתחת לכל תו מופיע השם שלו.'),
-  'בינוני':dict(title='תווים ברמה בינונית – שירים עם שמות התווים, להדפסה ולנגינה | תו-לי',
+  'בינוני':dict(title='תווים ברמה בינונית – שירים עם שמות התווים, להדפסה ולנגינה | רה דיאז',
     desc='תווים ברמה בינונית: שירים מוכרים עם שם מתחת לכל תו, לנגנים שכבר מכירים את התווים – להאזנה, להדפסה ולנגינה.',h1='תווים ברמה בינונית',
     p='שירים לנגנים שכבר מכירים את התווים: טווח רחב יותר, קפיצות, תווים קצרים, ולפעמים דיאז או במול. מתחת לכל תו מופיע השם שלו.'),
-  'מתקדם':dict(title='תווים למתקדמים – שירים עם שמות התווים, להדפסה ולנגינה | תו-לי',
+  'מתקדם':dict(title='תווים למתקדמים – שירים עם שמות התווים, להדפסה ולנגינה | רה דיאז',
     desc='תווים למתקדמים: שירים ויצירות עם שם מתחת לכל תו, עם יותר דיאזים ובמולים וקצב מורכב – להאזנה, להדפסה ולנגינה.',h1='תווים למתקדמים',
     p='שירים ויצירות לנגנים מנוסים: יותר דיאזים ובמולים, טווח רחב וקצב מורכב יותר. מתחת לכל תו מופיע השם שלו.')}
 for l,(f,_) in LEVELS.items():
@@ -548,7 +548,7 @@ open(f'{OUT}/index.html','w').write(index(data));print(f'wrote {OUT}/index.html'
 # contact page (Mali, 8.12): the list page's frame with a form instead of the songs; messages go to her e-mail through Formspree (her form xaejnjnl)
 FORM='https://formspree.io/f/xaejnjnl'
 def contact():
-    t=index(data,None,dict(title='צור קשר | תו-לי',desc='שאלה, הערה או בקשה לשיר? כתבו לנו.',canon=f'{SITE}shirim/contact.html',h1='צור קשר',p=''))
+    t=index(data,None,dict(title='צור קשר | רה דיאז',desc='שאלה, הערה או בקשה לשיר? כתבו לנו.',canon=f'{SITE}shirim/contact.html',h1='צור קשר',p=''))
     i=t.index('<div class="hero">');j=t.index('</main>')+len('</main>')
     body=f"""<div class="hero"><div class="hin"><div><h1>צור קשר</h1>
 <p>שאלה, הערה, טעות בתווים או בקשה לשיר? נשמח לשמוע.</p></div></div></div>
