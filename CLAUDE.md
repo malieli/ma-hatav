@@ -119,6 +119,11 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
 ## Song pictures (9.12, BETA ONLY — Mali: wait, she is choosing the picture, maybe one for all songs; features.json site.songimg=false keeps them out of production pages, build_main and site_pages)
 - `python3 dev/song_images.py` (after song_pages.py; then song_pages.py once more): beta/shirim/img/<id>.png = the sheet with colours + names (Google Images; JSON-LD "image" + image sitemap) and <id>-share.jpg = 1200×630 card (logo, title, first line) → og:image + twitter:card. Only remakes songs whose title/sheet changed (img/made.json; --all for everything). build_main copies the approved songs' pictures to shirim/img, site_pages to /img (+ image:image entries in sitemap.xml).
 
+## Improvements list (9.12, Mali asked for it)
+Doc "תו-לי ורה דיאז – רשימת שיפורים": https://claude.ai/artifact/1eb2b845-4ff6-4954-adea-ed6d787fece9 — one table per area, status dropdown
+(רעיון · מחכה להחלטה שלך · בעבודה · בבטא · נדחה לבינתיים). When Mali gives a new idea, add a row; when something moves, change its status.
+New 9.12 (Mali): fullscreen button · +/− to make the notes bigger/smaller · special marks (crescendo, pizzicato, parts A/B). Proposals doc (SEO / e-mails / settings): https://claude.ai/artifact/d06ab740-84c7-4821-8892-2af895506472
+
 ## Song status
 The list doc (https://claude.ai/artifact/DzrVd6gENAuk3dAMSikwib) has, at the top, "מה כבר במשחק" and "הבאים בתור" — keep those two sections
 up to date whenever a song is added or approved. Production songs = MAIN_SONGS in build_main.py; beta-only extras: 9 classical pieces.
