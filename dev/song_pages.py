@@ -114,6 +114,7 @@ ICO_STOP='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="1
 ICO_METRO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l4 18H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 15l5-8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.5 15h9" stroke="currentColor" stroke-width="1.6"/></svg>'
 ICO_PRINT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
 def og_img(sid,P):   # the share card + the sheet picture (dev/song_images.py), only when they exist — Mali 9.12
+    if not PICS:return ''
     d=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','beta','shirim','img');E=html.escape
     if not os.path.exists(os.path.join(d,f'{sid}-share.jpg')):return ''
     return (f'<meta property="og:image" content="{SITE}shirim/img/{sid}-share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
@@ -135,7 +136,7 @@ def page(sid,P,s,more=''):
     # paths are written so build_main ('../../../' -> '../../') and site_pages ('"../../' -> '"/ma-hatav/') can fix them like the rest of the page
     pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'bar':s.get('bar'),'pk':pickup(s),'bs':barstarts(s),'notes':midis(s),'seq':s.get('seq'),'kd':json.loads(kdata),'k0':V[0]['k'] or '','sh':1 if s.get('sh') else 0,'lv':LV,'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
     ld=json.dumps({"@context":"https://schema.org","@type":"MusicComposition","name":s['t'],"inLanguage":"he","composer":{"@type":"Person","name":"לחן עממי"} if 'עממי' in s['c'] else None,
-        "musicalKey":P.get('key'),"url":url,"image":f'{SITE}shirim/img/{sid}.png' if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','beta','shirim','img',f'{sid}.png')) else None,"isPartOf":{"@type":"WebSite","name":"רה דיאז","url":SITE,"publisher":{"@type":"Organization","name":"רה דיאז"}}},ensure_ascii=False)
+        "musicalKey":P.get('key'),"url":url,"image":f'{SITE}shirim/img/{sid}.png' if PICS and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','beta','shirim','img',f'{sid}.png')) else None,"isPartOf":{"@type":"WebSite","name":"רה דיאז","url":SITE,"publisher":{"@type":"Organization","name":"רה דיאז"}}},ensure_ascii=False)
     ld=json.dumps({k:v for k,v in json.loads(ld).items() if v is not None},ensure_ascii=False)
     E=html.escape
     return f'''<!doctype html>
@@ -513,6 +514,7 @@ def list_js(data):
     return LIST_JS.replace('__SONGS__',json.dumps(rows,ensure_ascii=False))
 data=asyncio.run(grab())
 OUT='beta/shirim'
+PICS=('--main' not in sys.argv) or json.load(open('dev/features.json')).get('site',{}).get('songimg',False)   # production pages get the song pictures only once Mali approves (features.json site.songimg)
 if '--main' in sys.argv:   # for build_main: the same pages, but only the songs approved for production, into beta/shirim-main (same depth, same paths)
     MAIN=eval(re.search(r"MAIN_SONGS=(\[[^\]]*\])",open('dev/build_main.py').read()).group(1))
     PAGES={k:v for k,v in PAGES.items() if data[k] and data[k]['t'] in MAIN};OUT='beta/shirim-main'

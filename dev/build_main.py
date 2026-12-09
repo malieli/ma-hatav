@@ -75,7 +75,7 @@ shutil.copy('beta/shirim-main/list.js','shirim/list.js')   # the shared song lis
 for f in ('song.js','song.css'):shutil.copy(f'beta/shirim-main/{f}',f'shirim/{f}')   # style + code shared by every song page
 shutil.copytree('beta/shirim-main/sheets','shirim/sheets')   # other keys + guitar tab, loaded by a song page when asked for
 os.makedirs('shirim/img',exist_ok=True)   # song pictures (dev/song_images.py): only for the approved songs' pages
-for f in glob.glob('beta/shirim/img/*.*'):
+for f in (glob.glob('beta/shirim/img/*.*') if json.load(open('dev/features.json')).get('site',{}).get('songimg') else []):   # not until Mali approves (features.json site.songimg)
     sid=os.path.basename(f).rsplit('.',1)[0].removesuffix('-share')
     if os.path.isdir(f'shirim/{sid}'):shutil.copy(f,'shirim/img/')
 t=open('beta/shirim-main/index.html').read();assert t.count('../../')>=2

@@ -37,7 +37,8 @@ assert ids, 'run build_main.py first'
 shutil.copy(ROOT / 'shirim/list.js', SITE / 'list.js')   # shared by the song pages: the list of songs + the side list
 for f in ('song.js', 'song.css'): shutil.copy(ROOT / 'shirim' / f, SITE / f)   # style + code shared by every song page
 shutil.rmtree(SITE / 'sheets', ignore_errors=True); shutil.copytree(ROOT / 'shirim/sheets', SITE / 'sheets')   # other keys + guitar tab, loaded on demand
-shutil.rmtree(SITE / 'img', ignore_errors=True); shutil.copytree(ROOT / 'shirim/img', SITE / 'img')   # song pictures: sheet (Google Images) + share card (og:image)
+shutil.rmtree(SITE / 'img', ignore_errors=True)
+if any((ROOT / 'shirim/img').glob('*.*')): shutil.copytree(ROOT / 'shirim/img', SITE / 'img')   # song pictures: sheet (Google Images) + share card (og:image)
 for sid in ids:
     t = common((ROOT / f'shirim/{sid}/index.html').read_text(encoding='utf-8'))
     t = t.replace(f'https://rediez.co.il/ma-hatav/shirim/{sid}/', DOM + sid)
