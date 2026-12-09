@@ -88,5 +88,14 @@ for lp in ('beginners','intermediate','advanced','contact','access'):   # the le
     t=open(f'beta/shirim-main/{lp}.html').read()
     if off: t=t.replace('</head>','<style>'+','.join(f'[data-feature="{f}"]' for f in off)+'{display:none!important}</style></head>',1)
     open(f'shirim/{lp}.html','w').write(t.replace('../../','../'))
+for f in sorted(glob.glob('beta/shirim-main/hag-*.html')):   # holiday pages (9.12): only holidays with 2+ approved songs get one
+    t=open(f).read()
+    if off: t=t.replace('</head>','<style>'+','.join(f'[data-feature="{x}"]' for x in off)+'{display:none!important}</style></head>',1)
+    open('shirim/'+os.path.basename(f),'w').write(t.replace('../../','../'))
+if 'pdf' not in off:   # the PDF of every approved song (dev/song_pdfs.py prints them from the beta pages; run it before this build)
+    os.makedirs('shirim/pdf',exist_ok=True)
+    for sid in sorted(os.path.basename(os.path.dirname(x)) for x in glob.glob('shirim/*/index.html')):
+        assert os.path.exists(f'beta/shirim/pdf/{sid}.pdf'),('no PDF for',sid,'- run python3 dev/song_pdfs.py first')
+        shutil.copy(f'beta/shirim/pdf/{sid}.pdf','shirim/pdf/')
 print('song pages:',len(glob.glob('shirim/*/index.html')))
 print('NEXT: python3 dev/site_pages.py ../malieli.github.io  (publishes them at rediez.co.il/<id>), then python3 dev/check_site.py main && python3 dev/check_site.py site (the tester; fix anything it lists), then commit + push both repos')

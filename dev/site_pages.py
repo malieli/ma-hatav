@@ -37,6 +37,8 @@ assert ids, 'run build_main.py first'
 shutil.copy(ROOT / 'shirim/list.js', SITE / 'list.js')   # shared by the song pages: the list of songs + the side list
 for f in ('song.js', 'song.css'): shutil.copy(ROOT / 'shirim' / f, SITE / f)   # style + code shared by every song page
 shutil.rmtree(SITE / 'sheets', ignore_errors=True); shutil.copytree(ROOT / 'shirim/sheets', SITE / 'sheets')   # other keys + guitar tab, loaded on demand
+shutil.rmtree(SITE / 'pdf', ignore_errors=True)
+if (ROOT / 'shirim/pdf').exists(): shutil.copytree(ROOT / 'shirim/pdf', SITE / 'pdf')   # a PDF per song, /pdf/<id>.pdf (9.12)
 shutil.rmtree(SITE / 'img', ignore_errors=True)
 if any((ROOT / 'shirim/img').glob('*.*')): shutil.copytree(ROOT / 'shirim/img', SITE / 'img')   # song pictures: sheet (Google Images) + share card (og:image)
 for sid in ids:
@@ -47,6 +49,7 @@ for sid in ids:
     t = t.replace('href="../"', 'href="/"')                                        # back to the list
     t = t.replace('href="../contact.html"', f'href="/{quote("צור-קשר")}"').replace('href="../access.html"', f'href="/{quote("הצהרת-נגישות")}"')            # contact page (8.12), accessibility statement (9.12)
     t = t.replace('src="../song.js', 'src="/song.js').replace('href="../song.css', 'href="/song.css').replace('"more": "../sheets/', '"more": "/sheets/')
+    t = t.replace('href="../pdf/', 'href="/pdf/')   # the song's PDF (9.12)
     t = t.replace('src="../list.js', 'src="/list.js').replace('data-href="../ID/"', 'data-href="/ID"')   # the shared song list
     t = re.sub(r'href="\.\./([a-z0-9-]+)/"', lambda m: f'href="/{m.group(1)}"' if m.group(1) in ids else m.group(0), t)   # other songs (side list)
     assert '../' not in t, (sid, t[t.index('../') - 60:t.index('../') + 30])
@@ -57,12 +60,15 @@ from urllib.parse import quote
 BEG = quote('תווים-למתחילים')   # Mali, 7.12: 'תווים למתחילים' is what people search for (was /מתחילים for a few minutes - that address redirects here)
 LVL = {'beginners': 'תווים-למתחילים', 'intermediate': 'תווים-ברמה-בינונית', 'advanced': 'תווים-למתקדמים'}   # level pages (7.12)
 LVL = {f: n for f, n in LVL.items() if (ROOT / 'shirim' / f'{f}.html').exists()}   # a level with no songs has no page (מתקדם, 8.12)
+HOL = {'hanukkah': 'תווים-לשירי-חנוכה', 'purim': 'תווים-לשירי-פורים', 'pesach': 'תווים-לשירי-פסח', 'shabbat': 'תווים-לשירי-שבת-ושמחות',
+       'rosh-hashana': 'תווים-לשירי-ראש-השנה', 'sukkot': 'תווים-לשירי-סוכות-ושמחת-תורה', 'classical': 'תווים-למוזיקה-קלאסית'}   # holiday pages (Mali 9.12)
+HOL = {f'hag-{f}': n for f, n in HOL.items() if (ROOT / 'shirim' / f'hag-{f}.html').exists()}   # only holidays with 2+ approved songs have a page
 def listpage(src, canon_from, canon_to, game_card):
     t = common((ROOT / src).read_text(encoding='utf-8'))
     t = rep(t, f'<link rel="canonical" href="{canon_from}">', f'<link rel="canonical" href="{canon_to}">')
     t = re.sub(r'href="([a-z0-9-]+)/"', lambda m: f'href="/{m.group(1)}"' if m.group(1) in ids else m.group(0), t)
     t = t.replace('href="../"', 'href="/ma-hatav/"').replace('href="./"', 'href="/"')
-    for f, n in LVL.items(): t = t.replace(f'href="{f}.html"', f'href="/{quote(n)}"')
+    for f, n in list(LVL.items()) + list(HOL.items()): t = t.replace(f'href="{f}.html"', f'href="/{quote(n)}"')
     t = t.replace('href="contact.html"', f'href="/{quote("צור-קשר")}"').replace('href="access.html"', f'href="/{quote("הצהרת-נגישות")}"')   # contact page (8.12), accessibility statement (9.12)
     t = rep(t, 'src="list.js?v=', 'src="/list.js?v=').replace('data-href="ID/"', 'data-href="/ID"')   # the shared song list ("השירים שלי")
     assert '../' not in t
@@ -82,7 +88,7 @@ if (ROOT / 'shirim/access.html').exists():   # accessibility statement, rediez.c
     (SITE / 'הצהרת-נגישות.html').write_text(listpage('shirim/access.html', 'https://rediez.co.il/ma-hatav/shirim/access.html', DOM + quote('הצהרת-נגישות'), False), encoding='utf-8')
 if (ROOT / 'shirim/contact.html').exists():   # contact page, rediez.co.il/צור-קשר (8.12)
     (SITE / 'צור-קשר.html').write_text(listpage('shirim/contact.html', 'https://rediez.co.il/ma-hatav/shirim/contact.html', DOM + quote('צור-קשר'), False), encoding='utf-8')
-for f, n in LVL.items():
+for f, n in list(LVL.items()) + list(HOL.items()):
     (SITE / f'{n}.html').write_text(listpage(f'shirim/{f}.html', f'https://rediez.co.il/ma-hatav/shirim/{f}.html', DOM + quote(n), False), encoding='utf-8')
 
 # ---- redirects ----
@@ -95,7 +101,7 @@ os.makedirs(SITE / 'תווים', exist_ok=True)
 shutil.rmtree(ROOT / 'shirim')
 os.makedirs(ROOT / 'shirim')
 (ROOT / 'shirim' / 'index.html').write_text(redirect('/'), encoding='utf-8')
-for f, n in LVL.items(): (ROOT / 'shirim' / f'{f}.html').write_text(redirect('/' + quote(n)), encoding='utf-8')
+for f, n in list(LVL.items()) + list(HOL.items()): (ROOT / 'shirim' / f'{f}.html').write_text(redirect('/' + quote(n)), encoding='utf-8')
 (SITE / 'מתחילים.html').write_text(redirect('/' + BEG), encoding='utf-8')   # the first address, live for a few minutes on 7.12
 for sid in ids:
     os.makedirs(ROOT / 'shirim' / sid)
@@ -103,7 +109,7 @@ for sid in ids:
 # ---- for Google: sitemap + robots ----
 import datetime
 day = datetime.date.today().isoformat()
-urls = [DOM] + [DOM + quote(n) for n in LVL.values()] + [DOM + s for s in ids] + [DOM + 'ma-hatav/']
+urls = [DOM] + [DOM + quote(n) for n in LVL.values()] + [DOM + quote(n) for n in HOL.values()] + [DOM + s for s in ids] + [DOM + 'ma-hatav/']
 pic = lambda u: (f'<image:image><image:loc>{DOM}img/{u[len(DOM):]}.png</image:loc></image:image>' if u[len(DOM):] in ids and (SITE / 'img' / f'{u[len(DOM):]}.png').exists() else '')   # the sheet picture of a song page (Google Images)
 (SITE / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
     + ''.join(f'<url><loc>{u}</loc><lastmod>{day}</lastmod>{pic(u)}</url>\n' for u in urls) + '</urlset>\n', encoding='utf-8')
