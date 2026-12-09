@@ -117,7 +117,7 @@ def page(sid,P,s,more=''):
     names=note_names(s['notes']);V=s['vars'];multi=len(V)>1;minor='מינור' in P.get('key','')
     for v in V:v['id']=(v['k'] or '')+('~s' if v.get('short') else '')
     KS=[v for v in V if not v.get('short')]   # one per key
-    verrow=('<div class="ktabs vtabs noprint" data-feature="versions" role="group" aria-label="גרסה"><button type="button" data-v="s" class="on">גרסה קצרה</button><button type="button" data-v="">גרסה מלאה</button></div>') if s.get('sh') else ''
+    verrow=('<div class="vwrap" data-feature="versions"><div class="vtabs" role="group" aria-label="גרסה"><button type="button" data-v="s" class="on">גרסה קצרה</button><button type="button" data-v="">גרסה מלאה</button></div></div>') if s.get('sh') else ''
     # several keys (switch songkeys): every key's sheet is in the page, the chosen one shows; ?key=G opens that one
     keyrow=('<div class="ktabs noprint" data-feature="songkeys" role="group" aria-label="סולם">'+''.join(f'<button type="button" data-k="{v["k"]}"{" class=on" if i==0 else ""}>{key_full(v["k"],minor)}</button>' for i,v in enumerate(KS))+'</div>') if len(KS)>1 else ''
     first=f'<div class="kv" data-k="{V[0]["id"]}"><div class="wide nt">{V[0]["sheet"]}</div><div class="narrow nt">{V[0]["sheet2"]}</div></div>'
@@ -180,7 +180,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .follow span{{display:none}}.follow.on,.follow.done{{background:#1f2340;color:#fff}}.follow.on span,.follow.done span{{display:inline}}@media (min-width:601px){{.follow span{{display:inline}}.follow{{padding:0 14px}}}}
 .trsel{{margin-top:8px}}
 .cfg{{display:flex;flex-wrap:wrap;gap:2px 16px;margin:12px 2px 0}}.cfg .chip{{padding-inline:2px}}
-.krow{{display:flex;align-items:flex-end;gap:8px;margin-top:14px}}.ktabs{{display:flex;gap:3px}}.vtabs{{margin-inline-end:10px}}
+.krow{{display:flex;align-items:flex-end;gap:8px;margin-top:14px}}.ktabs{{display:flex;gap:3px}}.vwrap{{display:contents}}@media (max-width:600px){{.vwrap{{display:flex;justify-content:center;flex:0 0 100%;margin-bottom:6px}}}}.vtabs{{display:inline-flex;align-self:center;background:#1f23400f;border-radius:999px;padding:3px;margin-inline-end:6px}}.vtabs button{{border:0;background:none;border-radius:999px;padding:5px 13px;font:500 14px Rubik,system-ui,sans-serif;color:#1f2340b3;cursor:pointer}}.vtabs button.on{{background:#fff;color:#1f2340;font-weight:600;box-shadow:0 1px 3px #1f234029}}
 .kact{{display:flex;gap:6px;margin-inline-start:auto;padding-bottom:6px}}.kgame,.kprint{{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:999px;padding:7px 14px;font:600 14px Rubik,system-ui,sans-serif;text-decoration:none;color:#1f2340;cursor:pointer;white-space:nowrap}}
 .kgame{{background:#ffc928}}.kgame:hover{{background:#ffbf00}}.kprint{{background:#fff;font-weight:500;box-shadow:inset 0 0 0 1px #1f23401f}}.kprint:hover{{box-shadow:inset 0 0 0 1px #1f234040}}.kgame svg,.kprint svg{{width:16px;height:16px;flex:none}}.ktabs button{{font:500 14px Rubik,system-ui,sans-serif;border:0;border-radius:12px 12px 0 0;padding:9px 15px;background:#1f23400d;color:#1f234099;cursor:pointer;white-space:nowrap}}.ktabs button:hover{{color:#1f2340}}.ktabs button.on{{background:#fff;color:#1f2340;font-weight:600;cursor:default}}.ktabs button:focus-visible{{outline:2px solid #2fa6d8;outline-offset:-2px}}
 .sheet.kt{{border-top-right-radius:0}}.krow+.sheet{{margin-top:0!important}}
@@ -208,9 +208,9 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <div class="tools noprint">
 <div class="player"><button type="button" id="listen">{ICO_LISTEN}<span>האזנה</span></button><button type="button" class="rate" id="rate" data-feature="speed" dir="ltr" aria-label="מהירות ההאזנה" title="מהירות ההאזנה">1×</button><label class="ib" data-feature="metro" title="מטרונום"><input type="checkbox" id="metro" aria-label="מטרונום">{ICO_METRO}</label><button type="button" class="ib follow" id="followGame" data-feature="follow" title="לנגן על כלי – הסמן עוקב" aria-label="לנגן על כלי – הסמן עוקב">{ICO_MIC}<span>לנגן על כלי</span></button></div>
 <div class="chip trsel" id="trBox" data-feature="follow" hidden role="group" aria-label="הכלי שלי"><span class="lbl">הכלי שלי</span><span class="seg tr"><button type="button" data-tr="0">בדו</button><button type="button" data-tr="2">בסי♭</button><button type="button" data-tr="9">במי♭</button><button type="button" data-tr="7">בפה</button></span><span class="heard" id="heard" aria-live="polite"></span></div>
-<div class="cfg"><label class="chip"><input type="checkbox" id="mono" checked><i></i>צבעים</label><label class="chip"><input type="checkbox" id="nonames" checked><i></i>שמות התווים</label><label class="chip" data-feature="tabs"><input type="checkbox" id="tabs"><i></i>טאבים לגיטרה</label></div>
+<div class="cfg">{verrow}<label class="chip"><input type="checkbox" id="mono" checked><i></i>צבעים</label><label class="chip"><input type="checkbox" id="nonames" checked><i></i>שמות התווים</label><label class="chip" data-feature="tabs"><input type="checkbox" id="tabs"><i></i>טאבים לגיטרה</label></div>
 </div>
-<div class="krow noprint">{verrow}{keyrow}<div class="kact"><a class="kgame" id="playGame" href="../../?song={sid}">{ICO_PLAY}<span>לתרגל<span class="lg"> במשחק</span></span></a><button type="button" class="kprint" onclick="print()" title="הדפסה" aria-label="הדפסה">{ICO_PRINT}<span class="lg">הדפסה</span></button></div></div>
+<div class="krow noprint">{keyrow}<div class="kact"><a class="kgame" id="playGame" href="../../?song={sid}">{ICO_PLAY}<span>לתרגל<span class="lg"> במשחק</span></span></a><button type="button" class="kprint" onclick="print()" title="הדפסה" aria-label="הדפסה">{ICO_PRINT}<span class="lg">הדפסה</span></button></div></div>
 <div class="sheet{' kt' if multi else ''}" id="sheet">{first}</div>
 {lyrics(P)}
 {video(P)}

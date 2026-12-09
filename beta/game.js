@@ -572,12 +572,14 @@ function openWith(lv,n){const ps=ITEMS.slice(0,3+lv);return ps.some(p=>!p.a&&p.d
 SONGS.forEach(s=>{s.need=MAXL+1;for(let lv=0;lv<=MAXL;lv++)if(s.notes.every(n=>openWith(lv,n))){s.need=lv;break}});
 SONGS.sort((a,b)=>a.need-b.need);
 // a link from a song's own web page (?song=maoz-tzur) opens the songs list on that song, playable even before its level
+function shCut(s){let no=s.pk?0:1;for(let i=1;i<s.notes.length;i++)if(s.notes[i].bar&&++no>s.sh)return i;return s.notes.length}
+SONGS.forEach(s=>{if(s.sh&&!s.seq){const c=shCut(s);if(c<s.notes.length)s.notes[c-1].sec=true}});   // in the full version a thin double line marks where the short one ends (Mali)
 const LINKED=on('songlink')?SONGS.findIndex(s=>s.id===new URLSearchParams(location.search).get('song')):-1;
 // inside a song's web page (?song=…&embed=1) the start button plays that song right away
 const EMBED=LINKED>=0&&new URLSearchParams(location.search).has('embed');
 if(LINKED>=0&&on('songkeys')){const k=new URLSearchParams(location.search).get('key');if(k)SONGS[LINKED]=transpose(SONGS[LINKED],k)}
 // short + full version (switch versions, Mali 9.12): sh:8 in songs.js = the short version is the first 8 bars (the pickup isn't counted); the song page starts on the short one
-function shorten(s){if(!s.sh||s.seq)return s;let no=s.pk?0:1,cut=s.notes.length;for(let i=1;i<s.notes.length;i++)if(s.notes[i].bar&&++no>s.sh){cut=i;break}
+function shorten(s){if(!s.sh||s.seq)return s;const cut=shCut(s);
   return {...s,notes:s.notes.slice(0,cut).map((n,i,a)=>i===a.length-1?{...n,fin:true,br:false,sec:false}:n),short:true}}
 if(LINKED>=0&&on('versions')&&new URLSearchParams(location.search).get('v')==='short')SONGS[LINKED]=shorten(SONGS[LINKED])
 // the song pages generator (dev/song_pages.py) reads the songs and draws their sheets through this
