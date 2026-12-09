@@ -576,8 +576,12 @@ const LINKED=on('songlink')?SONGS.findIndex(s=>s.id===new URLSearchParams(locati
 // inside a song's web page (?song=…&embed=1) the start button plays that song right away
 const EMBED=LINKED>=0&&new URLSearchParams(location.search).has('embed');
 if(LINKED>=0&&on('songkeys')){const k=new URLSearchParams(location.search).get('key');if(k)SONGS[LINKED]=transpose(SONGS[LINKED],k)}
+// short + full version (switch versions, Mali 9.12): sh:8 in songs.js = the short version is the first 8 bars (the pickup isn't counted); the song page starts on the short one
+function shorten(s){if(!s.sh||s.seq)return s;let no=s.pk?0:1,cut=s.notes.length;for(let i=1;i<s.notes.length;i++)if(s.notes[i].bar&&++no>s.sh){cut=i;break}
+  return {...s,notes:s.notes.slice(0,cut).map((n,i,a)=>i===a.length-1?{...n,fin:true,br:false,sec:false}:n),short:true}}
+if(LINKED>=0&&on('versions')&&new URLSearchParams(location.search).get('v')==='short')SONGS[LINKED]=shorten(SONGS[LINKED])
 // the song pages generator (dev/song_pages.py) reads the songs and draws their sheets through this
-window.tavli={songs:SONGS,sheet:(s,per,W,tab)=>sheetSVG(s,per,W,tab),transpose:(s,k)=>transpose(s,k)};
+window.tavli={songs:SONGS,sheet:(s,per,W,tab)=>sheetSVG(s,per,W,tab),transpose:(s,k)=>transpose(s,k),shorten:s=>shorten(s)};
 const SPB=$('sheetPrint'),SHB=$('sheetHear');
 const setHear=on=>{SHB.innerHTML=on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor"/></svg><span>עצירה</span>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="1.5" fill="currentColor"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.5" fill="currentColor"/></svg><span>האזנה</span>';SHB.setAttribute('aria-label',on?'לעצור את השיר':'להאזין לשיר')};
 const printSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>';

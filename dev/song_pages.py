@@ -30,7 +30,8 @@ async def grab():
             for sid in PAGES:
                 out[sid]=await pg.evaluate("""id=>{const s=tavli.songs.find(x=>x.id===id);if(!s)return null;
                   const v=x=>({k:x.key||(s.keys||[])[0]||null,notes:x.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar,ts:n.ts||null,rep:!!n.rep,vo:n.vo||0})),seq:x.seq||null,sheet:tavli.sheet(x),sheet2:tavli.sheet(x,2,330),tab:tavli.sheet(x,4,520,true),tab2:tavli.sheet(x,2,330,true)});
-                  return {t:s.t,c:s.c,m:s.m,need:s.need,bpm:s.bpm,seq:s.seq||null,vars:(s.keys||[null]).map(k=>v(k?tavli.transpose(s,k.replace(/[+-]$/,'')):s))}}""",sid)
+                  const ks=(s.keys||[null]).map(k=>k?tavli.transpose(s,k.replace(/[+-]$/,'')):s),sh=s.sh&&!s.seq;
+                  return {t:s.t,c:s.c,m:s.m,need:s.need,bpm:s.bpm,seq:s.seq||null,sh:sh?s.sh:0,vars:sh?[...ks.map(x=>({...v(tavli.shorten(x)),short:1})),...ks.map(v)]:ks.map(v)}}""",sid)
                 if out[sid]:out[sid].update(out[sid]['vars'][0])
             await b.close();return out
     finally: srv.terminate()
@@ -114,15 +115,18 @@ ICO_METRO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l4 18H5z" 
 ICO_PRINT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
 def page(sid,P,s,more=''):
     names=note_names(s['notes']);V=s['vars'];multi=len(V)>1;minor='מינור' in P.get('key','')
+    for v in V:v['id']=(v['k'] or '')+('~s' if v.get('short') else '')
+    KS=[v for v in V if not v.get('short')]   # one per key
+    verrow=('<div class="ktabs vtabs noprint" data-feature="versions" role="group" aria-label="גרסה"><button type="button" data-v="s" class="on">גרסה קצרה</button><button type="button" data-v="">גרסה מלאה</button></div>') if s.get('sh') else ''
     # several keys (switch songkeys): every key's sheet is in the page, the chosen one shows; ?key=G opens that one
-    keyrow=('<div class="ktabs noprint" data-feature="songkeys" role="group" aria-label="סולם">'+''.join(f'<button type="button" data-k="{v["k"]}"{" class=on" if i==0 else ""}>{key_full(v["k"],minor)}</button>' for i,v in enumerate(V))+'</div>') if multi else ''
-    first=f'<div class="kv" data-k="{V[0]["k"] or ""}"><div class="wide nt">{V[0]["sheet"]}</div><div class="narrow nt">{V[0]["sheet2"]}</div></div>'
-    sheets=''.join(f'<div class="kv" data-k="{v["k"] or ""}"{"" if i==0 else " hidden"}><div class="wide nt">{v["sheet"]}</div><div class="narrow nt">{v["sheet2"]}</div><div class="wide tb" data-feature="tabs">{v["tab"]}</div><div class="narrow tb" data-feature="tabs">{v["tab2"]}</div></div>' for i,v in enumerate(V))
-    kdata=json.dumps({v['k']:{'n':midis(v),'names':note_names(v['notes']),'key':(P.get('key','') if i==0 else key_full(v['k'],minor))} for i,v in enumerate(V)},ensure_ascii=False) if multi else '{}'
+    keyrow=('<div class="ktabs noprint" data-feature="songkeys" role="group" aria-label="סולם">'+''.join(f'<button type="button" data-k="{v["k"]}"{" class=on" if i==0 else ""}>{key_full(v["k"],minor)}</button>' for i,v in enumerate(KS))+'</div>') if len(KS)>1 else ''
+    first=f'<div class="kv" data-k="{V[0]["id"]}"><div class="wide nt">{V[0]["sheet"]}</div><div class="narrow nt">{V[0]["sheet2"]}</div></div>'
+    sheets=''.join(f'<div class="kv" data-k="{v["id"]}"{"" if i==0 else " hidden"}><div class="wide nt">{v["sheet"]}</div><div class="narrow nt">{v["sheet2"]}</div><div class="wide tb" data-feature="tabs">{v["tab"]}</div><div class="narrow tb" data-feature="tabs">{v["tab2"]}</div></div>' for i,v in enumerate(V))
+    kdata=json.dumps({v['id']:{'n':midis(v),'names':note_names(v['notes']),'key':(P.get('key','') if (v['k'] or '')==(V[0]['k'] or '') else key_full(v['k'],minor))} for v in V},ensure_ascii=False) if multi else '{}'
     SHEETS[sid]=sheets
     url=f'{SITE}shirim/{sid}/'
     # paths are written so build_main ('../../../' -> '../../') and site_pages ('"../../' -> '"/ma-hatav/') can fix them like the rest of the page
-    pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'bar':s.get('bar'),'pk':pickup(s),'bs':barstarts(s),'notes':midis(s),'seq':s.get('seq'),'kd':json.loads(kdata),'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
+    pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'bar':s.get('bar'),'pk':pickup(s),'bs':barstarts(s),'notes':midis(s),'seq':s.get('seq'),'kd':json.loads(kdata),'k0':V[0]['k'] or '','sh':1 if s.get('sh') else 0,'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
     ld=json.dumps({"@context":"https://schema.org","@type":"MusicComposition","name":s['t'],"inLanguage":"he","composer":{"@type":"Person","name":"לחן עממי"} if 'עממי' in s['c'] else None,
         "musicalKey":P.get('key'),"url":url,"isPartOf":{"@type":"WebSite","name":"רה דיאז","url":SITE,"publisher":{"@type":"Organization","name":"רה דיאז"}}},ensure_ascii=False)
     ld=json.dumps({k:v for k,v in json.loads(ld).items() if v is not None},ensure_ascii=False)
@@ -176,7 +180,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .follow span{{display:none}}.follow.on,.follow.done{{background:#1f2340;color:#fff}}.follow.on span,.follow.done span{{display:inline}}@media (min-width:601px){{.follow span{{display:inline}}.follow{{padding:0 14px}}}}
 .trsel{{margin-top:8px}}
 .cfg{{display:flex;flex-wrap:wrap;gap:2px 16px;margin:12px 2px 0}}.cfg .chip{{padding-inline:2px}}
-.krow{{display:flex;align-items:flex-end;gap:8px;margin-top:14px}}.ktabs{{display:flex;gap:3px}}
+.krow{{display:flex;align-items:flex-end;gap:8px;margin-top:14px}}.ktabs{{display:flex;gap:3px}}.vtabs{{margin-inline-end:10px}}
 .kact{{display:flex;gap:6px;margin-inline-start:auto;padding-bottom:6px}}.kgame,.kprint{{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:999px;padding:7px 14px;font:600 14px Rubik,system-ui,sans-serif;text-decoration:none;color:#1f2340;cursor:pointer;white-space:nowrap}}
 .kgame{{background:#ffc928}}.kgame:hover{{background:#ffbf00}}.kprint{{background:#fff;font-weight:500;box-shadow:inset 0 0 0 1px #1f23401f}}.kprint:hover{{box-shadow:inset 0 0 0 1px #1f234040}}.kgame svg,.kprint svg{{width:16px;height:16px;flex:none}}.ktabs button{{font:500 14px Rubik,system-ui,sans-serif;border:0;border-radius:12px 12px 0 0;padding:9px 15px;background:#1f23400d;color:#1f234099;cursor:pointer;white-space:nowrap}}.ktabs button:hover{{color:#1f2340}}.ktabs button.on{{background:#fff;color:#1f2340;font-weight:600;cursor:default}}.ktabs button:focus-visible{{outline:2px solid #2fa6d8;outline-offset:-2px}}
 .sheet.kt{{border-top-right-radius:0}}.krow+.sheet{{margin-top:0!important}}
@@ -206,7 +210,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <div class="chip trsel" id="trBox" data-feature="follow" hidden role="group" aria-label="הכלי שלי"><span class="lbl">הכלי שלי</span><span class="seg tr"><button type="button" data-tr="0">בדו</button><button type="button" data-tr="2">בסי♭</button><button type="button" data-tr="9">במי♭</button><button type="button" data-tr="7">בפה</button></span><span class="heard" id="heard" aria-live="polite"></span></div>
 <div class="cfg"><label class="chip"><input type="checkbox" id="mono" checked><i></i>צבעים</label><label class="chip"><input type="checkbox" id="nonames" checked><i></i>שמות התווים</label><label class="chip" data-feature="tabs"><input type="checkbox" id="tabs"><i></i>טאבים לגיטרה</label></div>
 </div>
-<div class="krow noprint">{keyrow}<div class="kact"><a class="kgame" id="playGame" href="../../?song={sid}">{ICO_PLAY}<span>לתרגל<span class="lg"> במשחק</span></span></a><button type="button" class="kprint" onclick="print()" title="הדפסה" aria-label="הדפסה">{ICO_PRINT}<span class="lg">הדפסה</span></button></div></div>
+<div class="krow noprint">{verrow}{keyrow}<div class="kact"><a class="kgame" id="playGame" href="../../?song={sid}">{ICO_PLAY}<span>לתרגל<span class="lg"> במשחק</span></span></a><button type="button" class="kprint" onclick="print()" title="הדפסה" aria-label="הדפסה">{ICO_PRINT}<span class="lg">הדפסה</span></button></div></div>
 <div class="sheet{' kt' if multi else ''}" id="sheet">{first}</div>
 {lyrics(P)}
 {video(P)}
@@ -268,7 +272,7 @@ let FULL=null;function full(){{return FULL=FULL||fetch(PAGE.more).then(r=>{{if(!
   SH.querySelectorAll('.kv').forEach(e=>e.remove());SH.prepend(t.content);SH.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==cur)}}).catch(e=>{{FULL=null;throw e}})}}
 document.getElementById('tabs').addEventListener('change',async e=>{{if(e.target.checked)await full();SH.classList.toggle('tabs',e.target.checked);if(!MK.hidden&&EAR&&EAR.live)mark(FI)}});   // guitar tab under the music (fret numbers, first position)
 const G=document.getElementById('game'),F=document.getElementById('gameFrame');
-const openGame=()=>{{if(EAR&&EAR.live)fstop();stop();F.src=PAGE.game+'?song='+PAGE.id+'&embed=1'+(KEY?'&key='+encodeURIComponent(KEY):'');G.hidden=false;document.body.style.overflow='hidden'}};
+const openGame=()=>{{if(EAR&&EAR.live)fstop();stop();F.src=PAGE.game+'?song='+PAGE.id+'&embed=1'+(KEY?'&key='+encodeURIComponent(KEY):'')+(SHORT?'&v=short':'');G.hidden=false;document.body.style.overflow='hidden'}};
 document.getElementById('playGame').addEventListener('click',e=>{{e.preventDefault();openGame()}});
 // ---- play on an instrument: the page listens and the marker follows the player on this sheet ----
 {EAR}
@@ -302,10 +306,13 @@ FB.addEventListener('click',async()=>{{if(EAR&&EAR.live)return fstop();stop();
   EAR=EAR||makeEar({{ac:()=>AC,tr:()=>TR,target:()=>fpc(FI),note:fheard,level:flevel}});
   try{{await EAR.start()}}catch(e){{FB.querySelector('span').textContent=e&&e.name==='NotAllowedError'?'אין אישור למיקרופון':'המיקרופון לא נפתח';return}}
   FI=0;lastT=0;guard=0;REC=[];MISS=0;MK.classList.add('follow');mark(0);FB.classList.remove('done');FB.classList.add('on');FB.innerHTML='{ICO_MIC}<span>מקשיבים · עצירה</span>';TB.hidden=false;HD.textContent='🎤 …'}});
-async function setKey(k){{if(!KD[k])return;await full();stop();if(EAR&&EAR.live){{FI=0;setTimeout(()=>mark(0),50)}}KEY=k===Object.keys(KD)[0]?'':k;NOTES=EXP(KD[k].n);document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.ktabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
-  document.getElementById('keyName').textContent=KD[k].key;document.getElementById('noteNames').textContent=KD[k].names;history.replaceState(null,'',KEY?'?key='+encodeURIComponent(KEY):location.pathname)}}
-document.querySelectorAll('[data-k]').forEach(b=>b.tagName==='BUTTON'&&b.addEventListener('click',()=>setKey(b.dataset.k)));
-{{const k=new URLSearchParams(location.search).get('key');if(k)setKey(k)}}
+// a sheet's id = its key, + '~s' for the short version (songs.js sh:8, switch versions); the page opens on the short one
+let SHORT=!!PAGE.sh;const vid=(k,sh)=>(k||PAGE.k0)+(sh?'~s':'');
+async function setKey(k){{if(!KD[k])return;await full();stop();if(EAR&&EAR.live){{FI=0;setTimeout(()=>mark(0),50)}}const[kb,vs]=(k+'~').split('~');SHORT=vs==='s';KEY=kb===PAGE.k0?'':kb;NOTES=EXP(KD[k].n);document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.ktabs button[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===kb));document.querySelectorAll('.vtabs button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='s')===SHORT));
+  document.getElementById('keyName').textContent=KD[k].key;document.getElementById('noteNames').textContent=KD[k].names;const q=new URLSearchParams();if(KEY)q.set('key',KEY);if(PAGE.sh&&!SHORT)q.set('v','full');history.replaceState(null,'',q.toString()?'?'+q:location.pathname)}}
+document.querySelectorAll('[data-k]').forEach(b=>b.tagName==='BUTTON'&&b.addEventListener('click',()=>setKey(vid(b.dataset.k,SHORT))));
+document.querySelectorAll('.vtabs button').forEach(b=>b.addEventListener('click',()=>setKey(vid(KEY,b.dataset.v==='s'))));
+{{const u=new URLSearchParams(location.search),k=u.get('key'),f=PAGE.sh&&u.get('v')==='full';if(k||f)setKey(vid(k,PAGE.sh&&!f))}}
 document.getElementById('closeGame').addEventListener('click',()=>{{G.hidden=true;F.src='about:blank';document.body.style.overflow=''}});
 </script>
 </body></html>
