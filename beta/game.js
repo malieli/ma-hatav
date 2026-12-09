@@ -161,10 +161,10 @@ const LET={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
 SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const t=x.trim().split(' '),MK=['/','||','|:',':|','[1','[2'],br=t.includes('/'),sec=t.includes('||'),rs=t.includes('|:'),rep=t.includes(':|'),vo=t.includes('[1')?1:t.includes('[2')?2:0,[nt,b,r]=t.filter(v=>!MK.includes(v));const m=/^([A-G])([#b]?)(\d)$/.exec(nt);
   return {d:LET[m[1]]+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,b:+b,r:r?+r.slice(1):0,br,sec,rs,rep,vo}}));   // r = rest after the note, in beats; / = breath mark after the note (end of a phrase); || = end of a part: double bar line, the next part starts a new line;
 // |: = a repeat starts at this note's bar, :| = repeat back after this note, [1 / [2 = this note opens the 1st / 2nd ending (Mali, 9.12)
-// beam groups: eighths and sixteenths that sit inside the same beat are joined
+// beam groups: eighths and sixteenths that sit inside the same beat are joined (in 6/8, 3/8, 9/8, 12/8 a beat = dotted quarter, so eighths go in threes)
 let grpId=0;
-SONGS.forEach(s=>{let pos=0,cur=null;const close=()=>{if(cur&&cur.length>1){const id=++grpId,up=cur.reduce((a,n)=>a+n.d,0)/cur.length<6;cur.forEach(n=>{n.grp=id;n.up=up})}cur=null};
-  s.notes.forEach(n=>{const beat=Math.floor(pos+1e-6),inBeat=n.b<1&&Math.floor(pos+n.b-1e-6)===beat;
+SONGS.forEach(s=>{let pos=0,cur=null;const[mn,md]=s.m.split('/').map(Number),U=md===8&&mn%3===0?1.5:1;const close=()=>{if(cur&&cur.length>1){const id=++grpId,up=cur.reduce((a,n)=>a+n.d,0)/cur.length<6;cur.forEach(n=>{n.grp=id;n.up=up})}cur=null};
+  s.notes.forEach(n=>{const beat=Math.floor((pos+1e-6)/U),inBeat=n.b<U&&Math.floor((pos+n.b-1e-6)/U)===beat;
     if(inBeat){if(cur&&cur.beat===beat)cur.push(n);else{close();cur=[n];cur.beat=beat}}else close();pos+=n.b;if(n.r)close();pos+=n.r});close()});
 // bar lines: a note that starts a new bar gets one before it; the last note gets the closing double line
 // a song may change its time signature: mc:'11:3/4,12:2/4' = from bar 11 in 3/4, from bar 12 back in 2/4 (bars counted without the pickup)
