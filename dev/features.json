@@ -13,6 +13,6 @@
     "levels": true,
     "season": true,
     "contact": true,
-    "versions": false
+    "versions": true
   }
 }
