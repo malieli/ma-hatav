@@ -158,8 +158,8 @@ const pool=()=>ITEMS.slice(0,3+L);
 const TOTAL=20;
 
 const LET={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
-SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const t=x.trim().split(' '),br=t.includes('/'),[nt,b,r]=t.filter(v=>v!=='/');const m=/^([A-G])([#b]?)(\d)$/.exec(nt);
-  return {d:LET[m[1]]+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,b:+b,r:r?+r.slice(1):0,br}}));   // r = rest after the note, in beats; / = breath mark after the note (end of a phrase)
+SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const t=x.trim().split(' '),br=t.includes('/'),sec=t.includes('||'),[nt,b,r]=t.filter(v=>v!=='/'&&v!=='||');const m=/^([A-G])([#b]?)(\d)$/.exec(nt);
+  return {d:LET[m[1]]+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,b:+b,r:r?+r.slice(1):0,br,sec}}));   // r = rest after the note, in beats; / = breath mark after the note (end of a phrase); || = end of a part: double bar line, the next part starts a new line
 // beam groups: eighths and sixteenths that sit inside the same beat are joined
 let grpId=0;
 SONGS.forEach(s=>{let pos=0,cur=null;const close=()=>{if(cur&&cur.length>1){const id=++grpId,up=cur.reduce((a,n)=>a+n.d,0)/cur.length<6;cur.forEach(n=>{n.grp=id;n.up=up})}cur=null};
@@ -585,7 +585,7 @@ function sheetSVG(s,per=4,W=520,tab=false){   // per = bars on a line (4 like a 
   const nw=n=>29+14*Math.sqrt(Math.min(n.b,4))+(n.r?26:0)+(n.sa!=null?9:0);          // room a note takes, by its length (and its sharp/flat)
   const fits=bs=>{const ns=bs.flat(),tot=ns.reduce((a,n)=>a+nw(n),0),mn=Math.min(...ns.map(nw));return (W-110-Math.abs(s.ks||0)*10)*mn/tot>=18};   // the shortest note still gets room for its name
   // four bars on a line, like a printed songbook; a pickup doesn't count, so the first line has it + four full bars (Mali, 7.12), if there's room
-  const p0=s.pk&&fits(bars.slice(0,per+1))?per+1:per,sys=[];for(let i=0,n;i<bars.length;i+=n){n=i?per:p0;while(n>1&&!fits(bars.slice(i,i+n)))n--;sys.push(bars.slice(i,i+n))}   // a line with many short notes gets fewer bars, so every name still fits
+  const p0=s.pk&&fits(bars.slice(0,per+1))?per+1:per,sys=[];for(let i=0,n;i<bars.length;i+=n){n=i?per:p0;while(n>1&&!fits(bars.slice(i,i+n)))n--;for(let j=0;j<n-1&&i+j<bars.length;j++)if(bars[i+j].slice(-1)[0].sec){n=j+1;break}sys.push(bars.slice(i,i+n))}   // a line with many short notes gets fewer bars, so every name still fits
   let o='';const f=v=>(+v).toFixed(1);
   const ln=(x1,y1,x2,y2,w=1.3)=>o+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${INK}" stroke-width="${w}"/>`;
   const gl=(k,x,y,c=INK,cl='')=>o+=`<path${cl?` class="${cl}"`:''} d="${MG[k].p}" fill="${c}" transform="translate(${f(x)} ${f(y)}) scale(${K} ${-K})"/>`;
@@ -600,12 +600,12 @@ function sheetSVG(s,per=4,W=520,tab=false){   // per = bars on a line (4 like a 
     const num=(t,y,tx)=>{const ds=[...t];let w=ds.reduce((c,d)=>c+gw('t'+d),0),x=tx-w/2+7;ds.forEach(d=>{gl('t'+d,x,y);x+=gw('t'+d)})},tsig=(m,tx)=>{const[a,b]=m.split('/');num(a,yD(8),tx);num(b,yD(4),tx)};
     if(si===0){tsig(s.m,x0+46+ksw);head+=30}
     else o+=`<text x="${x0+1}" y="${y0-9}" font-size="11" font-style="italic" font-family="'Times New Roman',Georgia,serif" fill="${INK}">${barNo}</text>`;
-    const last=si===sys.length-1,lastN=bs[bs.length-1].slice(-1)[0],need=bs.reduce((a,b)=>a+b.reduce((c,n)=>c+nw(n),0)+(b[0].ts?TSW:0)+(b[0].sa!=null?AW:0)+b.reduce((c,n,i)=>c+(i&&n.sa!=null&&isDot(b[i-1])?DA:0),0),0)+bs.length*10+(carry?26:0)-(lastN.rnext?26:0);   // a rest that opens a bar is counted on the line it sits on
+    const last=si===sys.length-1||bs[bs.length-1].slice(-1)[0].sec,lastN=bs[bs.length-1].slice(-1)[0],need=bs.reduce((a,b)=>a+b.reduce((c,n)=>c+nw(n),0)+(b[0].ts?TSW:0)+(b[0].sa!=null?AW:0)+b.reduce((c,n,i)=>c+(i&&n.sa!=null&&isDot(b[i-1])?DA:0),0),0)+bs.length*10+(carry?26:0)-(lastN.rnext?26:0);   // a rest that opens a bar is counted on the line it sits on
     const room=x1-x0-head-8,k=last&&need<room*.7?1.15:room/need;   // a short last line keeps natural spacing
     let x=x0+head;const placed=[],bl=[],rests=[];
     bs.forEach(bar=>{x+=5*k;if(bar[0].ts){tsig(bar[0].ts,x+TSW*k/2-7);x+=TSW*k}if(bar[0].sa!=null)x+=AW;if(carry){const r=26*k;rests.push([x+r*.45,carry.r]);x+=r;carry=null}
       let pd=false;bar.forEach(n=>{if(pd&&n.sa!=null)x+=DA;pd=isDot(n);const w=(nw(n)-(n.rnext?26:0))*k,r=n.r&&!n.rnext?26*k:0;placed.push({n,x:x+(w-r)*.35+(n.sa!=null?5*k:0),y:yD(n.d),rx:r?x+w-r*.55:0,xe:x+w});if(n.rnext)carry=n;x+=w});x+=5*k;
-      if(bar[bar.length-1].fin){bl.push([x-5,1.4]);bl.push([x+.5,5]);x+=2.5}else bl.push([x,1.4])});
+      if(bar[bar.length-1].fin){bl.push([x-5,1.4]);bl.push([x+.5,5]);x+=2.5}else if(bar[bar.length-1].sec){bl.push([x-3.5,1.3]);bl.push([x,1.3])}else bl.push([x,1.4])});
     barNo+=bs.length;
     if(tab){   // guitar tab: 6 lines (high E on top), a fret number on the string for each note, first position
       const OPEN=[64,59,55,50,45,40],xe=Math.min(x+(bl.length&&bl[bl.length-1][1]>2?3:0),x1);
