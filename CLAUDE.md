@@ -122,7 +122,8 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
 ## Improvements list (9.12, Mali asked for it)
 Doc "תו-לי ורה דיאז – רשימת שיפורים": https://claude.ai/artifact/1eb2b845-4ff6-4954-adea-ed6d787fece9 — one table per area, status dropdown
 (רעיון · מחכה להחלטה שלך · בעבודה · בבטא · נדחה לבינתיים). When Mali gives a new idea, add a row; when something moves, change its status.
-New 9.12 (Mali): fullscreen button · +/− to make the notes bigger/smaller · special marks (crescendo, pizzicato, parts A/B). Proposals doc (SEO / e-mails / settings): https://claude.ai/artifact/d06ab740-84c7-4821-8892-2af895506472
+New 9.12 (Mali): fullscreen button · +/− to make the notes bigger/smaller · special marks (crescendo, pizzicato, parts A/B).
+IN BETA 9.12 (switches `fullscreen`, `zoom` = false): song pages — 'מסך מלא' button + '− גודל +' at the end of the .cfg row. Full screen = body.fs: #stage (tools + key row + sheet + pbar) fills the window, tools sticky on top, real Fullscreen API where the browser has it (iPhone: window only); Esc / the button exits; opening the game exits it. Size = one ladder ZL in song.js: 4-bar lines at 60/75/88/100% width, then 3 bars (s3, W430), 2 bars (narrow), 1 bar (s1, W230); computer opens on 4 bars, phone on 2; saved in localStorage `rediez-zoom`; at the ends the button greys out. s3/s1 (+ tabs) live in sheets/<id>-z.html, loaded on the first zoom to them (mergeZ puts them into each .kv; full() re-merges). Waiting for Mali's review on her phone. Proposals doc (SEO / e-mails / settings): https://claude.ai/artifact/d06ab740-84c7-4821-8892-2af895506472
 
 ## Song status
 The list doc (https://claude.ai/artifact/DzrVd6gENAuk3dAMSikwib) has, at the top, "מה כבר במשחק" and "הבאים בתור" — keep those two sections
