@@ -37,6 +37,7 @@ assert ids, 'run build_main.py first'
 shutil.copy(ROOT / 'shirim/list.js', SITE / 'list.js')   # shared by the song pages: the list of songs + the side list
 for f in ('song.js', 'song.css'): shutil.copy(ROOT / 'shirim' / f, SITE / f)   # style + code shared by every song page
 shutil.rmtree(SITE / 'sheets', ignore_errors=True); shutil.copytree(ROOT / 'shirim/sheets', SITE / 'sheets')   # other keys + guitar tab, loaded on demand
+shutil.rmtree(SITE / 'img', ignore_errors=True); shutil.copytree(ROOT / 'shirim/img', SITE / 'img')   # song pictures: sheet (Google Images) + share card (og:image)
 for sid in ids:
     t = common((ROOT / f'shirim/{sid}/index.html').read_text(encoding='utf-8'))
     t = t.replace(f'https://rediez.co.il/ma-hatav/shirim/{sid}/', DOM + sid)
@@ -100,7 +101,8 @@ for sid in ids:
 import datetime
 day = datetime.date.today().isoformat()
 urls = [DOM] + [DOM + quote(n) for n in LVL.values()] + [DOM + s for s in ids] + [DOM + 'ma-hatav/']
-(SITE / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + ''.join(f'<url><loc>{u}</loc><lastmod>{day}</lastmod></url>\n' for u in urls) + '</urlset>\n', encoding='utf-8')
+pic = lambda u: (f'<image:image><image:loc>{DOM}img/{u[len(DOM):]}.png</image:loc></image:image>' if u[len(DOM):] in ids and (SITE / 'img' / f'{u[len(DOM):]}.png').exists() else '')   # the sheet picture of a song page (Google Images)
+(SITE / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
+    + ''.join(f'<url><loc>{u}</loc><lastmod>{day}</lastmod>{pic(u)}</url>\n' for u in urls) + '</urlset>\n', encoding='utf-8')
 (SITE / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /ma-hatav/beta/\nDisallow: /sheets/\n\nSitemap: {DOM}sitemap.xml\n', encoding='utf-8')
 print('site pages:', len(ids), 'songs + home page ->', SITE)

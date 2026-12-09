@@ -113,6 +113,11 @@ ICO_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="
 ICO_STOP='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>'
 ICO_METRO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l4 18H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 15l5-8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.5 15h9" stroke="currentColor" stroke-width="1.6"/></svg>'
 ICO_PRINT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
+def og_img(sid,P):   # the share card + the sheet picture (dev/song_images.py), only when they exist — Mali 9.12
+    d=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','beta','shirim','img');E=html.escape
+    if not os.path.exists(os.path.join(d,f'{sid}-share.jpg')):return ''
+    return (f'<meta property="og:image" content="{SITE}shirim/img/{sid}-share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+            f'<meta property="og:image:alt" content="{E(P["h1"])}"><meta name="twitter:card" content="summary_large_image">\n')
 def page(sid,P,s,more=''):
     names=note_names(s['notes']);V=s['vars'];multi=len(V)>1;minor='מינור' in P.get('key','')
     for v in V:v['id']=(v['k'] or '')+('~s' if v.get('short') else '')
@@ -130,7 +135,7 @@ def page(sid,P,s,more=''):
     # paths are written so build_main ('../../../' -> '../../') and site_pages ('"../../' -> '"/ma-hatav/') can fix them like the rest of the page
     pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'bar':s.get('bar'),'pk':pickup(s),'bs':barstarts(s),'notes':midis(s),'seq':s.get('seq'),'kd':json.loads(kdata),'k0':V[0]['k'] or '','sh':1 if s.get('sh') else 0,'lv':LV,'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
     ld=json.dumps({"@context":"https://schema.org","@type":"MusicComposition","name":s['t'],"inLanguage":"he","composer":{"@type":"Person","name":"לחן עממי"} if 'עממי' in s['c'] else None,
-        "musicalKey":P.get('key'),"url":url,"isPartOf":{"@type":"WebSite","name":"רה דיאז","url":SITE,"publisher":{"@type":"Organization","name":"רה דיאז"}}},ensure_ascii=False)
+        "musicalKey":P.get('key'),"url":url,"image":f'{SITE}shirim/img/{sid}.png' if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','beta','shirim','img',f'{sid}.png')) else None,"isPartOf":{"@type":"WebSite","name":"רה דיאז","url":SITE,"publisher":{"@type":"Organization","name":"רה דיאז"}}},ensure_ascii=False)
     ld=json.dumps({k:v for k,v in json.loads(ld).items() if v is not None},ensure_ascii=False)
     E=html.escape
     return f'''<!doctype html>
@@ -140,7 +145,7 @@ def page(sid,P,s,more=''):
 <meta name="description" content="{E(P['description'])}">
 <link rel="canonical" href="{url}">
 <meta name="tavli-song" content="{E(s['t'])}">
-<meta property="og:title" content="{E(P['title'])}"><meta property="og:description" content="{E(P['description'])}"><meta property="og:url" content="{url}"><meta property="og:type" content="article">
+{og_img(sid,P)}<meta property="og:title" content="{E(P['title'])}"><meta property="og:description" content="{E(P['description'])}"><meta property="og:url" content="{url}"><meta property="og:type" content="article">
 <link rel="icon" type="image/png" sizes="32x32" href="../../../favicon-clef-32.png"><link rel="apple-touch-icon" href="../../../apple-touch-icon-clef.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">{ld}</script>

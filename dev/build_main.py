@@ -74,6 +74,10 @@ for sid in sorted(os.path.basename(os.path.dirname(x)) for x in glob.glob('beta/
 shutil.copy('beta/shirim-main/list.js','shirim/list.js')   # the shared song list + side list (song pages load ../list.js)
 for f in ('song.js','song.css'):shutil.copy(f'beta/shirim-main/{f}',f'shirim/{f}')   # style + code shared by every song page
 shutil.copytree('beta/shirim-main/sheets','shirim/sheets')   # other keys + guitar tab, loaded by a song page when asked for
+os.makedirs('shirim/img',exist_ok=True)   # song pictures (dev/song_images.py): only for the approved songs' pages
+for f in glob.glob('beta/shirim/img/*.*'):
+    sid=os.path.basename(f).rsplit('.',1)[0].removesuffix('-share')
+    if os.path.isdir(f'shirim/{sid}'):shutil.copy(f,'shirim/img/')
 t=open('beta/shirim-main/index.html').read();assert t.count('../../')>=2
 if off: t=t.replace('</head>','<style>'+','.join(f'[data-feature="{f}"]' for f in off)+'{display:none!important}</style></head>',1)
 open('shirim/index.html','w').write(t.replace('../../','../'))

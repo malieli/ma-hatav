@@ -116,6 +116,9 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
   "לדלג לתווים", the sheet = role=img described by the note-names list, key/version/instrument buttons say aria-pressed,
   prefers-reduced-motion → no smooth scrolling. After the review (9.12): Space no longer hijacks focused buttons/links/toggles (only starts the tune when focus is elsewhere); the in-page game is a role=dialog — focus moves to its close button, Escape closes, the page behind is inert, focus returns to 'לתרגל במשחק'; #sheet scroll-margin-top so the skip link doesn't hide line 1 under the header. Black piano keys keep their name from the open-notes code (longName / 'קליד שחור'). Tester also checks: Space on a toggle, the game window (open, focus, inner game loads, Escape), production list/level pages (until site_pages turns them into redirects). Not done (needs Mali): an accessibility statement page (הצהרת נגישות, Israeli law: contact person etc.).
 
+## Song pictures (9.12, beta — Mali: start with these two)
+- `python3 dev/song_images.py` (after song_pages.py; then song_pages.py once more): beta/shirim/img/<id>.png = the sheet with colours + names (Google Images; JSON-LD "image" + image sitemap) and <id>-share.jpg = 1200×630 card (logo, title, first line) → og:image + twitter:card. Only remakes songs whose title/sheet changed (img/made.json; --all for everything). build_main copies the approved songs' pictures to shirim/img, site_pages to /img (+ image:image entries in sitemap.xml).
+
 ## Song status
 The list doc (https://claude.ai/artifact/DzrVd6gENAuk3dAMSikwib) has, at the top, "מה כבר במשחק" and "הבאים בתור" — keep those two sections
 up to date whenever a song is added or approved. Production songs = MAIN_SONGS in build_main.py; beta-only extras: 9 classical pieces.
