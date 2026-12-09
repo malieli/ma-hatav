@@ -606,7 +606,6 @@ def access():   # accessibility statement (הצהרת נגישות), Mali 9.12 �
     body="""<section class="hero" aria-labelledby="pageTitle"><div class="hin"><div><h1 id="pageTitle">הצהרת נגישות</h1>
 <p>אתר רה דיאז ומשחק קריאת התווים תו-לי נבנו כך שכל אחד יוכל להשתמש בהם, גם אנשים עם מוגבלות.</p></div></div></section>
 <main class="doc">
-<p class="upd"><b>תאריך עדכון ההצהרה:</b> 9.12.2026 · <b>בדיקת הנגישות האחרונה:</b> 9.12.2026</p>
 <p>ההצהרה חלה על rediez.co.il, על עמודי השירים ועל משחק קריאת התווים תו-לי.</p>
 <h2>רמת הנגישות</h2>
 <p>האתר הונגש לפי תקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע"ג–2013, ולפי התקן הישראלי ת"י 5568, המבוסס על הנחיות WCAG 2.1 ברמה AA. ההתאמות נבנו בתוך האתר עצמו, בלי תוסף נגישות חיצוני.</p>
@@ -629,8 +628,9 @@ def access():   # accessibility statement (הצהרת נגישות), Mali 9.12 �
 <h2>נתקלתם בבעיה?</h2>
 <p>אם משהו באתר לא נגיש לכם, נשמח לשמוע ולתקן. כדאי לכתוב באיזה עמוד הבעיה, מה ניסיתם לעשות, ובאיזה דפדפן או טכנולוגיה מסייעת השתמשתם.</p>
 <p><b>רכזת הנגישות:</b> מלי ארואסטי<br><b>מייל:</b> <a href="mailto:mali.aroesti@gmail.com" dir="ltr">mali.aroesti@gmail.com</a><br>אפשר לפנות גם דרך <a href="contact.html">טופס צור קשר</a>.</p>
+<p><b>הצהרת הנגישות עודכנה בתאריך 09/12/2026</b></p>
 </main>"""
-    css=""".doc{line-height:1.7;font-size:17px;padding-bottom:34px}.doc>*{max-width:720px}.doc h2{font-size:21px;margin:26px 0 8px;display:block}.doc h2::before{display:none}.doc ul{padding-inline-start:22px;margin:0}.doc li{margin:4px 0}.doc a{color:#1a6f9a}.doc .upd{background:#fff;border-radius:12px;padding:10px 16px;display:inline-block;box-shadow:0 1px 4px #1f234014}
+    css=""".doc{line-height:1.7;font-size:17px;padding-bottom:34px}.doc>*{max-width:720px}.doc h2{font-size:21px;margin:26px 0 8px;display:block}.doc h2::before{display:none}.doc ul{padding-inline-start:22px;margin:0}.doc li{margin:4px 0}.doc a{color:#1a6f9a}
 </style>"""
     t=t[:i]+body+t[j:]
     return t.replace('</style>',css,1)
