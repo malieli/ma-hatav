@@ -109,6 +109,13 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
 - Contact (8.12, switch `contact` = true, IN PRODUCTION; footer redesigned 8.12: white band, links תווים לשירים · משחק קריאת תווים · צור קשר + "© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות", same on song + list pages): song_pages.py contact() writes beta/shirim/contact.html (list-page frame + form) → Formspree https://formspree.io/f/xaejnjnl (Mali's account; messages to her e-mail; free plan ~50/month; honeypot _gotcha, display:none — an off-screen left:-9999px made the RTL page 10000px wide). Footer link 'צור קשר' on song pages + list pages. build_main copies it with the level pages; site_pages → rediez.co.il/צור-קשר.
 - Measurement (8.12, Mali chose GoatCounter): her account code `mali` → dashboard https://mali.goatcounter.com. The script is added by build_main (game index.html, main version only — the beta is not counted) and by site_pages common() (every site page). No cookies → no consent banner.
 
+## Accessibility (9.12, beta — Mali asked for it)
+- `python3 dev/check_site.py beta --a11y` must stay clean (axe-core, WCAG 2.1 A+AA). Done: text contrast ≥4.5:1 (greys darkened a little, same look),
+  speed button name follows its text, game buttons' names include their visible words, piano keys named (black keys too),
+  one <h1> on the game page (pause / end titles are h2.ph), list + contact tops are a labelled <section>, song pages: a skip link
+  "לדלג לתווים", the sheet = role=img described by the note-names list, key/version/instrument buttons say aria-pressed,
+  prefers-reduced-motion → no smooth scrolling. Not done (needs Mali): an accessibility statement page (הצהרת נגישות, Israeli law: contact person etc.).
+
 ## Song status
 The list doc (https://claude.ai/artifact/DzrVd6gENAuk3dAMSikwib) has, at the top, "מה כבר במשחק" and "הבאים בתור" — keep those two sections
 up to date whenever a song is added or approved. Production songs = MAIN_SONGS in build_main.py; beta-only extras: 9 classical pieces.

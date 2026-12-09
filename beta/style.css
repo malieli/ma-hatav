@@ -138,7 +138,7 @@ h1,h2.ph{font:800 clamp(30px,6vw,42px)/1.05 Rubik,system-ui,sans-serif;margin:4p
 .songs li.locked .pick{cursor:default;opacity:.55}
 .songPop{max-height:calc(100dvh - 160px);overflow:auto}
 .gearPop{background:light-dark(#fff,#232a4d)}
-.betaTag{font:700 11px Rubik,system-ui,sans-serif;background:var(--accent);color:#fff;border-radius:6px;padding:1px 6px;vertical-align:2px}
+.betaTag{font:700 11px Rubik,system-ui,sans-serif;background:#c8362e;color:#fff;border-radius:6px;padding:1px 6px;vertical-align:2px}
 .songEnd[hidden]{display:none}
 .sheetPrint{position:fixed;z-index:3;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--ink);padding:6px 8px;min-width:56px;font:600 14px Rubik,system-ui,sans-serif;cursor:pointer;border-radius:14px}
 .sheetPrint svg{width:30px;height:30px}

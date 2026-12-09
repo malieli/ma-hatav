@@ -58,7 +58,7 @@ def nav(game,songs,assets,here):
             f'<nav>{item(game,ICO_GAME,"משחק קריאת תווים","game")}{item(songs,ICO_SONGS,"תווים לשירים","songs")}</nav></header>')
 NAV_CSS=(".bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid #1f234014;position:sticky;top:0;z-index:5}"
  ".bar .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}.bar img{height:40px;width:auto}"
- ".bar b{display:block;font-size:19px;line-height:1.1}.bar small{display:block;font-size:12px;opacity:.6}"
+ ".bar b{display:block;font-size:19px;line-height:1.1}.bar small{display:block;font-size:12px;opacity:.78}"
  ".bar nav{display:flex;gap:4px}.bar nav a{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;color:#1f2340;text-decoration:none;font-weight:600;font-size:15px}"
  ".bar nav a:hover{background:#1f23400d}.bar nav a.on{background:#ffc928}.bar nav svg{width:18px;height:18px}"
  ".bar nav a,.bar b{white-space:nowrap}@media (max-width:600px){.bar{padding:8px 10px}.bar small{display:none}.bar nav{gap:0}.bar nav a{padding:8px 8px;font-size:14px}.bar nav svg{display:none}.bar img{height:34px}.bar .brand{gap:7px}}")
@@ -148,17 +148,17 @@ def page(sid,P,s,more=''):
 *{{box-sizing:border-box}}body{{margin:0;font-family:Rubik,system-ui,sans-serif;color:#1f2340;background:#f4f7fb;line-height:1.6}}
 {NAV_CSS}
 main{{max-width:860px;margin:0 auto;padding:22px 18px 40px}}
-h1{{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:8px 0 4px}}.sub{{margin:0 0 14px;opacity:.7}}
+h1{{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:8px 0 4px}}.sub{{margin:0 0 14px;color:#1f2340c4}}
 .play{{background:#ffc928;color:#1f2340}}.print{{background:#fff;color:#1f2340;box-shadow:inset 0 0 0 2px #1f234026}}
 .sheet{{background:#fff;border-radius:16px;padding:14px 12px;box-shadow:0 2px 14px #1f234012}}
 h2{{font-size:21px;margin:28px 0 8px}}
-.notes{{font-weight:500}}.lyrics p{{font-size:18px;line-height:1.9;margin:0}}.yt{{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#1f234010}}.yt iframe{{position:absolute;inset:0;width:100%;height:100%;border:0}}.video .by{{margin:0 0 8px;opacity:.7}}footer{{margin-top:44px;border-top:1px solid #1f234014;background:#fff}}.fi{{max-width:900px;margin:0 auto;padding:22px 18px 28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px}}.fl{{display:flex;flex-wrap:wrap;gap:6px 22px}}.fl a{{color:#1f2340;text-decoration:none;font-weight:500;font-size:15px;transition:color .2s}}.fl a:hover{{color:#2fa6d8}}.fc{{margin:0;font-size:13px;opacity:.55}}
+.notes{{font-weight:500}}.lyrics p{{font-size:18px;line-height:1.9;margin:0}}.yt{{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#1f234010}}.yt iframe{{position:absolute;inset:0;width:100%;height:100%;border:0}}.video .by{{margin:0 0 8px;opacity:.7}}footer{{margin-top:44px;border-top:1px solid #1f234014;background:#fff}}.fi{{max-width:900px;margin:0 auto;padding:22px 18px 28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px}}.fl{{display:flex;flex-wrap:wrap;gap:6px 22px}}.fl a{{color:#1f2340;text-decoration:none;font-weight:500;font-size:15px;transition:color .2s}}.fl a:hover{{color:#2fa6d8}}.fc{{margin:0;font-size:13px;opacity:.75}}
 .game{{position:fixed;inset:0;z-index:10;background:#f4f7fb;display:flex;flex-direction:column}}.game[hidden]{{display:none}}.game iframe{{border:0;width:100%;flex:1;display:block}}
 .close{{flex:none;font:600 14px Rubik,system-ui,sans-serif;border:0;padding:8px 16px;background:#1f2340;color:#fff;cursor:pointer;text-align:left}}
 .lvl{{display:inline-block;margin-inline-start:8px;padding:2px 11px;border-radius:999px;font-size:13px;font-weight:600;vertical-align:1px;background:#e7f5ec;color:#1e7a45}}.lvl.lv1{{background:#fff4d6;color:#8a6100}}.lvl.lv2{{background:#fde8e6;color:#b23a2e}}
 .mono .nh,.mono .nn,.mono .fret{{fill:#1f2340}}   /* no colours: note heads, their names and the tab numbers all go dark */.sheet{{position:relative}}.mark{{position:absolute;width:26px;margin-left:-13px;border-radius:9px;background:#2fa6d833;pointer-events:none;transition:left .08s linear,top .15s}}.mark.follow{{background:#ffc92866;transition:left .25s cubic-bezier(.45,0,.2,1),top .3s cubic-bezier(.45,0,.2,1),background .2s}}.mark.miss{{background:#e5483f40}}.cta .follow.on{{background:#ffc928;color:#1f2340}}.trsel{{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}}.trsel[hidden]{{display:none}}.heard{{font-weight:600;min-width:3em;opacity:.8}}.mark[hidden]{{display:none}}.nonames .nn{{display:none}}
 .more{{max-width:860px;margin:0 auto;padding:6px 18px 30px;color:#1f2340}}
-.more h2,.more h3{{font-size:13px;font-weight:500;letter-spacing:.02em;margin:0 0 6px;color:#1f234080}}.more h3{{margin-top:22px}}
+.more h2,.more h3{{font-size:13px;font-weight:500;letter-spacing:.02em;margin:0 0 6px;color:#1f2340b0}}.more h3{{margin-top:22px}}
 .more .ml{{display:flex;flex-direction:column}}
 .ms{{display:flex;align-items:baseline;gap:9px;padding:5px 0;color:#1f2340b3;text-decoration:none;font-size:15px;line-height:1.35;transition:color .15s}}
 .ms:before{{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--c);opacity:.55;transform:translateY(-2px)}}
@@ -166,7 +166,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .ms.next{{font-size:17px;color:#1f2340}}.ms.next b{{font-weight:600}}.ms.next:after{{content:"←";font-size:15px;opacity:.45;margin-inline-start:4px}}
 @media (max-width:1259px){{.more>div{{border-top:1px solid #1f234014;padding-top:18px}}.more .ml{{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));column-gap:18px}}.ms.next{{grid-column:1/-1}}}}
 @media (max-width:600px){{.more{{padding:6px 12px 26px}}}}
-@media (min-width:1260px){{.more{{position:absolute;top:104px;bottom:0;right:max(16px,calc(50% - 430px - 230px));width:190px;padding:0}}.more>div{{position:sticky;top:86px;opacity:.75;transition:opacity .2s}}.more>div:hover{{opacity:1}}body{{position:relative}}}}
+@media (min-width:1260px){{.more{{position:absolute;top:104px;bottom:0;right:max(16px,calc(50% - 430px - 230px));width:190px;padding:0}}.more>div{{position:sticky;top:86px;opacity:.92;transition:opacity .2s}}.more>div:hover{{opacity:1}}body{{position:relative}}}}
 .tools{{margin:18px 0 16px;display:flex;flex-direction:column;gap:12px}}
 .cta{{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}}
 .cta a,.cta button{{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 16px Rubik,system-ui,sans-serif;border:0;border-radius:12px;padding:11px 18px;cursor:pointer;text-decoration:none;color:#1f2340;transition:background .15s,box-shadow .15s}}
@@ -181,10 +181,10 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .ib svg{{width:19px;height:19px;flex:none}}.ib input{{position:absolute;opacity:0;pointer-events:none}}.ib:has(input:checked){{background:#2fa6d8;color:#fff}}.ib:has(input:focus-visible){{outline:2px solid #2fa6d8}}
 .follow span{{display:none}}.follow.on,.follow.done{{background:#1f2340;color:#fff}}.follow.on span,.follow.done span{{display:inline}}@media (min-width:601px){{.follow span{{display:inline}}.follow{{padding:0 14px}}}}
 .trsel{{margin-top:8px}}
-.sheet.nonames .wide.nt .sys{{margin-bottom:-4.2%}}.sheet.nonames .narrow.nt .sys{{margin-bottom:-6.6%}}.cfg{{display:flex;flex-wrap:wrap;gap:2px 16px;margin:12px 2px 0}}.cfg .chip{{padding-inline:2px}}
+.sheet.nonames .wide.nt .sys{{margin-bottom:-4.2%}}.sheet.nonames .narrow.nt .sys{{margin-bottom:-6.6%}}.skip{{position:absolute;inset-inline-start:12px;top:-60px;z-index:20;background:#1f2340;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;text-decoration:none}}.skip:focus{{top:10px}}#sheet:focus{{outline:none}}.cfg{{display:flex;flex-wrap:wrap;gap:2px 16px;margin:12px 2px 0}}.cfg .chip{{padding-inline:2px}}
 .krow{{display:flex;align-items:flex-end;gap:8px;margin-top:14px}}.ktabs{{display:flex;gap:3px}}.vwrap{{display:contents}}@media (max-width:600px){{.vwrap{{display:flex;justify-content:center;flex:0 0 100%;margin-bottom:6px}}}}.vtabs{{display:inline-flex;align-self:center;background:#1f23400f;border-radius:999px;padding:3px;margin-inline-end:6px}}.vtabs button{{border:0;background:none;border-radius:999px;padding:5px 13px;font:500 14px Rubik,system-ui,sans-serif;color:#1f2340b3;cursor:pointer}}.vtabs button.on{{background:#fff;color:#1f2340;font-weight:600;box-shadow:0 1px 3px #1f234029}}
 .kact{{display:flex;gap:6px;margin-inline-start:auto;padding-bottom:6px}}.kgame,.kprint{{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:999px;padding:7px 14px;font:600 14px Rubik,system-ui,sans-serif;text-decoration:none;color:#1f2340;cursor:pointer;white-space:nowrap}}
-.kgame{{background:#ffc928}}.kgame:hover{{background:#ffbf00}}.kprint{{background:#fff;font-weight:500;box-shadow:inset 0 0 0 1px #1f23401f}}.kprint:hover{{box-shadow:inset 0 0 0 1px #1f234040}}.kgame svg,.kprint svg{{width:16px;height:16px;flex:none}}.ktabs button{{font:500 14px Rubik,system-ui,sans-serif;border:0;border-radius:12px 12px 0 0;padding:9px 15px;background:#1f23400d;color:#1f234099;cursor:pointer;white-space:nowrap}}.ktabs button:hover{{color:#1f2340}}.ktabs button.on{{background:#fff;color:#1f2340;font-weight:600;cursor:default}}.ktabs button:focus-visible{{outline:2px solid #2fa6d8;outline-offset:-2px}}
+.kgame{{background:#ffc928}}.kgame:hover{{background:#ffbf00}}.kprint{{background:#fff;font-weight:500;box-shadow:inset 0 0 0 1px #1f23401f}}.kprint:hover{{box-shadow:inset 0 0 0 1px #1f234040}}.kgame svg,.kprint svg{{width:16px;height:16px;flex:none}}.ktabs button{{font:500 14px Rubik,system-ui,sans-serif;border:0;border-radius:12px 12px 0 0;padding:9px 15px;background:#1f23400d;color:#1f2340bf;cursor:pointer;white-space:nowrap}}.ktabs button:hover{{color:#1f2340}}.ktabs button.on{{background:#fff;color:#1f2340;font-weight:600;cursor:default}}.ktabs button:focus-visible{{outline:2px solid #2fa6d8;outline-offset:-2px}}
 .sheet.kt{{border-top-right-radius:0}}.krow+.sheet{{margin-top:0!important}}
 .cta{{margin-top:14px}}
 .panel{{background:#fff;border-radius:14px;box-shadow:0 1px 3px #1f234014,inset 0 0 0 1px #1f23401f;padding:4px 10px}}
@@ -202,6 +202,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 @media (max-width:380px){{.ktabs button{{padding:8px 7px;font-size:13px}}.kgame{{padding:7px 10px}}}}
 @media print{{.wide{{display:block}}.narrow{{display:none}}.tools,.bar,footer,.noprint{{display:none}}body{{background:#fff}}main{{padding:0}}.sheet{{box-shadow:none;padding:0}}.sys{{break-inside:avoid}}}}
 </style></head><body>
+<a class="skip" href="#sheet">לדלג לתווים</a>
 {nav('../../','../','../../../','')}
 <main>
 <h1>{E(P['h1'])}</h1>
@@ -213,7 +214,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <div class="cfg">{verrow}<label class="chip"><input type="checkbox" id="mono"{'' if ADV else ' checked'}><i></i>צבעים</label><label class="chip"><input type="checkbox" id="nonames"{'' if ADV else ' checked'}><i></i>שמות התווים</label><label class="chip" data-feature="tabs"><input type="checkbox" id="tabs"><i></i>טאבים לגיטרה</label></div>
 </div>
 <div class="krow noprint">{keyrow}<div class="kact"><a class="kgame" id="playGame" href="../../?song={sid}">{ICO_PLAY}<span>לתרגל<span class="lg"> במשחק</span></span></a><button type="button" class="kprint" onclick="print()" title="הדפסה" aria-label="הדפסה">{ICO_PRINT}<span class="lg">הדפסה</span></button></div></div>
-<div class="sheet{' kt' if multi else ''}{' mono nonames' if ADV else ''}" id="sheet">{first}</div>
+<div class="sheet{' kt' if multi else ''}{' mono nonames' if ADV else ''}" id="sheet" tabindex="-1" role="img" aria-label="התווים של {E(s['t'])}" aria-describedby="noteNames">{first}</div>
 {lyrics(P)}
 {video(P)}
 <section class="noprint"><h2>אילו תווים יש בשיר?</h2><p class="notes" id="noteNames">{E(names)}</p>
@@ -226,7 +227,8 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <script>const PAGE={pagedata};</script>
 <script>
 const SEQ=PAGE.seq||null,EXP=a=>SEQ?SEQ.map(i=>a[i]):a;let NOTES=EXP(PAGE.notes),KEY='';   // NOTES = in the order they are played (repeats written out); mark() finds the note on the sheet through SEQ
-const BPM=PAGE.bpm,KD=PAGE.kd;
+const BPM=PAGE.bpm,KD=PAGE.kd,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;   // RM: the person asked their device for less motion — the page jumps instead of gliding
+const PRESSED=()=>document.querySelectorAll('.ktabs button,.vtabs button,[data-tr]').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));   // screen readers hear which key / version / instrument is chosen
 const LBI={json.dumps(ICO_LISTEN+'<span>האזנה</span>')},LBS={json.dumps(ICO_STOP+'<span>עצירה</span>')},PPI={json.dumps(ICO_PAUSE+'<span>הפסקה</span>')},PRI={json.dumps(ICO_LISTEN+'<span>המשך</span>')};let AC,BUF=null,srcs=[],tm=[],playing=false;const LB=document.getElementById('listen'),SH=document.getElementById('sheet'),MK=document.createElement('div');MK.className='mark';MK.hidden=true;SH.appendChild(MK);
 async function piano(){{if(BUF)return BUF;const l=await (await fetch(PAGE.root+'sounds/piano.json')).json();
   BUF=await Promise.all(l.map(u=>new Promise(ok=>{{const b=atob(u.includes(',')?u.split(',')[1]:u),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))}})));return BUF}}
@@ -234,7 +236,7 @@ function mark(i){{const V=[...SH.querySelectorAll('.kv:not([hidden]) .wide,.kv:n
   MK.hidden=false;MK.style.left=(r.left+r.width/2-o.left)+'px';MK.style.top=(sv.top-o.top+sv.height*.12)+'px';MK.style.height=(sv.height*.62)+'px';MK.style.width=(sv.width*.045)+'px';MK.style.marginLeft=(-sv.width*.0225)+'px';
   // keep the line being played near the top, so the next line is always in view
   const sy=h.closest('.sys'),all=[...V.querySelectorAll('.sys')],nx=all[all.indexOf(sy)+1],st=sy.getBoundingClientRect(),end=(nx||sy).getBoundingClientRect().bottom;
-  if(st.top<60||end>innerHeight-8)scrollTo({{top:scrollY+st.top-70,behavior:'smooth'}})}}
+  if(st.top<60||end>innerHeight-8)scrollTo({{top:scrollY+st.top-70,behavior:RM?'auto':'smooth'}})}}
 let starts=[],endT=0,raf=0,paused=false;const PB=document.getElementById('pbar'),PP=document.getElementById('pp');
 function stop(){{srcs.forEach(x=>{{try{{x.stop()}}catch(e){{}}}});srcs=[];tm.forEach(clearTimeout);tm=[];cancelAnimationFrame(raf);playing=false;MK.hidden=true;LB.innerHTML=LBI;LB.classList.remove('on');PB.hidden=true;
   if(paused&&AC){{AC.resume()}}paused=false;PP.innerHTML=PPI}}
@@ -256,7 +258,7 @@ LB.addEventListener('click',listen);
 // listening speed: slow / normal / fast (saved for every song page); changing it while the tune plays goes on from the same note
 let SPD=1;try{{SPD=+(localStorage.getItem('rediez-speed')||1)||1}}catch(e){{}}
 const RT=document.getElementById('rate'),SPS=[1,1.3,.7];if(!SPS.includes(SPD))SPD=1;
-const paintSp=()=>{{if(RT)RT.textContent=String(SPD).replace(/^0/,'0')+'×'}};paintSp();   // one button, like a voice message: 1× → 1.3× → 0.7× → 1×
+const paintSp=()=>{{if(RT){{RT.textContent=String(SPD).replace(/^0/,'0')+'×';RT.setAttribute('aria-label',RT.textContent+' – מהירות ההאזנה')}}}};paintSp();   // one button, like a voice message: 1× → 1.3× → 0.7× → 1×
 if(RT)RT.addEventListener('click',()=>{{SPD=SPS[(SPS.indexOf(SPD)+1)%SPS.length];try{{localStorage.setItem('rediez-speed',SPD)}}catch(e){{}}paintSp();
   if(playing){{const at=Math.max(0,tick.i),wasP=paused;stop();listen(at).then(()=>{{if(wasP)pause()}})}}}});
 // metronome: one bar to count in, then a click on every beat; saved for every song page; switching it while the tune plays goes on from the same note
@@ -281,7 +283,7 @@ document.getElementById('playGame').addEventListener('click',e=>{{e.preventDefau
 const PCN=['דו','דו♯','רה','מי♭','מי','פה','פה♯','סול','סול♯','לה','סי♭','סי'],FB=document.getElementById('followGame'),FBI=FB.innerHTML,TB=document.getElementById('trBox'),HD=document.getElementById('heard');
 let EAR=null,FI=0,TR=0;try{{TR=+(localStorage.getItem('rediez-tr')||0)}}catch(e){{}}
 const fpc=i=>NOTES[i]?((NOTES[i][0]%12)+12)%12:-1;
-function paintTr(){{TB.querySelectorAll('[data-tr]').forEach(b=>b.classList.toggle('on',+b.dataset.tr===TR))}}
+function paintTr(){{TB.querySelectorAll('[data-tr]').forEach(b=>b.classList.toggle('on',+b.dataset.tr===TR));PRESSED()}}
 TB.querySelectorAll('[data-tr]').forEach(b=>b.addEventListener('click',()=>{{TR=+b.dataset.tr;try{{localStorage.setItem('rediez-tr',TR)}}catch(e){{}}paintTr()}}));paintTr();
 function fstop(){{if(EAR)EAR.stop();FB.classList.remove('on','done');FB.innerHTML=FBI;MK.hidden=true;MK.classList.remove('follow','miss');TB.hidden=true;HD.textContent=''}}
 let lastT=0,beat=60/BPM,guard=0,REC=[],MISS=0;   // REC = the last notes heard, to find our place again   // when the last note was heard, the player's own tempo (seconds a beat), and a short "already counted" window
@@ -312,10 +314,11 @@ FB.addEventListener('click',async()=>{{if(EAR&&EAR.live)return fstop();stop();
 let SHORT=!!PAGE.sh;const vid=(k,sh)=>(k||PAGE.k0)+(sh?'~s':'');
 async function setKey(k){{if(!KD[k])return;await full();stop();if(EAR&&EAR.live){{FI=0;setTimeout(()=>mark(0),50)}}const[kb,vs]=(k+'~').split('~'),was=SHORT;SHORT=vs==='s';if(PAGE.sh&&was!==SHORT){{const lv=PAGE.lv[SHORT?'s':'f'],L=document.querySelector('.lvl');if(L){{L.textContent='רמה: '+lv;L.className='lvl lv'+['מתחילים','בינוני','מתקדם'].indexOf(lv)}}
   for(const id of['mono','nonames']){{const c=document.getElementById(id);c.checked=SHORT&&lv!=='מתקדם';c.dispatchEvent(new Event('change'))}}}}   // full version, or any advanced one: no colours and no note names by default (Mali 9.12); the level shown follows the version
-KEY=kb===PAGE.k0?'':kb;NOTES=EXP(KD[k].n);document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.ktabs button[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===kb));document.querySelectorAll('.vtabs button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='s')===SHORT));
+KEY=kb===PAGE.k0?'':kb;NOTES=EXP(KD[k].n);document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.ktabs button[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===kb));document.querySelectorAll('.vtabs button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='s')===SHORT));PRESSED();
   document.getElementById('keyName').textContent=KD[k].key;document.getElementById('noteNames').textContent=KD[k].names;const q=new URLSearchParams();if(KEY)q.set('key',KEY);if(PAGE.sh&&!SHORT)q.set('v','full');history.replaceState(null,'',q.toString()?'?'+q:location.pathname)}}
 document.querySelectorAll('[data-k]').forEach(b=>b.tagName==='BUTTON'&&b.addEventListener('click',()=>setKey(vid(b.dataset.k,SHORT))));
 document.querySelectorAll('.vtabs button').forEach(b=>b.addEventListener('click',()=>setKey(vid(KEY,b.dataset.v==='s'))));
+PRESSED();
 {{const u=new URLSearchParams(location.search),k=u.get('key'),f=PAGE.sh&&u.get('v')==='full';if(k||f)setKey(vid(k,PAGE.sh&&!f))}}
 document.getElementById('closeGame').addEventListener('click',()=>{{G.hidden=true;F.src='about:blank';document.body.style.overflow=''}});
 </script>
@@ -373,13 +376,13 @@ h1{{font:800 clamp(28px,5.2vw,44px)/1.1 Rubik,system-ui,sans-serif;margin:0 0 10
 .go:active{{transform:translateY(3px);box-shadow:0 2px 0 #b8322b}}.go svg{{width:18px;height:18px}}
 .count{{display:inline-block;font-size:15px;opacity:.7}}
 main{{max-width:900px;margin:0 auto;padding:4px 18px 40px}}
-.ext{{margin:44px 0 10px;padding-top:22px;border-top:1px solid #1f234014}}.ext h2{{margin:0 0 4px}}.ext .sub{{margin:0 0 12px;opacity:.7;font-size:15px}}
+.ext{{margin:44px 0 10px;padding-top:22px;border-top:1px solid #1f234014}}.ext h2{{margin:0 0 4px}}.ext .sub{{margin:0 0 12px;color:#1f2340c4;font-size:15px}}
 .ext ul{{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}}
 .ext li{{display:flex}}.ext a{{display:flex;flex-direction:column;flex:1;background:#fff;border-radius:14px;padding:11px 15px;box-shadow:0 1px 6px #1f234012;color:#1f2340;text-decoration:none;transition:box-shadow .2s}}.ext a:hover{{box-shadow:0 4px 14px #1f234022}}
-.ext b{{display:block;font-size:16px}}.ext span{{display:block;font-size:14px;opacity:.7;margin-top:2px}}.ext small{{direction:ltr;display:block;text-align:end;font-size:12px;opacity:.45;margin-top:auto;padding-top:4px}}
+.ext b{{display:block;font-size:16px}}.ext span{{display:block;font-size:14px;opacity:.7;margin-top:2px}}.ext small{{direction:ltr;display:block;text-align:end;font-size:12px;opacity:.72;margin-top:auto;padding-top:4px}}
 .lvls{{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:22px 0 4px}}.lvls span{{font-size:15px;opacity:.7;margin-inline-end:2px}}
 .lvls a{{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:14px;background:#fff;color:#1f2340;text-decoration:none;font-weight:600;font-size:15px;box-shadow:0 1px 6px #1f234014;border:1.5px solid transparent;transition:box-shadow .2s,border-color .2s}}
-.lvls a:hover{{box-shadow:0 3px 12px #1f234022}}.lvls a i{{width:9px;height:9px;border-radius:50%;background:var(--c)}}.lvls a em{{font-style:normal;font-weight:500;font-size:13px;opacity:.5}}
+.lvls a:hover{{box-shadow:0 3px 12px #1f234022}}.lvls a i{{width:9px;height:9px;border-radius:50%;background:var(--c)}}.lvls a em{{font-style:normal;font-weight:500;font-size:13px;opacity:.72}}
 .lvls a.on{{border-color:var(--c)}}@media (max-width:600px){{.lvls{{gap:6px}}.lvls span{{display:none}}.lvls a{{padding:7px 11px;font-size:14px;gap:6px}}.lvls a em{{font-size:12px}}}}.lvls a.all{{background:none;box-shadow:none;font-weight:500;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#1f234040;padding:8px 6px}}
 .mine[hidden]{{display:none}}.mine h2{{margin-top:22px}}.mine .ml{{display:flex;flex-wrap:wrap;gap:8px}}
 .mine .ms{{display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;background:#fff;color:#1f2340;text-decoration:none;font-size:15px;box-shadow:0 1px 6px #1f234014}}
@@ -387,20 +390,20 @@ main{{max-width:900px;margin:0 auto;padding:4px 18px 40px}}
 .chips{{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}}.chips a{{padding:6px 14px;border-radius:999px;background:#fff;color:#1f2340;text-decoration:none;font-weight:500;font-size:15px;box-shadow:inset 0 0 0 2px var(--c)}}
 .chips a:hover{{background:var(--c);color:#fff}}
 section{{scroll-margin-top:80px}}h2{{display:flex;align-items:center;gap:10px;font-size:22px;margin:30px 0 10px}}
-h2:before{{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}}h2 em{{font-style:normal;font-size:13px;font-weight:500;opacity:.5}}
+h2:before{{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}}h2 em{{font-style:normal;font-size:13px;font-weight:500;opacity:.72}}
 .list{{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}}
 .song{{position:relative;background:#fff;border-radius:18px;padding:14px 18px 14px;box-shadow:0 2px 14px #1f234012;color:inherit;text-decoration:none;display:flex;flex-direction:column;border-top:5px solid var(--c);transition:transform .25s cubic-bezier(.45,0,.2,1),box-shadow .25s}}
 .song:hover{{transform:translateY(-3px);box-shadow:0 10px 26px #1f23401f}}
 .tune{{height:34px;width:auto;align-self:flex-start;margin:2px 0 6px}}.tune line{{stroke-width:1}}
 .song i.lv{{font-style:normal}}.song b{{font-size:21px;line-height:1.25}}.song span{{opacity:.72}}.song small{{position:absolute;top:14px;inset-inline-end:16px;font-size:12px;padding:2px 9px;border-radius:999px;background:#1f23400b}}
-footer{{margin-top:44px;border-top:1px solid #1f234014;background:#fff}}.fi{{max-width:900px;margin:0 auto;padding:22px 18px 28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px}}.fl{{display:flex;flex-wrap:wrap;gap:6px 22px}}.fl a{{color:#1f2340;text-decoration:none;font-weight:500;font-size:15px;transition:color .2s}}.fl a:hover{{color:#2fa6d8}}.fc{{margin:0;font-size:13px;opacity:.55}}
+footer{{margin-top:44px;border-top:1px solid #1f234014;background:#fff}}.fi{{max-width:900px;margin:0 auto;padding:22px 18px 28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px}}.fl{{display:flex;flex-wrap:wrap;gap:6px 22px}}.fl a{{color:#1f2340;text-decoration:none;font-weight:500;font-size:15px;transition:color .2s}}.fl a:hover{{color:#2fa6d8}}.fc{{margin:0;font-size:13px;opacity:.75}}
 @media (max-width:600px){{.hin{{padding:22px 16px 34px;gap:14px}}.hin img{{width:96px}}.hin p{{font-size:15px}}.list{{grid-template-columns:1fr 1fr;gap:10px}}.song{{padding:10px 12px}}.song b{{font-size:17px}}.song span{{font-size:13px}}.song small{{position:static;align-self:flex-start;margin-top:4px}}}}
 </style></head><body>
 {nav('../','./','../../','songs')}
-<div class="hero"><div class="hin">
-<div><h1>{T["h1"]}</h1>
+<section class="hero" aria-labelledby="pageTitle"><div class="hin">
+<div><h1 id="pageTitle">{T["h1"]}</h1>
 <p>{T["p"]}</p>
-<span class="count">{n} שירים · לכל שיר אפשר להאזין, להדפיס ולתרגל במשחק</span></div></div></div>
+<span class="count">{n} שירים · לכל שיר אפשר להאזין, להדפיס ולתרגל במשחק</span></div></div></section>
 <main>{T["link"]}<section id="mine" class="mine" data-feature="related" data-href="ID/" hidden><h2 style="--c:#1f2340">השירים שלי</h2><div class="ml"></div></section>
 <nav class="chips" aria-label="חגים">{chips}</nav>
 {cards}
@@ -564,9 +567,9 @@ open(f'{OUT}/index.html','w').write(index(data));print(f'wrote {OUT}/index.html'
 FORM='https://formspree.io/f/xaejnjnl'
 def contact():
     t=index(data,None,dict(title='צור קשר | רה דיאז',desc='שאלה, הערה או בקשה לשיר? כתבו לנו.',canon=f'{SITE}shirim/contact.html',h1='צור קשר',p=''))
-    i=t.index('<div class="hero">');j=t.index('</main>')+len('</main>')
-    body=f"""<div class="hero"><div class="hin"><div><h1>צור קשר</h1>
-<p>שאלה, הערה, טעות בתווים או בקשה לשיר? נשמח לשמוע.</p></div></div></div>
+    i=t.index('<section class="hero"');j=t.index('</main>')+len('</main>')
+    body=f"""<section class="hero" aria-labelledby="pageTitle"><div class="hin"><div><h1 id="pageTitle">צור קשר</h1>
+<p>שאלה, הערה, טעות בתווים או בקשה לשיר? נשמח לשמוע.</p></div></div></section>
 <main><form id="cf" class="cf" action="{FORM}" method="POST">
 <label>שם<input name="name" autocomplete="name"></label>
 <label>מייל (לא חובה)<input name="email" type="email" autocomplete="email" dir="ltr"></label>

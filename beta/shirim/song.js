@@ -1,6 +1,7 @@
 // shared by every song page - built by dev/song_pages.py, do not edit by hand. The page gives PAGE = {id, bpm, notes, kd, root, game, more}.
 const SEQ=PAGE.seq||null,EXP=a=>SEQ?SEQ.map(i=>a[i]):a;let NOTES=EXP(PAGE.notes),KEY='';   // NOTES = in the order they are played (repeats written out); mark() finds the note on the sheet through SEQ
-const BPM=PAGE.bpm,KD=PAGE.kd;
+const BPM=PAGE.bpm,KD=PAGE.kd,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;   // RM: the person asked their device for less motion — the page jumps instead of gliding
+const PRESSED=()=>document.querySelectorAll('.ktabs button,.vtabs button,[data-tr]').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));   // screen readers hear which key / version / instrument is chosen
 const LBI="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z\" fill=\"currentColor\"/></svg><span>\u05d4\u05d0\u05d6\u05e0\u05d4</span>",LBS="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\" fill=\"currentColor\"/></svg><span>\u05e2\u05e6\u05d9\u05e8\u05d4</span>",PPI="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\" fill=\"currentColor\"/><rect x=\"14\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\" fill=\"currentColor\"/></svg><span>\u05d4\u05e4\u05e1\u05e7\u05d4</span>",PRI="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z\" fill=\"currentColor\"/></svg><span>\u05d4\u05de\u05e9\u05da</span>";let AC,BUF=null,srcs=[],tm=[],playing=false;const LB=document.getElementById('listen'),SH=document.getElementById('sheet'),MK=document.createElement('div');MK.className='mark';MK.hidden=true;SH.appendChild(MK);
 async function piano(){if(BUF)return BUF;const l=await (await fetch(PAGE.root+'sounds/piano.json')).json();
   BUF=await Promise.all(l.map(u=>new Promise(ok=>{const b=atob(u.includes(',')?u.split(',')[1]:u),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))})));return BUF}
@@ -8,7 +9,7 @@ function mark(i){const V=[...SH.querySelectorAll('.kv:not([hidden]) .wide,.kv:no
   MK.hidden=false;MK.style.left=(r.left+r.width/2-o.left)+'px';MK.style.top=(sv.top-o.top+sv.height*.12)+'px';MK.style.height=(sv.height*.62)+'px';MK.style.width=(sv.width*.045)+'px';MK.style.marginLeft=(-sv.width*.0225)+'px';
   // keep the line being played near the top, so the next line is always in view
   const sy=h.closest('.sys'),all=[...V.querySelectorAll('.sys')],nx=all[all.indexOf(sy)+1],st=sy.getBoundingClientRect(),end=(nx||sy).getBoundingClientRect().bottom;
-  if(st.top<60||end>innerHeight-8)scrollTo({top:scrollY+st.top-70,behavior:'smooth'})}
+  if(st.top<60||end>innerHeight-8)scrollTo({top:scrollY+st.top-70,behavior:RM?'auto':'smooth'})}
 let starts=[],endT=0,raf=0,paused=false;const PB=document.getElementById('pbar'),PP=document.getElementById('pp');
 function stop(){srcs.forEach(x=>{try{x.stop()}catch(e){}});srcs=[];tm.forEach(clearTimeout);tm=[];cancelAnimationFrame(raf);playing=false;MK.hidden=true;LB.innerHTML=LBI;LB.classList.remove('on');PB.hidden=true;
   if(paused&&AC){AC.resume()}paused=false;PP.innerHTML=PPI}
@@ -30,7 +31,7 @@ LB.addEventListener('click',listen);
 // listening speed: slow / normal / fast (saved for every song page); changing it while the tune plays goes on from the same note
 let SPD=1;try{SPD=+(localStorage.getItem('rediez-speed')||1)||1}catch(e){}
 const RT=document.getElementById('rate'),SPS=[1,1.3,.7];if(!SPS.includes(SPD))SPD=1;
-const paintSp=()=>{if(RT)RT.textContent=String(SPD).replace(/^0/,'0')+'×'};paintSp();   // one button, like a voice message: 1× → 1.3× → 0.7× → 1×
+const paintSp=()=>{if(RT){RT.textContent=String(SPD).replace(/^0/,'0')+'×';RT.setAttribute('aria-label',RT.textContent+' – מהירות ההאזנה')}};paintSp();   // one button, like a voice message: 1× → 1.3× → 0.7× → 1×
 if(RT)RT.addEventListener('click',()=>{SPD=SPS[(SPS.indexOf(SPD)+1)%SPS.length];try{localStorage.setItem('rediez-speed',SPD)}catch(e){}paintSp();
   if(playing){const at=Math.max(0,tick.i),wasP=paused;stop();listen(at).then(()=>{if(wasP)pause()})}});
 // metronome: one bar to count in, then a click on every beat; saved for every song page; switching it while the tune plays goes on from the same note
@@ -98,7 +99,7 @@ function makeEar(o){
 const PCN=['דו','דו♯','רה','מי♭','מי','פה','פה♯','סול','סול♯','לה','סי♭','סי'],FB=document.getElementById('followGame'),FBI=FB.innerHTML,TB=document.getElementById('trBox'),HD=document.getElementById('heard');
 let EAR=null,FI=0,TR=0;try{TR=+(localStorage.getItem('rediez-tr')||0)}catch(e){}
 const fpc=i=>NOTES[i]?((NOTES[i][0]%12)+12)%12:-1;
-function paintTr(){TB.querySelectorAll('[data-tr]').forEach(b=>b.classList.toggle('on',+b.dataset.tr===TR))}
+function paintTr(){TB.querySelectorAll('[data-tr]').forEach(b=>b.classList.toggle('on',+b.dataset.tr===TR));PRESSED()}
 TB.querySelectorAll('[data-tr]').forEach(b=>b.addEventListener('click',()=>{TR=+b.dataset.tr;try{localStorage.setItem('rediez-tr',TR)}catch(e){}paintTr()}));paintTr();
 function fstop(){if(EAR)EAR.stop();FB.classList.remove('on','done');FB.innerHTML=FBI;MK.hidden=true;MK.classList.remove('follow','miss');TB.hidden=true;HD.textContent=''}
 let lastT=0,beat=60/BPM,guard=0,REC=[],MISS=0;   // REC = the last notes heard, to find our place again   // when the last note was heard, the player's own tempo (seconds a beat), and a short "already counted" window
@@ -129,9 +130,10 @@ FB.addEventListener('click',async()=>{if(EAR&&EAR.live)return fstop();stop();
 let SHORT=!!PAGE.sh;const vid=(k,sh)=>(k||PAGE.k0)+(sh?'~s':'');
 async function setKey(k){if(!KD[k])return;await full();stop();if(EAR&&EAR.live){FI=0;setTimeout(()=>mark(0),50)}const[kb,vs]=(k+'~').split('~'),was=SHORT;SHORT=vs==='s';if(PAGE.sh&&was!==SHORT){const lv=PAGE.lv[SHORT?'s':'f'],L=document.querySelector('.lvl');if(L){L.textContent='רמה: '+lv;L.className='lvl lv'+['מתחילים','בינוני','מתקדם'].indexOf(lv)}
   for(const id of['mono','nonames']){const c=document.getElementById(id);c.checked=SHORT&&lv!=='מתקדם';c.dispatchEvent(new Event('change'))}}   // full version, or any advanced one: no colours and no note names by default (Mali 9.12); the level shown follows the version
-KEY=kb===PAGE.k0?'':kb;NOTES=EXP(KD[k].n);document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.ktabs button[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===kb));document.querySelectorAll('.vtabs button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='s')===SHORT));
+KEY=kb===PAGE.k0?'':kb;NOTES=EXP(KD[k].n);document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.ktabs button[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===kb));document.querySelectorAll('.vtabs button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='s')===SHORT));PRESSED();
   document.getElementById('keyName').textContent=KD[k].key;document.getElementById('noteNames').textContent=KD[k].names;const q=new URLSearchParams();if(KEY)q.set('key',KEY);if(PAGE.sh&&!SHORT)q.set('v','full');history.replaceState(null,'',q.toString()?'?'+q:location.pathname)}
 document.querySelectorAll('[data-k]').forEach(b=>b.tagName==='BUTTON'&&b.addEventListener('click',()=>setKey(vid(b.dataset.k,SHORT))));
 document.querySelectorAll('.vtabs button').forEach(b=>b.addEventListener('click',()=>setKey(vid(KEY,b.dataset.v==='s'))));
+PRESSED();
 {const u=new URLSearchParams(location.search),k=u.get('key'),f=PAGE.sh&&u.get('v')==='full';if(k||f)setKey(vid(k,PAGE.sh&&!f))}
 document.getElementById('closeGame').addEventListener('click',()=>{G.hidden=true;F.src='about:blank';document.body.style.overflow=''});

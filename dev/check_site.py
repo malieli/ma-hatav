@@ -107,11 +107,12 @@ def check_page(ctx, url, kind, phone):
         except Exception as e: bad(where, f'player check failed ({str(e).splitlines()[0][:120]})')
     if kind == 'game':
         if not pg.evaluate('!!(window.tavli&&tavli.songs.length)'): bad(where, 'the game did not load its songs')
+    errs_before_axe = list(errs)   # axe itself fetches the page's style files (a font from Google is refused here) — those aren't page errors
     if A11Y and not phone:
         pg.add_script_tag(path=str(AXE))
         res = pg.evaluate("axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}).then(r=>r.violations.map(v=>({id:v.id,impact:v.impact,n:v.nodes.length,help:v.help,t:v.nodes.slice(0,2).map(n=>n.target.join(' '))})))")
         for v in res: bad(where, f"a11y {v['impact']}: {v['id']} ×{v['n']} – {v['help']} {v['t']}")
-    for e in dict.fromkeys(errs): bad(where, 'JS error: ' + e)
+    for e in dict.fromkeys(errs_before_axe): bad(where, 'JS error: ' + e)
     for m in dict.fromkeys(missing): bad(where, 'did not load: ' + m)
     pg.close()
     return [l for l in info['links'] if l]
