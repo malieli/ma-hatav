@@ -227,7 +227,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <h2>על השיר</h2><p>{E(P['about'])}</p>{zmr(P)}</section>
 </main>
 {more}
-<footer><div class="fi"><nav class="fl" aria-label="קישורים"><a href="../">תווים לשירים</a><a href="../../">משחק קריאת תווים</a><a href="../contact.html" data-feature="contact">צור קשר</a></nav><p class="fc">© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות</p></div></footer>
+<footer><div class="fi"><nav class="fl" aria-label="קישורים"><a href="../">תווים לשירים</a><a href="../../">משחק קריאת תווים</a><a href="../contact.html" data-feature="contact">צור קשר</a><a href="../access.html">הצהרת נגישות</a></nav><p class="fc">© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות</p></div></footer>
 <div class="pbar noprint" id="pbar" hidden><button type="button" id="pp"></button><button type="button" id="ps">{ICO_STOP}<span>עצירה</span></button><small>רווח = הפסקה / המשך</small></div>
 <div class="game" id="game" hidden role="dialog" aria-modal="true" aria-label="תרגול במשחק – {E(s['t'])}"><button class="close" id="closeGame">✕ חזרה לתווים</button><iframe id="gameFrame" title="תו-לי – {E(s['t'])}" allow="autoplay; microphone"></iframe></div>
 <script>const PAGE={pagedata};</script>
@@ -438,7 +438,7 @@ order([].slice.call(document.querySelectorAll('section[data-hol]')));order([].sl
 <section class="ext" aria-labelledby="extH"><h2 id="extH" style="--c:#1f2340">מאגרי תווים נוספים</h2>
 <p class="sub">אתרים טובים שכדאי להכיר</p>
 <ul>{EXT}</ul></section></main>
-<footer><div class="fi"><nav class="fl" aria-label="קישורים"><a href="./">תווים לשירים</a><a href="../">משחק קריאת תווים</a><a href="contact.html" data-feature="contact">צור קשר</a></nav><p class="fc">© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות</p></div></footer>
+<footer><div class="fi"><nav class="fl" aria-label="קישורים"><a href="./">תווים לשירים</a><a href="../">משחק קריאת תווים</a><a href="contact.html" data-feature="contact">צור קשר</a><a href="access.html">הצהרת נגישות</a></nav><p class="fc">© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות</p></div></footer>
 <script src="list.js?v={LIST_V}" defer></script>
 </body></html>
 '''
@@ -600,3 +600,37 @@ f.innerHTML='<div class="ok"><span class="tick" aria-hidden="true"><svg viewBox=
     t=t[:i]+body+t[j:]
     return t.replace('</style>',css,1)
 open(f'{OUT}/contact.html','w').write(contact());print(f'wrote {OUT}/contact.html')
+def access():   # accessibility statement (הצהרת נגישות), Mali 9.12 — coordinator: מלי ארואסטי, mali.aroesti@gmail.com
+    t=index(data,None,dict(title='הצהרת נגישות | רה דיאז',desc='הצהרת הנגישות של אתר רה דיאז ומשחק קריאת התווים תו-לי.',canon=f'{SITE}shirim/access.html',h1='הצהרת נגישות',p=''))
+    i=t.index('<section class="hero"');j=t.index('</main>')+len('</main>')
+    body="""<section class="hero" aria-labelledby="pageTitle"><div class="hin"><div><h1 id="pageTitle">הצהרת נגישות</h1>
+<p>אתר רה דיאז ומשחק קריאת התווים תו-לי נבנו כך שכל אחד יוכל להשתמש בהם, גם אנשים עם מוגבלות.</p></div></div></section>
+<main class="doc">
+<p>ההצהרה עודכנה ב־9 בדצמבר 2026. היא חלה על rediez.co.il, על עמודי השירים ועל משחק קריאת התווים תו-לי.</p>
+<h2>רמת הנגישות</h2>
+<p>האתר הונגש לפי תקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע"ג–2013, ולפי התקן הישראלי ת"י 5568, המבוסס על הנחיות WCAG 2.1 ברמה AA. ההתאמות נבנו בתוך האתר עצמו, בלי תוסף נגישות חיצוני.</p>
+<h2>מה נעשה באתר</h2>
+<ul>
+<li>אפשר לגלוש בכל האתר עם המקלדת בלבד: Tab למעבר בין כפתורים, Enter או רווח ללחיצה, ו־Esc לסגירת חלון המשחק.</li>
+<li>בראש כל עמוד שיר יש קישור "לדלג לתווים", שמופיע במעבר עם המקלדת.</li>
+<li>לכל כפתור יש שם שקורא מסך מקריא. קורא המסך גם אומר איזה סולם, איזו גרסה ואיזה כלי נבחרו.</li>
+<li>הטקסטים כתובים בניגודיות מספקת בין הכתב לרקע, ואפשר להגדיל אותם עם הגדלת הדפדפן בלי לאבד תוכן.</li>
+<li>למי שביקש מהמכשיר שלו פחות תנועה, העמוד לא גולל בהחלקה.</li>
+<li>האתר מותאם לטלפון ולמחשב, ולדפדפנים הנפוצים.</li>
+<li>מתחת לכל שיר מופיעה רשימת התווים שלו בטקסט, כך שאפשר להקריא אותה.</li>
+</ul>
+<h2>מה עדיין לא נגיש עד הסוף</h2>
+<ul>
+<li>דף התווים הוא ציור של חמשה, וקורא מסך לא יכול לקרוא אותו תו אחרי תו. במקומו אפשר להיעזר ברשימת התווים שמתחת לשיר.</li>
+<li>המשחק מבוסס על קריאת תווים בעין, ולכן הוא לא מתאים לאנשים עיוורים. אפשר לשחק בו עם המקלדת ועם המקלדת שעל המסך.</li>
+<li>הסרטונים מיוטיוב שבעמודי השירים שייכים לערוצים אחרים, ואין לנו שליטה על הכתוביות שלהם.</li>
+</ul>
+<h2>נתקלתם בבעיה?</h2>
+<p>אם משהו באתר לא נגיש לכם, נשמח לשמוע ולתקן. כדאי לכתוב באיזה עמוד הבעיה, מה ניסיתם לעשות, ובאיזה דפדפן או טכנולוגיה מסייעת השתמשתם.</p>
+<p><b>רכזת הנגישות:</b> מלי ארואסטי<br><b>מייל:</b> <a href="mailto:mali.aroesti@gmail.com" dir="ltr">mali.aroesti@gmail.com</a><br>אפשר לפנות גם דרך <a href="contact.html">טופס צור קשר</a>.</p>
+</main>"""
+    css=""".doc{line-height:1.7;font-size:17px;padding-bottom:34px}.doc>*{max-width:720px}.doc h2{font-size:21px;margin:26px 0 8px;display:block}.doc h2::before{display:none}.doc ul{padding-inline-start:22px;margin:0}.doc li{margin:4px 0}.doc a{color:#1a6f9a}
+</style>"""
+    t=t[:i]+body+t[j:]
+    return t.replace('</style>',css,1)
+open(f'{OUT}/access.html','w').write(access());print(f'wrote {OUT}/access.html')
