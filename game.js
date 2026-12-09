@@ -258,7 +258,7 @@ let keyEls=[],OCTS=1,intro=null,kbHold=false;
 let EXACT=false,NW=0;
 function wantWhites(){const ps=song?song.notes:pool();const top=Math.max(2,...ps.map(n=>n.d));EXACT=innerWidth>=1000;return EXACT?Math.min(top+1,14):Math.min(top+1,7)}
 function slotHtml(i,enter){const k=i%7,q=Math.floor(i/7);
-  let h=`<div class="slot${enter?' enter':''}"><button class="key" data-pc="${WHITE_PC[k]}" data-oct="${q}" data-i="${i}" aria-label="${NAMES[k]}">${NAMES[k]}<small>${'CDEFGAB'[k]}${q?'':`<span class="only-desk"> · ${k+1}</span>`}</small></button>`;
+  let h=`<div class="slot${enter?' enter':''}"><button class="key" data-pc="${WHITE_PC[k]}" data-oct="${q}" data-i="${i}">${NAMES[k]}<small aria-hidden="true">${'CDEFGAB'[k]}${q?'':`<span class="only-desk"> · ${k+1}</span>`}</small></button>`;
   // the black key between this white key and the one below it belongs to this slot, so it arrives together with it
   if(i>0){const j=i-1,b=BLACK.find(x=>x[1]===j%7);if(b)h+=`<button class="bk" data-pc="${b[0]}" data-oct="${Math.floor(j/7)}" data-i="${j}" style="left:-31%;width:62%"></button>`}
   return h+'</div>'}
