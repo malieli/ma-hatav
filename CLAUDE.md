@@ -11,7 +11,7 @@ Every change goes to the **beta first**. Only when Mali approves it ("תכניס
 Production is never edited by hand: it is **generated from the beta** by `dev/build_main.py`.
 
 ## How to save (the full loop)
-1. Clone: `git clone https://github.com/malieli/ma-hatav` (attach the repo with push access first).
+1. Clone: `git clone https://github.com/malieli/ma-hatav` (attach the repo with push access first). Then `git config core.hooksPath dev/hooks` — every push first runs the tester on the beta (quick + accessibility, ~1 min; Mali 9.12).
 2. Edit the beta files:
    - `beta/index.html` — the page: toolbar, menus, popups, start/end cards (HTML only).
    - `beta/style.css` — all the styling.
@@ -19,7 +19,7 @@ Production is never edited by hand: it is **generated from the beta** by `dev/bu
    - `beta/game.js` — everything that runs (see "Code map").
    Then run `python3 dev/stamp.py beta` — it puts a fingerprint (`?v=…`) on each file link in index.html so browsers
    never mix an old JS with a new page (GitHub Pages lets browsers keep files ~10 min).
-3. Check: `python3 dev/check_site.py beta --quick` while working, and the full `python3 dev/check_site.py beta` before pushing (TESTER, 9.12: every page at 1280px + 393px — JS errors, 404s, title/description/one h1, sideways scroll on the phone, sheet notes, listen/stop, key tabs, short/full switch, links inside the site; `--a11y` adds axe-core WCAG 2.1 AA, dev/vendor/axe.min.js; after a production build: `main` and `site`; exit 1 = broken). Also `node --check beta/game.js`; open it in headless Chrome (Playwright) via a local server
+3. Check: `python3 dev/check_site.py beta --quick` while working, and the full `python3 dev/check_site.py beta` before pushing (TESTER, 9.12: every page at 1280px + 393px — JS errors, 404s, title/description/one h1, sideways scroll on the phone, sheet notes, listen/stop, key tabs, short/full switch, links inside the site; accessibility (axe-core WCAG 2.1 AA, dev/vendor/axe.min.js) runs EVERY time since 9.12 (Mali), `--no-a11y` skips it; after a production build: `main` and `site`; exit 1 = broken). Also `node --check beta/game.js`; open it in headless Chrome (Playwright) via a local server
    started from the repo root (e.g. `python3 -m http.server 8766`, then open `/beta/`) and look at screenshots
    on desktop and phone sizes (iPhone ~393×852).
 4. Commit + push to `main`:
@@ -114,7 +114,7 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
   speed button name follows its text, game buttons' names include their visible words, piano keys named (black keys too),
   one <h1> on the game page (pause / end titles are h2.ph), list + contact tops are a labelled <section>, song pages: a skip link
   "לדלג לתווים", the sheet = role=img described by the note-names list, key/version/instrument buttons say aria-pressed,
-  prefers-reduced-motion → no smooth scrolling. After the review (9.12): Space no longer hijacks focused buttons/links/toggles (only starts the tune when focus is elsewhere); the in-page game is a role=dialog — focus moves to its close button, Escape closes, the page behind is inert, focus returns to 'לתרגל במשחק'; #sheet scroll-margin-top so the skip link doesn't hide line 1 under the header. Black piano keys keep their name from the open-notes code (longName / 'קליד שחור'). Tester also checks: Space on a toggle, the game window (open, focus, inner game loads, Escape), production list/level pages (until site_pages turns them into redirects). Not done (needs Mali): an accessibility statement page (הצהרת נגישות, Israeli law: contact person etc.).
+  prefers-reduced-motion → no smooth scrolling. After the review (9.12): Space no longer hijacks focused buttons/links/toggles (only starts the tune when focus is elsewhere); the in-page game is a role=dialog — focus moves to its close button, Escape closes, the page behind is inert, focus returns to 'לתרגל במשחק'; #sheet scroll-margin-top so the skip link doesn't hide line 1 under the header. Black piano keys keep their name from the open-notes code (longName / 'קליד שחור'). Tester also checks: Space on a toggle, the game window (open, focus, inner game loads, Escape), production list/level pages (until site_pages turns them into redirects). STATEMENT (9.12, beta): song_pages.py access() → beta/shirim/access.html → rediez.co.il/הצהרת-נגישות, footer link 'הצהרת נגישות' on every song/list page; coordinator מלי ארואסטי, mali.aroesti@gmail.com (Mali); dates at the top (update + last check) — change them when the site's accessibility changes.
 
 ## Song pictures (9.12, BETA ONLY — Mali: wait, she is choosing the picture, maybe one for all songs; features.json site.songimg=false keeps them out of production pages, build_main and site_pages)
 - `python3 dev/song_images.py` (after song_pages.py; then song_pages.py once more): beta/shirim/img/<id>.png = the sheet with colours + names (Google Images; JSON-LD "image" + image sitemap) and <id>-share.jpg = 1200×630 card (logo, title, first line) → og:image + twitter:card. Only remakes songs whose title/sheet changed (img/made.json; --all for everything). build_main copies the approved songs' pictures to shirim/img, site_pages to /img (+ image:image entries in sitemap.xml).

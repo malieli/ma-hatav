@@ -5,7 +5,7 @@
     python3 dev/check_site.py main            # the production game + its song pages (after build_main --approved)
     python3 dev/check_site.py site            # rediez.co.il as written in ../malieli.github.io (after site_pages.py)
     python3 dev/check_site.py all             # all three
-    add --a11y  → also an accessibility check (axe-core, rules for WCAG 2.1 A + AA) on every page
+    every run also checks accessibility (axe-core, WCAG 2.1 A + AA) on every page — add --no-a11y to skip it
     add --quick → only the game + 3 song pages + the list page (for a fast look while working)
 
 Each page is opened in headless Chrome at desktop size (1280px) and phone size (393px) and checked for:
@@ -23,7 +23,7 @@ SITE = ROOT.parent / 'malieli.github.io'                # the rediez.co.il repo,
 AXE = ROOT / 'dev' / 'vendor' / 'axe.min.js'
 PORT = 8791
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
-A11Y, QUICK = '--a11y' in sys.argv, '--quick' in sys.argv
+A11Y, QUICK = '--no-a11y' not in sys.argv, '--quick' in sys.argv   # the accessibility check runs every time (Mali, 9.12); --no-a11y skips it
 which = args[0] if args else 'beta'
 targets = ['beta', 'main', 'site'] if which == 'all' else [which]
 
