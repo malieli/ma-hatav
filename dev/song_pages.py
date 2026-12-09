@@ -117,6 +117,8 @@ def page(sid,P,s,more=''):
     names=note_names(s['notes']);V=s['vars'];multi=len(V)>1;minor='מינור' in P.get('key','')
     for v in V:v['id']=(v['k'] or '')+('~s' if v.get('short') else '')
     KS=[v for v in V if not v.get('short')]   # one per key
+    LV={'s' if v.get('short') else 'f':level({**v,'t':s['t']})[1] for v in V[::-1]}   # level of the short / the full version (first key)
+    ADV=level(s)[1]=='מתקדם'   # the version the page opens on: advanced = no colours, no note names by default (Mali 9.12)
     verrow=('<div class="vwrap" data-feature="versions"><div class="vtabs" role="group" aria-label="גרסה"><button type="button" data-v="s" class="on">גרסה קצרה</button><button type="button" data-v="">גרסה מלאה</button></div></div>') if s.get('sh') else ''
     # several keys (switch songkeys): every key's sheet is in the page, the chosen one shows; ?key=G opens that one
     keyrow=('<div class="ktabs noprint" data-feature="songkeys" role="group" aria-label="סולם">'+''.join(f'<button type="button" data-k="{v["k"]}"{" class=on" if i==0 else ""}>{key_full(v["k"],minor)}</button>' for i,v in enumerate(KS))+'</div>') if len(KS)>1 else ''
@@ -126,7 +128,7 @@ def page(sid,P,s,more=''):
     SHEETS[sid]=sheets
     url=f'{SITE}shirim/{sid}/'
     # paths are written so build_main ('../../../' -> '../../') and site_pages ('"../../' -> '"/ma-hatav/') can fix them like the rest of the page
-    pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'bar':s.get('bar'),'pk':pickup(s),'bs':barstarts(s),'notes':midis(s),'seq':s.get('seq'),'kd':json.loads(kdata),'k0':V[0]['k'] or '','sh':1 if s.get('sh') else 0,'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
+    pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'bar':s.get('bar'),'pk':pickup(s),'bs':barstarts(s),'notes':midis(s),'seq':s.get('seq'),'kd':json.loads(kdata),'k0':V[0]['k'] or '','sh':1 if s.get('sh') else 0,'lv':LV,'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
     ld=json.dumps({"@context":"https://schema.org","@type":"MusicComposition","name":s['t'],"inLanguage":"he","composer":{"@type":"Person","name":"לחן עממי"} if 'עממי' in s['c'] else None,
         "musicalKey":P.get('key'),"url":url,"isPartOf":{"@type":"WebSite","name":"רה דיאז","url":SITE,"publisher":{"@type":"Organization","name":"רה דיאז"}}},ensure_ascii=False)
     ld=json.dumps({k:v for k,v in json.loads(ld).items() if v is not None},ensure_ascii=False)
@@ -208,10 +210,10 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <div class="tools noprint">
 <div class="player"><button type="button" id="listen">{ICO_LISTEN}<span>האזנה</span></button><button type="button" class="rate" id="rate" data-feature="speed" dir="ltr" aria-label="מהירות ההאזנה" title="מהירות ההאזנה">1×</button><label class="ib" data-feature="metro" title="מטרונום"><input type="checkbox" id="metro" aria-label="מטרונום">{ICO_METRO}</label><button type="button" class="ib follow" id="followGame" data-feature="follow" title="לנגן על כלי – הסמן עוקב" aria-label="לנגן על כלי – הסמן עוקב">{ICO_MIC}<span>לנגן על כלי</span></button></div>
 <div class="chip trsel" id="trBox" data-feature="follow" hidden role="group" aria-label="הכלי שלי"><span class="lbl">הכלי שלי</span><span class="seg tr"><button type="button" data-tr="0">בדו</button><button type="button" data-tr="2">בסי♭</button><button type="button" data-tr="9">במי♭</button><button type="button" data-tr="7">בפה</button></span><span class="heard" id="heard" aria-live="polite"></span></div>
-<div class="cfg">{verrow}<label class="chip"><input type="checkbox" id="mono" checked><i></i>צבעים</label><label class="chip"><input type="checkbox" id="nonames" checked><i></i>שמות התווים</label><label class="chip" data-feature="tabs"><input type="checkbox" id="tabs"><i></i>טאבים לגיטרה</label></div>
+<div class="cfg">{verrow}<label class="chip"><input type="checkbox" id="mono"{'' if ADV else ' checked'}><i></i>צבעים</label><label class="chip"><input type="checkbox" id="nonames"{'' if ADV else ' checked'}><i></i>שמות התווים</label><label class="chip" data-feature="tabs"><input type="checkbox" id="tabs"><i></i>טאבים לגיטרה</label></div>
 </div>
 <div class="krow noprint">{keyrow}<div class="kact"><a class="kgame" id="playGame" href="../../?song={sid}">{ICO_PLAY}<span>לתרגל<span class="lg"> במשחק</span></span></a><button type="button" class="kprint" onclick="print()" title="הדפסה" aria-label="הדפסה">{ICO_PRINT}<span class="lg">הדפסה</span></button></div></div>
-<div class="sheet{' kt' if multi else ''}" id="sheet">{first}</div>
+<div class="sheet{' kt' if multi else ''}{' mono nonames' if ADV else ''}" id="sheet">{first}</div>
 {lyrics(P)}
 {video(P)}
 <section class="noprint"><h2>אילו תווים יש בשיר?</h2><p class="notes" id="noteNames">{E(names)}</p>
@@ -308,7 +310,8 @@ FB.addEventListener('click',async()=>{{if(EAR&&EAR.live)return fstop();stop();
   FI=0;lastT=0;guard=0;REC=[];MISS=0;MK.classList.add('follow');mark(0);FB.classList.remove('done');FB.classList.add('on');FB.innerHTML='{ICO_MIC}<span>מקשיבים · עצירה</span>';TB.hidden=false;HD.textContent='🎤 …'}});
 // a sheet's id = its key, + '~s' for the short version (songs.js sh:8, switch versions); the page opens on the short one
 let SHORT=!!PAGE.sh;const vid=(k,sh)=>(k||PAGE.k0)+(sh?'~s':'');
-async function setKey(k){{if(!KD[k])return;await full();stop();if(EAR&&EAR.live){{FI=0;setTimeout(()=>mark(0),50)}}const[kb,vs]=(k+'~').split('~'),was=SHORT;SHORT=vs==='s';if(PAGE.sh&&was!==SHORT)for(const id of['mono','nonames']){{const c=document.getElementById(id);c.checked=SHORT;c.dispatchEvent(new Event('change'))}}   // full version: no colours and no note names by default (Mali); the short one has them
+async function setKey(k){{if(!KD[k])return;await full();stop();if(EAR&&EAR.live){{FI=0;setTimeout(()=>mark(0),50)}}const[kb,vs]=(k+'~').split('~'),was=SHORT;SHORT=vs==='s';if(PAGE.sh&&was!==SHORT){{const lv=PAGE.lv[SHORT?'s':'f'],L=document.querySelector('.lvl');if(L){{L.textContent='רמה: '+lv;L.className='lvl lv'+['מתחילים','בינוני','מתקדם'].indexOf(lv)}}
+  for(const id of['mono','nonames']){{const c=document.getElementById(id);c.checked=SHORT&&lv!=='מתקדם';c.dispatchEvent(new Event('change'))}}}}   // full version, or any advanced one: no colours and no note names by default (Mali 9.12); the level shown follows the version
 KEY=kb===PAGE.k0?'':kb;NOTES=EXP(KD[k].n);document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.ktabs button[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===kb));document.querySelectorAll('.vtabs button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='s')===SHORT));
   document.getElementById('keyName').textContent=KD[k].key;document.getElementById('noteNames').textContent=KD[k].names;const q=new URLSearchParams();if(KEY)q.set('key',KEY);if(PAGE.sh&&!SHORT)q.set('v','full');history.replaceState(null,'',q.toString()?'?'+q:location.pathname)}}
 document.querySelectorAll('[data-k]').forEach(b=>b.tagName==='BUTTON'&&b.addEventListener('click',()=>setKey(vid(b.dataset.k,SHORT))));
