@@ -349,7 +349,7 @@ const ZL=[['s8',1],['s6',1],['s5',1],['wide',1],['s3',1],['narrow',1],['s1',1]],
 let ZI=null,ZH=null,FS=false;const zsaved=()=>{{try{{const z=localStorage.getItem(ZK());if(z!==null&&ZL[+z])return +z}}catch(e){{}}return null}};ZI=zsaved();
 function mergeZ(){{if(!ZH)return;const t=document.createElement('template');t.innerHTML=ZH;
   SH.querySelectorAll('.kv').forEach(kv=>{{if(kv.querySelector('.s8'))return;const z=[...t.content.querySelectorAll('.kz')].find(e=>e.dataset.k===kv.dataset.k);if(z)kv.append(...z.children)}})}}
-let ZF=null;const zload=()=>ZF=ZF||fetch(PAGE.more.replace(/\.html$/,'-z.html')).then(r=>{{if(!r.ok)throw r.status;return r.text()}}).then(h=>{{ZH=h;mergeZ()}}).catch(e=>{{ZF=null;throw e}});
+let ZF=null;const zload=()=>ZF=ZF||fetch(PAGE.more.replace(/\\.html$/,'-z.html')).then(r=>{{if(!r.ok)throw r.status;return r.text()}}).then(h=>{{ZH=h;mergeZ()}}).catch(e=>{{ZF=null;throw e}});
 const ZO=document.getElementById('zOut'),ZN=document.getElementById('zIn'),ZR=document.getElementById('zReset');
 async function zoom(i,keep){{i=Math.max(0,Math.min(ZL.length-1,i));const[l,w]=ZL[i];if(/^s/.test(l))try{{await zload()}}catch(e){{return}}
   ZI=i;if(!keep)try{{localStorage.setItem(ZK(),i)}}catch(e){{}}
