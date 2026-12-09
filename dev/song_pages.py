@@ -41,7 +41,8 @@ def video(P):   # a recording of the song on YouTube (song_pages.json "youtube" 
       f'<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/{E(P["youtube"])}" title="{E(P["h1"])} ביוטיוב" loading="lazy" '
       'allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></section>')
 def zmr(P):   # link to the song's page on Zemereshet (song_pages.json "zemereshet" = its id), Mali 8.12
-    z=P.get('zemereshet');return f'<p class="zmr"><a href="https://www.zemereshet.co.il/song.asp?id={html.escape(z)}" target="_blank" rel="noopener">עוד על השיר, הקלטות ותולדותיו – באתר זמרשת ←</a></p>' if z else ''
+    z=P.get('zemereshet');L=P.get('link')   # "link":{"url","text"} = any other interesting page (Mali 9.12)
+    return (f'<p class="zmr"><a href="https://www.zemereshet.co.il/song.asp?id={html.escape(z)}" target="_blank" rel="noopener">עוד על השיר, הקלטות ותולדותיו – באתר זמרשת ←</a></p>' if z else '')+(f'<p class="zmr"><a href="{html.escape(L["url"])}" target="_blank" rel="noopener">{html.escape(L["text"])} ←</a></p>' if L else '')
 def lyrics(P):   # the words, for songs whose words are free to use (song_pages.json "lines")
     if not P.get('lines'):return ''
     return '<section class="lyrics"><h2>מילים</h2><p>'+'<br>'.join(html.escape(l) for l in P['lines'])+'</p></section>'

@@ -158,8 +158,8 @@ const pool=()=>ITEMS.slice(0,3+L);
 const TOTAL=20;
 
 const LET={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
-SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const [nt,b,r]=x.trim().split(' ');const m=/^([A-G])([#b]?)(\d)$/.exec(nt);
-  return {d:LET[m[1]]+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,b:+b,r:r?+r.slice(1):0}}));   // r = rest after the note, in beats
+SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const t=x.trim().split(' '),br=t.includes('/'),[nt,b,r]=t.filter(v=>v!=='/');const m=/^([A-G])([#b]?)(\d)$/.exec(nt);
+  return {d:LET[m[1]]+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,b:+b,r:r?+r.slice(1):0,br}}));   // r = rest after the note, in beats; / = breath mark after the note (end of a phrase)
 // beam groups: eighths and sixteenths that sit inside the same beat are joined
 let grpId=0;
 SONGS.forEach(s=>{let pos=0,cur=null;const close=()=>{if(cur&&cur.length>1){const id=++grpId,up=cur.reduce((a,n)=>a+n.d,0)/cur.length<6;cur.forEach(n=>{n.grp=id;n.up=up})}cur=null};
@@ -604,7 +604,7 @@ function sheetSVG(s,per=4,W=520,tab=false){   // per = bars on a line (4 like a 
     const room=x1-x0-head-8,k=last&&need<room*.7?1.15:room/need;   // a short last line keeps natural spacing
     let x=x0+head;const placed=[],bl=[],rests=[];
     bs.forEach(bar=>{x+=5*k;if(bar[0].ts){tsig(bar[0].ts,x+TSW*k/2-7);x+=TSW*k}if(bar[0].sa!=null)x+=AW;if(carry){const r=26*k;rests.push([x+r*.45,carry.r]);x+=r;carry=null}
-      let pd=false;bar.forEach(n=>{if(pd&&n.sa!=null)x+=DA;pd=isDot(n);const w=(nw(n)-(n.rnext?26:0))*k,r=n.r&&!n.rnext?26*k:0;placed.push({n,x:x+(w-r)*.35+(n.sa!=null?5*k:0),y:yD(n.d),rx:r?x+w-r*.55:0});if(n.rnext)carry=n;x+=w});x+=5*k;
+      let pd=false;bar.forEach(n=>{if(pd&&n.sa!=null)x+=DA;pd=isDot(n);const w=(nw(n)-(n.rnext?26:0))*k,r=n.r&&!n.rnext?26*k:0;placed.push({n,x:x+(w-r)*.35+(n.sa!=null?5*k:0),y:yD(n.d),rx:r?x+w-r*.55:0,xe:x+w});if(n.rnext)carry=n;x+=w});x+=5*k;
       if(bar[bar.length-1].fin){bl.push([x-5,1.4]);bl.push([x+.5,5]);x+=2.5}else bl.push([x,1.4])});
     barNo+=bs.length;
     if(tab){   // guitar tab: 6 lines (high E on top), a fret number on the string for each note, first position
@@ -621,6 +621,8 @@ function sheetSVG(s,per=4,W=520,tab=false){   // per = bars on a line (4 like a 
     bl.forEach(([bx,w])=>ln(bx,y0-.65,bx,yb+.65,w));
     // rests
     [...placed.filter(p=>p.rx).map(p=>[p.rx,p.n.r]),...rests].forEach(([rx,r])=>r>=1?gl('restQuarter',rx-6.7,yD(6)):gl('rest8',rx-6.2,yD(6)));
+    // breath marks: a comma above the staff, just before the next note
+    placed.filter(p=>p.n.br).forEach(p=>{o+=`<text class="br" x="${f(p.xe-7)}" y="${f(y0-7)}" font-size="26" font-weight="700" text-anchor="middle" fill="${INK}" font-family="Georgia,'Times New Roman',serif">,</text>`});
     // notes
     const groups={};
     placed.forEach(p=>{const {n,x,y}=p,b=n.b,base=b>=4?4:b>=2?2:b>=1?1:b>=.5?.5:.25,dot=Math.abs(b-base*1.5)<.01;
