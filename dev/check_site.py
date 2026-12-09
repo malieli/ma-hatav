@@ -44,7 +44,7 @@ def pages(t):
     if t == 'beta':
         d = ROOT / 'beta' / 'shirim'
         songs = sorted(p.parent.name for p in d.glob('*/index.html'))
-        lists = ['/ma-hatav/beta/shirim/'] + [f'/ma-hatav/beta/shirim/{n}' for n in ('beginners.html', 'intermediate.html', 'advanced.html', 'contact.html', 'access.html') if (d / n).exists()]
+        lists = ['/ma-hatav/beta/shirim/'] + [f'/ma-hatav/beta/shirim/{n}' for n in ('beginners.html', 'intermediate.html', 'advanced.html', 'contact.html', 'access.html') if (d / n).exists()] + [f'/ma-hatav/beta/shirim/{f.name}' for f in sorted(d.glob('hag-*.html'))]   # holiday pages (9.12)
         return '/ma-hatav/beta/', [f'/ma-hatav/beta/shirim/{s}/' for s in songs], lists
     if t == 'main':
         d = ROOT / 'shirim'

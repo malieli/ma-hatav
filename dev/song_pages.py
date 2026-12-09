@@ -113,6 +113,7 @@ ICO_LISTEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0
 ICO_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>'
 ICO_STOP='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>'
 ICO_METRO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l4 18H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 15l5-8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.5 15h9" stroke="currentColor" stroke-width="1.6"/></svg>'
+ICO_DL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 ICO_FS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 ICO_FSX='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 ICO_PRINT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
@@ -208,7 +209,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .chip input{{position:absolute;opacity:0;pointer-events:none}}.chip i{{width:28px;height:16px;border-radius:9px;background:#1f234026;position:relative;transition:background .15s;flex:none}}
 .chip i::after{{content:"";position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:right .15s;box-shadow:0 1px 2px #0003}}
 .chip input:checked+i{{background:#2fa6d8}}.chip input:checked+i::after{{right:14px}}.chip input:focus-visible+i{{outline:2px solid #2fa6d8;outline-offset:2px}}
-.pbar{{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;background:#1f2340;color:#fff;border-radius:999px;padding:6px 8px 6px 14px;box-shadow:0 8px 24px #1f234040}}.pbar[hidden]{{display:none}}.pbar button{{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:8px 14px;font:600 15px Rubik,system-ui,sans-serif;cursor:pointer;background:#ffffff1a;color:#fff}}.pbar button:first-child{{background:#ffc928;color:#1f2340}}.pbar svg{{width:16px;height:16px}}.pbar small{{opacity:.6;font-size:12px;padding:0 6px}}@media (hover:none){{.pbar small{{display:none}}}}.sheet:not(.tabs) .tb,.sheet.tabs .nt{{display:none!important}}.narrow{{display:none}}@media (max-width:600px){{.wide{{display:none}}.narrow{{display:block}}main{{padding:16px 12px 32px}}.sheet{{padding:10px 6px}}.cta a,.cta button{{font-size:15px;padding:10px 12px;white-space:nowrap}}.cta a,.cta button{{flex:1}}.ktabs button{{padding:8px 10px;font-size:13.5px}}.lg{{display:none}}.kprint{{padding:7px 9px}}.kgame{{padding:7px 12px}}.krow{{gap:6px}}.cfg{{gap:2px 12px;justify-content:center}}.panel{{padding:2px 8px}}.prow{{gap:2px 10px}}.prow .keysel:not(.spd){{width:100%}}.seg button{{padding:3px 9px}}}}
+.pbar{{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;background:#1f2340;color:#fff;border-radius:999px;padding:6px 8px 6px 14px;box-shadow:0 8px 24px #1f234040}}.pbar[hidden]{{display:none}}.pbar button{{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:8px 14px;font:600 15px Rubik,system-ui,sans-serif;cursor:pointer;background:#ffffff1a;color:#fff}}.pbar button:first-child{{background:#ffc928;color:#1f2340}}.pbar svg{{width:16px;height:16px}}.pbar small{{opacity:.6;font-size:12px;padding:0 6px}}@media (hover:none){{.pbar small{{display:none}}}}.sheet:not(.tabs) .tb,.sheet.tabs .nt{{display:none!important}}.narrow{{display:none}}@media (max-width:600px){{.wide{{display:none}}.narrow{{display:block}}main{{padding:16px 12px 32px}}.sheet{{padding:10px 6px}}.cta a,.cta button{{font-size:15px;padding:10px 12px;white-space:nowrap}}.cta a,.cta button{{flex:1}}.ktabs button{{padding:8px 10px;font-size:13.5px}}.lg{{display:none}}.kprint{{padding:7px 9px}}.kgame{{padding:7px 12px}}.krow{{gap:6px;flex-wrap:wrap}}.kact{{order:-1;flex:0 0 100%;justify-content:flex-end;padding-bottom:8px}}.kact .lg{{display:inline}}.cfg{{gap:2px 12px;justify-content:center}}.panel{{padding:2px 8px}}.prow{{gap:2px 10px}}.prow .keysel:not(.spd){{width:100%}}.seg button{{padding:3px 9px}}}}
 .s8,.s6,.s5,.s3,.s1{{display:none}}.sheet.nonames .s8.nt .sys{{margin-bottom:-2.4%}}.sheet.nonames .s5.nt .sys{{margin-bottom:-3.5%}}.sheet.nonames .s6.nt .sys{{margin-bottom:-3.1%}}.sheet.nonames .s3.nt .sys{{margin-bottom:-5.1%}}.sheet.nonames .s1.nt .sys{{margin-bottom:-9.6%}}
 @media screen{{.sheet.z .kv>div{{display:none!important}}.sheet.z[data-l=s8]:not(.tabs) .kv>.s8.nt,.sheet.z[data-l=s8].tabs .kv>.s8.tb,.sheet.z[data-l=s6]:not(.tabs) .kv>.s6.nt,.sheet.z[data-l=s6].tabs .kv>.s6.tb,.sheet.z[data-l=s5]:not(.tabs) .kv>.s5.nt,.sheet.z[data-l=s5].tabs .kv>.s5.tb,.sheet.z[data-l=wide]:not(.tabs) .kv>.wide.nt,.sheet.z[data-l=wide].tabs .kv>.wide.tb,.sheet.z[data-l=s3]:not(.tabs) .kv>.s3.nt,.sheet.z[data-l=s3].tabs .kv>.s3.tb,.sheet.z[data-l=narrow]:not(.tabs) .kv>.narrow.nt,.sheet.z[data-l=narrow].tabs .kv>.narrow.tb,.sheet.z[data-l=s1]:not(.tabs) .kv>.s1.nt,.sheet.z[data-l=s1].tabs .kv>.s1.tb{{display:block!important;max-width:var(--zw,100%);margin-inline:auto}}}}
 .vend{{display:inline-flex;align-items:center;gap:8px;margin-inline-start:auto}}.zm{{display:inline-flex;align-items:center;background:#1f23400d;border-radius:999px;padding:2px}}.zm button{{width:34px;height:34px;border:0;border-radius:50%;background:none;color:#1f2340;font:600 20px/1 Rubik,system-ui,sans-serif;cursor:pointer}}.zm button:hover:not(:disabled){{background:#fff;box-shadow:0 1px 3px #1f234029}}.zm button:disabled{{opacity:.35;cursor:default}}.zm button:focus-visible{{outline:2px solid #2fa6d8}}.zm button.zr{{width:auto;border-radius:999px;padding:0 8px;font:500 13px Rubik,system-ui,sans-serif;color:#1f2340b3}}.zm button.zr:disabled{{opacity:1;color:#1f2340b3}}.zm button.zr:not(:disabled){{color:#2fa6d8;font-weight:600}}.fsb{{height:38px}}.fsb[aria-pressed=true]{{background:#2fa6d8;color:#fff}}
@@ -216,21 +217,22 @@ body.fs{{overflow:hidden}}body.fs #stage{{position:fixed;inset:0;z-index:30;back
 @media (max-width:600px){{.vend{{margin-inline-start:0;flex:0 0 100%;justify-content:center}}}}
 @media (max-width:600px),(max-height:500px){{body.fs .tools{{gap:4px}}body.fs .player{{padding:4px 6px;gap:6px;border-radius:14px}}body.fs #listen{{font-size:15px;gap:8px}}body.fs #listen svg{{width:36px;height:36px;padding:10px}}body.fs .player .ib{{min-width:34px;height:34px}}body.fs .cfg>:not(.vend){{display:none}}body.fs .cfg{{margin-top:2px}}body.fs .zm button{{width:30px;height:30px}}body.fs .fsb{{height:34px}}.fshint{{top:auto;bottom:90px}}}}
 @media (max-width:380px){{.ktabs button{{padding:8px 7px;font-size:13px}}.kgame{{padding:7px 10px}}}}
-@media print{{.wide{{display:block}}.narrow{{display:none}}.tools,.bar,footer,.noprint{{display:none}}body{{background:#fff}}main{{padding:0}}.sheet{{box-shadow:none;padding:0}}.sys{{break-inside:avoid}}}}
+a.kprint{{text-decoration:none}}.pbrand{{display:none}}@media print{{.pbrand{{display:flex;align-items:center;gap:8px;font-size:13px;border-bottom:1px solid #1f234026;padding-bottom:6px;margin:0 0 6px}}.pbrand img{{height:28px;width:auto}}.pbrand .pu{{margin-inline-start:auto;direction:ltr}}.lyrics{{break-inside:avoid}}.wide{{display:block}}.narrow{{display:none}}.tools,.bar,footer,.noprint{{display:none}}body{{background:#fff}}main{{padding:0}}.sheet{{box-shadow:none;padding:0}}.sys{{break-inside:avoid}}}}
 </style></head><body>
 <a class="skip" href="#sheet">לדלג לתווים</a>
 {nav('../../','../','../../../','')}
 <main>
+<p class="pbrand"><img src="../../../logo-clef.png" alt="" width="30" height="32"><span><b>רה דיאז</b> – מדברים מוזיקה</span><span class="pu">rediez.co.il/{sid}</span></p>
 <h1>{E(P['h1'])}</h1>
 <p class="sub">{E(s['c'])} · <span id="keyName">{E(P.get('key',''))}</span> · משקל {E(s['m'])} <span class="lvl lv{['מתחילים','בינוני','מתקדם'].index(level(s)[1])}" data-feature="levels">רמה: {level(s)[1]}</span></p>
-<p>{E(P['intro'])}</p>
+<p class="noprint">{E(P['intro'])}</p>
 <div id="stage">
 <div class="tools noprint">
 <div class="player"><button type="button" id="listen">{ICO_LISTEN}<span>האזנה</span></button><button type="button" class="rate" id="rate" data-feature="speed" dir="ltr" aria-label="מהירות ההאזנה" title="מהירות ההאזנה">1×</button><label class="ib" data-feature="metro" title="מטרונום"><input type="checkbox" id="metro" aria-label="מטרונום">{ICO_METRO}</label><button type="button" class="ib follow" id="followGame" data-feature="follow" title="לנגן על כלי – הסמן עוקב" aria-label="לנגן על כלי – הסמן עוקב">{ICO_MIC}<span>לנגן על כלי</span></button></div>
 <div class="chip trsel" id="trBox" data-feature="follow" hidden role="group" aria-label="הכלי שלי"><span class="lbl">הכלי שלי</span><span class="seg tr"><button type="button" data-tr="0">בדו</button><button type="button" data-tr="2">בסי♭</button><button type="button" data-tr="9">במי♭</button><button type="button" data-tr="7">בפה</button></span><span class="heard" id="heard" aria-live="polite"></span></div>
 <div class="cfg">{verrow}<label class="chip"><input type="checkbox" id="mono"{'' if ADV else ' checked'}><i></i>צבעים</label><label class="chip"><input type="checkbox" id="nonames"{'' if ADV else ' checked'}><i></i>שמות התווים</label><label class="chip" data-feature="tabs"><input type="checkbox" id="tabs"><i></i>טאבים לגיטרה</label><span class="vend"><span class="zm" data-feature="zoom" role="group" aria-label="גודל התווים"><button type="button" id="zOut" aria-label="תווים קטנים יותר" title="תווים קטנים יותר">−</button><button type="button" class="zr" id="zReset" disabled>גודל</button><button type="button" id="zIn" aria-label="תווים גדולים יותר" title="תווים גדולים יותר">+</button></span><button type="button" class="ib fsb" id="fsBtn" data-feature="fullscreen" aria-pressed="false">{ICO_FS}<span>מסך מלא</span></button></span></div>
 </div>
-<div class="krow noprint">{keyrow}<div class="kact"><a class="kgame" id="playGame" href="../../?song={sid}">{ICO_PLAY}<span>לתרגל<span class="lg"> במשחק</span></span></a><button type="button" class="kprint" onclick="print()" title="הדפסה" aria-label="הדפסה">{ICO_PRINT}<span class="lg">הדפסה</span></button></div></div>
+<div class="krow noprint">{keyrow}<div class="kact"><a class="kgame" id="playGame" href="../../?song={sid}">{ICO_PLAY}<span>לתרגל<span class="lg"> במשחק</span></span></a><button type="button" class="kprint" onclick="print()" title="הדפסה" aria-label="הדפסה">{ICO_PRINT}<span class="lg">הדפסה</span></button><a class="kprint" data-feature="pdf" href="../pdf/{sid}.pdf" download="{E(s['t'])} – תווים.pdf" title="הורדת קובץ PDF" aria-label="הורדת קובץ PDF">{ICO_DL}<span class="lg">PDF</span></a></div></div>
 <div class="sheet{' kt' if multi else ''}{' mono nonames' if ADV else ''}" id="sheet" tabindex="-1" role="img" aria-label="התווים של {E(s['t'])}" aria-describedby="noteNames">{first}</div>
 <div class="pbar noprint" id="pbar" hidden><button type="button" id="pp"></button><button type="button" id="ps">{ICO_STOP}<span>עצירה</span></button><small>רווח = הפסקה / המשך</small></div>
 </div>
@@ -381,7 +383,10 @@ def contour(notes,k=9):
     lines=''.join(f'<line x1="0" x2="{16+(len(ns)-1)*14}" y1="{y}" y2="{y}"/>' for y in (8,19,30))
     return f'<svg class="tune" viewBox="0 0 {16+(len(ns)-1)*14} 38" aria-hidden="true"><g stroke="#1f234018">{lines}</g>{dots}</svg>'
 LEVELS={'מתחילים':('beginners.html','#3fae5a'),'בינוני':('intermediate.html','#e0a800'),'מתקדם':('advanced.html','#e5483f')}   # page in beta/shirim, colour
-def index(data,only=None,T=None):
+HOLPAGES=set()
+HOLS={'חנוכה':'hanukkah','פורים':'purim','פסח':'pesach','שבת ושמחות':'shabbat','ראש השנה':'rosh-hashana','סוכות ושמחת תורה':'sukkot','מוזיקה קלאסית':'classical'}   # holiday pages (Mali 9.12, beta): beta/shirim/hag-<slug>.html, for a holiday with 2+ songs
+def hol_h1(h): return 'תווים ליצירות קלאסיות' if h.startswith('מוזיקה') else 'תווים לשירי '+h
+def index(data,only=None,T=None,hol=None):
     """the songs list. only = a level ('מתחילים') for the beginners page (Mali, 7.12): the same list, with only that level's songs"""
     T=T or dict(title='תווים לשירים להורדה – עם שמות התווים, להדפסה ולנגינה | רה דיאז',desc='תווים לשירים לילדים, עם שם מתחת לכל תו: שירי חגים, שיר השמחה ועוד. להאזנה, להדפסה ולתרגול במשחק תו-לי.',
         canon=f'{SITE}shirim/',h1='תווים לשירים להורדה',p='שירים מוכרים בתווים פשוטים, עם שם מתחת לכל תו – להדפסה, לנגינה ולתרגול.')
@@ -389,7 +394,9 @@ def index(data,only=None,T=None):
     cnt={l:sum(1 for x in PAGES if level(data[x])[1]==l) for l in LEVELS}
     T['link']='<nav class="lvls" aria-label="לפי רמה"><span>לפי רמה:</span>'+''.join(
         f'<a href="{LEVELS[l][0]}"{" aria-current=page class=on" if l==only else ""} style="--c:{LEVELS[l][1]}"><i></i>{l}<em>{cnt[l]}</em></a>' for l in LEVELS if cnt[l])+(
-        '<a href="./" class="all">כל השירים</a>' if only else '')+'</nav>'
+        '<a href="./" class="all">כל השירים</a>' if only or hol else '')+'</nav>'
+    if hol is not None:   # a holiday page: the other holiday pages instead of the level buttons (their counts are for all songs)
+        T['link']='<nav class="lvls" aria-label="חגים נוספים"><span>עוד:</span>'+''.join(f'<a href="hag-{HOLS[h]}.html" style="--c:{HOL_COL.get(h,"#f28c28")}"><i></i>{"יצירות קלאסיות" if h.startswith("מוזיקה") else "שירי "+h}</a>' for h in HOLS if h in HOLPAGES and h!=hol)+'<a href="./" class="all">כל השירים</a></nav>'
     E=html.escape
     def card(sid,col):
         d=data[sid];c=d['c'].split(' · ')[0]
@@ -397,11 +404,13 @@ def index(data,only=None,T=None):
                 f'<span>{E(c)}<i class="lv" data-feature="levels"> · {level(d)[1]}</i></span><small>{E(PAGES[sid].get("key",""))}</small></a>')
     groups={}                                   # one section per holiday, in the order they appear in song_pages.json; songs with no holiday go last
     for sid in PAGES:
-        if not only or level(data[sid])[1]==only: groups.setdefault(PAGES[sid].get('holiday',''),[]).append(sid)
+        if (not only or level(data[sid])[1]==only) and (hol is None or PAGES[sid].get('holiday','')==hol): groups.setdefault(PAGES[sid].get('holiday',''),[]).append(sid)
     order=sorted(groups,key=lambda h:h=='')
     slug=lambda h:'h'+str(order.index(h))
     chips=''.join(f'<a href="#{slug(h)}" data-hol="{E(h)}" style="--c:{HOL_COL.get(h,"#f28c28")}">{E(h or "נוספים")}</a>' for h in order)
-    cards=''.join(f'<section id="{slug(h)}" data-hol="{E(h)}"><h2 style="--c:{HOL_COL.get(h,"#f28c28")}">{E(h if h.startswith("מוזיקה") else "שירים ל"+h if h else "שירים נוספים")}<em>{len(groups[h])}</em></h2>'
+    hl=lambda h:f'<a class="hall" href="hag-{HOLS[h]}.html" data-feature="holpages">ל{"כל היצירות" if h.startswith("מוזיקה") else "כל שירי "+h} ←</a>' if hol is None and h in HOLPAGES else ''
+    if hol is not None:chips=''
+    cards=''.join(f'<section id="{slug(h)}" data-hol="{E(h)}"><h2 style="--c:{HOL_COL.get(h,"#f28c28")}">{E(h if h.startswith("מוזיקה") else "שירים ל"+h if h else "שירים נוספים")}<em>{len(groups[h])}</em>{hl(h)}</h2>'
                   f'<div class="list">{"".join(card(x,HOL_COL.get(h,"#f28c28")) for x in groups[h])}</div></section>' for h in order)
     n=sum(len(v) for v in groups.values())
     return f'''<!doctype html>
@@ -438,7 +447,7 @@ main{{max-width:900px;margin:0 auto;padding:4px 18px 40px}}
 .chips{{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}}.chips a{{padding:6px 14px;border-radius:999px;background:#fff;color:#1f2340;text-decoration:none;font-weight:500;font-size:15px;box-shadow:inset 0 0 0 2px var(--c)}}
 .chips a:hover{{background:var(--c);color:#fff}}
 section{{scroll-margin-top:80px}}h2{{display:flex;align-items:center;gap:10px;font-size:22px;margin:30px 0 10px}}
-h2:before{{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}}h2 em{{font-style:normal;font-size:13px;font-weight:500;opacity:.72}}
+h2:before{{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}}h2 .hall{{margin-inline-start:auto;font-size:14px;font-weight:500;color:#1f2340;text-decoration:none;opacity:.8}}h2 .hall:hover{{opacity:1;text-decoration:underline}}h2 em{{font-style:normal;font-size:13px;font-weight:500;opacity:.72}}
 .list{{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}}
 .song{{position:relative;background:#fff;border-radius:18px;padding:14px 18px 14px;box-shadow:0 2px 14px #1f234012;color:inherit;text-decoration:none;display:flex;flex-direction:column;border-top:5px solid var(--c);transition:transform .25s cubic-bezier(.45,0,.2,1),box-shadow .25s}}
 .song:hover{{transform:translateY(-3px);box-shadow:0 10px 26px #1f23401f}}
@@ -596,6 +605,7 @@ for sid,t in HTML.items():
     os.makedirs(f'{OUT}/{sid}',exist_ok=True)
     open(f'{OUT}/{sid}/index.html','w').write(t);open(f'{OUT}/sheets/{sid}.html','w').write(more);open(f'{OUT}/sheets/{sid}-z.html','w').write(zm)
     print('wrote',f'{OUT}/{sid}/index.html',len(t)//1024,'KB + sheets',len(more)//1024,'KB')
+HOLPAGES.update(h for h in HOLS if sum(1 for x in PAGES if PAGES[x].get('holiday','')==h)>=2)
 LEVEL_T={'מתחילים':dict(title='תווים למתחילים – שירים קלים עם שמות התווים, להדפסה ולנגינה | רה דיאז',
     desc='תווים למתחילים: שירים קלים ומוכרים, עם שם מתחת לכל תו – להאזנה, להדפסה ולנגינה בפסנתר, בחליל או בכל כלי.',h1='תווים למתחילים',
     p='שירים קלים ומוכרים לנגינה ראשונה: מעט תווים שונים, בלי קפיצות גדולות, ובלי הרבה דיאזים ובמולים. מתחת לכל תו מופיע השם שלו.'),
@@ -611,6 +621,16 @@ for l,(f,_) in LEVELS.items():
         continue
     T=dict(LEVEL_T[l],canon=f'{SITE}shirim/{f}')
     open(f'{OUT}/{f}','w').write(index(data,l,T));print(f'wrote {OUT}/{f}')
+for h,sl in HOLS.items():   # one page per holiday with 2+ songs (Mali 9.12, beta, switch holpages): 'תווים לשירי חנוכה' etc. — big Google searches before every holiday
+    f=f'{OUT}/hag-{sl}.html'
+    if h not in HOLPAGES:
+        if os.path.exists(f):os.remove(f)
+        continue
+    ids=[x for x in PAGES if PAGES[x].get('holiday','')==h];names=', '.join(data[x]['t'] for x in ids[:3])
+    H1=hol_h1(h);what='היצירות' if h.startswith('מוזיקה') else 'שירי '+h
+    T=dict(title=f'{H1} – {names} ועוד, עם שמות התווים | רה דיאז',desc=f'{H1}: {names} ועוד – עם שם מתחת לכל תו, להאזנה, להדפסה ולנגינה בכל כלי.',
+           canon=f'{SITE}shirim/hag-{sl}.html',h1=H1,p=f'כל {what} באתר במקום אחד: {names} ועוד. מתחת לכל תו מופיע השם שלו, ואפשר להאזין, להדפיס ולתרגל במשחק.')
+    open(f,'w').write(index(data,None,T,hol=h));print('wrote',f)
 open(f'{OUT}/index.html','w').write(index(data));print(f'wrote {OUT}/index.html')
 # contact page (Mali, 8.12): the list page's frame with a form instead of the songs; messages go to her e-mail through Formspree (her form xaejnjnl)
 FORM='https://formspree.io/f/xaejnjnl'
