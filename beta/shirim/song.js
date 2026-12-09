@@ -142,21 +142,21 @@ PRESSED();
 document.getElementById('closeGame').addEventListener('click',closeGame);
 // ---- bigger / smaller notes (switch zoom) and full screen (switch fullscreen) — Mali 9.12 ----
 // one ladder from small to big: 6 / 5 / 4 / 3 / 2 / 1 bars a line (fewer bars = bigger notes). Computer opens on 4, phone on 2.
-const ZL=[['s6',1],['s5',1],['wide',1],['s3',1],['narrow',1],['s1',1]],ZD=()=>matchMedia('(max-width:600px)').matches?4:2;   // smaller only when it brings more bars to a line (Mali 9.12)
-let ZI=null,ZH=null;try{const z=localStorage.getItem('rediez-zoom');if(z!==null&&ZL[+z])ZI=+z}catch(e){}
+const ZL=[['s6',1],['s5',1],['wide',1],['s3',1],['narrow',1],['s1',1]],ZD=()=>{if(matchMedia('(max-width:600px)').matches)return 4;if(!FS)return 2;const w=innerWidth-24,want=Math.min(836,w)/520;let b=2,d=1e9;[[0,720],[1,620],[2,520]].forEach(([i,W])=>{const x=Math.abs(w/W-want);if(x<d){d=x;b=i}});return b};   // full screen on a computer: start with notes about as big as on the normal page (Mali 9.12: 'too much')   // smaller only when it brings more bars to a line (Mali 9.12)
+let ZI=null,ZH=null,FS=false;try{const z=localStorage.getItem('rediez-zoom');if(z!==null&&ZL[+z])ZI=+z}catch(e){}
 function mergeZ(){if(!ZH)return;const t=document.createElement('template');t.innerHTML=ZH;
   SH.querySelectorAll('.kv').forEach(kv=>{if(kv.querySelector('.s5'))return;const z=[...t.content.querySelectorAll('.kz')].find(e=>e.dataset.k===kv.dataset.k);if(z)kv.append(...z.children)})}
 let ZF=null;const zload=()=>ZF=ZF||fetch(PAGE.more.replace(/\.html$/,'-z.html')).then(r=>{if(!r.ok)throw r.status;return r.text()}).then(h=>{ZH=h;mergeZ()}).catch(e=>{ZF=null;throw e});
 const ZO=document.getElementById('zOut'),ZN=document.getElementById('zIn'),ZR=document.getElementById('zReset');
 async function zoom(i,keep){i=Math.max(0,Math.min(ZL.length-1,i));const[l,w]=ZL[i];if(/^s/.test(l))try{await zload()}catch(e){return}
   ZI=i;if(!keep)try{localStorage.setItem('rediez-zoom',i)}catch(e){}
-  const on=i!==ZD();SH.classList.toggle('z',on);if(on){SH.dataset.l=l;SH.style.setProperty('--zw',w*100+'%')}else{delete SH.dataset.l;SH.style.removeProperty('--zw')}
-  ZO.disabled=i===0;ZN.disabled=i===ZL.length-1;ZR.disabled=!on;ZR.textContent=on?'↺ רגיל':'גודל';ZR.setAttribute('aria-label',on?'חזרה לגודל הרגיל':'גודל התווים');if(playing&&tick.i>=0)mark(tick.i);else if(!MK.hidden&&EAR&&EAR.live)mark(FI)}   // at the smallest / biggest the button stays, just greyed (buttons don't disappear)
+  const base=matchMedia('(max-width:600px)').matches?4:2,on=i!==base;SH.classList.toggle('z',on);if(on){SH.dataset.l=l;SH.style.setProperty('--zw',w*100+'%')}else{delete SH.dataset.l;SH.style.removeProperty('--zw')}
+  ZO.disabled=i===0;ZN.disabled=i===ZL.length-1;const ch=i!==ZD();ZR.disabled=!ch;ZR.textContent=ch?'↺ רגיל':'גודל';ZR.setAttribute('aria-label',ch?'חזרה לגודל הרגיל':'גודל התווים');if(playing&&tick.i>=0)mark(tick.i);else if(!MK.hidden&&EAR&&EAR.live)mark(FI)}   // at the smallest / biggest the button stays, just greyed (buttons don't disappear)
 ZO.addEventListener('click',()=>zoom((ZI??ZD())-1));ZR.addEventListener('click',()=>{zoom(ZD(),true);ZI=null;try{localStorage.removeItem('rediez-zoom')}catch(e){}});ZN.addEventListener('click',()=>zoom((ZI??ZD())+1));
 if(ZI!==null)zoom(ZI,true);else{ZO.disabled=ZD()===0;ZN.disabled=false}
 // full screen: the player, the settings and the music fill the screen (the page's real full screen where the browser has it; on iPhone the window)
-const STG=document.getElementById('stage'),FSB=document.getElementById('fsBtn'),FSI=FSB.innerHTML;let FS=false;
-function setFS(on){if(on===FS)return;FS=on;document.body.classList.toggle('fs',on);FSB.setAttribute('aria-pressed',on);FSB.innerHTML=on?"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><span>\u05d9\u05e6\u05d9\u05d0\u05d4 \u05de\u05de\u05e1\u05da \u05de\u05dc\u05d0</span>":FSI;
+const STG=document.getElementById('stage'),FSB=document.getElementById('fsBtn'),FSI=FSB.innerHTML;
+function setFS(on){if(on===FS)return;FS=on;document.body.classList.toggle('fs',on);if(ZI===null)zoom(ZD(),true).then(()=>{ZI=null});FSB.setAttribute('aria-pressed',on);FSB.innerHTML=on?"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><span>\u05d9\u05e6\u05d9\u05d0\u05d4 \u05de\u05de\u05e1\u05da \u05de\u05dc\u05d0</span>":FSI;
   const d=document,el=d.documentElement;
   if(on){if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen()}
   else if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}
