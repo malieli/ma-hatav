@@ -30,7 +30,7 @@ async def grab():
             for sid in PAGES:
                 out[sid]=await pg.evaluate("""id=>{const s=tavli.songs.find(x=>x.id===id);if(!s)return null;
                   const v=x=>({k:x.key||(s.keys||[])[0]||null,notes:x.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar,ts:n.ts||null})),sheet:tavli.sheet(x),sheet2:tavli.sheet(x,2,330),tab:tavli.sheet(x,4,520,true),tab2:tavli.sheet(x,2,330,true)});
-                  return {t:s.t,c:s.c,m:s.m,need:s.need,bpm:s.bpm,vars:(s.keys||[null]).map(k=>v(k?tavli.transpose(s,k.replace(/[+-]$/,'')):s))}}""",sid)
+                  return {t:s.t,c:s.c,m:s.m,need:s.need,bpm:s.bpm,seq:s.seq||null,vars:(s.keys||[null]).map(k=>v(k?tavli.transpose(s,k.replace(/[+-]$/,'')):s))}}""",sid)
                 if out[sid]:out[sid].update(out[sid]['vars'][0])
             await b.close();return out
     finally: srv.terminate()
@@ -120,7 +120,7 @@ def page(sid,P,s,more=''):
     SHEETS[sid]=sheets
     url=f'{SITE}shirim/{sid}/'
     # paths are written so build_main ('../../../' -> '../../') and site_pages ('"../../' -> '"/ma-hatav/') can fix them like the rest of the page
-    pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'bar':s.get('bar'),'pk':pickup(s),'bs':barstarts(s),'notes':midis(s),'kd':json.loads(kdata),'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
+    pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'bar':s.get('bar'),'pk':pickup(s),'bs':barstarts(s),'notes':midis(s),'seq':s.get('seq'),'kd':json.loads(kdata),'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
     ld=json.dumps({"@context":"https://schema.org","@type":"MusicComposition","name":s['t'],"inLanguage":"he","composer":{"@type":"Person","name":"לחן עממי"} if 'עממי' in s['c'] else None,
         "musicalKey":P.get('key'),"url":url,"isPartOf":{"@type":"WebSite","name":"רה דיאז","url":SITE,"publisher":{"@type":"Organization","name":"רה דיאז"}}},ensure_ascii=False)
     ld=json.dumps({k:v for k,v in json.loads(ld).items() if v is not None},ensure_ascii=False)
@@ -217,11 +217,12 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <div class="game" id="game" hidden><button class="close" id="closeGame">✕ חזרה לתווים</button><iframe id="gameFrame" title="תו-לי – {E(s['t'])}" allow="autoplay; microphone"></iframe></div>
 <script>const PAGE={pagedata};</script>
 <script>
-let NOTES=PAGE.notes,KEY='';const BPM=PAGE.bpm,KD=PAGE.kd;
+const SEQ=PAGE.seq||null,EXP=a=>SEQ?SEQ.map(i=>a[i]):a;let NOTES=EXP(PAGE.notes),KEY='';   // NOTES = in the order they are played (repeats written out); mark() finds the note on the sheet through SEQ
+const BPM=PAGE.bpm,KD=PAGE.kd;
 const LBI={json.dumps(ICO_LISTEN+'<span>האזנה</span>')},LBS={json.dumps(ICO_STOP+'<span>עצירה</span>')},PPI={json.dumps(ICO_PAUSE+'<span>הפסקה</span>')},PRI={json.dumps(ICO_LISTEN+'<span>המשך</span>')};let AC,BUF=null,srcs=[],tm=[],playing=false;const LB=document.getElementById('listen'),SH=document.getElementById('sheet'),MK=document.createElement('div');MK.className='mark';MK.hidden=true;SH.appendChild(MK);
 async function piano(){{if(BUF)return BUF;const l=await (await fetch(PAGE.root+'sounds/piano.json')).json();
   BUF=await Promise.all(l.map(u=>new Promise(ok=>{{const b=atob(u.includes(',')?u.split(',')[1]:u),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))}})));return BUF}}
-function mark(i){{const V=[...SH.querySelectorAll('.kv:not([hidden]) .wide,.kv:not([hidden]) .narrow')].find(e=>e.offsetParent)||SH,h=V.querySelectorAll('.nh')[i];if(!h){{MK.hidden=true;return}}const r=h.getBoundingClientRect(),sv=h.closest('svg').getBoundingClientRect(),o=SH.getBoundingClientRect();
+function mark(i){{const V=[...SH.querySelectorAll('.kv:not([hidden]) .wide,.kv:not([hidden]) .narrow')].find(e=>e.offsetParent)||SH,h=V.querySelectorAll('.nh')[SEQ&&SEQ[i]!=null?SEQ[i]:i];if(!h){{MK.hidden=true;return}}const r=h.getBoundingClientRect(),sv=h.closest('svg').getBoundingClientRect(),o=SH.getBoundingClientRect();
   MK.hidden=false;MK.style.left=(r.left+r.width/2-o.left)+'px';MK.style.top=(sv.top-o.top+sv.height*.12)+'px';MK.style.height=(sv.height*.62)+'px';MK.style.width=(sv.width*.045)+'px';MK.style.marginLeft=(-sv.width*.0225)+'px';
   // keep the line being played near the top, so the next line is always in view
   const sy=h.closest('.sys'),all=[...V.querySelectorAll('.sys')],nx=all[all.indexOf(sy)+1],st=sy.getBoundingClientRect(),end=(nx||sy).getBoundingClientRect().bottom;
@@ -299,7 +300,7 @@ FB.addEventListener('click',async()=>{{if(EAR&&EAR.live)return fstop();stop();
   EAR=EAR||makeEar({{ac:()=>AC,tr:()=>TR,target:()=>fpc(FI),note:fheard,level:flevel}});
   try{{await EAR.start()}}catch(e){{FB.querySelector('span').textContent=e&&e.name==='NotAllowedError'?'אין אישור למיקרופון':'המיקרופון לא נפתח';return}}
   FI=0;lastT=0;guard=0;REC=[];MISS=0;MK.classList.add('follow');mark(0);FB.classList.remove('done');FB.classList.add('on');FB.innerHTML='{ICO_MIC}<span>מקשיבים · עצירה</span>';TB.hidden=false;HD.textContent='🎤 …'}});
-async function setKey(k){{if(!KD[k])return;await full();stop();if(EAR&&EAR.live){{FI=0;setTimeout(()=>mark(0),50)}}KEY=k===Object.keys(KD)[0]?'':k;NOTES=KD[k].n;document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.ktabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+async function setKey(k){{if(!KD[k])return;await full();stop();if(EAR&&EAR.live){{FI=0;setTimeout(()=>mark(0),50)}}KEY=k===Object.keys(KD)[0]?'':k;NOTES=EXP(KD[k].n);document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.ktabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
   document.getElementById('keyName').textContent=KD[k].key;document.getElementById('noteNames').textContent=KD[k].names;history.replaceState(null,'',KEY?'?key='+encodeURIComponent(KEY):location.pathname)}}
 document.querySelectorAll('[data-k]').forEach(b=>b.tagName==='BUTTON'&&b.addEventListener('click',()=>setKey(b.dataset.k)));
 {{const k=new URLSearchParams(location.search).get('key');if(k)setKey(k)}}
@@ -502,7 +503,7 @@ def cut(t,a,b):
 CSS=set();JS=set()
 for sid,t in HTML.items():
     css,pre,post=cut(t,'<style>\n','</style>');CSS.add(css);t=pre+'@@CSS@@'+post
-    js,pre,post=cut(t,'<script>\nlet NOTES=','\n</script>');JS.add('let NOTES='+js);t=pre+'@@JS@@'+post
+    js,pre,post=cut(t,'<script>\nconst SEQ=','\n</script>');JS.add('const SEQ='+js);t=pre+'@@JS@@'+post
     HTML[sid]=t
 assert len(CSS)==1 and len(JS)==1,'the style or code differs between song pages - it must not hold anything page-specific'
 CSS=CSS.pop();JS=JS.pop()

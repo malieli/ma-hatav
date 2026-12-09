@@ -158,8 +158,9 @@ const pool=()=>ITEMS.slice(0,3+L);
 const TOTAL=20;
 
 const LET={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
-SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const t=x.trim().split(' '),br=t.includes('/'),sec=t.includes('||'),[nt,b,r]=t.filter(v=>v!=='/'&&v!=='||');const m=/^([A-G])([#b]?)(\d)$/.exec(nt);
-  return {d:LET[m[1]]+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,b:+b,r:r?+r.slice(1):0,br,sec}}));   // r = rest after the note, in beats; / = breath mark after the note (end of a phrase); || = end of a part: double bar line, the next part starts a new line
+SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const t=x.trim().split(' '),MK=['/','||','|:',':|','[1','[2'],br=t.includes('/'),sec=t.includes('||'),rs=t.includes('|:'),rep=t.includes(':|'),vo=t.includes('[1')?1:t.includes('[2')?2:0,[nt,b,r]=t.filter(v=>!MK.includes(v));const m=/^([A-G])([#b]?)(\d)$/.exec(nt);
+  return {d:LET[m[1]]+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,b:+b,r:r?+r.slice(1):0,br,sec,rs,rep,vo}}));   // r = rest after the note, in beats; / = breath mark after the note (end of a phrase); || = end of a part: double bar line, the next part starts a new line;
+// |: = a repeat starts at this note's bar, :| = repeat back after this note, [1 / [2 = this note opens the 1st / 2nd ending (Mali, 9.12)
 // beam groups: eighths and sixteenths that sit inside the same beat are joined
 let grpId=0;
 SONGS.forEach(s=>{let pos=0,cur=null;const close=()=>{if(cur&&cur.length>1){const id=++grpId,up=cur.reduce((a,n)=>a+n.d,0)/cur.length<6;cur.forEach(n=>{n.grp=id;n.up=up})}cur=null};
@@ -174,6 +175,15 @@ function barMap(s){if(s._bm)return s._bm;const ch={};(s.mc||'').split(',').filte
   return s._bm={at,ts}}
 const onBar=(s,pos)=>{if(s.mc)return pos>1e-6&&barMap(s).at.some(b=>Math.abs(b-pos)<1e-6);const r=(pos-s.pk)/s.bar;return pos>1e-6&&pos>=s.pk-1e-6&&Math.abs(r-Math.round(r))<1e-6};
 SONGS.forEach(s=>{let pos=0,carry=false;s.notes.forEach((n,i)=>{n.bar=carry||onBar(s,pos);if(s.mc&&n.bar)n.ts=barMap(s).ts[pos.toFixed(3)]||null;n.rnext=carry=!!n.r&&onBar(s,pos+n.b);pos+=n.b+n.r});s.notes[s.notes.length-1].fin=true});
+// play order with the repeats: s.seq = indices of s.notes in the order they are played (only for a song with :|)
+SONGS.forEach(s=>{const N=s.notes;if(!N.some(n=>n.rep))return;const seq=[],done=new Set();let i=0,second=false,guard=0;
+  const from=i=>{for(let j=i;j>=0;j--){if(N[j].rs)return j;if(j<i&&N[j].rep)return j+1}return 0};
+  while(i<N.length&&guard++<5000){const n=N[i];
+    if(n.vo===1&&second){const j=N.findIndex((m,k)=>k>i&&m.vo===2);second=false;if(j>0){i=j;continue}}
+    seq.push(i);if(n.rep&&!done.has(i)){done.add(i);i=from(i);second=true;continue}if(n.rep)second=false;i++}
+  s.seq=seq});
+// the game plays the notes in order, so it gets the repeats written out
+const playable=s=>s.seq?{...s,notes:s.seq.map((i,k)=>({...s.notes[i],rs:false,rep:false,vo:0,fin:k===s.seq.length-1}))}:s;
 // key signature: ks = -1 one flat (סי♭), +1 one sharp (פה♯) … ; a note whose sharp/flat is already in it shows no sign
 const KS_FLAT=[6,9,5,8,4,7,3],KS_SHARP=[10,7,11,8,5,9,6];   // staff steps on the treble staff, in the order they are written
 const ksAcc=(s,d)=>{const k=s.ks||0,l=mod(d,7);return k<0&&KS_FLAT.slice(0,-k).some(x=>mod(x,7)===l)?-1:k>0&&KS_SHARP.slice(0,k).some(x=>mod(x,7)===l)?1:0};
@@ -556,7 +566,7 @@ function drawSongSheet(dt){
 
 let songSrc=[],previewT=0,previewing=-1;
 function stopSong(){PL=null;songSrc.forEach(s=>{try{s.stop()}catch(e){}});songSrc=[];clearTimeout(previewT);previewing=-1}
-function playSong(s){stopSong();const beat=60/s.bpm;let t0=.15;PL={s,t0:performance.now()/1000+.15,at:[],end:0};s.notes.forEach(n=>{PL.at.push(t0-.15);const src=play(midi(n),.85,t0);if(src)songSrc.push(src);t0+=(n.b+n.r)*beat});PL.end=t0-.15;return t0}
+function playSong(s){stopSong();const beat=60/s.bpm;let t0=.15;PL={s,t0:performance.now()/1000+.15,at:[],end:0};(s.seq?s.seq.map(i=>s.notes[i]):s.notes).forEach(n=>{PL.at.push(t0-.15);const src=play(midi(n),.85,t0);if(src)songSrc.push(src);t0+=(n.b+n.r)*beat});PL.end=t0-.15;return t0}
 // a song is open when every note's line/space is open and its sharp/flat (by sound) is open too
 function openWith(lv,n){const ps=ITEMS.slice(0,3+lv);return ps.some(p=>!p.a&&p.d===n.d)&&(!n.a||ps.some(p=>p.a&&pc(p)===pc(n)))}
 SONGS.forEach(s=>{s.need=MAXL+1;for(let lv=0;lv<=MAXL;lv++)if(s.notes.every(n=>openWith(lv,n))){s.need=lv;break}});
@@ -586,6 +596,9 @@ function sheetSVG(s,per=4,W=520,tab=false){   // per = bars on a line (4 like a 
   per=Math.min(per,s.per||per);   // a crowded song may ask for fewer bars a line (songs.js per:2, e.g. הנרות הללו)
   const TSW=24,AW=9,DA=8,isDot=n=>[4,2,1,.5,.25].some(v=>Math.abs(n.b-v*1.5)<.01),S=10,L0=8,top=34,sysH=tab?190:118,TS=9,ty0=top+4*S+44,K=S/250,INK='#1f2340';           // S = space between staff lines
   const bars=[];s.notes.forEach(n=>{if(n.bar||!bars.length)bars.push([]);bars[bars.length-1].push(n)});
+  {let v=0,l1=0,left=0;bars.forEach(b=>{if(b.some(n=>n.vo===1)){v=1;l1=0}else if(b.some(n=>n.vo===2)){v=2;left=l1}   // 1st / 2nd ending: which bars each covers
+    if(v<=0)return;b.vol=v;b.vfirst=b.some(n=>n.vo===v);
+    if(v===1){l1++;if(b[b.length-1].rep){b.vend=true;v=0}}else if(--left<=0){b.vend=true;v=0}})}
   const nw=n=>29+14*Math.sqrt(Math.min(n.b,4))+(n.r?26:0)+(n.sa!=null?9:0);          // room a note takes, by its length (and its sharp/flat)
   const fits=bs=>{const ns=bs.flat(),tot=ns.reduce((a,n)=>a+nw(n),0),mn=Math.min(...ns.map(nw));return (W-110-Math.abs(s.ks||0)*10)*mn/tot>=18};   // the shortest note still gets room for its name
   // four bars on a line, like a printed songbook; a pickup doesn't count, so the first line has it + four full bars (Mali, 7.12), if there's room
@@ -604,12 +617,12 @@ function sheetSVG(s,per=4,W=520,tab=false){   // per = bars on a line (4 like a 
     const num=(t,y,tx)=>{const ds=[...t];let w=ds.reduce((c,d)=>c+gw('t'+d),0),x=tx-w/2+7;ds.forEach(d=>{gl('t'+d,x,y);x+=gw('t'+d)})},tsig=(m,tx)=>{const[a,b]=m.split('/');num(a,yD(8),tx);num(b,yD(4),tx)};
     if(si===0){tsig(s.m,x0+46+ksw);head+=30}
     else o+=`<text x="${x0+1}" y="${y0-9}" font-size="11" font-style="italic" font-family="'Times New Roman',Georgia,serif" fill="${INK}">${barNo}</text>`;
-    const last=si===sys.length-1||bs[bs.length-1].slice(-1)[0].sec,lastN=bs[bs.length-1].slice(-1)[0],need=bs.reduce((a,b)=>a+b.reduce((c,n)=>c+nw(n),0)+(b[0].ts?TSW:0)+(b[0].sa!=null?AW:0)+b.reduce((c,n,i)=>c+(i&&n.sa!=null&&isDot(b[i-1])?DA:0),0),0)+bs.length*10+(carry?26:0)-(lastN.rnext?26:0);   // a rest that opens a bar is counted on the line it sits on
-    const room=x1-x0-head-8,k=last&&need<room*.7?1.15:room/need;   // a short last line keeps natural spacing
-    let x=x0+head;const placed=[],bl=[],rests=[];
-    bs.forEach(bar=>{x+=5*k;if(bar[0].ts){tsig(bar[0].ts,x+TSW*k/2-7);x+=TSW*k}if(bar[0].sa!=null)x+=AW;if(carry){const r=26*k;rests.push([x+r*.45,carry.r]);x+=r;carry=null}
+    const last=si===sys.length-1||bs[bs.length-1].slice(-1)[0].sec,lastN=bs[bs.length-1].slice(-1)[0],need=bs.reduce((a,b)=>a+b.reduce((c,n)=>c+nw(n),0)+(b[0].ts?TSW:0)+(b[0].sa!=null?AW:0)+(b[b.length-1].rep?10:0)+b.reduce((c,n,i)=>c+(i&&n.sa!=null&&isDot(b[i-1])?DA:0),0),0)+bs.length*10+(carry?26:0)-(lastN.rnext?26:0);   // a rest that opens a bar is counted on the line it sits on
+    const room=x1-x0-head-8-bs.filter(b=>b[0].rs).length*18,k=last&&need<room*.7?1.15:room/need;   // a short last line keeps natural spacing
+    let x=x0+head;const placed=[],bl=[],rests=[],rp=[];
+    const vx=[];bs.forEach(bar=>{x+=5*k;if(bar[0].rs){rp.push([x-3*k,1]);x+=18}const bx0=x-5*k;if(bar[0].ts){tsig(bar[0].ts,x+TSW*k/2-7);x+=TSW*k}if(bar[0].sa!=null)x+=AW;if(carry){const r=26*k;rests.push([x+r*.45,carry.r]);x+=r;carry=null}
       let pd=false;bar.forEach(n=>{if(pd&&n.sa!=null)x+=DA;pd=isDot(n);const w=(nw(n)-(n.rnext?26:0))*k,r=n.r&&!n.rnext?26*k:0;placed.push({n,x:x+(w-r)*.35+(n.sa!=null?5*k:0),y:yD(n.d),rx:r?x+w-r*.55:0,xe:x+w});if(n.rnext)carry=n;x+=w});x+=5*k;
-      if(bar[bar.length-1].fin){bl.push([x-5,1.4]);bl.push([x+.5,5]);x+=2.5}else if(bar[bar.length-1].sec){bl.push([x-3.5,1.3]);bl.push([x,1.3])}else bl.push([x,1.4])});
+      if(bar.vol)vx.push([bar,bx0,x]);if(bar[bar.length-1].rep){x+=8*k;bl.push([x-5,1.4]);bl.push([x+.5,5]);rp.push([x-10,-1]);x+=2.5}else if(bar[bar.length-1].fin){bl.push([x-5,1.4]);bl.push([x+.5,5]);x+=2.5}else if(bar[bar.length-1].sec){bl.push([x-3.5,1.3]);bl.push([x,1.3])}else bl.push([x,1.4])});
     barNo+=bs.length;
     if(tab){   // guitar tab: 6 lines (high E on top), a fret number on the string for each note, first position
       const OPEN=[64,59,55,50,45,40],xe=Math.min(x+(bl.length&&bl[bl.length-1][1]>2?3:0),x1);
@@ -623,6 +636,10 @@ function sheetSVG(s,per=4,W=520,tab=false){   // per = bars on a line (4 like a 
         o+=`<rect x="${f(x-w/2)}" y="${f(yy-5.5)}" width="${f(w)}" height="11" fill="#fff"/><text class="fret" x="${f(x)}" y="${f(yy+4)}" font-size="11" font-weight="700" text-anchor="middle" fill="${INK}" font-family="Rubik,system-ui,sans-serif">${t}</text>`})}
     for(let q=0;q<5;q++)ln(x0,y0+q*S,Math.min(x+(bl.length&&bl[bl.length-1][1]>2?3:0),x1),y0+q*S,1);   // staff ends at the last bar line
     bl.forEach(([bx,w])=>ln(bx,y0-.65,bx,yb+.65,w));
+    // repeat signs: a thick + thin line and two dots facing the music that repeats
+    rp.forEach(([rx,dir])=>{if(dir>0){ln(rx+1.5,y0-.65,rx+1.5,yb+.65,5);ln(rx+6.5,y0-.65,rx+6.5,yb+.65,1.4)}const dx=dir>0?rx+11:rx;[5,7].forEach(d=>o+=`<circle cx="${f(dx)}" cy="${f(yD(d))}" r="1.9" fill="${INK}"/>`)});
+    // 1st / 2nd endings: a bracket above the bars, with "1." / "2."
+    vx.forEach(([bar,a,z])=>{const yv=y0-17;ln(a+1,yv,z-1,yv,1.2);if(bar.vfirst){ln(a+1,yv,a+1,yv+9,1.2);o+=`<text x="${f(a+5)}" y="${f(yv+10)}" font-size="11" font-weight="700" fill="${INK}" font-family="Rubik,system-ui,sans-serif">${bar.vol}.</text>`}if(bar.vend&&bar.vol===1)ln(z-1,yv,z-1,yv+9,1.2)});
     // rests
     [...placed.filter(p=>p.rx).map(p=>[p.rx,p.n.r]),...rests].forEach(([rx,r])=>r>=1?gl('restQuarter',rx-6.7,yD(6)):gl('rest8',rx-6.2,yD(6)));
     // breath marks: a comma above the staff, just before the next note
@@ -667,7 +684,7 @@ h1{font:800 34px/1.1 Rubik,sans-serif;margin:26px 0 4px;text-align:center}.sub{t
 <h1>${s.t}</h1><p class="sub">${s.c} · משקל ${s.m}</p><div class="music">${sheetSVG(s)}</div>
 <div class="foot"><div>תו-לי · רה דיאז – מדברים מוזיקה</div><span>${site}</span></div></div></body></html>`);
   w.document.close()}
-function startSong(s){ac();closePops();firstWait=false;$('readyHint').classList.remove('on');stopSong();song=s;songBeginView();songPos=0;nextSpawnAt=0;score=0;done=0;hot=0;active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
+function startSong(s){ac();closePops();firstWait=false;$('readyHint').classList.remove('on');stopSong();song=playable(s);songBeginView();songPos=0;nextSpawnAt=0;score=0;done=0;hot=0;active=[];leaving=[];old=[];last=null;pauseUntil=now+.9;ch.jump=null;sel=-1;showSel();st='play';
   $('start').classList.add('hide');$('end').classList.add('hide');hud()}
 function songEnd(){stopSong();hearing=false;setHear(false);st='end';save();hud();const s=song,len=.5;setPose('happy',2);$('fill').style.width='100%';
   const sk=SV.stars;setTimeout(()=>{$('stars').innerHTML=`<div class="songDone" aria-hidden="true">✓</div>`+[0,1,2,3,4].map(i=>`<span class="${i<sk?'on':''}">★</span>`).join('');$('endImg').src=SPR.happy;$('endTitle').textContent=`הגעת לסוף ${s.t}!`;
