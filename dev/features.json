@@ -20,7 +20,8 @@
     "pdf": true
   },
   "site": {
-    "_how": "Settings for the production site pages (not HTML switches). songimg: og:image share card + sheet picture on song pages — Mali 9.12: wait, she is choosing which picture (maybe one for all songs).",
-    "songimg": false
+    "_how": "Settings for the production site pages (not HTML switches). songimg: og:image share card + sheet picture on song pages — Mali 9.12: wait, she is choosing which picture (maybe one for all songs). midmono: intermediate (בינוני) songs open with note names but no colours — Mali 9.12, beta.",
+    "songimg": false,
+    "midmono": false
   }
 }
