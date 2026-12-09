@@ -158,14 +158,14 @@ const pool=()=>ITEMS.slice(0,3+L);
 const TOTAL=20;
 
 const LET={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
-SONGS.splice(0,SONGS.length,...SONGS.filter(s=>['מינואט בסול', 'לאליזה', 'הבה נגילה', 'מה נשתנה', 'דיינו', 'אחד מי יודע', 'חג פורים', 'מעוז צור', 'שיר השמחה', 'סביבון', 'חנוכה חנוכה', 'הנרות הללו', 'משנכנס אדר', 'אדון הסליחות', 'אין אדיר', 'ימי החנוכה', 'לכבוד החנוכה', 'הנה מה טוב', 'הבה נרימה', 'מי ימלל', 'יום הולדת שמח', 'אחי יעקב'].includes(s.t)));
+SONGS.splice(0,SONGS.length,...SONGS.filter(s=>['בוקר', 'מינואט בסול', 'לאליזה', 'הבה נגילה', 'מה נשתנה', 'דיינו', 'אחד מי יודע', 'חג פורים', 'מעוז צור', 'שיר השמחה', 'סביבון', 'חנוכה חנוכה', 'הנרות הללו', 'משנכנס אדר', 'אדון הסליחות', 'אין אדיר', 'ימי החנוכה', 'לכבוד החנוכה', 'הנה מה טוב', 'הבה נרימה', 'מי ימלל', 'יום הולדת שמח', 'אחי יעקב'].includes(s.t)));
 SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const t=x.trim().split(' '),MK=['/','||','|:',':|','[1','[2'],br=t.includes('/'),sec=t.includes('||'),rs=t.includes('|:'),rep=t.includes(':|'),vo=t.includes('[1')?1:t.includes('[2')?2:0,[nt,b,r]=t.filter(v=>!MK.includes(v));const m=/^([A-G])([#b]?)(\d)$/.exec(nt);
   return {d:LET[m[1]]+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,b:+b,r:r?+r.slice(1):0,br,sec,rs,rep,vo}}));   // r = rest after the note, in beats; / = breath mark after the note (end of a phrase); || = end of a part: double bar line, the next part starts a new line;
 // |: = a repeat starts at this note's bar, :| = repeat back after this note, [1 / [2 = this note opens the 1st / 2nd ending (Mali, 9.12)
-// beam groups: eighths and sixteenths that sit inside the same beat are joined
+// beam groups: eighths and sixteenths that sit inside the same beat are joined (in 6/8, 3/8, 9/8, 12/8 a beat = dotted quarter, so eighths go in threes)
 let grpId=0;
-SONGS.forEach(s=>{let pos=0,cur=null;const close=()=>{if(cur&&cur.length>1){const id=++grpId,up=cur.reduce((a,n)=>a+n.d,0)/cur.length<6;cur.forEach(n=>{n.grp=id;n.up=up})}cur=null};
-  s.notes.forEach(n=>{const beat=Math.floor(pos+1e-6),inBeat=n.b<1&&Math.floor(pos+n.b-1e-6)===beat;
+SONGS.forEach(s=>{let pos=0,cur=null;const[mn,md]=s.m.split('/').map(Number),U=md===8&&mn%3===0?1.5:1;const close=()=>{if(cur&&cur.length>1){const id=++grpId,up=cur.reduce((a,n)=>a+n.d,0)/cur.length<6;cur.forEach(n=>{n.grp=id;n.up=up})}cur=null};
+  s.notes.forEach(n=>{const beat=Math.floor((pos+1e-6)/U),inBeat=n.b<U&&Math.floor((pos+n.b-1e-6)/U)===beat;
     if(inBeat){if(cur&&cur.beat===beat)cur.push(n);else{close();cur=[n];cur.beat=beat}}else close();pos+=n.b;if(n.r)close();pos+=n.r});close()});
 // bar lines: a note that starts a new bar gets one before it; the last note gets the closing double line
 // a song may change its time signature: mc:'11:3/4,12:2/4' = from bar 11 in 3/4, from bar 12 back in 2/4 (bars counted without the pickup)
@@ -573,12 +573,18 @@ function openWith(lv,n){const ps=ITEMS.slice(0,3+lv);return ps.some(p=>!p.a&&p.d
 SONGS.forEach(s=>{s.need=MAXL+1;for(let lv=0;lv<=MAXL;lv++)if(s.notes.every(n=>openWith(lv,n))){s.need=lv;break}});
 SONGS.sort((a,b)=>a.need-b.need);
 // a link from a song's own web page (?song=maoz-tzur) opens the songs list on that song, playable even before its level
+function shCut(s){let no=s.pk?0:1;for(let i=1;i<s.notes.length;i++)if(s.notes[i].bar&&++no>s.sh)return i;return s.notes.length}
+SONGS.forEach(s=>{if(s.sh&&!s.seq){const c=shCut(s);if(c<s.notes.length)s.notes[c-1].sec=true}});   // in the full version a thin double line marks where the short one ends (Mali)
 const LINKED=on('songlink')?SONGS.findIndex(s=>s.id===new URLSearchParams(location.search).get('song')):-1;
 // inside a song's web page (?song=…&embed=1) the start button plays that song right away
 const EMBED=LINKED>=0&&new URLSearchParams(location.search).has('embed');
 if(LINKED>=0&&on('songkeys')){const k=new URLSearchParams(location.search).get('key');if(k)SONGS[LINKED]=transpose(SONGS[LINKED],k)}
+// short + full version (switch versions, Mali 9.12): sh:8 in songs.js = the short version is the first 8 bars (the pickup isn't counted); the song page starts on the short one
+function shorten(s){if(!s.sh||s.seq)return s;const cut=shCut(s);
+  return {...s,notes:s.notes.slice(0,cut).map((n,i,a)=>i===a.length-1?{...n,fin:true,br:false,sec:false}:n),short:true}}
+if(LINKED>=0&&on('versions')&&new URLSearchParams(location.search).get('v')==='short')SONGS[LINKED]=shorten(SONGS[LINKED])
 // the song pages generator (dev/song_pages.py) reads the songs and draws their sheets through this
-window.tavli={songs:SONGS,sheet:(s,per,W,tab)=>sheetSVG(s,per,W,tab),transpose:(s,k)=>transpose(s,k)};
+window.tavli={songs:SONGS,sheet:(s,per,W,tab)=>sheetSVG(s,per,W,tab),transpose:(s,k)=>transpose(s,k),shorten:s=>shorten(s)};
 const SPB=$('sheetPrint'),SHB=$('sheetHear');
 const setHear=on=>{SHB.innerHTML=on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor"/></svg><span>עצירה</span>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="1.5" fill="currentColor"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.5" fill="currentColor"/></svg><span>האזנה</span>';SHB.setAttribute('aria-label',on?'לעצור את השיר':'להאזין לשיר')};
 const printSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>';
@@ -601,7 +607,7 @@ function sheetSVG(s,per=4,W=520,tab=false){   // per = bars on a line (4 like a 
     if(v<=0)return;b.vol=v;b.vfirst=b.some(n=>n.vo===v);
     if(v===1){l1++;if(b[b.length-1].rep){b.vend=true;v=0}}else if(--left<=0){b.vend=true;v=0}})}
   const nw=n=>29+14*Math.sqrt(Math.min(n.b,4))+(n.r?26:0)+(n.sa!=null?9:0);          // room a note takes, by its length (and its sharp/flat)
-  const fits=bs=>{const ns=bs.flat(),tot=ns.reduce((a,n)=>a+nw(n),0),mn=Math.min(...ns.map(nw));return (W-110-Math.abs(s.ks||0)*10)*mn/tot>=18};   // the shortest note still gets room for its name
+  const fits=bs=>{const ns=bs.flat(),tot=ns.reduce((a,n)=>a+nw(n),0),av=W-110-Math.abs(s.ks||0)*10;return ns.every(n=>av*nw(n)/tot>=(n.a&&n.b<.5?28:18))};   // every note still gets room for its name (a sixteenth with ♯/♭ needs more: its name is wider, 9.12 בוקר)
   // four bars on a line, like a printed songbook; a pickup doesn't count, so the first line has it + four full bars (Mali, 7.12), if there's room
   const p0=s.pk&&fits(bars.slice(0,per+1))?per+1:per,sys=[];for(let i=0,n;i<bars.length;i+=n){n=i?per:p0;while(n>1&&!fits(bars.slice(i,i+n)))n--;for(let j=0;j<n-1&&i+j<bars.length;j++)if(bars[i+j].slice(-1)[0].sec){n=j+1;break}sys.push(bars.slice(i,i+n))}   // a line with many short notes gets fewer bars, so every name still fits
   let o='';const f=v=>(+v).toFixed(1);
