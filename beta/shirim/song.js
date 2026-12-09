@@ -5,11 +5,11 @@ const PRESSED=()=>document.querySelectorAll('.ktabs button,.vtabs button,[data-t
 const LBI="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z\" fill=\"currentColor\"/></svg><span>\u05d4\u05d0\u05d6\u05e0\u05d4</span>",LBS="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\" fill=\"currentColor\"/></svg><span>\u05e2\u05e6\u05d9\u05e8\u05d4</span>",PPI="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\" fill=\"currentColor\"/><rect x=\"14\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\" fill=\"currentColor\"/></svg><span>\u05d4\u05e4\u05e1\u05e7\u05d4</span>",PRI="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z\" fill=\"currentColor\"/></svg><span>\u05d4\u05de\u05e9\u05da</span>";let AC,BUF=null,srcs=[],tm=[],playing=false;const LB=document.getElementById('listen'),SH=document.getElementById('sheet'),MK=document.createElement('div');MK.className='mark';MK.hidden=true;SH.appendChild(MK);
 async function piano(){if(BUF)return BUF;const l=await (await fetch(PAGE.root+'sounds/piano.json')).json();
   BUF=await Promise.all(l.map(u=>new Promise(ok=>{const b=atob(u.includes(',')?u.split(',')[1]:u),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))})));return BUF}
-function mark(i){const V=[...SH.querySelectorAll('.kv:not([hidden]) .wide,.kv:not([hidden]) .narrow')].find(e=>e.offsetParent)||SH,h=V.querySelectorAll('.nh')[SEQ&&SEQ[i]!=null?SEQ[i]:i];if(!h){MK.hidden=true;return}const r=h.getBoundingClientRect(),sv=h.closest('svg').getBoundingClientRect(),o=SH.getBoundingClientRect();
+function mark(i){const V=[...SH.querySelectorAll('.kv:not([hidden])>div')].find(e=>e.offsetParent)||SH,h=V.querySelectorAll('.nh')[SEQ&&SEQ[i]!=null?SEQ[i]:i];if(!h){MK.hidden=true;return}const r=h.getBoundingClientRect(),sv=h.closest('svg').getBoundingClientRect(),o=SH.getBoundingClientRect();
   MK.hidden=false;MK.style.left=(r.left+r.width/2-o.left)+'px';MK.style.top=(sv.top-o.top+sv.height*.12)+'px';MK.style.height=(sv.height*.62)+'px';MK.style.width=(sv.width*.045)+'px';MK.style.marginLeft=(-sv.width*.0225)+'px';
   // keep the line being played near the top, so the next line is always in view
   const sy=h.closest('.sys'),all=[...V.querySelectorAll('.sys')],nx=all[all.indexOf(sy)+1],st=sy.getBoundingClientRect(),end=(nx||sy).getBoundingClientRect().bottom;
-  if(st.top<60||end>innerHeight-8)scrollTo({top:scrollY+st.top-70,behavior:RM?'auto':'smooth'})}
+  const T=FS?document.querySelector('.tools').getBoundingClientRect().bottom+12:70;if(st.top<T-10||end>innerHeight-8)(FS?STG:window).scrollBy({top:st.top-T,behavior:RM?'auto':'smooth'})}   // full screen: the stage scrolls, not the page
 let starts=[],endT=0,raf=0,paused=false;const PB=document.getElementById('pbar'),PP=document.getElementById('pp');
 function stop(){srcs.forEach(x=>{try{x.stop()}catch(e){}});srcs=[];tm.forEach(clearTimeout);tm=[];cancelAnimationFrame(raf);playing=false;MK.hidden=true;LB.innerHTML=LBI;LB.classList.remove('on');PB.hidden=true;
   if(paused&&AC){AC.resume()}paused=false;PP.innerHTML=PPI}
@@ -46,10 +46,10 @@ addEventListener('keydown',e=>{const ae=document.activeElement;if(e.code!=='Spac
 for(const id of['mono','nonames'])document.getElementById(id).addEventListener('change',e=>document.getElementById('sheet').classList.toggle(id,!e.target.checked));
 // the page holds only the first key's music; the other keys and the guitar tab come from one more file, the first time they're needed
 let FULL=null;function full(){return FULL=FULL||fetch(PAGE.more).then(r=>{if(!r.ok)throw r.status;return r.text()}).then(h=>{const cur=KEY||Object.keys(KD)[0]||'',t=document.createElement('template');t.innerHTML=h;
-  SH.querySelectorAll('.kv').forEach(e=>e.remove());SH.prepend(t.content);SH.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==cur)}).catch(e=>{FULL=null;throw e})}
+  SH.querySelectorAll('.kv').forEach(e=>e.remove());SH.prepend(t.content);SH.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==cur);mergeZ()}).catch(e=>{FULL=null;throw e})}
 document.getElementById('tabs').addEventListener('change',async e=>{if(e.target.checked)await full();SH.classList.toggle('tabs',e.target.checked);if(!MK.hidden&&EAR&&EAR.live)mark(FI)});   // guitar tab under the music (fret numbers, first position)
 const G=document.getElementById('game'),F=document.getElementById('gameFrame');
-const openGame=()=>{if(EAR&&EAR.live)fstop();stop();F.src=PAGE.game+'?song='+PAGE.id+'&embed=1'+(KEY?'&key='+encodeURIComponent(KEY):'')+(SHORT?'&v=short':'');G.hidden=false;document.body.style.overflow='hidden';BEHIND().forEach(e=>e.inert=true);document.getElementById('closeGame').focus()};
+const openGame=()=>{if(FS)setFS(false);if(EAR&&EAR.live)fstop();stop();F.src=PAGE.game+'?song='+PAGE.id+'&embed=1'+(KEY?'&key='+encodeURIComponent(KEY):'')+(SHORT?'&v=short':'');G.hidden=false;document.body.style.overflow='hidden';BEHIND().forEach(e=>e.inert=true);document.getElementById('closeGame').focus()};
 const BEHIND=()=>document.querySelectorAll('body>*:not(#game):not(script)');   // while the game is open, the page behind it is out of reach (keyboard / screen reader)
 const closeGame=()=>{if(G.hidden)return;G.hidden=true;F.src='about:blank';document.body.style.overflow='';BEHIND().forEach(e=>e.inert=false);document.getElementById('playGame').focus()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!G.hidden)closeGame()});
@@ -140,3 +140,27 @@ document.querySelectorAll('.vtabs button').forEach(b=>b.addEventListener('click'
 PRESSED();
 {const u=new URLSearchParams(location.search),k=u.get('key'),f=PAGE.sh&&u.get('v')==='full';if(k||f)setKey(vid(k,PAGE.sh&&!f))}
 document.getElementById('closeGame').addEventListener('click',closeGame);
+// ---- bigger / smaller notes (switch zoom) and full screen (switch fullscreen) — Mali 9.12 ----
+// one ladder from small to big: the 4-bar lines narrower, then 4 / 3 / 2 / 1 bars a line (fewer bars = bigger notes). Computer opens on 4, phone on 2.
+const ZL=[['wide',.6],['wide',.75],['wide',.88],['wide',1],['s3',1],['narrow',1],['s1',1]],ZD=()=>matchMedia('(max-width:600px)').matches?5:3;
+let ZI=null,ZH=null;try{const z=localStorage.getItem('rediez-zoom');if(z!==null&&ZL[+z])ZI=+z}catch(e){}
+function mergeZ(){if(!ZH)return;const t=document.createElement('template');t.innerHTML=ZH;
+  SH.querySelectorAll('.kv').forEach(kv=>{if(kv.querySelector('.s3'))return;const z=[...t.content.querySelectorAll('.kz')].find(e=>e.dataset.k===kv.dataset.k);if(z)kv.append(...z.children)})}
+let ZF=null;const zload=()=>ZF=ZF||fetch(PAGE.more.replace(/\.html$/,'-z.html')).then(r=>{if(!r.ok)throw r.status;return r.text()}).then(h=>{ZH=h;mergeZ()}).catch(e=>{ZF=null;throw e});
+const ZO=document.getElementById('zOut'),ZN=document.getElementById('zIn');
+async function zoom(i,keep){i=Math.max(0,Math.min(ZL.length-1,i));const[l,w]=ZL[i];if(/^s/.test(l))try{await zload()}catch(e){return}
+  ZI=i;if(!keep)try{localStorage.setItem('rediez-zoom',i)}catch(e){}
+  const on=i!==ZD();SH.classList.toggle('z',on);if(on){SH.dataset.l=l;SH.style.setProperty('--zw',w*100+'%')}else{delete SH.dataset.l;SH.style.removeProperty('--zw')}
+  ZO.disabled=i===0;ZN.disabled=i===ZL.length-1;if(playing&&tick.i>=0)mark(tick.i);else if(!MK.hidden&&EAR&&EAR.live)mark(FI)}   // at the smallest / biggest the button stays, just greyed (buttons don't disappear)
+ZO.addEventListener('click',()=>zoom((ZI??ZD())-1));ZN.addEventListener('click',()=>zoom((ZI??ZD())+1));
+if(ZI!==null)zoom(ZI,true);else{ZO.disabled=false;ZN.disabled=false}
+// full screen: the player, the settings and the music fill the screen (the page's real full screen where the browser has it; on iPhone the window)
+const STG=document.getElementById('stage'),FSB=document.getElementById('fsBtn'),FSI=FSB.innerHTML;let FS=false;
+function setFS(on){if(on===FS)return;FS=on;document.body.classList.toggle('fs',on);FSB.setAttribute('aria-pressed',on);FSB.innerHTML=on?"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><span>\u05d9\u05e6\u05d9\u05d0\u05d4 \u05de\u05de\u05e1\u05da \u05de\u05dc\u05d0</span>":FSI;
+  const d=document,el=d.documentElement;
+  if(on){if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen()}
+  else if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}
+  if(playing&&tick.i>=0)setTimeout(()=>mark(tick.i),80)}
+FSB.addEventListener('click',()=>setFS(!FS));
+for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{if(FS&&!(document.fullscreenElement||document.webkitFullscreenElement))setFS(false)});   // the browser's own Esc / back
+addEventListener('keydown',e=>{if(e.key==='Escape'&&FS&&G.hidden)setFS(false)});

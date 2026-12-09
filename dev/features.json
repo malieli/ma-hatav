@@ -13,7 +13,9 @@
     "levels": true,
     "season": true,
     "contact": true,
-    "versions": true
+    "versions": true,
+    "zoom": false,
+    "fullscreen": false
   },
   "site": {
     "_how": "Settings for the production site pages (not HTML switches). songimg: og:image share card + sheet picture on song pages — Mali 9.12: wait, she is choosing which picture (maybe one for all songs).",

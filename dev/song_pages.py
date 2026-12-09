@@ -6,6 +6,7 @@ import asyncio,json,html,subprocess,sys,time,os,re,hashlib
 from playwright.async_api import async_playwright
 SITE='https://rediez.co.il/ma-hatav/'          # change here when the domain is connected
 SHEETS={}
+ZOOM={}   # bigger / smaller notes (switch zoom): 3 bars a line and 1 bar a line, every key, loaded only when asked for (sheets/<id>-z.html)
 EXT_LINKS=[  # outside sheet-music libraries, on the songs list page (Mali, 7.12; the first two were on the old Re Diez page)
   ('IMSLP','ספרייה ענקית של תווים קלאסיים חופשיים','https://imslp.org/'),
   ('8notes','תווים לכלים שונים, הרבה מהם למתחילים','https://www.8notes.com/'),
@@ -29,7 +30,7 @@ async def grab():
             out={}
             for sid in PAGES:
                 out[sid]=await pg.evaluate("""id=>{const s=tavli.songs.find(x=>x.id===id);if(!s)return null;
-                  const v=x=>({k:x.key||(s.keys||[])[0]||null,notes:x.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar,ts:n.ts||null,rep:!!n.rep,vo:n.vo||0})),seq:x.seq||null,sheet:tavli.sheet(x),sheet2:tavli.sheet(x,2,330),tab:tavli.sheet(x,4,520,true),tab2:tavli.sheet(x,2,330,true)});
+                  const v=x=>({k:x.key||(s.keys||[])[0]||null,notes:x.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar,ts:n.ts||null,rep:!!n.rep,vo:n.vo||0})),seq:x.seq||null,sheet:tavli.sheet(x),sheet2:tavli.sheet(x,2,330),tab:tavli.sheet(x,4,520,true),tab2:tavli.sheet(x,2,330,true),z3:tavli.sheet(x,3,430),z1:tavli.sheet(x,1,230),zt3:tavli.sheet(x,3,430,true),zt1:tavli.sheet(x,1,230,true)});
                   const ks=(s.keys||[null]).map(k=>k?tavli.transpose(s,k.replace(/[+-]$/,'')):s),sh=s.sh&&!s.seq;
                   return {t:s.t,c:s.c,m:s.m,need:s.need,bpm:s.bpm,seq:s.seq||null,sh:sh?s.sh:0,vars:sh?[...ks.map(x=>({...v(tavli.shorten(x)),short:1})),...ks.map(v)]:ks.map(v)}}""",sid)
                 if out[sid]:out[sid].update(out[sid]['vars'][0])
@@ -112,6 +113,8 @@ ICO_LISTEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0
 ICO_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>'
 ICO_STOP='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>'
 ICO_METRO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l4 18H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 15l5-8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.5 15h9" stroke="currentColor" stroke-width="1.6"/></svg>'
+ICO_FS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+ICO_FSX='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 ICO_PRINT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
 def og_img(sid,P):   # the share card + the sheet picture (dev/song_images.py), only when they exist — Mali 9.12
     if not PICS:return ''
@@ -132,6 +135,7 @@ def page(sid,P,s,more=''):
     sheets=''.join(f'<div class="kv" data-k="{v["id"]}"{"" if i==0 else " hidden"}><div class="wide nt">{v["sheet"]}</div><div class="narrow nt">{v["sheet2"]}</div><div class="wide tb" data-feature="tabs">{v["tab"]}</div><div class="narrow tb" data-feature="tabs">{v["tab2"]}</div></div>' for i,v in enumerate(V))
     kdata=json.dumps({v['id']:{'n':midis(v),'names':note_names(v['notes']),'key':(P.get('key','') if (v['k'] or '')==(V[0]['k'] or '') else key_full(v['k'],minor))} for v in V},ensure_ascii=False) if multi else '{}'
     SHEETS[sid]=sheets
+    ZOOM[sid]=''.join(f'<div class="kz" data-k="{v["id"]}"><div class="s3 nt">{v["z3"]}</div><div class="s1 nt">{v["z1"]}</div><div class="s3 tb" data-feature="tabs">{v["zt3"]}</div><div class="s1 tb" data-feature="tabs">{v["zt1"]}</div></div>' for v in V)
     url=f'{SITE}shirim/{sid}/'
     # paths are written so build_main ('../../../' -> '../../') and site_pages ('"../../' -> '"/ma-hatav/') can fix them like the rest of the page
     pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'bar':s.get('bar'),'pk':pickup(s),'bs':barstarts(s),'notes':midis(s),'seq':s.get('seq'),'kd':json.loads(kdata),'k0':V[0]['k'] or '','sh':1 if s.get('sh') else 0,'lv':LV,'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
@@ -205,6 +209,11 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .chip i::after{{content:"";position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:right .15s;box-shadow:0 1px 2px #0003}}
 .chip input:checked+i{{background:#2fa6d8}}.chip input:checked+i::after{{right:14px}}.chip input:focus-visible+i{{outline:2px solid #2fa6d8;outline-offset:2px}}
 .pbar{{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;background:#1f2340;color:#fff;border-radius:999px;padding:6px 8px 6px 14px;box-shadow:0 8px 24px #1f234040}}.pbar[hidden]{{display:none}}.pbar button{{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:8px 14px;font:600 15px Rubik,system-ui,sans-serif;cursor:pointer;background:#ffffff1a;color:#fff}}.pbar button:first-child{{background:#ffc928;color:#1f2340}}.pbar svg{{width:16px;height:16px}}.pbar small{{opacity:.6;font-size:12px;padding:0 6px}}@media (hover:none){{.pbar small{{display:none}}}}.sheet:not(.tabs) .tb,.sheet.tabs .nt{{display:none!important}}.narrow{{display:none}}@media (max-width:600px){{.wide{{display:none}}.narrow{{display:block}}main{{padding:16px 12px 32px}}.sheet{{padding:10px 6px}}.cta a,.cta button{{font-size:15px;padding:10px 12px;white-space:nowrap}}.cta a,.cta button{{flex:1}}.ktabs button{{padding:8px 10px;font-size:13.5px}}.lg{{display:none}}.kprint{{padding:7px 9px}}.kgame{{padding:7px 12px}}.krow{{gap:6px}}.cfg{{gap:2px 12px;justify-content:center}}.panel{{padding:2px 8px}}.prow{{gap:2px 10px}}.prow .keysel:not(.spd){{width:100%}}.seg button{{padding:3px 9px}}}}
+.s3,.s1{{display:none}}.sheet.nonames .s3.nt .sys{{margin-bottom:-5.1%}}.sheet.nonames .s1.nt .sys{{margin-bottom:-9.6%}}
+@media screen{{.sheet.z .kv>div{{display:none!important}}.sheet.z[data-l=wide]:not(.tabs) .kv>.wide.nt,.sheet.z[data-l=wide].tabs .kv>.wide.tb,.sheet.z[data-l=s3]:not(.tabs) .kv>.s3.nt,.sheet.z[data-l=s3].tabs .kv>.s3.tb,.sheet.z[data-l=narrow]:not(.tabs) .kv>.narrow.nt,.sheet.z[data-l=narrow].tabs .kv>.narrow.tb,.sheet.z[data-l=s1]:not(.tabs) .kv>.s1.nt,.sheet.z[data-l=s1].tabs .kv>.s1.tb{{display:block!important;max-width:var(--zw,100%);margin-inline:auto}}}}
+.vend{{display:inline-flex;align-items:center;gap:8px;margin-inline-start:auto}}.zm{{display:inline-flex;align-items:center;background:#1f23400d;border-radius:999px;padding:2px}}.zm button{{width:34px;height:34px;border:0;border-radius:50%;background:none;color:#1f2340;font:600 20px/1 Rubik,system-ui,sans-serif;cursor:pointer}}.zm button:hover:not(:disabled){{background:#fff;box-shadow:0 1px 3px #1f234029}}.zm button:disabled{{opacity:.35;cursor:default}}.zm button:focus-visible{{outline:2px solid #2fa6d8}}.zm .lbl{{padding:0 4px;font-size:13px}}.fsb{{height:38px}}.fsb[aria-pressed=true]{{background:#2fa6d8;color:#fff}}
+body.fs{{overflow:hidden}}body.fs #stage{{position:fixed;inset:0;z-index:30;background:#f4f7fb;overflow-y:auto;padding:10px max(12px,calc((100% - 1100px)/2)) 80px}}body.fs .tools{{margin:0 -4px 8px;padding:0 4px 8px;position:sticky;top:-10px;z-index:4;background:#f4f7fb}}body.fs .player{{margin-top:0}}
+@media (max-width:600px){{.vend{{margin-inline-start:0;flex:0 0 100%;justify-content:center}}.fsb span{{display:none}}}}
 @media (max-width:380px){{.ktabs button{{padding:8px 7px;font-size:13px}}.kgame{{padding:7px 10px}}}}
 @media print{{.wide{{display:block}}.narrow{{display:none}}.tools,.bar,footer,.noprint{{display:none}}body{{background:#fff}}main{{padding:0}}.sheet{{box-shadow:none;padding:0}}.sys{{break-inside:avoid}}}}
 </style></head><body>
@@ -214,13 +223,16 @@ h2{{font-size:21px;margin:28px 0 8px}}
 <h1>{E(P['h1'])}</h1>
 <p class="sub">{E(s['c'])} · <span id="keyName">{E(P.get('key',''))}</span> · משקל {E(s['m'])} <span class="lvl lv{['מתחילים','בינוני','מתקדם'].index(level(s)[1])}" data-feature="levels">רמה: {level(s)[1]}</span></p>
 <p>{E(P['intro'])}</p>
+<div id="stage">
 <div class="tools noprint">
 <div class="player"><button type="button" id="listen">{ICO_LISTEN}<span>האזנה</span></button><button type="button" class="rate" id="rate" data-feature="speed" dir="ltr" aria-label="מהירות ההאזנה" title="מהירות ההאזנה">1×</button><label class="ib" data-feature="metro" title="מטרונום"><input type="checkbox" id="metro" aria-label="מטרונום">{ICO_METRO}</label><button type="button" class="ib follow" id="followGame" data-feature="follow" title="לנגן על כלי – הסמן עוקב" aria-label="לנגן על כלי – הסמן עוקב">{ICO_MIC}<span>לנגן על כלי</span></button></div>
 <div class="chip trsel" id="trBox" data-feature="follow" hidden role="group" aria-label="הכלי שלי"><span class="lbl">הכלי שלי</span><span class="seg tr"><button type="button" data-tr="0">בדו</button><button type="button" data-tr="2">בסי♭</button><button type="button" data-tr="9">במי♭</button><button type="button" data-tr="7">בפה</button></span><span class="heard" id="heard" aria-live="polite"></span></div>
-<div class="cfg">{verrow}<label class="chip"><input type="checkbox" id="mono"{'' if ADV else ' checked'}><i></i>צבעים</label><label class="chip"><input type="checkbox" id="nonames"{'' if ADV else ' checked'}><i></i>שמות התווים</label><label class="chip" data-feature="tabs"><input type="checkbox" id="tabs"><i></i>טאבים לגיטרה</label></div>
+<div class="cfg">{verrow}<label class="chip"><input type="checkbox" id="mono"{'' if ADV else ' checked'}><i></i>צבעים</label><label class="chip"><input type="checkbox" id="nonames"{'' if ADV else ' checked'}><i></i>שמות התווים</label><label class="chip" data-feature="tabs"><input type="checkbox" id="tabs"><i></i>טאבים לגיטרה</label><span class="vend"><span class="zm" data-feature="zoom" role="group" aria-label="גודל התווים"><button type="button" id="zOut" aria-label="תווים קטנים יותר" title="תווים קטנים יותר">−</button><span class="lbl" aria-hidden="true">גודל</span><button type="button" id="zIn" aria-label="תווים גדולים יותר" title="תווים גדולים יותר">+</button></span><button type="button" class="ib fsb" id="fsBtn" data-feature="fullscreen" aria-pressed="false">{ICO_FS}<span>מסך מלא</span></button></span></div>
 </div>
 <div class="krow noprint">{keyrow}<div class="kact"><a class="kgame" id="playGame" href="../../?song={sid}">{ICO_PLAY}<span>לתרגל<span class="lg"> במשחק</span></span></a><button type="button" class="kprint" onclick="print()" title="הדפסה" aria-label="הדפסה">{ICO_PRINT}<span class="lg">הדפסה</span></button></div></div>
 <div class="sheet{' kt' if multi else ''}{' mono nonames' if ADV else ''}" id="sheet" tabindex="-1" role="img" aria-label="התווים של {E(s['t'])}" aria-describedby="noteNames">{first}</div>
+<div class="pbar noprint" id="pbar" hidden><button type="button" id="pp"></button><button type="button" id="ps">{ICO_STOP}<span>עצירה</span></button><small>רווח = הפסקה / המשך</small></div>
+</div>
 {lyrics(P)}
 {video(P)}
 <section class="noprint"><h2>אילו תווים יש בשיר?</h2><p class="notes" id="noteNames">{E(names)}</p>
@@ -228,7 +240,6 @@ h2{{font-size:21px;margin:28px 0 8px}}
 </main>
 {more}
 <footer><div class="fi"><nav class="fl" aria-label="קישורים"><a href="../">תווים לשירים</a><a href="../../">משחק קריאת תווים</a><a href="../contact.html" data-feature="contact">צור קשר</a><a href="../access.html">הצהרת נגישות</a></nav><p class="fc">© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות</p></div></footer>
-<div class="pbar noprint" id="pbar" hidden><button type="button" id="pp"></button><button type="button" id="ps">{ICO_STOP}<span>עצירה</span></button><small>רווח = הפסקה / המשך</small></div>
 <div class="game" id="game" hidden role="dialog" aria-modal="true" aria-label="תרגול במשחק – {E(s['t'])}"><button class="close" id="closeGame">✕ חזרה לתווים</button><iframe id="gameFrame" title="תו-לי – {E(s['t'])}" allow="autoplay; microphone"></iframe></div>
 <script>const PAGE={pagedata};</script>
 <script>
@@ -238,11 +249,11 @@ const PRESSED=()=>document.querySelectorAll('.ktabs button,.vtabs button,[data-t
 const LBI={json.dumps(ICO_LISTEN+'<span>האזנה</span>')},LBS={json.dumps(ICO_STOP+'<span>עצירה</span>')},PPI={json.dumps(ICO_PAUSE+'<span>הפסקה</span>')},PRI={json.dumps(ICO_LISTEN+'<span>המשך</span>')};let AC,BUF=null,srcs=[],tm=[],playing=false;const LB=document.getElementById('listen'),SH=document.getElementById('sheet'),MK=document.createElement('div');MK.className='mark';MK.hidden=true;SH.appendChild(MK);
 async function piano(){{if(BUF)return BUF;const l=await (await fetch(PAGE.root+'sounds/piano.json')).json();
   BUF=await Promise.all(l.map(u=>new Promise(ok=>{{const b=atob(u.includes(',')?u.split(',')[1]:u),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))}})));return BUF}}
-function mark(i){{const V=[...SH.querySelectorAll('.kv:not([hidden]) .wide,.kv:not([hidden]) .narrow')].find(e=>e.offsetParent)||SH,h=V.querySelectorAll('.nh')[SEQ&&SEQ[i]!=null?SEQ[i]:i];if(!h){{MK.hidden=true;return}}const r=h.getBoundingClientRect(),sv=h.closest('svg').getBoundingClientRect(),o=SH.getBoundingClientRect();
+function mark(i){{const V=[...SH.querySelectorAll('.kv:not([hidden])>div')].find(e=>e.offsetParent)||SH,h=V.querySelectorAll('.nh')[SEQ&&SEQ[i]!=null?SEQ[i]:i];if(!h){{MK.hidden=true;return}}const r=h.getBoundingClientRect(),sv=h.closest('svg').getBoundingClientRect(),o=SH.getBoundingClientRect();
   MK.hidden=false;MK.style.left=(r.left+r.width/2-o.left)+'px';MK.style.top=(sv.top-o.top+sv.height*.12)+'px';MK.style.height=(sv.height*.62)+'px';MK.style.width=(sv.width*.045)+'px';MK.style.marginLeft=(-sv.width*.0225)+'px';
   // keep the line being played near the top, so the next line is always in view
   const sy=h.closest('.sys'),all=[...V.querySelectorAll('.sys')],nx=all[all.indexOf(sy)+1],st=sy.getBoundingClientRect(),end=(nx||sy).getBoundingClientRect().bottom;
-  if(st.top<60||end>innerHeight-8)scrollTo({{top:scrollY+st.top-70,behavior:RM?'auto':'smooth'}})}}
+  const T=FS?document.querySelector('.tools').getBoundingClientRect().bottom+12:70;if(st.top<T-10||end>innerHeight-8)(FS?STG:window).scrollBy({{top:st.top-T,behavior:RM?'auto':'smooth'}})}}   // full screen: the stage scrolls, not the page
 let starts=[],endT=0,raf=0,paused=false;const PB=document.getElementById('pbar'),PP=document.getElementById('pp');
 function stop(){{srcs.forEach(x=>{{try{{x.stop()}}catch(e){{}}}});srcs=[];tm.forEach(clearTimeout);tm=[];cancelAnimationFrame(raf);playing=false;MK.hidden=true;LB.innerHTML=LBI;LB.classList.remove('on');PB.hidden=true;
   if(paused&&AC){{AC.resume()}}paused=false;PP.innerHTML=PPI}}
@@ -279,10 +290,10 @@ addEventListener('keydown',e=>{{const ae=document.activeElement;if(e.code!=='Spa
 for(const id of['mono','nonames'])document.getElementById(id).addEventListener('change',e=>document.getElementById('sheet').classList.toggle(id,!e.target.checked));
 // the page holds only the first key's music; the other keys and the guitar tab come from one more file, the first time they're needed
 let FULL=null;function full(){{return FULL=FULL||fetch(PAGE.more).then(r=>{{if(!r.ok)throw r.status;return r.text()}}).then(h=>{{const cur=KEY||Object.keys(KD)[0]||'',t=document.createElement('template');t.innerHTML=h;
-  SH.querySelectorAll('.kv').forEach(e=>e.remove());SH.prepend(t.content);SH.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==cur)}}).catch(e=>{{FULL=null;throw e}})}}
+  SH.querySelectorAll('.kv').forEach(e=>e.remove());SH.prepend(t.content);SH.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==cur);mergeZ()}}).catch(e=>{{FULL=null;throw e}})}}
 document.getElementById('tabs').addEventListener('change',async e=>{{if(e.target.checked)await full();SH.classList.toggle('tabs',e.target.checked);if(!MK.hidden&&EAR&&EAR.live)mark(FI)}});   // guitar tab under the music (fret numbers, first position)
 const G=document.getElementById('game'),F=document.getElementById('gameFrame');
-const openGame=()=>{{if(EAR&&EAR.live)fstop();stop();F.src=PAGE.game+'?song='+PAGE.id+'&embed=1'+(KEY?'&key='+encodeURIComponent(KEY):'')+(SHORT?'&v=short':'');G.hidden=false;document.body.style.overflow='hidden';BEHIND().forEach(e=>e.inert=true);document.getElementById('closeGame').focus()}};
+const openGame=()=>{{if(FS)setFS(false);if(EAR&&EAR.live)fstop();stop();F.src=PAGE.game+'?song='+PAGE.id+'&embed=1'+(KEY?'&key='+encodeURIComponent(KEY):'')+(SHORT?'&v=short':'');G.hidden=false;document.body.style.overflow='hidden';BEHIND().forEach(e=>e.inert=true);document.getElementById('closeGame').focus()}};
 const BEHIND=()=>document.querySelectorAll('body>*:not(#game):not(script)');   // while the game is open, the page behind it is out of reach (keyboard / screen reader)
 const closeGame=()=>{{if(G.hidden)return;G.hidden=true;F.src='about:blank';document.body.style.overflow='';BEHIND().forEach(e=>e.inert=false);document.getElementById('playGame').focus()}};
 addEventListener('keydown',e=>{{if(e.key==='Escape'&&!G.hidden)closeGame()}});
@@ -330,6 +341,30 @@ document.querySelectorAll('.vtabs button').forEach(b=>b.addEventListener('click'
 PRESSED();
 {{const u=new URLSearchParams(location.search),k=u.get('key'),f=PAGE.sh&&u.get('v')==='full';if(k||f)setKey(vid(k,PAGE.sh&&!f))}}
 document.getElementById('closeGame').addEventListener('click',closeGame);
+// ---- bigger / smaller notes (switch zoom) and full screen (switch fullscreen) — Mali 9.12 ----
+// one ladder from small to big: the 4-bar lines narrower, then 4 / 3 / 2 / 1 bars a line (fewer bars = bigger notes). Computer opens on 4, phone on 2.
+const ZL=[['wide',.6],['wide',.75],['wide',.88],['wide',1],['s3',1],['narrow',1],['s1',1]],ZD=()=>matchMedia('(max-width:600px)').matches?5:3;
+let ZI=null,ZH=null;try{{const z=localStorage.getItem('rediez-zoom');if(z!==null&&ZL[+z])ZI=+z}}catch(e){{}}
+function mergeZ(){{if(!ZH)return;const t=document.createElement('template');t.innerHTML=ZH;
+  SH.querySelectorAll('.kv').forEach(kv=>{{if(kv.querySelector('.s3'))return;const z=[...t.content.querySelectorAll('.kz')].find(e=>e.dataset.k===kv.dataset.k);if(z)kv.append(...z.children)}})}}
+let ZF=null;const zload=()=>ZF=ZF||fetch(PAGE.more.replace(/\.html$/,'-z.html')).then(r=>{{if(!r.ok)throw r.status;return r.text()}}).then(h=>{{ZH=h;mergeZ()}}).catch(e=>{{ZF=null;throw e}});
+const ZO=document.getElementById('zOut'),ZN=document.getElementById('zIn');
+async function zoom(i,keep){{i=Math.max(0,Math.min(ZL.length-1,i));const[l,w]=ZL[i];if(/^s/.test(l))try{{await zload()}}catch(e){{return}}
+  ZI=i;if(!keep)try{{localStorage.setItem('rediez-zoom',i)}}catch(e){{}}
+  const on=i!==ZD();SH.classList.toggle('z',on);if(on){{SH.dataset.l=l;SH.style.setProperty('--zw',w*100+'%')}}else{{delete SH.dataset.l;SH.style.removeProperty('--zw')}}
+  ZO.disabled=i===0;ZN.disabled=i===ZL.length-1;if(playing&&tick.i>=0)mark(tick.i);else if(!MK.hidden&&EAR&&EAR.live)mark(FI)}}   // at the smallest / biggest the button stays, just greyed (buttons don't disappear)
+ZO.addEventListener('click',()=>zoom((ZI??ZD())-1));ZN.addEventListener('click',()=>zoom((ZI??ZD())+1));
+if(ZI!==null)zoom(ZI,true);else{{ZO.disabled=false;ZN.disabled=false}}
+// full screen: the player, the settings and the music fill the screen (the page's real full screen where the browser has it; on iPhone the window)
+const STG=document.getElementById('stage'),FSB=document.getElementById('fsBtn'),FSI=FSB.innerHTML;let FS=false;
+function setFS(on){{if(on===FS)return;FS=on;document.body.classList.toggle('fs',on);FSB.setAttribute('aria-pressed',on);FSB.innerHTML=on?{json.dumps(ICO_FSX+"<span>יציאה ממסך מלא</span>")}:FSI;
+  const d=document,el=d.documentElement;
+  if(on){{if(el.requestFullscreen)el.requestFullscreen().catch(()=>{{}});else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen()}}
+  else if(d.fullscreenElement||d.webkitFullscreenElement){{(d.exitFullscreen||d.webkitExitFullscreen).call(d)}}
+  if(playing&&tick.i>=0)setTimeout(()=>mark(tick.i),80)}}
+FSB.addEventListener('click',()=>setFS(!FS));
+for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{{if(FS&&!(document.fullscreenElement||document.webkitFullscreenElement))setFS(false)}});   // the browser's own Esc / back
+addEventListener('keydown',e=>{{if(e.key==='Escape'&&FS&&G.hidden)setFS(false)}});
 </script>
 </body></html>
 '''
@@ -539,7 +574,7 @@ vh=lambda x:hashlib.md5(x.encode()).hexdigest()[:8]
 # ---- the music: shapes that repeat (the clef, note heads, rests, flags…) are drawn once per page and reused ----
 GLYPH=re.compile(r'<path( class="[^"]*")? d="([^"]+)"( fill="[^"]*" transform="translate)')
 from collections import Counter
-cnt=Counter(m.group(2) for t in list(HTML.values())+list(SHEETS.values()) for m in GLYPH.finditer(t))
+cnt=Counter(m.group(2) for t in list(HTML.values())+list(SHEETS.values())+list(ZOOM.values()) for m in GLYPH.finditer(t))
 GID={d:f'g{i}' for i,(d,n) in enumerate(cnt.most_common()) if n>1}
 def reuse(t,used):
     def f(m):
@@ -549,13 +584,13 @@ def reuse(t,used):
     return GLYPH.sub(f,t)
 os.makedirs(f'{OUT}/sheets',exist_ok=True)
 for sid,t in HTML.items():
-    used=set();t=reuse(t,used);more=reuse(SHEETS[sid],used)
+    used=set();t=reuse(t,used);more=reuse(SHEETS[sid],used);zm=reuse(ZOOM[sid],used)
     defs='<svg class="defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+''.join(f'<path id="{GID[d]}" d="{d}"/>' for d in sorted(used,key=lambda d:GID[d]))+'</defs></svg>'
     t=t.replace('@@CSS@@',f'<link rel="stylesheet" href="../song.css?v={vh(CSS)}">',1)
     t=t.replace('@@JS@@',f'<script src="../song.js?v={vh(JS)}"></script>',1)
     t=t.replace('<body>\n','<body>\n'+defs+'\n',1)
     os.makedirs(f'{OUT}/{sid}',exist_ok=True)
-    open(f'{OUT}/{sid}/index.html','w').write(t);open(f'{OUT}/sheets/{sid}.html','w').write(more)
+    open(f'{OUT}/{sid}/index.html','w').write(t);open(f'{OUT}/sheets/{sid}.html','w').write(more);open(f'{OUT}/sheets/{sid}-z.html','w').write(zm)
     print('wrote',f'{OUT}/{sid}/index.html',len(t)//1024,'KB + sheets',len(more)//1024,'KB')
 LEVEL_T={'מתחילים':dict(title='תווים למתחילים – שירים קלים עם שמות התווים, להדפסה ולנגינה | רה דיאז',
     desc='תווים למתחילים: שירים קלים ומוכרים, עם שם מתחת לכל תו – להאזנה, להדפסה ולנגינה בפסנתר, בחליל או בכל כלי.',h1='תווים למתחילים',
