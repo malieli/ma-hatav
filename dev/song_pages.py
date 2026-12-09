@@ -181,7 +181,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .ib svg{{width:19px;height:19px;flex:none}}.ib input{{position:absolute;opacity:0;pointer-events:none}}.ib:has(input:checked){{background:#2fa6d8;color:#fff}}.ib:has(input:focus-visible){{outline:2px solid #2fa6d8}}
 .follow span{{display:none}}.follow.on,.follow.done{{background:#1f2340;color:#fff}}.follow.on span,.follow.done span{{display:inline}}@media (min-width:601px){{.follow span{{display:inline}}.follow{{padding:0 14px}}}}
 .trsel{{margin-top:8px}}
-.sheet.nonames .wide.nt .sys{{margin-bottom:-4.2%}}.sheet.nonames .narrow.nt .sys{{margin-bottom:-6.6%}}.skip{{position:absolute;inset-inline-start:12px;top:-60px;z-index:20;background:#1f2340;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;text-decoration:none}}.skip:focus{{top:10px}}#sheet:focus{{outline:none}}.cfg{{display:flex;flex-wrap:wrap;gap:2px 16px;margin:12px 2px 0}}.cfg .chip{{padding-inline:2px}}
+.sheet.nonames .wide.nt .sys{{margin-bottom:-4.2%}}.sheet.nonames .narrow.nt .sys{{margin-bottom:-6.6%}}.skip{{position:absolute;inset-inline-start:12px;top:-60px;z-index:20;background:#1f2340;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;text-decoration:none}}.skip:focus{{top:10px}}#sheet:focus{{outline:none}}#sheet{{scroll-margin-top:84px}}.cfg{{display:flex;flex-wrap:wrap;gap:2px 16px;margin:12px 2px 0}}.cfg .chip{{padding-inline:2px}}
 .krow{{display:flex;align-items:flex-end;gap:8px;margin-top:14px}}.ktabs{{display:flex;gap:3px}}.vwrap{{display:contents}}@media (max-width:600px){{.vwrap{{display:flex;justify-content:center;flex:0 0 100%;margin-bottom:6px}}}}.vtabs{{display:inline-flex;align-self:center;background:#1f23400f;border-radius:999px;padding:3px;margin-inline-end:6px}}.vtabs button{{border:0;background:none;border-radius:999px;padding:5px 13px;font:500 14px Rubik,system-ui,sans-serif;color:#1f2340b3;cursor:pointer}}.vtabs button.on{{background:#fff;color:#1f2340;font-weight:600;box-shadow:0 1px 3px #1f234029}}
 .kact{{display:flex;gap:6px;margin-inline-start:auto;padding-bottom:6px}}.kgame,.kprint{{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:999px;padding:7px 14px;font:600 14px Rubik,system-ui,sans-serif;text-decoration:none;color:#1f2340;cursor:pointer;white-space:nowrap}}
 .kgame{{background:#ffc928}}.kgame:hover{{background:#ffbf00}}.kprint{{background:#fff;font-weight:500;box-shadow:inset 0 0 0 1px #1f23401f}}.kprint:hover{{box-shadow:inset 0 0 0 1px #1f234040}}.kgame svg,.kprint svg{{width:16px;height:16px;flex:none}}.ktabs button{{font:500 14px Rubik,system-ui,sans-serif;border:0;border-radius:12px 12px 0 0;padding:9px 15px;background:#1f23400d;color:#1f2340bf;cursor:pointer;white-space:nowrap}}.ktabs button:hover{{color:#1f2340}}.ktabs button.on{{background:#fff;color:#1f2340;font-weight:600;cursor:default}}.ktabs button:focus-visible{{outline:2px solid #2fa6d8;outline-offset:-2px}}
@@ -223,7 +223,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 {more}
 <footer><div class="fi"><nav class="fl" aria-label="קישורים"><a href="../">תווים לשירים</a><a href="../../">משחק קריאת תווים</a><a href="../contact.html" data-feature="contact">צור קשר</a></nav><p class="fc">© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות</p></div></footer>
 <div class="pbar noprint" id="pbar" hidden><button type="button" id="pp"></button><button type="button" id="ps">{ICO_STOP}<span>עצירה</span></button><small>רווח = הפסקה / המשך</small></div>
-<div class="game" id="game" hidden><button class="close" id="closeGame">✕ חזרה לתווים</button><iframe id="gameFrame" title="תו-לי – {E(s['t'])}" allow="autoplay; microphone"></iframe></div>
+<div class="game" id="game" hidden role="dialog" aria-modal="true" aria-label="תרגול במשחק – {E(s['t'])}"><button class="close" id="closeGame">✕ חזרה לתווים</button><iframe id="gameFrame" title="תו-לי – {E(s['t'])}" allow="autoplay; microphone"></iframe></div>
 <script>const PAGE={pagedata};</script>
 <script>
 const SEQ=PAGE.seq||null,EXP=a=>SEQ?SEQ.map(i=>a[i]):a;let NOTES=EXP(PAGE.notes),KEY='';   // NOTES = in the order they are played (repeats written out); mark() finds the note on the sheet through SEQ
@@ -268,7 +268,7 @@ const MT=document.getElementById('metro');if(MT){{MT.checked=METRO;MT.addEventLi
   if(playing){{const at=Math.max(0,tick.i),wasP=paused;stop();listen(at).then(()=>{{if(wasP)pause()}})}}}})}}
 PP.addEventListener('click',pause);document.getElementById('ps').addEventListener('click',stop);
 // space bar: pause / go on while the tune plays; start it when nothing plays
-addEventListener('keydown',e=>{{const ae=document.activeElement;if(e.code!=='Space'||e.repeat||ae&&(ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'||ae.tagName==='INPUT'&&!/checkbox|radio/.test(ae.type))||!G.hidden)return;e.preventDefault();   // also when a toggle or button has the focus
+addEventListener('keydown',e=>{{const ae=document.activeElement;if(e.code!=='Space'||e.repeat||ae&&/^(BUTTON|A|INPUT|TEXTAREA|SELECT|IFRAME|SUMMARY)$/.test(ae.tagName)||!G.hidden)return;e.preventDefault();   // not when a button, link or toggle has the focus: there Space presses it (keyboard users, WCAG 2.1.1)
   if(playing)pause();else if(!(EAR&&EAR.live))listen()}});
 for(const id of['mono','nonames'])document.getElementById(id).addEventListener('change',e=>document.getElementById('sheet').classList.toggle(id,!e.target.checked));
 // the page holds only the first key's music; the other keys and the guitar tab come from one more file, the first time they're needed
@@ -276,7 +276,10 @@ let FULL=null;function full(){{return FULL=FULL||fetch(PAGE.more).then(r=>{{if(!
   SH.querySelectorAll('.kv').forEach(e=>e.remove());SH.prepend(t.content);SH.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==cur)}}).catch(e=>{{FULL=null;throw e}})}}
 document.getElementById('tabs').addEventListener('change',async e=>{{if(e.target.checked)await full();SH.classList.toggle('tabs',e.target.checked);if(!MK.hidden&&EAR&&EAR.live)mark(FI)}});   // guitar tab under the music (fret numbers, first position)
 const G=document.getElementById('game'),F=document.getElementById('gameFrame');
-const openGame=()=>{{if(EAR&&EAR.live)fstop();stop();F.src=PAGE.game+'?song='+PAGE.id+'&embed=1'+(KEY?'&key='+encodeURIComponent(KEY):'')+(SHORT?'&v=short':'');G.hidden=false;document.body.style.overflow='hidden'}};
+const openGame=()=>{{if(EAR&&EAR.live)fstop();stop();F.src=PAGE.game+'?song='+PAGE.id+'&embed=1'+(KEY?'&key='+encodeURIComponent(KEY):'')+(SHORT?'&v=short':'');G.hidden=false;document.body.style.overflow='hidden';BEHIND().forEach(e=>e.inert=true);document.getElementById('closeGame').focus()}};
+const BEHIND=()=>document.querySelectorAll('body>*:not(#game):not(script)');   // while the game is open, the page behind it is out of reach (keyboard / screen reader)
+const closeGame=()=>{{if(G.hidden)return;G.hidden=true;F.src='about:blank';document.body.style.overflow='';BEHIND().forEach(e=>e.inert=false);document.getElementById('playGame').focus()}};
+addEventListener('keydown',e=>{{if(e.key==='Escape'&&!G.hidden)closeGame()}});
 document.getElementById('playGame').addEventListener('click',e=>{{e.preventDefault();openGame()}});
 // ---- play on an instrument: the page listens and the marker follows the player on this sheet ----
 {EAR}
@@ -320,7 +323,7 @@ document.querySelectorAll('[data-k]').forEach(b=>b.tagName==='BUTTON'&&b.addEven
 document.querySelectorAll('.vtabs button').forEach(b=>b.addEventListener('click',()=>setKey(vid(KEY,b.dataset.v==='s'))));
 PRESSED();
 {{const u=new URLSearchParams(location.search),k=u.get('key'),f=PAGE.sh&&u.get('v')==='full';if(k||f)setKey(vid(k,PAGE.sh&&!f))}}
-document.getElementById('closeGame').addEventListener('click',()=>{{G.hidden=true;F.src='about:blank';document.body.style.overflow=''}});
+document.getElementById('closeGame').addEventListener('click',closeGame);
 </script>
 </body></html>
 '''

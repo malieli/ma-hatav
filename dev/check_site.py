@@ -49,7 +49,8 @@ def pages(t):
     if t == 'main':
         d = ROOT / 'shirim'
         songs = sorted(p.parent.name for p in d.glob('*/index.html') if '<script>const PAGE=' in p.read_text(encoding='utf-8'))
-        return '/ma-hatav/', [f'/ma-hatav/shirim/{s}/' for s in songs], []
+        lists = [f'/ma-hatav/shirim/{n}' for n in ('', 'beginners.html', 'intermediate.html', 'advanced.html', 'contact.html') if (d / (n or 'index.html')).exists() and 'http-equiv="refresh"' not in (d / (n or 'index.html')).read_text(encoding='utf-8')]
+        return '/ma-hatav/', [f'/ma-hatav/shirim/{s}/' for s in songs], lists   # after site_pages these are redirects to rediez.co.il — then only the game is left here
     # site: every page in the sitemap
     sm = (SITE / 'sitemap.xml').read_text(encoding='utf-8')
     urls = [urllib.parse.urlsplit(u).path for u in re.findall(r'<loc>([^<]+)</loc>', sm)]
@@ -93,8 +94,12 @@ def check_page(ctx, url, kind, phone):
             ln = pg.evaluate('NOTES.length')
             if not ln: bad(where, 'no notes to play')
             if not phone:
-                pg.click('#listen'); pg.wait_for_timeout(700)
-                if not pg.evaluate('playing'): bad(where, 'listening did not start')
+                pg.focus('#mono'); was = pg.evaluate("document.getElementById('mono').checked"); pg.keyboard.press('Space'); pg.wait_for_timeout(200)   # keyboard: Space presses a toggle, it doesn't start the tune
+                if pg.evaluate("document.getElementById('mono').checked") == was or pg.evaluate('playing'): bad(where, 'Space on a toggle did not press it (or started the tune)')
+                pg.evaluate("w=>{const c=document.getElementById('mono');if(c.checked!==w){c.checked=w;c.dispatchEvent(new Event('change'))}}", was)   # put it back (the input itself is hidden behind its drawn toggle)
+                pg.click('#listen')
+                try: pg.wait_for_function('playing', timeout=5000)
+                except Exception: bad(where, 'listening did not start')
                 pg.click('#ps'); pg.wait_for_timeout(200)
                 if pg.evaluate('playing'): bad(where, 'stop did not stop')
                 for k in pg.evaluate("[...document.querySelectorAll('.ktabs button[data-k]')].map(b=>b.dataset.k)")[1:]:
@@ -105,6 +110,16 @@ def check_page(ctx, url, kind, phone):
                     pg.click('.vtabs button[data-v="s"]'); pg.wait_for_timeout(500); b = pg.evaluate('NOTES.length')
                     if not a > b: bad(where, f'short/full switch: full {a} notes, short {b}')
         except Exception as e: bad(where, f'player check failed ({str(e).splitlines()[0][:120]})')
+    if kind == 'song' and not phone and pg.query_selector('#playGame'):   # the game opens over the page (keyboard: focus moves in, Escape closes, focus comes back)
+        try:
+            pg.focus('#playGame'); pg.keyboard.press('Enter'); pg.wait_for_timeout(1500)
+            if pg.evaluate("document.getElementById('game').hidden"): bad(where, 'the game did not open')
+            elif pg.evaluate("document.activeElement.id") != 'closeGame': bad(where, 'focus did not move into the game window')
+            fr = pg.frame_locator('#gameFrame'); 
+            if not pg.evaluate("!!document.getElementById('gameFrame').contentWindow.tavli"): bad(where, 'the game inside the page did not load')
+            pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+            if not pg.evaluate("document.getElementById('game').hidden") or pg.evaluate("document.activeElement.id") != 'playGame': bad(where, 'Escape did not close the game / bring focus back')
+        except Exception as e: bad(where, f'game window check failed ({str(e).splitlines()[0][:120]})')
     if kind == 'game':
         if not pg.evaluate('!!(window.tavli&&tavli.songs.length)'): bad(where, 'the game did not load its songs')
     errs_before_axe = list(errs)   # axe itself fetches the page's style files (a font from Google is refused here) — those aren't page errors

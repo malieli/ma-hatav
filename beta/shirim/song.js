@@ -41,7 +41,7 @@ const MT=document.getElementById('metro');if(MT){MT.checked=METRO;MT.addEventLis
   if(playing){const at=Math.max(0,tick.i),wasP=paused;stop();listen(at).then(()=>{if(wasP)pause()})}})}
 PP.addEventListener('click',pause);document.getElementById('ps').addEventListener('click',stop);
 // space bar: pause / go on while the tune plays; start it when nothing plays
-addEventListener('keydown',e=>{const ae=document.activeElement;if(e.code!=='Space'||e.repeat||ae&&(ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'||ae.tagName==='INPUT'&&!/checkbox|radio/.test(ae.type))||!G.hidden)return;e.preventDefault();   // also when a toggle or button has the focus
+addEventListener('keydown',e=>{const ae=document.activeElement;if(e.code!=='Space'||e.repeat||ae&&/^(BUTTON|A|INPUT|TEXTAREA|SELECT|IFRAME|SUMMARY)$/.test(ae.tagName)||!G.hidden)return;e.preventDefault();   // not when a button, link or toggle has the focus: there Space presses it (keyboard users, WCAG 2.1.1)
   if(playing)pause();else if(!(EAR&&EAR.live))listen()});
 for(const id of['mono','nonames'])document.getElementById(id).addEventListener('change',e=>document.getElementById('sheet').classList.toggle(id,!e.target.checked));
 // the page holds only the first key's music; the other keys and the guitar tab come from one more file, the first time they're needed
@@ -49,7 +49,10 @@ let FULL=null;function full(){return FULL=FULL||fetch(PAGE.more).then(r=>{if(!r.
   SH.querySelectorAll('.kv').forEach(e=>e.remove());SH.prepend(t.content);SH.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==cur)}).catch(e=>{FULL=null;throw e})}
 document.getElementById('tabs').addEventListener('change',async e=>{if(e.target.checked)await full();SH.classList.toggle('tabs',e.target.checked);if(!MK.hidden&&EAR&&EAR.live)mark(FI)});   // guitar tab under the music (fret numbers, first position)
 const G=document.getElementById('game'),F=document.getElementById('gameFrame');
-const openGame=()=>{if(EAR&&EAR.live)fstop();stop();F.src=PAGE.game+'?song='+PAGE.id+'&embed=1'+(KEY?'&key='+encodeURIComponent(KEY):'')+(SHORT?'&v=short':'');G.hidden=false;document.body.style.overflow='hidden'};
+const openGame=()=>{if(EAR&&EAR.live)fstop();stop();F.src=PAGE.game+'?song='+PAGE.id+'&embed=1'+(KEY?'&key='+encodeURIComponent(KEY):'')+(SHORT?'&v=short':'');G.hidden=false;document.body.style.overflow='hidden';BEHIND().forEach(e=>e.inert=true);document.getElementById('closeGame').focus()};
+const BEHIND=()=>document.querySelectorAll('body>*:not(#game):not(script)');   // while the game is open, the page behind it is out of reach (keyboard / screen reader)
+const closeGame=()=>{if(G.hidden)return;G.hidden=true;F.src='about:blank';document.body.style.overflow='';BEHIND().forEach(e=>e.inert=false);document.getElementById('playGame').focus()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!G.hidden)closeGame()});
 document.getElementById('playGame').addEventListener('click',e=>{e.preventDefault();openGame()});
 // ---- play on an instrument: the page listens and the marker follows the player on this sheet ----
 //EAR — hears one note at a time from the mic. YIN pitch detection, all on the device; nothing is recorded or sent anywhere.
@@ -136,4 +139,4 @@ document.querySelectorAll('[data-k]').forEach(b=>b.tagName==='BUTTON'&&b.addEven
 document.querySelectorAll('.vtabs button').forEach(b=>b.addEventListener('click',()=>setKey(vid(KEY,b.dataset.v==='s'))));
 PRESSED();
 {const u=new URLSearchParams(location.search),k=u.get('key'),f=PAGE.sh&&u.get('v')==='full';if(k||f)setKey(vid(k,PAGE.sh&&!f))}
-document.getElementById('closeGame').addEventListener('click',()=>{G.hidden=true;F.src='about:blank';document.body.style.overflow=''});
+document.getElementById('closeGame').addEventListener('click',closeGame);

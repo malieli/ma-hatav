@@ -114,7 +114,7 @@ Commit message prefixes used so far: `בטא:` for beta, `ראשי:` for product
   speed button name follows its text, game buttons' names include their visible words, piano keys named (black keys too),
   one <h1> on the game page (pause / end titles are h2.ph), list + contact tops are a labelled <section>, song pages: a skip link
   "לדלג לתווים", the sheet = role=img described by the note-names list, key/version/instrument buttons say aria-pressed,
-  prefers-reduced-motion → no smooth scrolling. Not done (needs Mali): an accessibility statement page (הצהרת נגישות, Israeli law: contact person etc.).
+  prefers-reduced-motion → no smooth scrolling. After the review (9.12): Space no longer hijacks focused buttons/links/toggles (only starts the tune when focus is elsewhere); the in-page game is a role=dialog — focus moves to its close button, Escape closes, the page behind is inert, focus returns to 'לתרגל במשחק'; #sheet scroll-margin-top so the skip link doesn't hide line 1 under the header. Black piano keys keep their name from the open-notes code (longName / 'קליד שחור'). Tester also checks: Space on a toggle, the game window (open, focus, inner game loads, Escape), production list/level pages (until site_pages turns them into redirects). Not done (needs Mali): an accessibility statement page (הצהרת נגישות, Israeli law: contact person etc.).
 
 ## Song status
 The list doc (https://claude.ai/artifact/DzrVd6gENAuk3dAMSikwib) has, at the top, "מה כבר במשחק" and "הבאים בתור" — keep those two sections

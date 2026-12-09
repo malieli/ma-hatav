@@ -259,7 +259,7 @@ function wantWhites(){const ps=song?song.notes:pool();const top=Math.max(2,...ps
 function slotHtml(i,enter){const k=i%7,q=Math.floor(i/7);
   let h=`<div class="slot${enter?' enter':''}"><button class="key" data-pc="${WHITE_PC[k]}" data-oct="${q}" data-i="${i}">${NAMES[k]}<small aria-hidden="true">${'CDEFGAB'[k]}${q?'':`<span class="only-desk"> · ${k+1}</span>`}</small></button>`;
   // the black key between this white key and the one below it belongs to this slot, so it arrives together with it
-  if(i>0){const j=i-1,b=BLACK.find(x=>x[1]===j%7);if(b)h+=`<button class="bk" data-pc="${b[0]}" data-oct="${Math.floor(j/7)}" data-i="${j}" aria-label="${['דו','דו♯','רה','מי♭','מי','פה','פה♯','סול','סול♯','לה','סי♭','סי'][b[0]]}" style="left:-31%;width:62%"></button>`}
+  if(i>0){const j=i-1,b=BLACK.find(x=>x[1]===j%7);if(b)h+=`<button class="bk" data-pc="${b[0]}" data-oct="${Math.floor(j/7)}" data-i="${j}" style="left:-31%;width:62%"></button>`}
   return h+'</div>'}
 function buildKb(){if(kbHold)return;const nw=wantWhites();const ex=EXACT?1:0,kb=$('kb');if(nw===NW&&ex===+kb.dataset.exact)return;
   const grow=kbInit&&st==='play'&&nw>NW&&ex===+kb.dataset.exact,prev=NW;NW=nw;OCTS=EXACT?2:1;kb.style.setProperty('--nw',nw);kb.dataset.exact=ex;
