@@ -29,7 +29,7 @@ async def grab():
             out={}
             for sid in PAGES:
                 out[sid]=await pg.evaluate("""id=>{const s=tavli.songs.find(x=>x.id===id);if(!s)return null;
-                  const v=x=>({k:x.key||(s.keys||[])[0]||null,notes:x.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar,ts:n.ts||null})),sheet:tavli.sheet(x),sheet2:tavli.sheet(x,2,330),tab:tavli.sheet(x,4,520,true),tab2:tavli.sheet(x,2,330,true)});
+                  const v=x=>({k:x.key||(s.keys||[])[0]||null,notes:x.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar,ts:n.ts||null,rep:!!n.rep,vo:n.vo||0})),seq:x.seq||null,sheet:tavli.sheet(x),sheet2:tavli.sheet(x,2,330),tab:tavli.sheet(x,4,520,true),tab2:tavli.sheet(x,2,330,true)});
                   return {t:s.t,c:s.c,m:s.m,need:s.need,bpm:s.bpm,seq:s.seq||null,vars:(s.keys||[null]).map(k=>v(k?tavli.transpose(s,k.replace(/[+-]$/,'')):s))}}""",sid)
                 if out[sid]:out[sid].update(out[sid]['vars'][0])
             await b.close();return out
@@ -100,7 +100,9 @@ def level(v):
     eighths=sum(b<1 for b in bs)/N;sixteenths=sum(b<.5 for b in bs)/N
     dotted=any(abs(b-x)<.01 for b in bs for x in (1.5,.75,.375))
     rhythm=(4 if sixteenths else 0)+(1.5 if eighths else 0)+eighths*5+sixteenths*8+(1 if dotted else 0)
-    sc=len(names)*.6+abs(ks)*1.2+len(chrom)*1.5+(max(ms)-min(ms))/4+leap/4+rhythm+N/40
+    # repeats make reading harder (going back, finding the place again); 1st/2nd endings even more (Mali, 9.12). Length = notes as PLAYED.
+    reps=sum(1 for n in ns if n.get('rep'));endings=any(n.get('vo') for n in ns);played=len(v.get('seq') or ns)
+    sc=len(names)*.6+abs(ks)*1.2+len(chrom)*1.5+(max(ms)-min(ms))/4+leap/4+rhythm+played/40+reps*1.5+(2 if endings else 0)+max(0,played-120)/40
     return round(sc,1),('מתחילים' if sc<13 else 'בינוני' if sc<25 else 'מתקדם')
 def midis(v): return [[60+12*(n['d']//7)+[0,2,4,5,7,9,11][n['d']%7]+n['a'],n['b']+n['r']] for n in v['notes']]
 ICO_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>'
