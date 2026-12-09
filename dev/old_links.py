@@ -8,7 +8,7 @@ Run after site_pages.py:   python3 dev/old_links.py ../malieli.github.io
 - Old page addresses (WordPress /<slug>/) -> small redirect pages, listed in PAGES.
 The old site's full list of pages/files: the WordPress backup on Mali's PC (Desktop\\רה דיאז\\c295263_wp_rediez.sql).
 """
-import sys, os, pathlib, subprocess, time, asyncio
+import sys, os, pathlib, subprocess, time, asyncio, shutil
 
 SITE = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '../malieli.github.io').resolve()
 DOM = 'https://rediez.co.il/'
@@ -47,4 +47,8 @@ async def pdfs():
             await b.close()
     finally:
         srv.terminate()
-asyncio.run(pdfs())
+if all((SITE / 'pdf' / f'{sid}.pdf').exists() for sid in PDFS.values()):   # 9.12: the songs' own PDFs (no colours, Mali) — same file at the old address
+    for path, sid in PDFS.items():
+        out = SITE / path; out.parent.mkdir(parents=True, exist_ok=True); shutil.copy(SITE / 'pdf' / f'{sid}.pdf', out); print('pdf', path, '<-', sid)
+else:
+    asyncio.run(pdfs())
