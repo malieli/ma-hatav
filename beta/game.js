@@ -450,12 +450,14 @@ function songLayout(s,wsp){   // wsp = width in staff spaces; positions come bac
   const nw=i=>3.1+1.5*Math.sqrt(Math.min(s.notes[i].b,4))+(s.notes[i].r?2.6:0),bw=b=>b.reduce((a,i)=>a+nw(i),0)+1.2;
   const ksw=on('songks')?Math.abs(s.ks||0)*1.1:0,m=1.2,head0=8.8+ksw,head=5.6+ksw,room0=wsp-2*m-head0,avg=bars.reduce((a,b)=>a+bw(b),0)/bars.length;
   const per=Math.max(1,Math.min(4,Math.floor(room0/(avg*.62)))),lines=Math.ceil(bars.length/per),sys=[];let at=0,carry=null;   // carry = a rest that opens the next bar
-  for(let l=0;l<lines;l++){const n=Math.floor(bars.length/lines)+(l<bars.length%lines?1:0),bs=bars.slice(at,at+n);at+=n;
+  const cuts=[];let g0=0;bars.forEach((b,j)=>{if(s.notes[b[b.length-1]].sec||j===bars.length-1){cuts.push([g0,j+1]);g0=j+1}});   // a part (|| in songs.js) ends a line
+  const plan=[];cuts.forEach(([a,z])=>{const nb=z-a,nl=Math.ceil(nb/per);for(let l=0;l<nl;l++)plan.push(Math.floor(nb/nl)+(l<nb%nl?1:0))});
+  for(let l=0;l<plan.length;l++){const n=plan[l],bs=bars.slice(at,at+n);at+=n;
     const h=l?head:head0,room=wsp-2*m-h,need=bs.reduce((a,b)=>a+bw(b),0)+(carry?2.6:0)-(s.notes[bs[bs.length-1].slice(-1)[0]].rnext?2.6:0),k=Math.min(1.7,room/need);
-    let x=m+h;const notes=[],lines2=[],rests=[];
+    let x=m+h;const notes=[],lines2=[],rests=[],secs=[];
     bs.forEach(b=>{x+=.6*k;if(carry){const r=2.6*k;rests.push({rx:x+r*.45,r:carry.r});x+=r;carry=null}
-      b.forEach(i=>{const n=s.notes[i],w=(nw(i)-(n.rnext?2.6:0))*k,r=n.r&&!n.rnext?2.6*k:0;notes.push({i,x:x+(w-r)*.32,rx:r?x+w-r*.55:0});if(n.rnext)carry=n;x+=w});x+=.6*k;lines2.push(x)});
-    sys.push({notes,bars:lines2,rests,end:x,first:l===0,fin:at>=bars.length})}
+      b.forEach(i=>{const n=s.notes[i],w=(nw(i)-(n.rnext?2.6:0))*k,r=n.r&&!n.rnext?2.6*k:0;notes.push({i,x:x+(w-r)*.32,rx:r?x+w-r*.55:0,ex:x+w});if(n.rnext)carry=n;x+=w});x+=.6*k;lines2.push(x);if(s.notes[b[b.length-1]].sec)secs.push(x)});
+    sys.push({notes,bars:lines2,rests,secs,end:x,first:l===0,fin:at>=bars.length})}
   const where=[];sys.forEach((y,si)=>y.notes.forEach(p=>where[p.i]={si,x:p.x}));
   return {sys,where,m}}
 function songGeo(){   // staff size and the two line positions on screen
@@ -506,6 +508,8 @@ function drawSongSheet(dt){
       ds.forEach(d=>{const G=MG['t'+d];G.P=G.P||new Path2D(G.p);g.save();g.translate(x,y);g.scale(k,-k);g.fill(G.P);g.restore();x+=G.w*k})};g.fillStyle=line;num(s.m.split('/')[0],yD(8));num(s.m.split('/')[1],yD(4))}
     const lw=Math.max(1.5,sg*.1);
     sy.bars.forEach((bx,k)=>{if(sy.fin&&k===sy.bars.length-1){g.fillRect(X(bx)-sg*.55,y0,lw,4*sg);g.fillRect(X(bx)-sg*.2,y0,lw*2.8,4*sg)}else g.fillRect(X(bx)-lw/2,y0,lw,4*sg)});
+    (sy.secs||[]).forEach(bx=>g.fillRect(X(bx)-sg*.45-lw/2,y0,lw,4*sg));   // end of a part: thin double bar line
+    sy.notes.filter(p=>s.notes[p.i].br).forEach(p=>{g.save();g.fillStyle=ink;g.textAlign='center';g.textBaseline='alphabetic';g.font=`700 ${sg*2.4}px Georgia,serif`;g.fillText(',',X(p.ex)-sg*.7,y0-sg*.7);g.restore()});   // breath mark
     // marker on the note to read (or the note now sounding)
     const mark=sy.notes.find(p=>p.i===cur);
     if(mark&&st==='play'||mark&&pk>=0){const mx=X(mark.x),pul=pk>=0?0:Math.sin(now*4)*.5+.5;
