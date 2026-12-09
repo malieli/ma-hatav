@@ -9,7 +9,7 @@ function mark(i){const V=[...SH.querySelectorAll('.kv:not([hidden])>div')].find(
   MK.hidden=false;MK.style.left=(r.left+r.width/2-o.left)+'px';MK.style.top=(sv.top-o.top+sv.height*.12)+'px';MK.style.height=(sv.height*.62)+'px';MK.style.width=(sv.width*.045)+'px';MK.style.marginLeft=(-sv.width*.0225)+'px';
   // keep the line being played near the top, so the next line is always in view
   const sy=h.closest('.sys'),all=[...V.querySelectorAll('.sys')],nx=all[all.indexOf(sy)+1],st=sy.getBoundingClientRect(),end=(nx||sy).getBoundingClientRect().bottom;
-  const T=FS?document.querySelector('.tools').getBoundingClientRect().bottom+12:70;if(st.top<T-10||end>innerHeight-8)(FS?STG:window).scrollBy({top:st.top-T,behavior:RM?'auto':'smooth'})}   // full screen: the stage scrolls, not the page
+  const T=FS?12:70;if(st.top<T-10||end>innerHeight-8)(FS?STG:window).scrollBy({top:st.top-T,behavior:RM?'auto':'smooth'})}   // full screen: the stage scrolls, not the page
 let starts=[],endT=0,raf=0,paused=false;const PB=document.getElementById('pbar'),PP=document.getElementById('pp');
 function stop(){srcs.forEach(x=>{try{x.stop()}catch(e){}});srcs=[];tm.forEach(clearTimeout);tm=[];cancelAnimationFrame(raf);playing=false;MK.hidden=true;LB.innerHTML=LBI;LB.classList.remove('on');PB.hidden=true;
   if(paused&&AC){AC.resume()}paused=false;PP.innerHTML=PPI}
@@ -161,8 +161,8 @@ function setFS(on){if(on===FS)return;FS=on;document.body.classList.toggle('fs',o
   if(on){if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen()}
   else if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}
   if(on)hint();else HN.classList.remove('on');if(playing&&tick.i>=0)setTimeout(()=>mark(tick.i),80)}
-FSB.addEventListener('click',()=>setFS(!FS));
+FSB.addEventListener('click',()=>setFS(!FS));document.getElementById('fsX').addEventListener('click',()=>setFS(false));
 const HN=document.getElementById('fsHint');let hnT=0;   // how to get out: a short note when full screen opens (Esc on a computer, the same button on a phone)
-function hint(){HN.innerHTML=matchMedia('(hover:hover)').matches?'ליציאה ממסך מלא: <kbd>Esc</kbd>':'ליציאה ממסך מלא: הכפתור הכחול למעלה';HN.classList.add('on');clearTimeout(hnT);hnT=setTimeout(()=>HN.classList.remove('on'),3500)}
+function hint(){HN.innerHTML=matchMedia('(hover:hover)').matches?'ליציאה ממסך מלא: <kbd>Esc</kbd>':'ליציאה ממסך מלא: הכפתור בפינה';HN.classList.add('on');clearTimeout(hnT);hnT=setTimeout(()=>HN.classList.remove('on'),3500)}
 for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{if(FS&&!(document.fullscreenElement||document.webkitFullscreenElement))setFS(false)});   // the browser's own Esc / back
 addEventListener('keydown',e=>{if(e.key==='Escape'&&FS&&G.hidden)setFS(false)});
