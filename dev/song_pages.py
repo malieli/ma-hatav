@@ -385,7 +385,7 @@ def contour(notes,k=9):
 LEVELS={'מתחילים':('beginners.html','#3fae5a'),'בינוני':('intermediate.html','#e0a800'),'מתקדם':('advanced.html','#e5483f')}   # page in beta/shirim, colour
 HOLPAGES=set()
 HOLS={'חנוכה':'hanukkah','פורים':'purim','פסח':'pesach','שבת ושמחות':'shabbat','ראש השנה':'rosh-hashana','סוכות ושמחת תורה':'sukkot','מוזיקה קלאסית':'classical'}   # holiday pages (Mali 9.12, beta): beta/shirim/hag-<slug>.html, for a holiday with 2+ songs
-def hol_h1(h): return 'תווים ליצירות קלאסיות' if h.startswith('מוזיקה') else 'תווים לשירי '+h
+def hol_h1(h): return 'תווים למוזיקה קלאסית' if h.startswith('מוזיקה') else 'תווים לשירי '+h
 def index(data,only=None,T=None,hol=None):
     """the songs list. only = a level ('מתחילים') for the beginners page (Mali, 7.12): the same list, with only that level's songs"""
     T=T or dict(title='תווים לשירים להורדה – עם שמות התווים, להדפסה ולנגינה | רה דיאז',desc='תווים לשירים לילדים, עם שם מתחת לכל תו: שירי חגים, שיר השמחה ועוד. להאזנה, להדפסה ולתרגול במשחק תו-לי.',
@@ -396,7 +396,7 @@ def index(data,only=None,T=None,hol=None):
         f'<a href="{LEVELS[l][0]}"{" aria-current=page class=on" if l==only else ""} style="--c:{LEVELS[l][1]}"><i></i>{l}<em>{cnt[l]}</em></a>' for l in LEVELS if cnt[l])+(
         '<a href="./" class="all">כל השירים</a>' if only or hol else '')+'</nav>'
     if hol is not None:   # a holiday page: the other holiday pages instead of the level buttons (their counts are for all songs)
-        T['link']='<nav class="lvls" aria-label="חגים נוספים"><span>עוד:</span>'+''.join(f'<a href="hag-{HOLS[h]}.html" style="--c:{HOL_COL.get(h,"#f28c28")}"><i></i>{"יצירות קלאסיות" if h.startswith("מוזיקה") else "שירי "+h}</a>' for h in HOLS if h in HOLPAGES and h!=hol)+'<a href="./" class="all">כל השירים</a></nav>'
+        T['link']='<nav class="lvls" aria-label="חגים נוספים"><span>עוד:</span>'+''.join(f'<a href="hag-{HOLS[h]}.html" style="--c:{HOL_COL.get(h,"#f28c28")}"><i></i>{"מוזיקה קלאסית" if h.startswith("מוזיקה") else "שירי "+h}</a>' for h in HOLS if h in HOLPAGES and h!=hol)+'<a href="./" class="all">כל השירים</a></nav>'
     E=html.escape
     def card(sid,col):
         d=data[sid];c=d['c'].split(' · ')[0]

@@ -13,7 +13,7 @@ pages = sorted(p.parent.name for p in (ROOT / 'beta/shirim').glob('*/index.html'
 def mark(sid):   # what decides the PDF: the page minus its links to the shared files (their ?v= changes on every build)
     t = (ROOT / f'beta/shirim/{sid}/index.html').read_text(encoding='utf-8')
     t = re.sub(r'\?v=[0-9a-f]+', '', t)
-    css = (ROOT / 'beta/shirim/song.css').read_text(encoding='utf-8')
+    css = (ROOT / 'beta/shirim/song.css').read_text(encoding='utf-8') + 'mono-v1'   # bump when the printing itself changes
     return hashlib.md5((t + css).encode()).hexdigest()
 todo = [s for s in pages if made.get(s) != mark(s) or not (OUT / f'{s}.pdf').exists()]
 for f in OUT.glob('*.pdf'):   # a song that has no page any more
@@ -26,6 +26,9 @@ async def run():
             b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 1100, 'height': 1400})
             for sid in todo:
                 await pg.goto(f'http://localhost:8798/beta/shirim/{sid}/'); await pg.wait_for_timeout(900)
+                # no colours on paper (Mali 9.12): dark note heads + names, the level label and the logo in grey too
+                await pg.evaluate("for(const id of['mono']){const c=document.getElementById(id);if(c&&c.checked){c.checked=false;c.dispatchEvent(new Event('change'))}}")
+                await pg.add_style_tag(content='.lvl{background:none!important;color:#1f2340!important;box-shadow:inset 0 0 0 1px #1f234040}.pbrand img{filter:grayscale(1)}')
                 await pg.emulate_media(media='print')
                 await pg.pdf(path=str(OUT / f'{sid}.pdf'), format='A4', print_background=True, margin={'top': '12mm', 'bottom': '12mm', 'left': '12mm', 'right': '12mm'})
                 made[sid] = mark(sid); print('pdf', sid, (OUT / f'{sid}.pdf').stat().st_size // 1024, 'KB')
