@@ -85,4 +85,4 @@ for lp in ('beginners','intermediate','advanced','contact'):   # the level pages
     if off: t=t.replace('</head>','<style>'+','.join(f'[data-feature="{f}"]' for f in off)+'{display:none!important}</style></head>',1)
     open(f'shirim/{lp}.html','w').write(t.replace('../../','../'))
 print('song pages:',len(glob.glob('shirim/*/index.html')))
-print('NEXT: python3 dev/site_pages.py ../malieli.github.io  (publishes them at rediez.co.il/<id>), then commit + push both repos')
+print('NEXT: python3 dev/site_pages.py ../malieli.github.io  (publishes them at rediez.co.il/<id>), then python3 dev/check_site.py main && python3 dev/check_site.py site (the tester; fix anything it lists), then commit + push both repos')

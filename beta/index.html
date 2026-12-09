@@ -20,7 +20,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","LearningResource"],"name":"תו-לי","publisher":{"@type":"Organization","name":"רה דיאז"},"url":"https://malieli.github.io/ma-hatav/","inLanguage":"he","description":"משחק חינמי ללימוד קריאת תווים במפתח סול, עם רמה שמתאימה את עצמה לכל ילד.","genre":"משחק לימודי","learningResourceType":"משחק","teaches":"קריאת תווים במפתח סול","educationalLevel":"מתחילים","isAccessibleForFree":true,"gamePlatform":["Web browser","Mobile"],"applicationCategory":"Game","operatingSystem":"Any"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=fdf4213d">
+<link rel="stylesheet" href="style.css?v=cb2efcfa">
 </head>
 <body>
 <canvas id="cv" aria-label="לוח המשחק"></canvas>
@@ -125,7 +125,7 @@
 <div class="overlay hide" id="pause">
   <div class="panel">
     <img id="pauseImg" alt="">
-    <h1>הפסקה</h1>
+    <h2 class="ph">הפסקה</h2>
     <p>ההתקדמות שמורה. אפשר להמשיך מאותו מקום, או לצאת ולחזור אחר כך.</p>
     <button class="go" id="resumeBtn">ממשיכים</button><br>
     <button class="ghost" id="quitBtn" style="margin-top:12px">לצאת למסך הראשי</button>
@@ -136,7 +136,7 @@
     <button class="profClose endClose" id="endClose" aria-label="סגירה, חזרה למסך הראשי">✕</button>
     <img id="endImg" alt="">
     <div class="stars" id="stars"></div>
-    <h1 id="endTitle">סיימת סבב!</h1>
+    <h2 class="ph" id="endTitle">סיימת סבב!</h2>
     <p id="endTxt"></p>
     <p class="rankLine" id="rankLine" hidden></p>
     <button class="go" id="againBtn">עוד סבב</button>
