@@ -141,18 +141,18 @@ PRESSED();
 {const u=new URLSearchParams(location.search),k=u.get('key'),f=PAGE.sh&&u.get('v')==='full';if(k||f)setKey(vid(k,PAGE.sh&&!f))}
 document.getElementById('closeGame').addEventListener('click',closeGame);
 // ---- bigger / smaller notes (switch zoom) and full screen (switch fullscreen) — Mali 9.12 ----
-// one ladder from small to big: 6 / 4 / 3 / 2 / 1 bars a line (fewer bars = bigger notes). Computer opens on 4, phone on 2.
-const ZL=[['s6',1],['wide',1],['s3',1],['narrow',1],['s1',1]],ZD=()=>matchMedia('(max-width:600px)').matches?3:1;   // smaller only when it brings more bars to a line (Mali 9.12)
+// one ladder from small to big: 6 / 5 / 4 / 3 / 2 / 1 bars a line (fewer bars = bigger notes). Computer opens on 4, phone on 2.
+const ZL=[['s6',1],['s5',1],['wide',1],['s3',1],['narrow',1],['s1',1]],ZD=()=>matchMedia('(max-width:600px)').matches?4:2;   // smaller only when it brings more bars to a line (Mali 9.12)
 let ZI=null,ZH=null;try{const z=localStorage.getItem('rediez-zoom');if(z!==null&&ZL[+z])ZI=+z}catch(e){}
 function mergeZ(){if(!ZH)return;const t=document.createElement('template');t.innerHTML=ZH;
-  SH.querySelectorAll('.kv').forEach(kv=>{if(kv.querySelector('.s6'))return;const z=[...t.content.querySelectorAll('.kz')].find(e=>e.dataset.k===kv.dataset.k);if(z)kv.append(...z.children)})}
+  SH.querySelectorAll('.kv').forEach(kv=>{if(kv.querySelector('.s5'))return;const z=[...t.content.querySelectorAll('.kz')].find(e=>e.dataset.k===kv.dataset.k);if(z)kv.append(...z.children)})}
 let ZF=null;const zload=()=>ZF=ZF||fetch(PAGE.more.replace(/\.html$/,'-z.html')).then(r=>{if(!r.ok)throw r.status;return r.text()}).then(h=>{ZH=h;mergeZ()}).catch(e=>{ZF=null;throw e});
-const ZO=document.getElementById('zOut'),ZN=document.getElementById('zIn');
+const ZO=document.getElementById('zOut'),ZN=document.getElementById('zIn'),ZR=document.getElementById('zReset');
 async function zoom(i,keep){i=Math.max(0,Math.min(ZL.length-1,i));const[l,w]=ZL[i];if(/^s/.test(l))try{await zload()}catch(e){return}
   ZI=i;if(!keep)try{localStorage.setItem('rediez-zoom',i)}catch(e){}
   const on=i!==ZD();SH.classList.toggle('z',on);if(on){SH.dataset.l=l;SH.style.setProperty('--zw',w*100+'%')}else{delete SH.dataset.l;SH.style.removeProperty('--zw')}
-  ZO.disabled=i===0;ZN.disabled=i===ZL.length-1;if(playing&&tick.i>=0)mark(tick.i);else if(!MK.hidden&&EAR&&EAR.live)mark(FI)}   // at the smallest / biggest the button stays, just greyed (buttons don't disappear)
-ZO.addEventListener('click',()=>zoom((ZI??ZD())-1));ZN.addEventListener('click',()=>zoom((ZI??ZD())+1));
+  ZO.disabled=i===0;ZN.disabled=i===ZL.length-1;ZR.disabled=!on;ZR.textContent=on?'↺ רגיל':'גודל';ZR.setAttribute('aria-label',on?'חזרה לגודל הרגיל':'גודל התווים');if(playing&&tick.i>=0)mark(tick.i);else if(!MK.hidden&&EAR&&EAR.live)mark(FI)}   // at the smallest / biggest the button stays, just greyed (buttons don't disappear)
+ZO.addEventListener('click',()=>zoom((ZI??ZD())-1));ZR.addEventListener('click',()=>{zoom(ZD(),true);ZI=null;try{localStorage.removeItem('rediez-zoom')}catch(e){}});ZN.addEventListener('click',()=>zoom((ZI??ZD())+1));
 if(ZI!==null)zoom(ZI,true);else{ZO.disabled=ZD()===0;ZN.disabled=false}
 // full screen: the player, the settings and the music fill the screen (the page's real full screen where the browser has it; on iPhone the window)
 const STG=document.getElementById('stage'),FSB=document.getElementById('fsBtn'),FSI=FSB.innerHTML;let FS=false;
