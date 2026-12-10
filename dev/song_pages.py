@@ -129,7 +129,7 @@ def piece(sid,s):   # a piano piece (songs.js pno:1, Mali 10.12): the sheet = tw
     if not s.get('pno'):return None
     sys.path.insert(0,PIECE_DIR);import piece as PC
     f=os.path.join(PIECE_DIR,sid+'.json');bars=json.load(open(f));ks=KSMAP.get(s['t'],0)
-    draw=lambda per,W:subprocess.run(['node',os.path.join(os.path.dirname(PIECE_DIR),'piano_sheet.js'),f,str(per),str(W),str(ks),s['m'],P_TEMPO.get(sid,'')],capture_output=True,text=True,check=True).stdout
+    draw=lambda per,W:subprocess.run(['node',os.path.join(os.path.dirname(PIECE_DIR),'piano_sheet.js'),f,str(per),str(W),str(ks),s['m'],P_TEMPO.get(sid,'')],capture_output=True,text=True,check=True,env={**os.environ,'STYLE':'mid'}).stdout   # 'mid' look: between the first try and the song pages (Mali 10.12)
     barLen=s.get('bar') or (lambda a,b:a*4/b)(*map(int,s['m'].split('/')))
     return {'wide':draw(4,520),'narrow':draw(2,330),**PC.play(bars,barLen)}
 P_TEMPO={'gymnopedie-1':'Lent et douloureux'}   # the tempo word printed over the first line, as in the original
