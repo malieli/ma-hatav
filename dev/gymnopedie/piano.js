@@ -1,0 +1,113 @@
+// pianoSVG: two staves (right hand in treble, left hand in bass) for piano pieces — Mali 10.12, Satie's Gymnopédie No. 1 first.
+// bars = [{rh:[voiceUp,voiceDown], lh:[voiceUp,voiceDown]}], voice = [{p:['F#4','D4'] or [] for a rest, d:beats, t:tie to the next}]
+// o = {per: bars per line, W: width px, ks: key signature (+2 = two sharps), m: '3/4', tempo: 'Lent et douloureux', MG: glyphs}
+function pianoSVG(bars,o){
+  const MG=o.MG,per=o.per||4,W=o.W||520,ks=o.ks||0,[mn,md]=(o.m||'4/4').split('/').map(Number),barLen=mn*4/md;
+  const sp=o.sp||7,K=sp/250,INK='#1f2340',LINE='#1f2340';
+  const f=v=>Math.round(v*10)/10;
+  const LET='CDEFGAB',PC=[0,2,4,5,7,9,11];
+  const parse=n=>{const m=/^([A-G])(#|b)?(\d)$/.exec(n);return {d:LET.indexOf(m[1])+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,l:LET.indexOf(m[1]),o:+m[3]}};
+  const SH=[3,0,4,1,5,2,6],FL=[6,2,5,1,4,0,3];   // letters (C=0) of sharps / flats in key-signature order
+  const ksAlt=l=>ks>0&&SH.slice(0,ks).includes(l)?1:ks<0&&FL.slice(0,-ks).includes(l)?-1:0;
+  // staff geometry inside one system (y down): treble top line at T, bass top line at B
+  const top=o.tempo?4.2*sp:3.2*sp,T=top,TB=T+4*sp,B=TB+6.5*sp,BB=B+4*sp,H=BB+4.2*sp;
+  const yT=d=>TB-(d-2)*sp/2, yB=d=>BB-(d+10)*sp/2;   // d: C4 = 0; treble bottom line E4 = 2, bass bottom line G2 = -10
+  const lines=[];for(let i=0;i<bars.length;i+=per)lines.push(bars.slice(i,i+per).map((b,k)=>({...b,no:i+k})));
+  const gl=(k,x,y,sx=1,sy=1,c=INK)=>`<path d="${MG[k].p}" fill="${c}" transform="translate(${f(x)} ${f(y)}) scale(${f(K*sx*1000)/1000} ${-f(K*sy*1000)/1000})"/>`;
+  const gw=k=>MG[k].w*K;
+  const ln=(x1,y1,x2,y2,w=1,c=LINE)=>`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${c}" stroke-width="${w}"/>`;
+  const HW=MG.nhBlack.w*K;   // note-head width
+  // where each bar starts in quarters from the beginning (for the listening marker)
+  let q0=0;const barQ=bars.map(()=>{const q=q0;q0+=barLen;return q});
+  // ties into the next line: remember open ties per staff
+  const out=[];let pending=[];
+  lines.forEach((L,li)=>{
+    let s='';const first=li===0;
+    const keyW=Math.abs(ks)*1.05*sp,clefW=gw('gClef')+.9*sp,tsW=first?2.3*sp:0;
+    const x0=1.6*sp,xs=x0+clefW+keyW+tsW+.9*sp,xe=W-1;
+    const bw=(xe-xs)/per;
+    // staves
+    [T,B].forEach(t=>{for(let i=0;i<5;i++)s+=ln(x0,t+i*sp,xs+bw*L.length,t+i*sp,.9)});
+    // brace + system line
+    s+=gl('brace',x0-1.7*sp,BB,2.4,(BB-T)/(4*sp));
+    s+=ln(x0,T,x0,BB,1.2);
+    // clefs, key, time
+    s+=gl('gClef',x0+.45*sp,T+3*sp);s+=gl('fClef',x0+.35*sp,B+sp);
+    const kx=x0+.45*sp+clefW;
+    const KT=ks>0?[10,7,11,8,5,9,6]:[6,9,5,8,4,7,3],KB=KT.map(d=>d-14);
+    for(let i=0;i<Math.abs(ks);i++){const g=ks>0?'sharp':'flat',x=kx+i*1.05*sp;s+=gl(g,x,yT(KT[i]));s+=gl(g,x,yB(KB[i]))}
+    if(first){const tx=kx+keyW+.4*sp,num=(t,y)=>{let x=tx;[...String(t)].forEach(c=>{s+=gl('t'+c,x,y);x+=gw('t'+c)})};
+      [[T,yT],[B,yB]].forEach(([t])=>{num(mn,t+sp);num(md,t+3*sp)})}
+    if(first&&o.tempo)s+=`<text x="${f(xs-1.5*sp)}" y="${f(T-1.6*sp)}" font-family="Georgia,serif" font-weight="bold" font-style="italic" font-size="${f(1.55*sp)}" fill="${INK}" text-anchor="start" direction="ltr">${o.tempo}</text>`;
+    const heads=[];   // for ties: {staff,voice,bar,ev,pitch,x,y}
+    L.forEach((bar,bi)=>{
+      const bx=xs+bi*bw,last=bar.no===bars.length-1;
+      // bar line (through both staves)
+      if(last){s+=ln(bx+bw-3.2,T,bx+bw-3.2,BB,1);s+=`<rect x="${f(bx+bw-2)}" y="${f(T)}" width="2.6" height="${f(BB-T)}" fill="${LINE}"/>`}
+      else s+=ln(bx+bw,T,bx+bw,BB,1.1);
+      // columns: every onset in the bar, with room for accidentals
+      const ons=new Set([0]);['rh','lh'].forEach(h=>bar[h].forEach(v=>{let t=0;v.forEach(e=>{ons.add(+t.toFixed(3));t+=e.d})}));
+      const accAt=new Set();
+      const state={rh:{},lh:{}};
+      const xAt=t=>bx+1.6*sp+(t/barLen)*(bw-2.6*sp);
+      s+=`<g class="col" data-q="${barQ[bar.no]}" data-x="${f(bx)}" data-w="${f(bw)}"></g>`;
+      ['rh','lh'].forEach(h=>{
+        const yy=h==='rh'?yT:yB,mid=h==='rh'?6:-6,stT=h==='rh'?T:B,stB=h==='rh'?TB:BB;
+        const empty=v=>v.every(e=>!e.p.length);
+        bar[h].forEach((v,vi)=>{
+          if(empty(v)&&(vi===1&&h==='rh'||vi===0&&h==='lh'))return;   // the second voice disappears when it has nothing in this bar
+          const other=bar[h][1-vi],alone=empty(other);
+          let t=0;
+          v.forEach(e=>{
+            const x=xAt(t);
+            if(!e.p.length&&h==='lh'&&vi===0){   // left hand's upper voice: no rest when the chord above it is sounding (one chord across both staves, as in the original)
+              let tt=0;const rhv=bar.rh[1].find(x=>{const hit=tt<=t+1e-6&&t<tt+x.d-1e-6;tt+=x.d;return hit});
+              if(rhv&&rhv.p.length||rhv&&bar.rh[1].some(x=>x.p.length)){t+=e.d;return}}
+            if(!e.p.length){   // rest
+              if(e.d>=barLen-1e-6){const y=alone?stT+sp:(vi===0?stT-.0*sp:stT+3*sp);s+=gl('restWhole',bx+bw/2-gw('restWhole')/2,y)}
+              else if(e.d===2)s+=gl('restHalf',x,vi===0?stT+2*sp:stT+3*sp);
+              else{let ry=alone?stT+2*sp:vi===0?stT+.6*sp:stT+3.4*sp;   // keep clear of the other voice's notes at the same beat
+                let tt=0;const oe=other.find(x=>{const hit=Math.abs(tt-t)<1e-6;tt+=x.d;return hit});
+                if(!alone&&oe&&oe.p.length){const ds=oe.p.map(n=>parse(n).d);ry=vi===0?Math.min(ry,yy(Math.max(...ds))-2.4*sp):Math.max(ry,yy(Math.min(...ds))+2.4*sp)}
+                s+=gl('restQuarter',x+.1*sp,ry)}
+              t+=e.d;return}
+            const ns=e.p.map(parse).sort((a,b)=>a.d-b.d);
+            let up=vi===0;if(alone){const av=ns.reduce((a,n)=>a+n.d,0)/ns.length;up=av<=mid}
+            // accidentals: a sign when the note differs from the key or from earlier in the bar
+            const acc=ns.map(n=>{const k=n.l+'_'+n.o,cur=k in state[h]?state[h][k]:ksAlt(n.l);state[h][k]=n.a;return n.a===cur?null:n.a});
+            // heads: a second in a chord sits on the other side of the stem
+            const side=ns.map(()=>0);
+            if(up){for(let i=1;i<ns.length;i++)if(ns[i].d-ns[i-1].d===1&&side[i-1]===0)side[i]=1}
+            else{for(let i=ns.length-2;i>=0;i--)if(ns[i+1].d-ns[i].d===1&&side[i+1]===0)side[i]=-1}
+            const head=e.d>=4?'nhWhole':e.d>=2?'nhHalf':'nhBlack';
+            let ac=0;   // accidentals stacked in columns when close
+            const accCols=[];
+            ns.map((n,i)=>[n,i]).reverse().forEach(([n,i])=>{if(acc[i]==null)return;const g=acc[i]<0?'flat':acc[i]>0?'sharp':'natural';
+              let col=0;while(accCols.some(c=>c.col===col&&Math.abs(c.d-n.d)<6))col++;accCols.push({col,d:n.d});
+              const ax=x-.35*sp-gw(g)-col*1.05*sp+(side[i]<0?-HW:0);s+=gl(g,ax,yy(n.d))});
+            ns.forEach((n,i)=>{const y=yy(n.d),hx=x+side[i]*HW;
+              // ledger lines
+              const lo=h==='rh'?2:-10,hi=lo+8;
+              if(n.d<lo)for(let dd=lo-2;dd>=n.d;dd-=2)s+=ln(hx-.45*sp,yy(dd),hx+HW+.45*sp,yy(dd),1);
+              if(n.d>hi)for(let dd=hi+2;dd<=n.d;dd+=2)s+=ln(hx-.45*sp,yy(dd),hx+HW+.45*sp,yy(dd),1);
+              s+=gl(head,hx,y);
+              // dot
+              if(Math.abs(e.d-3)<1e-6||Math.abs(e.d-1.5)<1e-6||Math.abs(e.d-.75)<1e-6){const dy=(n.d%2===0)?-sp/2:0;s+=gl('dot',x+HW+(side.some(v=>v>0)?HW:0)+.35*sp,y+dy)}
+              heads.push({h,vi,bar:bar.no,e,pitch:n.d*10+n.a,x:hx,y,up,last:false})});
+            if(head!=='nhWhole'){const yl=yy(ns[0].d),yh=yy(ns[ns.length-1].d);
+              if(up){const sx=x+HW-.6;s+=ln(sx,yl-.0,sx,Math.min(yh-3.5*sp,h==='rh'?yy(6):yy(-6)),1.1)}
+              else{const sx=x+.6;s+=ln(sx,yh,sx,Math.max(yl+3.5*sp,h==='rh'?yy(6):yy(-6)),1.1)}}
+            t+=e.d})})});
+      });
+    // ties: from a tied head to the same pitch in the same voice next time it sounds
+    const tieArc=(x1,x2,y,up)=>{const dy=up?-1:1,yy=y+dy*.6*sp,c=dy*1.4*sp;return `<path d="M${f(x1)} ${f(yy)}C${f(x1+(x2-x1)*.25)} ${f(yy+c)} ${f(x2-(x2-x1)*.25)} ${f(yy+c)} ${f(x2)} ${f(yy)}C${f(x2-(x2-x1)*.25)} ${f(yy+c*.75)} ${f(x1+(x2-x1)*.25)} ${f(yy+c*.75)} ${f(x1)} ${f(yy)}Z" fill="${INK}"/>`};
+    pending.forEach(p=>{const nx=heads.find(q=>q.h===p.h&&q.vi===p.vi&&q.pitch===p.pitch);const x2=nx?nx.x-.15*sp:xs+.5*sp;s+=tieArc(xs-1.2*sp,x2,p.y2,p.up)});
+    pending=[];
+    heads.forEach((hd,i)=>{if(!hd.e.t)return;const nx=heads.find((q,j)=>j>i&&q.h===hd.h&&q.vi===hd.vi&&q.pitch===hd.pitch&&q.e!==hd.e);
+      if(nx)s+=tieArc(hd.x+HW+.15*sp,nx.x-.15*sp,hd.y,hd.up);
+      else{s+=tieArc(hd.x+HW+.15*sp,xe-.3*sp,hd.y,hd.up);pending.push({h:hd.h,vi:hd.vi,pitch:hd.pitch,y2:hd.y,up:hd.up})}});
+    out.push(`<svg class="psys" viewBox="0 0 ${W} ${f(H)}" width="${W}" height="${f(H)}" xmlns="http://www.w3.org/2000/svg" data-bars="${L[0].no}-${L[L.length-1].no}">${s}</svg>`);
+  });
+  return out.join('\n');
+}
+if(typeof module!=='undefined')module.exports={pianoSVG};
