@@ -28,9 +28,12 @@ async function listen(from){from=typeof from==='number'?from:0;if(playing)return
       const o=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();o.buffer=CLICK();f.type='bandpass';f.frequency.value=up?2600:1900;f.Q.value=4;
       o.connect(f);f.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(up?1.6:1,tt);g.gain.exponentialRampToValueAtTime(.001,tt+.03);o.start(tt);o.stop(tt+.04);srcs.push(o)}}
   if(PAGE.pn){const off=from?PAGE.mt[from]:0;starts=PAGE.mt.map((q,i)=>i<from?-1:t+(q-off)*beat);   // a piano piece: both hands (Mali 10.12)
-    PAGE.pn.forEach(([m,q,len,v,v0])=>{if(q<off-1e-6)return;if(MKOFF)v=v0;   // performance marks off: every note at its plain loudnessconst at=t+(q-off)*beat;
-      if(B==='p2'){const s=PIANO.note(AC,AC.destination,m,at,len*beat,v);if(s)srcs.push(s);return}
-      const b=B[m-60];if(b){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85*v,at);g.gain.setTargetAtTime(0,at+Math.max(.3,len*beat*.9),.15);s.start(at);s.stop(at+len*beat+1);srcs.push(s)}});
+    // schedule a few seconds ahead at a time (not all 450+ notes at once — phones choke on that and the sound breaks up)
+    const EV=PAGE.pn.filter(e=>e[1]>=off-1e-6);let k=0;const pump=()=>{if(!playing)return;const lim=AC.currentTime+3;
+      while(k<EV.length){let[m,q,len,v,v0]=EV[k];const at=t+(q-off)*beat;if(at>lim)break;k++;if(MKOFF)v=v0;   // performance marks off: every note at its plain loudness
+        if(B==='p2'){const s=PIANO.note(AC,AC.destination,m,at,len*beat,v);if(s)srcs.push(s);continue}
+        const b=B[m-60];if(b){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85*v,at);g.gain.setTargetAtTime(0,at+Math.max(.3,len*beat*.9),.15);s.start(at);s.stop(at+len*beat+1);srcs.push(s)}}
+      if(k<EV.length)tm.push(setTimeout(pump,400))};pump();
     endT=t+(PAGE.end-off)*beat+.5;raf=requestAnimationFrame(tick);return}
   let q=0;const bar=PAGE.bar||4,down=x=>PAGE.bs?PAGE.bs.concat(PAGE.pk).some(y=>Math.abs(y-x)<1e-6):Math.abs(((x-PAGE.pk)%bar+bar)%bar)<1e-6;
   NOTES.forEach(([m,len,fe],i)=>{const q0=q;q+=len;if(i<from){starts.push(-1);return}if(fe)len+=Math.min(len*.5,2);
