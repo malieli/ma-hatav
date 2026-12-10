@@ -72,7 +72,8 @@ function pianoSVG(bars,o){
               else if(e.d===2)s+=gl('restHalf',x,vi===0?stT+2*sp:stT+3*sp);
               else{let ry=alone?stT+2*sp:vi===0?stT+.6*sp:stT+3.4*sp;   // keep clear of the other voice's notes at the same beat
                 let tt=0;const oe=other.find(x=>{const hit=Math.abs(tt-t)<1e-6;tt+=x.d;return hit});
-                if(!alone&&oe&&oe.p.length){const ds=oe.p.map(n=>parse(n).d);ry=vi===0?Math.min(ry,yy(Math.max(...ds))-2.4*sp):Math.max(ry,yy(Math.min(...ds))+2.4*sp)}
+                if(!alone&&oe&&!oe.p.length&&Math.abs(oe.d-e.d)<1e-6){if(vi===0){t+=e.d;return}ry=stT+2*sp}   // both voices rest together: one shared rest in the middle (Mali 10.12)
+                else if(!alone&&oe&&oe.p.length){const ds=oe.p.map(n=>parse(n).d);ry=vi===0?Math.min(ry,yy(Math.max(...ds))-2.4*sp):Math.max(ry,yy(Math.min(...ds))+2.4*sp)}
                 s+=gl('restQuarter',x+.1*sp,ry)}
               tieIn[h+vi]=[];t+=e.d;return}
             const ns=e.p.map(parse).sort((a,b)=>a.d-b.d);
