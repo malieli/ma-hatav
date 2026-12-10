@@ -170,7 +170,11 @@ MIDI loses the pickup (give --pickup in the file's beats) and the spelling — p
   song_pages.py piece(): wide = 4 bars a line (W520), phone = 2 (W330); PAGE.pn = every note of both hands [midi,start,len,vel] (ties merged), PAGE.mt = start of each melody note (marker), PAGE.notes = melody.
   LOOK (Mali 10.12, chose from a compare page A/B/C): style 'mid' = space 8.2, lines 1.1, room by note length, bar numbers at line starts, tempo over line 1 = 'Lent et douloureux — לאט ובעצב' (Mali 10.12: Satie's own words + Hebrew) — 'still the site's style, but more grown-up'. All notes black, no names, no colour/name toggles (Mali). Chord notes below middle C sit in the bass staff, as in Satie's original. Piano pages (<main class=pno>) hide tabs and metronome for now; the size buttons work (Mali 10.12: piano z8..z1 drawn by piano_sheet.js into sheets/<id>-z.html). PRINT / PDF: its own layout .prt (6 bars a line, W800) shown only in print — Gymnopédie = 3 A4 pages (was 6; Mali: no wasted room).
 - Source: first edition (IMSLP #965445, PDF Mali downloaded); typed from Mutopia's public-domain .ly, checked bar by bar against the scan (dev/gymnopedie/).
-- Not drawn yet: dynamics (pp, f), slurs/hairpins. Beams are not supported yet (Mali's own 'Invention' needs them — her next piano piece idea).
+- MARKS (Mali 10.12): dev/pieces/<id>.json = {bars, marks}; marks live apart from the notes (see the top of dev/pieces/piece.py):
+  {t:'dyn', at:[bar,beat], v:'pp'|'p'|'mp'|'mf'|'f'|'ff'} — drawn between the staves, ending just before beat 2; listening plays softer/louder from that bar (piece.py DYN);
+  {t:'slur', from:[bar,beat], to:[bar,beat]} — an arc over the melody, above the stems, split across lines; drawn only (Mali: the player needn't do anything with it now).
+  Bars count from 1, beats from 0 in quarters. Gymnopédie: dynamics + slurs from the first edition (= Mutopia's, checked against the scan). Not drawn yet: hairpins (< >).
+- LEVEL: level() adds 12 for a piano piece (PNO_T = titles with pno:1) — two staves at once; Gymnopédie = מתקדם (Mali 10.12). Beams are not supported yet (Mali's own 'Invention' needs them — her next piano piece idea).
 
 ## Hall of fame (Supabase)
 - Project `ma-hatav`, table `hall_of_fame`, anonymous auth. Only the **publishable** key is in the code — that's fine and public by design.

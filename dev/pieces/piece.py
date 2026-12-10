@@ -1,4 +1,7 @@
-"""Piano pieces (two staves, Mali 10.12): dev/pieces/<id>.json = bars [{rh:[up,down],lh:[up,down]}], voice = [{p:['F#4',..] or [] (rest), d:beats, t:tie}].
+"""Piano pieces (two staves, Mali 10.12): dev/pieces/<id>.json = {bars:[{rh:[up,down],lh:[up,down]}], marks:[...]}, voice = [{p:['F#4',..] or [] (rest), d:beats, t:tie}].
+marks (Mali 10.12) — everything printed over the notes, kept apart from them; bars count from 1, beats from 0 (in quarters):
+  {t:'dyn', at:[bar,beat], v:'pp'|'p'|'mp'|'mf'|'f'|'ff'}   dynamics, drawn between the staves; listening plays softer / louder from there
+  {t:'slur', from:[bar,beat], to:[bar,beat]}                a slur (legato arc) over the melody; drawn only (the piano already plays it joined)
 melody(bars) -> the songs.js n string (right hand's upper voice, top note of a chord; tied notes written per bar)
 play(bars)   -> what the page plays: events [midi,start,len,vel] for both hands (ties merged), melody attacks [[midi,len]] and their start times"""
 import json,re,sys
@@ -18,10 +21,12 @@ def melody(bars):
             out.append(f"{top(e['p'])} {fmt(e['d'])}")
     return ','.join(out)
 def fmt(x):return str(int(x)) if abs(x-round(x))<1e-9 else str(x)
-def play(bars,barLen):
+DYN={'pp':.72,'p':.84,'mp':.94,'mf':1,'f':1.18,'ff':1.3}
+def play(bars,barLen,marks=()):
+    dyn=sorted((m['at'][0],DYN[m['v']]) for m in marks if m['t']=='dyn')
     ev=[];open_={}   # (hand,voice,midi) -> the event a tie carries on
     q0=0
-    for b in bars:
+    for bno,b in enumerate(bars,1):
         for h in ('rh','lh'):
             for vi,v in enumerate(b[h]):
                 q=q0
@@ -32,7 +37,8 @@ def play(bars,barLen):
                         if k in open_:x=open_.pop(k);x['l']+=e['d']
                         else:
                             mel=h=='rh' and vi==0 and m==tp
-                            x={'m':m,'s':q,'l':e['d'],'v':.74 if mel else .5 if h=='rh' else .56,'mel':mel};ev.append(x)
+                            k_=([v for b_,v in dyn if b_<=bno] or [1])[-1]   # the dynamic in force at this bar
+                            x={'m':m,'s':q,'l':e['d'],'v':round(min(1,(.74 if mel else .5 if h=='rh' else .56)*k_),3),'mel':mel};ev.append(x)
                         if e.get('t'):open_[k]=x
                     q+=e['d']
         q0+=barLen
@@ -41,4 +47,4 @@ def play(bars,barLen):
     notes=[[x['m'],round((M[i+1]['s'] if i+1<len(M) else q0)-x['s'],3)] for i,x in enumerate(M)]
     return {'pn':[[x['m'],round(x['s'],3),round(x['l'],3),x['v']] for x in ev],'mt':[round(x['s'],3) for x in M],'notes':notes,'end':q0}
 if __name__=='__main__':
-    b=json.load(open(sys.argv[1]));print(melody(b));P=play(b,3);print(len(P['pn']),len(P['mt']),P['end']);print(P['notes'][:12])
+    D=json.load(open(sys.argv[1]));b=D['bars'];print(melody(b));P=play(b,3,D['marks']);print(len(P['pn']),len(P['mt']),P['end']);print(P['notes'][:12])

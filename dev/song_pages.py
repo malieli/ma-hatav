@@ -89,6 +89,7 @@ def pickup(v):   # length of an opening part-bar (quarter notes), 0 when the son
 # key signatures by title, straight from beta/songs.js (the page data has no ks)
 KSMAP=json.loads(subprocess.run(['node','-e',"global.window={};eval(require('fs').readFileSync('beta/songs.js','utf8').replace(/^const SONGS/m,'global.SONGS'));console.log(JSON.stringify(Object.fromEntries(SONGS.map(s=>[s.t,s.ks||0]))))"],capture_output=True,text=True,check=True).stdout)
 FL7,SH7=[6,2,5,1,4,0,3],[3,0,4,1,5,2,6]   # degree (C=0) of each flat / sharp, in key-signature order
+PNO_T=set(re.findall(r"t:'([^']+)'[^}]*?\bpno:1",open('beta/songs.js').read()))   # titles of the piano pieces
 def level(v):
     """how hard a song is to read and play -> (score, label). Mali, 7.12 (second round, approved 8.12):
     different notes · sharps/flats IN THE KEY SIGNATURE + every note outside the key · range · biggest leap ·
@@ -106,6 +107,7 @@ def level(v):
     # repeats make reading harder (going back, finding the place again); 1st/2nd endings even more (Mali, 9.12). Length = notes as PLAYED.
     reps=sum(1 for n in ns if n.get('rep'));endings=any(n.get('vo') for n in ns);played=len(v.get('seq') or ns)
     sc=len(names)*.6+abs(ks)*1.2+len(chrom)*1.5+(max(ms)-min(ms))/4+leap/4+rhythm+played/40+reps*1.5+(2 if endings else 0)+max(0,played-120)/40
+    if v['t'] in PNO_T:sc+=12   # a piano piece (two hands, two staves) is read on both staves at once — Mali 10.12: גימנופדי = מתקדם
     return round(sc,1),('מתחילים' if sc<13 else 'בינוני' if sc<25 else 'מתקדם')
 def midis(v): return [[60+12*(n['d']//7)+[0,2,4,5,7,9,11][n['d']%7]+n['a'],n['b']+n['r']]+([1] if n.get('fe') else []) for n in v['notes']]   # a 3rd item 1 = fermata (hold longer when listening)
 ICO_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>'
@@ -128,10 +130,10 @@ PIECE_DIR=os.path.join(os.path.dirname(os.path.abspath(__file__)),'pieces')
 def piece(sid,s):   # a piano piece (songs.js pno:1, Mali 10.12): the sheet = two staves drawn by dev/piano_sheet.js, the page plays both hands
     if not s.get('pno'):return None
     sys.path.insert(0,PIECE_DIR);import piece as PC
-    f=os.path.join(PIECE_DIR,sid+'.json');bars=json.load(open(f));ks=KSMAP.get(s['t'],0)
+    f=os.path.join(PIECE_DIR,sid+'.json');D=json.load(open(f));bars=D['bars'];ks=KSMAP.get(s['t'],0)
     draw=lambda per,W:subprocess.run(['node',os.path.join(os.path.dirname(PIECE_DIR),'piano_sheet.js'),f,str(per),str(W),str(ks),s['m'],P_TEMPO.get(sid,'')],capture_output=True,text=True,check=True,env={**os.environ,'STYLE':'mid'}).stdout   # 'mid' look: between the first try and the song pages (Mali 10.12)
     barLen=s.get('bar') or (lambda a,b:a*4/b)(*map(int,s['m'].split('/')))
-    return {'wide':draw(4,520),'narrow':draw(2,330),'z8':draw(8,940),'z6':draw(6,720),'z5':draw(5,620),'z3':draw(3,430),'z1':draw(1,230),'prt':draw(6,800),**PC.play(bars,barLen)}   # z* = the size ladder (Mali 10.12: piano pieces get − גודל + too)
+    return {'wide':draw(4,520),'narrow':draw(2,330),'z8':draw(8,940),'z6':draw(6,720),'z5':draw(5,620),'z3':draw(3,430),'z1':draw(1,230),'prt':draw(6,800),**PC.play(bars,barLen,D.get('marks',[]))}   # z* = the size ladder (Mali 10.12: piano pieces get − גודל + too)
 P_TEMPO={'gymnopedie-1':'Lent et douloureux — לאט ובעצב'}   # the tempo over the first line: Satie wrote 'Lent et douloureux'; Mali 10.12: keep Satie's words + a Hebrew translation
 def page(sid,P,s,more=''):
     PN=piece(sid,s)
