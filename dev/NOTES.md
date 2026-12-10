@@ -185,6 +185,7 @@ MIDI loses the pickup (give --pickup in the file's beats) and the spelling — p
 - Project `ma-hatav`, table `hall_of_fame`, anonymous auth. Only the **publishable** key is in the code — that's fine and public by design.
 - Never ask for, store or use the database password or the secret/service_role key.
 - Beta is read-only for the hall of fame (`IS_BETA`); production writes.
+- 10.12: the free project got paused (no activity ~a week) → table didn't load; Mali restored it (Active). Keep-alive: `.github/workflows/supabase-keepalive.yml` reads 1 row Mon+Thu (publishable key, read-only); a failed read fails the run → GitHub e-mails Mali. Manual run: Actions tab → Supabase keep-alive → Run workflow.
 
 ## Key game state (in the JS)
 `st` = menu/play/end · round = 20 notes (`roundLen()`) · no level-up unlock in the last 3 notes; the round always ends with a summary (`endRound()`) ·

@@ -1,0 +1,31 @@
+# היכל התהילה – שמירה על פרויקט ה-Supabase ער
+# Supabase משהים פרויקט חינמי אחרי שבוע בלי פעילות (קרה ב-10.12).
+# פעם בשבוע הבדיקה הזאת קוראת את הטבלה (קריאה בלבד, עם המפתח הציבורי שכבר נמצא ב-game.js).
+# אם הקריאה נכשלת – הריצה נכשלת ו-GitHub שולח מייל.
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: '17 6 * * 1,4'   # שני וחמישי, 08:17 שעון ישראל (חורף)
+  workflow_dispatch:          # אפשר להריץ ידנית מלשונית Actions
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read hall_of_fame
+        env:
+          SB_URL: https://orxehylrjaegqfxiurzd.supabase.co
+          SB_KEY: sb_publishable_-zf5H0Z4Gzu2qb8bM8q5qw_B8cmSLuo
+        run: |
+          code=$(curl -s -o body.json -w '%{http_code}' \
+            "$SB_URL/rest/v1/hall_of_fame?select=nickname&limit=1" \
+            -H "apikey: $SB_KEY")
+          echo "HTTP $code"; head -c 200 body.json; echo
+          if [ "$code" != "200" ]; then
+            echo "::error::היכל התהילה לא נטען (HTTP $code) – כנראה הפרויקט ב-Supabase הושהה. להיכנס ל-supabase.com/dashboard וללחוץ Restore."
+            exit 1
+          fi
