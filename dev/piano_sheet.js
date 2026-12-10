@@ -3,7 +3,7 @@
 // o = {per: bars per line, W: width px, ks: key signature (+2 = two sharps), m: '3/4', tempo: 'Lent et douloureux', MG: glyphs}
 function pianoSVG(bars,o){
   const MG=o.MG,per=o.per||4,W=o.W||520,ks=o.ks||0,[mn,md]=(o.m||'4/4').split('/').map(Number),barLen=mn*4/md;
-  const sp=o.sp||7,K=sp/250,INK='#1f2340',LINE='#1f2340';
+  const SITE=o.style==='site',sp=SITE?10:(o.sp||7),K=sp/250,INK='#1f2340',LINE='#1f2340',LW=SITE?1.3:.9,BW=SITE?1.3:1.1,SW=SITE?1.2:1.1;   // site = the song pages' look (sheetSVG: space 10, lines 1.3)
   const NOTE_COL=['#e5483f','#f28c28','#f2c21b','#3fae5a','#2fa6d8','#7e57c2','#e35d9c'],NM=['דו','רה','מי','פה','סול','לה','סי'];   // the game's colours and names — on the melody only (Mali 10.12)
   const tieIn={};   // per voice: pitches that arrive tied from the previous note (drawn dark, no name: the melody marker counts only the notes you play)
   const f=v=>Math.round(v*10)/10;
@@ -29,7 +29,7 @@ function pianoSVG(bars,o){
     const x0=1.6*sp,xs=x0+clefW+keyW+tsW+.9*sp,xe=W-1;
     const bw=(xe-xs)/per;
     // staves
-    [T,B].forEach(t=>{for(let i=0;i<5;i++)s+=ln(x0,t+i*sp,xs+bw*L.length,t+i*sp,.9)});
+    [T,B].forEach(t=>{for(let i=0;i<5;i++)s+=ln(x0,t+i*sp,xs+bw*L.length,t+i*sp,LW)});
     // brace + system line
     s+=gl('brace',x0-1.7*sp,BB,2.4,(BB-T)/(4*sp));
     s+=ln(x0,T,x0,BB,1.2);
@@ -40,18 +40,20 @@ function pianoSVG(bars,o){
     for(let i=0;i<Math.abs(ks);i++){const g=ks>0?'sharp':'flat',x=kx+i*1.05*sp;s+=gl(g,x,yT(KT[i]));s+=gl(g,x,yB(KB[i]))}
     if(first){const tx=kx+keyW+.4*sp,num=(t,y)=>{let x=tx;[...String(t)].forEach(c=>{s+=gl('t'+c,x,y);x+=gw('t'+c)})};
       [[T,yT],[B,yB]].forEach(([t])=>{num(mn,t+sp);num(md,t+3*sp)})}
-    if(first&&o.tempo)s+=`<text x="${f(xs-1.5*sp)}" y="${f(T-1.6*sp)}" font-family="Georgia,serif" font-weight="bold" font-style="italic" font-size="${f(1.55*sp)}" fill="${INK}" text-anchor="start" direction="ltr">${o.tempo}</text>`;
+    if(SITE&&!first)s+=`<text x="${f(x0+1)}" y="${f(T-.9*sp)}" font-size="11" font-style="italic" font-family="'Times New Roman',Georgia,serif" fill="${INK}">${L[0].no+1}</text>`;
+    if(first&&o.tempo&&!SITE)s+=`<text x="${f(xs-1.5*sp)}" y="${f(T-1.6*sp)}" font-family="Georgia,serif" font-weight="bold" font-style="italic" font-size="${f(1.55*sp)}" fill="${INK}" text-anchor="start" direction="ltr">${o.tempo}</text>`;
     const heads=[];   // for ties: {staff,voice,bar,ev,pitch,x,y}
     L.forEach((bar,bi)=>{
       const bx=xs+bi*bw,last=bar.no===bars.length-1;
       // bar line (through both staves)
       if(last){s+=ln(bx+bw-3.2,T,bx+bw-3.2,BB,1);s+=`<rect x="${f(bx+bw-2)}" y="${f(T)}" width="2.6" height="${f(BB-T)}" fill="${LINE}"/>`}
-      else s+=ln(bx+bw,T,bx+bw,BB,1.1);
+      else s+=ln(bx+bw,T,bx+bw,BB,BW);
       // columns: every onset in the bar, with room for accidentals
       const ons=new Set([0]);['rh','lh'].forEach(h=>bar[h].forEach(v=>{let t=0;v.forEach(e=>{ons.add(+t.toFixed(3));t+=e.d})}));
       const accAt=new Set();
       const state={rh:{},lh:{}};
-      const xAt=t=>bx+1.6*sp+(t/barLen)*(bw-2.6*sp);
+      const OL=[...ons].sort((a,b)=>a-b),GW=OL.map((t,i)=>29+14*Math.sqrt((OL[i+1]??barLen)-t)),GT=GW.reduce((a,b)=>a+b,0);
+      const xAt=SITE?t=>{let x=bx+1.4*sp;for(let i=0;i<OL.length&&OL[i]<t-1e-6;i++)x+=GW[i]/GT*(bw-2.4*sp);return x}:t=>bx+1.6*sp+(t/barLen)*(bw-2.6*sp);
       s+=`<g class="col" data-q="${barQ[bar.no]}" data-x="${f(bx)}" data-w="${f(bw)}"></g>`;
       ['rh','lh'].forEach(h=>{
         const yy=h==='rh'?yT:yB,mid=h==='rh'?6:-6,stT=h==='rh'?T:B,stB=h==='rh'?TB:BB;
@@ -100,8 +102,8 @@ function pianoSVG(bars,o){
               heads.push({h,vi,bar:bar.no,e,pitch:n.d*10+n.a,x:hx,y,up,last:false})});
             tieIn[h+vi]=e.t?ns.map(n=>n.d*10+n.a):[];
             if(head!=='nhWhole'){const yl=yy(ns[0].d),yh=yy(ns[ns.length-1].d);
-              if(up){const sx=x+HW-.6;s+=ln(sx,yl-.0,sx,Math.min(yh-3.5*sp,h==='rh'?yy(6):yy(-6)),1.1)}
-              else{const sx=x+.6;s+=ln(sx,yh,sx,Math.max(yl+3.5*sp,h==='rh'?yy(6):yy(-6)),1.1)}}
+              if(up){const sx=x+HW-.6;s+=ln(sx,yl-.0,sx,Math.min(yh-3.5*sp,h==='rh'?yy(6):yy(-6)),SW)}
+              else{const sx=x+.6;s+=ln(sx,yh,sx,Math.max(yl+3.5*sp,h==='rh'?yy(6):yy(-6)),SW)}}
             t+=e.d})})});
       });
     // ties: from a tied head to the same pitch in the same voice next time it sounds
@@ -120,4 +122,4 @@ if(typeof module!=='undefined')module.exports={pianoSVG};
 if(typeof require!=='undefined'&&require.main===module){const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..');
   const G=fs.readFileSync(path.join(R,'beta/game.js'),'utf8'),i=G.indexOf('const MG='),j=G.indexOf('};',i);const MG=eval('('+G.slice(i+9,j+1)+')');
   Object.assign(MG,JSON.parse(fs.readFileSync(path.join(__dirname,'pieces/mg2.json'),'utf8')));
-  const [file,per,W,ks,m,tempo]=process.argv.slice(2);process.stdout.write(pianoSVG(JSON.parse(fs.readFileSync(file,'utf8')),{per:+per,W:+W,ks:+(ks||0),m:m||'4/4',tempo:tempo||'',MG,sp:+W>400?6.2:5}))}
+  const [file,per,W,ks,m,tempo]=process.argv.slice(2);process.stdout.write(pianoSVG(JSON.parse(fs.readFileSync(file,'utf8')),{per:+per,W:+W,ks:+(ks||0),m:m||'4/4',tempo:tempo||'',MG,sp:+W>400?6.2:5,style:process.env.STYLE||''}))}
