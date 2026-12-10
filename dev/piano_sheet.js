@@ -58,6 +58,7 @@ function pianoSVG(bars,o){
       const OL=[...ons].sort((a,b)=>a-b),GW=OL.map((t,i)=>29+14*Math.sqrt((OL[i+1]??barLen)-t)),GT=GW.reduce((a,b)=>a+b,0);
       const xAt=SITE?t=>{let x=bx+1.4*sp;for(let i=0;i<OL.length&&OL[i]<t-1e-6;i++)x+=GW[i]/GT*(bw-2.4*sp);return x}:t=>bx+1.6*sp+(t/barLen)*(bw-2.6*sp);
       BX[bar.no]=xAt;
+      OL.forEach(t=>s+=`<rect class="on" x="${f(xAt(t))}" y="${f(T)}" width="${f(HW)}" height="1" fill="none"/>`);   // one per beat that sounds (either hand): the listening marker walks these (Mali 10.12)
       if(bar.dyn){const dw=[...bar.dyn].reduce((a,c)=>a+gw(c==='f'?'dynF':'dynP')*.82,0);let dx=Math.max(bx+.6*sp,xAt(Math.min(1,barLen))-dw-.7*sp);const dy=TB+(B-TB)*.62;[...bar.dyn].forEach(c=>{const g=c==='f'?'dynF':'dynP';s+=gl(g,dx,dy,1,1,INK,'mk');dx+=gw(g)*.82})}   // pp / p / f between the staves, as in the original (Mali 10.12)   // dynamics end just before beat 2, clear of the stems
       s+=`<g class="col" data-q="${barQ[bar.no]}" data-x="${f(bx)}" data-w="${f(bw)}"></g>`;
       ['rh','lh'].forEach(h=>{

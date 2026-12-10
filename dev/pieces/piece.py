@@ -60,6 +60,14 @@ def play(bars,barLen,marks=()):
     ev.sort(key=lambda x:(x['s'],x['m']))
     M=[x for x in ev if x['mel']]
     notes=[[x['m'],round((M[i+1]['s'] if i+1<len(M) else q0)-x['s'],3)] for i,x in enumerate(M)]
-    return {'pn':[[x['m'],round(x['s'],3),round(x['l'],3),x['v'],x['v0']] for x in ev],'mt':[round(x['s'],3) for x in M],'notes':notes,'end':q0}
+    oq=[]   # every moment something starts, in either hand (the same columns piano_sheet.js marks with rect.on)
+    for i,b in enumerate(bars):
+        ons={0.0}
+        for h in ('rh','lh'):
+            for v in b[h]:
+                t=0
+                for e in v:ons.add(round(t,3));t+=e['d']
+        oq+=[round(i*barLen+t,3) for t in sorted(ons)]
+    return {'oq':oq,'pn':[[x['m'],round(x['s'],3),round(x['l'],3),x['v'],x['v0']] for x in ev],'mt':[round(x['s'],3) for x in M],'notes':notes,'end':q0}
 if __name__=='__main__':
     D=json.load(open(sys.argv[1]));b=D['bars'];print(melody(b));P=play(b,3,D['marks']);print(len(P['pn']),len(P['mt']),P['end']);print(P['notes'][:12])
