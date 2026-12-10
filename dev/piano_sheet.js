@@ -12,7 +12,7 @@ function pianoSVG(bars,o){
   const SH=[3,0,4,1,5,2,6],FL=[6,2,5,1,4,0,3];   // letters (C=0) of sharps / flats in key-signature order
   const ksAlt=l=>ks>0&&SH.slice(0,ks).includes(l)?1:ks<0&&FL.slice(0,-ks).includes(l)?-1:0;
   // staff geometry inside one system (y down): treble top line at T, bass top line at B
-  const top=o.names?6.4*sp:o.tempo?4.2*sp:3.2*sp,T=top,TB=T+4*sp,B=TB+6.5*sp,BB=B+4*sp,H=BB+(o.names?6.6:5.2)*sp;
+  const top=o.names?6.4*sp:o.tempo?4.4*sp:3.2*sp,T=top,TB=T+4*sp,B=TB+6.5*sp,BB=B+4*sp,H=BB+(o.names?6.6:5.2)*sp;
   const yT=d=>TB-(d-2)*sp/2, yB=d=>BB-(d+10)*sp/2;   // d: C4 = 0; treble bottom line E4 = 2, bass bottom line G2 = -10
   const lines=[];for(let i=0;i<bars.length;i+=per)lines.push(bars.slice(i,i+per).map((b,k)=>({...b,no:i+k})));
   const gl=(k,x,y,sx=1,sy=1,c=INK,cl='')=>`<path${cl?` class="${cl}"`:''} d="${MG[k].p}" fill="${c}" transform="translate(${f(x)} ${f(y)}) scale(${f(K*sx*1000)/1000} ${-f(K*sy*1000)/1000})"/>`;
@@ -41,7 +41,7 @@ function pianoSVG(bars,o){
     if(first){const tx=kx+keyW+.4*sp,num=(t,y)=>{let x=tx;[...String(t)].forEach(c=>{s+=gl('t'+c,x,y);x+=gw('t'+c)})};
       [[T,yT],[B,yB]].forEach(([t])=>{num(mn,t+sp);num(md,t+3*sp)})}
     if(SITE&&!first)s+=`<text x="${f(x0+1)}" y="${f(T-.9*sp)}" font-size="11" font-style="italic" font-family="'Times New Roman',Georgia,serif" fill="${INK}">${L[0].no+1}</text>`;
-    if(first&&o.tempo&&!SITE)s+=`<text x="${f(xs-1.5*sp)}" y="${f(T-1.6*sp)}" font-family="Georgia,serif" font-weight="bold" font-style="italic" font-size="${f(1.55*sp)}" fill="${INK}" text-anchor="start" direction="ltr">${o.tempo}</text>`;
+    if(first&&o.tempo)s+=`<text x="${f(xs-1.5*sp)}" y="${f(T-1.6*sp)}" font-family="Georgia,serif" font-weight="bold" font-style="italic" font-size="${f(1.55*sp)}" fill="${INK}" text-anchor="start" direction="ltr">${o.tempo}</text>`;
     const heads=[];   // for ties: {staff,voice,bar,ev,pitch,x,y}
     L.forEach((bar,bi)=>{
       const bx=xs+bi*bw,last=bar.no===bars.length-1;

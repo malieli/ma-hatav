@@ -5,6 +5,8 @@ Prints each beta song page (as it opens: first key, short version, colours + nam
 with the print-only brand line (logo + rediez.co.il/<id>). Only songs whose page changed are printed again (pdf/made.json keeps a fingerprint
 of each page's music), so unchanged PDFs stay byte-for-byte the same in git. --all prints every song."""
 import asyncio, hashlib, json, pathlib, re, subprocess, sys, time
+FOOT=('<div style="width:100%;font-family:Rubik,Arial,sans-serif;font-size:9px;color:#1f2340a0;padding:0 12mm;display:flex;justify-content:space-between;direction:rtl">'
+      '<span>רה דיאז – מדברים מוזיקה · rediez.co.il</span><span>עמוד <span class="pageNumber"></span> מתוך <span class="totalPages"></span></span></div>')
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'beta/shirim/pdf'; OUT.mkdir(exist_ok=True)
 MADE = OUT / 'made.json'
@@ -30,7 +32,8 @@ async def run():
                 await pg.evaluate("for(const id of['mono']){const c=document.getElementById(id);if(c&&c.checked){c.checked=false;c.dispatchEvent(new Event('change'))}}")
                 await pg.add_style_tag(content='.lvl{background:none!important;color:#1f2340!important;box-shadow:inset 0 0 0 1px #1f234040}.pbrand img{filter:grayscale(1)}')
                 await pg.emulate_media(media='print')
-                await pg.pdf(path=str(OUT / f'{sid}.pdf'), format='A4', print_background=True, margin={'top': '12mm', 'bottom': '12mm', 'left': '12mm', 'right': '12mm'})
+                await pg.pdf(path=str(OUT / f'{sid}.pdf'), format='A4', print_background=True, margin={'top': '12mm', 'bottom': '14mm', 'left': '12mm', 'right': '12mm'},
+                             display_header_footer=True, header_template='<span></span>', footer_template=FOOT)   # a small stamp on every page: רה דיאז + page number (Mali 10.12)
                 made[sid] = mark(sid); print('pdf', sid, (OUT / f'{sid}.pdf').stat().st_size // 1024, 'KB')
             await b.close()
     finally:

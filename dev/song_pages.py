@@ -132,7 +132,7 @@ def piece(sid,s):   # a piano piece (songs.js pno:1, Mali 10.12): the sheet = tw
     draw=lambda per,W:subprocess.run(['node',os.path.join(os.path.dirname(PIECE_DIR),'piano_sheet.js'),f,str(per),str(W),str(ks),s['m'],P_TEMPO.get(sid,'')],capture_output=True,text=True,check=True,env={**os.environ,'STYLE':'mid'}).stdout   # 'mid' look: between the first try and the song pages (Mali 10.12)
     barLen=s.get('bar') or (lambda a,b:a*4/b)(*map(int,s['m'].split('/')))
     return {'wide':draw(4,520),'narrow':draw(2,330),'z8':draw(8,940),'z6':draw(6,720),'z5':draw(5,620),'z3':draw(3,430),'z1':draw(1,230),'prt':draw(6,800),**PC.play(bars,barLen)}   # z* = the size ladder (Mali 10.12: piano pieces get − גודל + too)
-P_TEMPO={'gymnopedie-1':'Lent et douloureux'}   # the tempo word printed over the first line, as in the original
+P_TEMPO={'gymnopedie-1':'Lento — לאט ובעצב'}   # the tempo over the first line: Satie wrote 'Lent et douloureux'; Mali 10.12: translate, with a better-known word
 def page(sid,P,s,more=''):
     PN=piece(sid,s)
     if PN:
