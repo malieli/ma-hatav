@@ -219,7 +219,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .prow{{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:5px 0}}.prow+.prow{{border-top:1px solid #1f234014}}.prow .chip{{padding-inline:4px}}
 .lbl{{font-size:14px;color:#1f2340b3}}
 .kv[hidden]{{display:none}}
-.pno [data-feature=tabs],.pno .zm,.pno [data-feature=metro]{{display:none!important}}.pno .sheet.nonames .sys{{margin-bottom:0!important}}   /* piano pieces (two staves), Mali 10.12 */
+.pno [data-feature=tabs],.pno .zm,.pno [data-feature=metro],.pno .cfg .chip{{display:none!important}}.pno .sheet.nonames .sys{{margin-bottom:0!important}}   /* piano pieces (two staves), Mali 10.12 */
 .keysel{{gap:8px;cursor:default}}.seg{{display:inline-flex;background:#1f234014;border-radius:999px;padding:2px}}
 .seg button{{font:500 14px Rubik,system-ui,sans-serif;border:0;border-radius:999px;padding:3px 11px;background:none;color:#1f2340b3;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}}
 .seg button:hover{{color:#1f2340}}.seg button.on{{background:#2fa6d8;color:#fff}}.seg button:focus-visible{{outline:2px solid #2fa6d8;outline-offset:1px}}
@@ -383,7 +383,8 @@ function mergeZ(){{if(!ZH)return;const t=document.createElement('template');t.in
   SH.querySelectorAll('.kv').forEach(kv=>{{if(kv.querySelector('.s8'))return;const z=[...t.content.querySelectorAll('.kz')].find(e=>e.dataset.k===kv.dataset.k);if(z)kv.append(...z.children)}})}}
 let ZF=null;const zload=()=>ZF=ZF||fetch(PAGE.more.replace(/\\.html$/,'-z.html')).then(r=>{{if(!r.ok)throw r.status;return r.text()}}).then(h=>{{ZH=h;mergeZ()}}).catch(e=>{{ZF=null;throw e}});
 const ZO=document.getElementById('zOut'),ZN=document.getElementById('zIn'),ZR=document.getElementById('zReset');
-async function zoom(i,keep){{i=Math.max(0,Math.min(ZL.length-1,i));const[l,w]=ZL[i];if(/^s/.test(l))try{{await zload()}}catch(e){{return}}
+async function zoom(i,keep){{if(PAGE.pn){{i=matchMedia('(max-width:600px)').matches?5:3;keep=1}}i=Math.max(0,Math.min(ZL.length-1,i));   // a piano piece has one size per screen (no saved size from other songs)
+const[l,w]=ZL[i];if(/^s/.test(l))try{{await zload()}}catch(e){{return}}
   ZI=i;if(!keep)try{{localStorage.setItem(ZK(),i)}}catch(e){{}}
   const base=matchMedia('(max-width:600px)').matches?5:3,on=i!==base;SH.classList.toggle('z',on);if(on){{SH.dataset.l=l;SH.style.setProperty('--zw',w*100+'%')}}else{{delete SH.dataset.l;SH.style.removeProperty('--zw')}}
   ZO.disabled=i===0;ZN.disabled=i===ZL.length-1;const ch=i!==ZD();ZR.disabled=!ch;ZR.textContent=ch?'↺ רגיל':'גודל';ZR.setAttribute('aria-label',ch?'חזרה לגודל הרגיל':'גודל התווים');if(playing&&tick.i>=0)mark(tick.i);else if(!MK.hidden&&EAR&&EAR.live)mark(FI)}}   // at the smallest / biggest the button stays, just greyed (buttons don't disappear)

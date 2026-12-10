@@ -12,7 +12,7 @@ function pianoSVG(bars,o){
   const SH=[3,0,4,1,5,2,6],FL=[6,2,5,1,4,0,3];   // letters (C=0) of sharps / flats in key-signature order
   const ksAlt=l=>ks>0&&SH.slice(0,ks).includes(l)?1:ks<0&&FL.slice(0,-ks).includes(l)?-1:0;
   // staff geometry inside one system (y down): treble top line at T, bass top line at B
-  const top=6.4*sp,T=top,TB=T+4*sp,B=TB+6.5*sp,BB=B+4*sp,H=BB+6.6*sp;
+  const top=o.names?6.4*sp:o.tempo?4.2*sp:3.2*sp,T=top,TB=T+4*sp,B=TB+6.5*sp,BB=B+4*sp,H=BB+(o.names?6.6:5.2)*sp;
   const yT=d=>TB-(d-2)*sp/2, yB=d=>BB-(d+10)*sp/2;   // d: C4 = 0; treble bottom line E4 = 2, bass bottom line G2 = -10
   const lines=[];for(let i=0;i<bars.length;i+=per)lines.push(bars.slice(i,i+per).map((b,k)=>({...b,no:i+k})));
   const gl=(k,x,y,sx=1,sy=1,c=INK,cl='')=>`<path${cl?` class="${cl}"`:''} d="${MG[k].p}" fill="${c}" transform="translate(${f(x)} ${f(y)}) scale(${f(K*sx*1000)/1000} ${-f(K*sy*1000)/1000})"/>`;
@@ -93,8 +93,8 @@ function pianoSVG(bars,o){
               if(n.d<lo)for(let dd=lo-2;dd>=n.d;dd-=2)s+=ln(hx-.45*sp,yy(dd),hx+HW+.45*sp,yy(dd),1);
               if(n.d>hi)for(let dd=hi+2;dd<=n.d;dd+=2)s+=ln(hx-.45*sp,yy(dd),hx+HW+.45*sp,yy(dd),1);
               const vk=h+vi,tied=(tieIn[vk]||[]).includes(n.d*10+n.a),mel=h==='rh'&&vi===0&&i===ns.length-1&&!tied;
-              s+=gl(head,hx,y,1,1,mel?NOTE_COL[((n.d%7)+7)%7]:INK,mel?'nh':'');
-              if(mel)s+=`<text class="nn" x="${f(hx+HW/2)}" y="${f(T-5.1*sp)}" font-size="${f(1.5*sp)}" font-weight="700" text-anchor="middle" fill="${NOTE_COL[((n.d%7)+7)%7]}">${NM[((n.d%7)+7)%7]}${n.a>0?'♯':n.a<0?'♭':''}</text>`;
+              s+=gl(head,hx,y,1,1,mel&&o.names?NOTE_COL[((n.d%7)+7)%7]:INK,mel?'nh':'');   // melody heads keep class nh: the listening marker finds them
+              if(mel&&o.names)s+=`<text class="nn" x="${f(hx+HW/2)}" y="${f(T-5.1*sp)}" font-size="${f(1.5*sp)}" font-weight="700" text-anchor="middle" fill="${NOTE_COL[((n.d%7)+7)%7]}">${NM[((n.d%7)+7)%7]}${n.a>0?'♯':n.a<0?'♭':''}</text>`;
               // dot
               if(Math.abs(e.d-3)<1e-6||Math.abs(e.d-1.5)<1e-6||Math.abs(e.d-.75)<1e-6){const dy=(n.d%2===0)?-sp/2:0;s+=gl('dot',x+HW+(side.some(v=>v>0)?HW:0)+.35*sp,y+dy)}
               heads.push({h,vi,bar:bar.no,e,pitch:n.d*10+n.a,x:hx,y,up,last:false})});
