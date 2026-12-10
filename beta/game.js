@@ -158,8 +158,9 @@ const pool=()=>ITEMS.slice(0,3+L);
 const TOTAL=20;
 
 const LET={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
-SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const t=x.trim().split(' '),MK=['/','||','|:',':|','[1','[2'],br=t.includes('/'),sec=t.includes('||'),rs=t.includes('|:'),rep=t.includes(':|'),vo=t.includes('[1')?1:t.includes('[2')?2:0,[nt,b,r]=t.filter(v=>!MK.includes(v));const m=/^([A-G])([#b]?)(\d)$/.exec(nt);
-  return {d:LET[m[1]]+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,b:+b,r:r?+r.slice(1):0,br,sec,rs,rep,vo}}));   // r = rest after the note, in beats; / = breath mark after the note (end of a phrase); || = end of a part: double bar line, the next part starts a new line;
+SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const t=x.trim().split(' '),MK=['/','||','|:',':|','[1','[2','^'],br=t.includes('/'),fe=t.includes('^'),sec=t.includes('||'),rs=t.includes('|:'),rep=t.includes(':|'),vo=t.includes('[1')?1:t.includes('[2')?2:0,[nt,b,r]=t.filter(v=>!MK.includes(v));const m=/^([A-G])([#b]?)(\d)$/.exec(nt);
+  return {d:LET[m[1]]+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,b:+b,r:r?+r.slice(1):0,br,fe,sec,rs,rep,vo}}));   // r = rest after the note, in beats; / = breath mark after the note (end of a phrase); || = end of a part: double bar line, the next part starts a new line;
+// ^ = fermata (hold) on this note (Mali 10.12, לרגו bar 15)
 // |: = a repeat starts at this note's bar, :| = repeat back after this note, [1 / [2 = this note opens the 1st / 2nd ending (Mali, 9.12)
 // beam groups: eighths and sixteenths that sit inside the same beat are joined (in 6/8, 3/8, 9/8, 12/8 a beat = dotted quarter, so eighths go in threes)
 let grpId=0;
@@ -520,6 +521,7 @@ function drawSongSheet(dt){
     sy.bars.forEach((bx,k)=>{if(sy.fin&&k===sy.bars.length-1){g.fillRect(X(bx)-sg*.55,y0,lw,4*sg);g.fillRect(X(bx)-sg*.2,y0,lw*2.8,4*sg)}else g.fillRect(X(bx)-lw/2,y0,lw,4*sg)});
     (sy.secs||[]).forEach(bx=>g.fillRect(X(bx)-sg*.45-lw/2,y0,lw,4*sg));   // end of a part: thin double bar line
     sy.notes.filter(p=>s.notes[p.i].br).forEach(p=>{g.save();g.fillStyle=ink;g.textAlign='center';g.textBaseline='alphabetic';g.font=`700 ${sg*2.4}px Georgia,serif`;g.fillText(',',X(p.ex)-sg*.7,y0-sg*.7);g.restore()});   // breath mark
+    sy.notes.filter(p=>s.notes[p.i].fe).forEach(p=>{const fx=X(p.x),fy=Math.min(y0-sg*.9,yD(s.notes[p.i].d)-sg*(s.notes[p.i].b>=4?1.4:3.6)),r=sg*.9;g.save();g.fillStyle=ink;g.beginPath();g.ellipse(fx,fy,r,r,0,Math.PI,0);g.ellipse(fx,fy,r*.84,r*.7,0,0,Math.PI,true);g.fill();g.beginPath();g.arc(fx,fy-sg*.2,sg*.17,0,7);g.fill();g.restore()});   // fermata
     // marker on the note to read (or the note now sounding)
     const mark=sy.notes.find(p=>p.i===cur);
     if(mark&&st==='play'||mark&&pk>=0){const mx=X(mark.x),pul=pk>=0?0:Math.sin(now*4)*.5+.5;
@@ -566,7 +568,8 @@ function drawSongSheet(dt){
 
 let songSrc=[],previewT=0,previewing=-1;
 function stopSong(){PL=null;songSrc.forEach(s=>{try{s.stop()}catch(e){}});songSrc=[];clearTimeout(previewT);previewing=-1}
-function playSong(s){stopSong();const beat=60/s.bpm;let t0=.15;PL={s,t0:performance.now()/1000+.15,at:[],end:0};(s.seq?s.seq.map(i=>s.notes[i]):s.notes).forEach(n=>{PL.at.push(t0-.15);const src=play(midi(n),.85,t0);if(src)songSrc.push(src);t0+=(n.b+n.r)*beat});PL.end=t0-.15;return t0}
+const FEX=b=>Math.min(b*.5,2);   // fermata: hold half as long again (at most 2 beats more)
+function playSong(s){stopSong();const beat=60/s.bpm;let t0=.15;PL={s,t0:performance.now()/1000+.15,at:[],end:0};(s.seq?s.seq.map(i=>s.notes[i]):s.notes).forEach(n=>{PL.at.push(t0-.15);const src=play(midi(n),.85,t0);if(src)songSrc.push(src);t0+=(n.b+n.r+(n.fe?FEX(n.b):0))*beat});PL.end=t0-.15;return t0}
 // a song is open when every note's line/space is open and its sharp/flat (by sound) is open too
 function openWith(lv,n){const ps=ITEMS.slice(0,3+lv);return ps.some(p=>!p.a&&p.d===n.d)&&(!n.a||ps.some(p=>p.a&&pc(p)===pc(n)))}
 SONGS.forEach(s=>{s.need=MAXL+1;for(let lv=0;lv<=MAXL;lv++)if(s.notes.every(n=>openWith(lv,n))){s.need=lv;break}});
@@ -651,6 +654,8 @@ function sheetSVG(s,per=4,W=520,tab=false,nn=false){   // nn = laid out for note
     [...placed.filter(p=>p.rx).map(p=>[p.rx,p.n.r]),...rests].forEach(([rx,r])=>r>=1?gl('restQuarter',rx-6.7,yD(6)):gl('rest8',rx-6.2,yD(6)));
     // breath marks: a comma above the staff, just before the next note
     placed.filter(p=>p.n.br).forEach(p=>{o+=`<text class="br" x="${f(p.xe-7)}" y="${f(y0-7)}" font-size="26" font-weight="700" text-anchor="middle" fill="${INK}" font-family="Georgia,'Times New Roman',serif">,</text>`});
+    // fermata: an arc with a dot above the note
+    placed.filter(p=>p.n.fe).forEach(p=>{const fx=p.x,fy=Math.min(y0-9,p.y-(p.n.b>=4?13:36));o+=`<path class="fe" d="M${f(fx-9)} ${f(fy)}A9 9 0 0 1 ${f(fx+9)} ${f(fy)}L${f(fx+7.6)} ${f(fy)}A7.6 6.3 0 0 0 ${f(fx-7.6)} ${f(fy)}Z" fill="${INK}"/><circle cx="${f(fx)}" cy="${f(fy-1.8)}" r="1.6" fill="${INK}"/>`});
     // notes
     const groups={};
     placed.forEach(p=>{const {n,x,y}=p,b=n.b,base=b>=4?4:b>=2?2:b>=1?1:b>=.5?.5:.25,dot=Math.abs(b-base*1.5)<.01;

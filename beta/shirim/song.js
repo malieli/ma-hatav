@@ -19,13 +19,14 @@ function pause(){if(!playing)return;paused=!paused;if(paused){AC.suspend();PP.in
 async function listen(from){from=typeof from==='number'?from:0;if(playing)return stop();if(EAR&&EAR.live)fstop();AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();LB.querySelector('span').textContent='…';
   const B=await piano();playing=true;paused=false;LB.innerHTML=LBS;LB.classList.add('on');PB.hidden=false;PP.innerHTML=PPI;const beat=60/(BPM*SPD);let t=AC.currentTime+.15,at=0;starts=[];tick.i=-1;
   if(METRO){const[na,nb]=PAGE.meter.split('/').map(Number),barQ=PAGE.bar||na*4/nb,bq=barQ/(nb===8&&na%3===0&&na>3?na/3:na),pos=NOTES.slice(0,from).reduce((a,n)=>a+n[1],0),end=NOTES.reduce((a,n)=>a+n[1],0);
+    const FX=[];{let ps=0;NOTES.forEach((n,i)=>{ps+=n[1];if(n[2]&&i>=from)FX.push([ps,Math.min(n[1]*.5,2)])})}const xb=q=>FX.reduce((a,[e,x])=>a+(e<=q+1e-6?x:0),0);   // fermatas: the clicks after one wait for it
     let q0=from?Math.ceil((pos-PAGE.pk)/bq-1e-6)*bq+PAGE.pk:PAGE.pk-barQ;   // from the start: one bar to count in (a pickup is played inside it)
     if(!from)t+=(pos-q0)*beat;
-    for(let q=q0;q<end-1e-6;q+=bq){const tt=t+(q-pos)*beat,up=PAGE.bs?(q<PAGE.pk+1e-6?Math.abs(((q-PAGE.pk)%barQ+barQ)%barQ)<1e-6:PAGE.bs.concat(PAGE.pk).some(b=>Math.abs(b-q)<1e-6)):Math.abs(((q-PAGE.pk)%barQ+barQ)%barQ)<1e-6||Math.abs(((q-PAGE.pk)%barQ+barQ)%barQ-barQ)<1e-6;
+    for(let q=q0;q<end-1e-6;q+=bq){const tt=t+(q-pos+xb(q))*beat,up=PAGE.bs?(q<PAGE.pk+1e-6?Math.abs(((q-PAGE.pk)%barQ+barQ)%barQ)<1e-6:PAGE.bs.concat(PAGE.pk).some(b=>Math.abs(b-q)<1e-6)):Math.abs(((q-PAGE.pk)%barQ+barQ)%barQ)<1e-6||Math.abs(((q-PAGE.pk)%barQ+barQ)%barQ-barQ)<1e-6;
       // a dry wooden click: a very short burst of noise through a narrow filter (a plain tone sounds like water drops)
       const o=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();o.buffer=CLICK();f.type='bandpass';f.frequency.value=up?2600:1900;f.Q.value=4;
       o.connect(f);f.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(up?1.6:1,tt);g.gain.exponentialRampToValueAtTime(.001,tt+.03);o.start(tt);o.stop(tt+.04);srcs.push(o)}}
-  NOTES.forEach(([m,len],i)=>{if(i<from){starts.push(-1);return}const b=B[m-60];starts.push(t+at);if(b){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,t+at);g.gain.setTargetAtTime(0,t+at+Math.max(.3,len*beat*.9),.15);s.start(t+at);s.stop(t+at+len*beat+1);srcs.push(s)}
+  NOTES.forEach(([m,len,fe],i)=>{if(i<from){starts.push(-1);return}if(fe)len+=Math.min(len*.5,2);const b=B[m-60];starts.push(t+at);if(b){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,t+at);g.gain.setTargetAtTime(0,t+at+Math.max(.3,len*beat*.9),.15);s.start(t+at);s.stop(t+at+len*beat+1);srcs.push(s)}
     at+=len*beat});endT=t+at+.5;raf=requestAnimationFrame(tick)}
 LB.addEventListener('click',listen);
 // listening speed: slow / normal / fast (saved for every song page); changing it while the tune plays goes on from the same note
@@ -107,7 +108,7 @@ TB.querySelectorAll('[data-tr]').forEach(b=>b.addEventListener('click',()=>{TR=+
 function fstop(){if(EAR)EAR.stop();FB.classList.remove('on','done');FB.innerHTML=FBI;MK.hidden=true;MK.classList.remove('follow','miss');TB.hidden=true;HD.textContent=''}
 let lastT=0,beat=60/BPM,guard=0,REC=[],MISS=0;   // REC = the last notes heard, to find our place again   // when the last note was heard, the player's own tempo (seconds a beat), and a short "already counted" window
 function fgo(n){const t=AC.currentTime;
-  if(lastT&&n===FI+1&&FI>0){const b=(t-lastT)/NOTES[FI-1][1];if(b>.12&&b<4)beat=beat*.6+b*.4}   // learn the player's tempo from how long the last note took
+  if(lastT&&n===FI+1&&FI>0&&!NOTES[FI-1][2]){const b=(t-lastT)/NOTES[FI-1][1];if(b>.12&&b<4)beat=beat*.6+b*.4}   // learn the player's tempo from how long the last note took
   lastT=t;FI=n;
   if(FI>=NOTES.length){fstop();HD.textContent='';FB.querySelector('span').textContent='כל הכבוד! 🎉 שוב';FB.classList.add('done');return}
   mark(FI)}
