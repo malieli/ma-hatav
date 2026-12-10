@@ -246,7 +246,7 @@ a.kprint{{text-decoration:none}}.pbrand{{display:none}}@media print{{.pbrand{{di
 <h2>על השיר</h2><p>{E(P['about'])}</p>{zmr(P)}</section>
 </main>
 {more}
-<footer><div class="fi"><nav class="fl" aria-label="קישורים"><a href="../">תווים לשירים</a><a href="../../">משחק קריאת תווים</a><a href="../contact.html" data-feature="contact">צור קשר</a><a href="../access.html">הצהרת נגישות</a></nav><p class="fc">© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות</p></div></footer>
+<footer><div class="fi"><nav class="fl" aria-label="קישורים"><a href="../">תווים לשירים</a><a href="../../">משחק קריאת תווים</a><a href="../contact.html" data-feature="contact">צור קשר</a><a href="../access.html">הצהרת נגישות</a><a href="../terms.html" data-feature="legal">תקנון</a><a href="../privacy.html" data-feature="legal">פרטיות</a></nav><p class="fc">© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות</p></div></footer>
 <button type="button" class="fsx noprint" id="fsX" aria-label="יציאה ממסך מלא" title="יציאה ממסך מלא">{ICO_FSX}</button><div class="fshint" id="fsHint" role="status"></div>
 <div class="game" id="game" hidden role="dialog" aria-modal="true" aria-label="תרגול במשחק – {E(s['t'])}"><button class="close" id="closeGame">✕ חזרה לתווים</button><iframe id="gameFrame" title="תו-לי – {E(s['t'])}" allow="autoplay; microphone"></iframe></div>
 <script>const PAGE={pagedata};</script>
@@ -255,7 +255,7 @@ const SEQ=PAGE.seq||null,EXP=a=>SEQ?SEQ.map(i=>a[i]):a;let NOTES=EXP(PAGE.notes)
 const BPM=PAGE.bpm,KD=PAGE.kd,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;   // RM: the person asked their device for less motion — the page jumps instead of gliding
 const PRESSED=()=>document.querySelectorAll('.ktabs button,.vtabs button,[data-tr]').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));   // screen readers hear which key / version / instrument is chosen
 const LBI={json.dumps(ICO_LISTEN+'<span>האזנה</span>')},LBS={json.dumps(ICO_STOP+'<span>עצירה</span>')},PPI={json.dumps(ICO_PAUSE+'<span>הפסקה</span>')},PRI={json.dumps(ICO_LISTEN+'<span>המשך</span>')};let AC,BUF=null,srcs=[],tm=[],playing=false;const LB=document.getElementById('listen'),SH=document.getElementById('sheet'),MK=document.createElement('div');MK.className='mark';MK.hidden=true;SH.appendChild(MK);
-const PSET=(()=>{{try{{const q=new URLSearchParams(location.search).get('piano');if(q==='sal'||q==='ms'){{sessionStorage.setItem('piano',q);return q}}return sessionStorage.getItem('piano')||'sal'}}catch(e){{return 'sal'}}}})();
+const PSET=(()=>{{try{{const q=new URLSearchParams(location.search).get('piano');if(q==='sal'||q==='ms'){{sessionStorage.setItem('piano',q);return q}}return sessionStorage.getItem('piano')||'ms'}}catch(e){{return 'ms'}}}})();
 async function piano(){{if(PAGE.p2){{if(!PIANO.ready())await PIANO.init(AC,await (await fetch(PAGE.root+'sounds/piano-'+PSET+'.json')).json());return 'p2'}}if(BUF)return BUF;const l=await (await fetch(PAGE.root+'sounds/piano.json')).json();
   BUF=await Promise.all(l.map(u=>new Promise(ok=>{{const b=atob(u.includes(',')?u.split(',')[1]:u),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))}})));return BUF}}
 function mark(i){{const V=[...SH.querySelectorAll('.kv:not([hidden])>div')].find(e=>e.offsetParent)||SH,h=V.querySelectorAll('.nh')[SEQ&&SEQ[i]!=null?SEQ[i]:i];if(!h){{MK.hidden=true;return}}const r=h.getBoundingClientRect(),sv=h.closest('svg').getBoundingClientRect(),o=SH.getBoundingClientRect();
@@ -497,7 +497,7 @@ order([].slice.call(document.querySelectorAll('section[data-hol]')));order([].sl
 <section class="ext" aria-labelledby="extH"><h2 id="extH" style="--c:#1f2340">מאגרי תווים נוספים</h2>
 <p class="sub">אתרים טובים שכדאי להכיר</p>
 <ul>{EXT}</ul></section></main>
-<footer><div class="fi"><nav class="fl" aria-label="קישורים"><a href="./">תווים לשירים</a><a href="../">משחק קריאת תווים</a><a href="contact.html" data-feature="contact">צור קשר</a><a href="access.html">הצהרת נגישות</a></nav><p class="fc">© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות</p></div></footer>
+<footer><div class="fi"><nav class="fl" aria-label="קישורים"><a href="./">תווים לשירים</a><a href="../">משחק קריאת תווים</a><a href="contact.html" data-feature="contact">צור קשר</a><a href="access.html">הצהרת נגישות</a><a href="terms.html" data-feature="legal">תקנון</a><a href="privacy.html" data-feature="legal">פרטיות</a></nav><p class="fc">© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות</p></div></footer>
 <script src="list.js?v={LIST_V}" defer></script>
 </body></html>
 '''
@@ -707,3 +707,56 @@ def access():   # accessibility statement (הצהרת נגישות), Mali 9.12 �
     t=t[:i]+body+t[j:]
     return t.replace('</style>',css,1)
 open(f'{OUT}/access.html','w').write(access());print(f'wrote {OUT}/access.html')
+
+def legal(fn,title,desc,h1,lead,body):   # terms of use + privacy policy (Mali 10.12, like tavisraeli.co.il; switch legal) — same frame as the accessibility statement
+    t=index(data,None,dict(title=title+' | רה דיאז',desc=desc,canon=f'{SITE}shirim/{fn}',h1=h1,p=''))
+    i=t.index('<section class="hero"');j=t.index('</main>')+len('</main>')
+    t=t[:i]+f'<section class="hero" aria-labelledby="pageTitle"><div class="hin"><div><h1 id="pageTitle">{h1}</h1>\n<p>{lead}</p></div></div></section>\n<main class="doc">\n{body}\n</main>'+t[j:]
+    return t.replace('</style>',""".doc{line-height:1.7;font-size:17px;padding-bottom:34px}.doc>*{max-width:720px}.doc h2{font-size:21px;margin:26px 0 8px;display:block}.doc h2::before{display:none}.doc ul{padding-inline-start:22px;margin:0}.doc li{margin:4px 0}.doc a{color:#1a6f9a}
+</style>""",1)
+MAIL='<a href="mailto:mali.aroesti@gmail.com" dir="ltr">mali.aroesti@gmail.com</a>'
+TERMS=f"""<h2>כללי</h2>
+<p>האתר rediez.co.il ומשחק קריאת התווים תו-לי ניתנים בחינם. השימוש באתר הוא הסכמה לתקנון הזה.</p>
+<h2>התווים וזכויות היוצרים</h2>
+<ul>
+<li>המנגינות באתר הן עממיות, או של מלחינים שנפטרו לפני יותר מ־70 שנה, ולכן הן נחלת הכלל. מילים של שירים מופיעות רק כשגם הן חופשיות.</li>
+<li>העיבודים, דפי התווים, הטקסטים, העיצוב, האיורים והמשחק שייכים לרה דיאז.</li>
+<li>מותר להדפיס ולהוריד את התווים לשימוש אישי ולהוראה, למשל בשיעור או בכיתה. אסור למכור אותם או לפרסם אותם מחדש באתר אחר בלי אישור.</li>
+<li>הסרטונים בעמודי השירים מוטמעים מיוטיוב ושייכים לערוצים שלהם.</li>
+</ul>
+<h2>היכל התהילה</h2>
+<p>הכינוי שבוחרים בהיכל התהילה מופיע לכל מי שנכנס למשחק. אין לבחור כינוי פוגע, ואנחנו רשאים להסיר כינוי כזה.</p>
+<h2>אחריות</h2>
+<p>אנחנו משתדלים שהתווים יהיו מדויקים, אבל ייתכנו טעויות. נשמח שתספרו לנו עליהן. התוכן ניתן כמו שהוא, והשימוש באתר הוא באחריות המשתמש.</p>
+<h2>שינויים ודין</h2>
+<p>אנחנו רשאים לעדכן את האתר ואת התקנון. על התקנון חלים דיני מדינת ישראל.</p>
+<h2>קרדיטים</h2>
+<ul>
+<li>צליל הפסנתר: MS Basic של MuseScore (S. Christian Collins), על בסיס FluidR3 (Frank Wen) ו־FluidR3Mono (Michael Cowgill), ברישיון MIT.</li>
+<li>גופן התווים: Bravura של Steinberg, ברישיון SIL Open Font License.</li>
+</ul>
+<h2>יצירת קשר</h2>
+<p>מלי ארואסטי · {MAIL} · <a href="contact.html">טופס צור קשר</a></p>
+<p><b>התקנון עודכן בתאריך 10/12/2026</b></p>"""
+PRIV=f"""<h2>בקצרה</h2>
+<p>אין באתר הרשמה חובה, אין עוגיות פרסום, ואנחנו לא מוכרים מידע לאף אחד.</p>
+<h2>מה נשמר ואיפה</h2>
+<ul>
+<li><b>במכשיר שלכם:</b> ההתקדמות במשחק, הפרופיל, ההגדרות והשירים שניגנתם נשמרים בדפדפן בלבד. אפשר למחוק אותם דרך הגדרות הדפדפן.</li>
+<li><b>טופס צור קשר:</b> השם, המייל וההודעה נשלחים אלינו דרך השירות Formspree, ומשמשים רק כדי לענות לכם.</li>
+<li><b>היכל התהילה:</b> מי שמצטרף שומר כינוי, דמות, רמה וכמות תרגול, בחשבון אנונימי בשירות Supabase. מומלץ לבחור כינוי ולא שם מלא.</li>
+<li><b>מדידת כניסות:</b> אנחנו סופרים כניסות עם GoatCounter, בלי עוגיות ובלי לזהות אנשים. רואים רק נתונים כלליים, כמו אילו עמודים נקראו ומאיפה הגיעו אליהם.</li>
+</ul>
+<h2>המיקרופון</h2>
+<p>במצב הקשבה האתר שומע את הנגינה כדי לזהות את התו. הצליל מעובד במכשיר עצמו, ולא מוקלט, לא נשמר ולא נשלח לשום מקום.</p>
+<h2>סרטוני יוטיוב</h2>
+<p>הסרטונים נטענים מ־youtube-nocookie.com רק כשמגיעים אליהם בעמוד. כשמפעילים סרטון, יוטיוב עשוי לאסוף מידע לפי מדיניות הפרטיות שלו.</p>
+<h2>שירותים מחוץ לישראל</h2>
+<p>האתר מתארח ב־GitHub Pages, והשירותים שלמעלה עשויים לשמור מידע בשרתים מחוץ לישראל.</p>
+<h2>הזכויות שלכם</h2>
+<p>אפשר לבקש לראות, לתקן או למחוק מידע שנשמר עליכם, למשל כינוי בהיכל התהילה או פנייה ששלחתם, במייל {MAIL}.</p>
+<p><b>מדיניות הפרטיות עודכנה בתאריך 10/12/2026</b></p>"""
+LEGAL_ON=('--main' not in sys.argv) or json.load(open('dev/features.json'))['features'].get('legal',False)   # production: only once Mali approves
+if LEGAL_ON:
+  open(f'{OUT}/terms.html','w').write(legal('terms.html','תקנון','תקנון האתר רה דיאז ומשחק קריאת התווים תו-לי: שימוש בתווים, זכויות יוצרים וקרדיטים.','תקנון האתר','מה מותר לעשות עם התווים באתר, ומי עשה מה.',TERMS));print(f'wrote {OUT}/terms.html')
+  open(f'{OUT}/privacy.html','w').write(legal('privacy.html','מדיניות פרטיות','מדיניות הפרטיות של רה דיאז ומשחק תו-לי: מה נשמר, איפה, ומה לא אוספים.','מדיניות פרטיות','איזה מידע נשמר כשמשתמשים באתר ובמשחק, ואיפה.',PRIV));print(f'wrote {OUT}/privacy.html')

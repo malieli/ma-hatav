@@ -5,7 +5,7 @@ const FEAT={};const on=f=>FEAT[f]!==false;
 const IMGDIR='../img/',SPR={};['happy','idea','confused','hiding','thinking','sad'].forEach(k=>SPR[k]=IMGDIR+'note-'+k+'.webp');SPR.hiding=document.getElementById('startImg').src;
 // the piano starts downloading right away, in the background, so it's ready by the first key
 // new piano (Dec 2026, switch piano2): sample set chosen by ?piano=sal|ms (beta, for comparing); see makePiano below
-const P2=on('piano2'),PSET=(()=>{try{const q=new URLSearchParams(location.search).get('piano');if(q==='sal'||q==='ms'){sessionStorage.setItem('piano',q);return q}return sessionStorage.getItem('piano')||'sal'}catch(e){return 'sal'}})();
+const P2=on('piano2'),PSET=(()=>{try{const q=new URLSearchParams(location.search).get('piano');if(q==='sal'||q==='ms'){sessionStorage.setItem('piano',q);return q}return sessionStorage.getItem('piano')||'ms'}catch(e){return 'ms'}})();
 const PIANO_P=fetch('../sounds/'+(P2?'piano-'+PSET:'piano')+'.json').then(r=>{if(!r.ok)throw 0;return r.json()});PIANO_P.catch(()=>{});
 const IM={};for(const k in SPR)IM[k]=new Image();
 addEventListener('load',()=>setTimeout(()=>{for(const k in SPR)IM[k].src=SPR[k]},1500));   // the other drawings come later, quietly
