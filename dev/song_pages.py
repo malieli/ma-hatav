@@ -131,13 +131,13 @@ def piece(sid,s):   # a piano piece (songs.js pno:1, Mali 10.12): the sheet = tw
     f=os.path.join(PIECE_DIR,sid+'.json');bars=json.load(open(f));ks=KSMAP.get(s['t'],0)
     draw=lambda per,W:subprocess.run(['node',os.path.join(os.path.dirname(PIECE_DIR),'piano_sheet.js'),f,str(per),str(W),str(ks),s['m'],P_TEMPO.get(sid,'')],capture_output=True,text=True,check=True,env={**os.environ,'STYLE':'mid'}).stdout   # 'mid' look: between the first try and the song pages (Mali 10.12)
     barLen=s.get('bar') or (lambda a,b:a*4/b)(*map(int,s['m'].split('/')))
-    return {'wide':draw(4,520),'narrow':draw(2,330),**PC.play(bars,barLen)}
+    return {'wide':draw(4,520),'narrow':draw(2,330),'z8':draw(8,940),'z6':draw(6,720),'z5':draw(5,620),'z3':draw(3,430),'z1':draw(1,230),**PC.play(bars,barLen)}   # z* = the size ladder (Mali 10.12: piano pieces get − גודל + too)
 P_TEMPO={'gymnopedie-1':'Lent et douloureux'}   # the tempo word printed over the first line, as in the original
 def page(sid,P,s,more=''):
     PN=piece(sid,s)
     if PN:
         for v in s['vars']:
-            v.update(sheet=PN['wide'],sheet2=PN['narrow'],sheet2n=PN['narrow'],tab='',tab2='',**{k:'' for k in ('z8','zt8','z6','zt6','z5','zt5','z3','zt3','z1','zt1')})
+            v.update(sheet=PN['wide'],sheet2=PN['narrow'],sheet2n=PN['narrow'],tab='',tab2='',z8=PN['z8'],z6=PN['z6'],z5=PN['z5'],z3=PN['z3'],z1=PN['z1'],**{k:'' for k in ('zt8','zt6','zt5','zt3','zt1')})
     names=note_names(s['notes']);V=s['vars'];multi=len(V)>1;minor='מינור' in P.get('key','')
     for v in V:v['id']=(v['k'] or '')+('~s' if v.get('short') else '')
     KS=[v for v in V if not v.get('short')]   # one per key
@@ -219,7 +219,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .prow{{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:5px 0}}.prow+.prow{{border-top:1px solid #1f234014}}.prow .chip{{padding-inline:4px}}
 .lbl{{font-size:14px;color:#1f2340b3}}
 .kv[hidden]{{display:none}}
-.pno [data-feature=tabs],.pno .zm,.pno [data-feature=metro],.pno .cfg .chip{{display:none!important}}.pno .sheet.nonames .sys{{margin-bottom:0!important}}   /* piano pieces (two staves), Mali 10.12 */
+.pno [data-feature=tabs],.pno [data-feature=metro],.pno .cfg .chip{{display:none!important}}.pno .sheet.nonames .sys{{margin-bottom:0!important}}   /* piano pieces (two staves), Mali 10.12 */
 .keysel{{gap:8px;cursor:default}}.seg{{display:inline-flex;background:#1f234014;border-radius:999px;padding:2px}}
 .seg button{{font:500 14px Rubik,system-ui,sans-serif;border:0;border-radius:999px;padding:3px 11px;background:none;color:#1f2340b3;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}}
 .seg button:hover{{color:#1f2340}}.seg button.on{{background:#2fa6d8;color:#fff}}.seg button:focus-visible{{outline:2px solid #2fa6d8;outline-offset:1px}}
@@ -383,7 +383,7 @@ function mergeZ(){{if(!ZH)return;const t=document.createElement('template');t.in
   SH.querySelectorAll('.kv').forEach(kv=>{{if(kv.querySelector('.s8'))return;const z=[...t.content.querySelectorAll('.kz')].find(e=>e.dataset.k===kv.dataset.k);if(z)kv.append(...z.children)}})}}
 let ZF=null;const zload=()=>ZF=ZF||fetch(PAGE.more.replace(/\\.html$/,'-z.html')).then(r=>{{if(!r.ok)throw r.status;return r.text()}}).then(h=>{{ZH=h;mergeZ()}}).catch(e=>{{ZF=null;throw e}});
 const ZO=document.getElementById('zOut'),ZN=document.getElementById('zIn'),ZR=document.getElementById('zReset');
-async function zoom(i,keep){{if(PAGE.pn){{i=matchMedia('(max-width:600px)').matches?5:3;keep=1}}i=Math.max(0,Math.min(ZL.length-1,i));   // a piano piece has one size per screen (no saved size from other songs)
+async function zoom(i,keep){{i=Math.max(0,Math.min(ZL.length-1,i));
 const[l,w]=ZL[i];if(/^s/.test(l))try{{await zload()}}catch(e){{return}}
   ZI=i;if(!keep)try{{localStorage.setItem(ZK(),i)}}catch(e){{}}
   const base=matchMedia('(max-width:600px)').matches?5:3,on=i!==base;SH.classList.toggle('z',on);if(on){{SH.dataset.l=l;SH.style.setProperty('--zw',w*100+'%')}}else{{delete SH.dataset.l;SH.style.removeProperty('--zw')}}
