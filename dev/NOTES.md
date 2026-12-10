@@ -269,7 +269,7 @@ Song pages: change key + choose instrument together (range, transposing instrume
 writing the copyright-free holiday melodies into the songs mode (list: https://claude.ai/artifact/DzrVd6gENAuk3dAMSikwib) ·
 rhythm game later.
 
-## Jump with the marker (10.12, BETA — features.json site.jump=false keeps it out of production pages)
+## Jump with the marker (10.12, IN PRODUCTION + SITE 10.12 — approved by Mali; site.jump=true)
 - Mali's idea 10.12 ('קפיצה עם הסמן קדימה'). song_pages.py JUMP → PAGE.jp. Tap/click a note on the sheet (nearest note to the tap, on that line):
   nothing playing → the marker waits there (light blue, MK.cue, CUE = index) and listening / Space / the mic follow start from it;
   listening → goes on from that note (keeps pause state); following with the mic → waits for that note. ← / → move one note.
