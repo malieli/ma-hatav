@@ -45,6 +45,7 @@ h2{font-size:21px;margin:28px 0 8px}
 .prow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:5px 0}.prow+.prow{border-top:1px solid #1f234014}.prow .chip{padding-inline:4px}
 .lbl{font-size:14px;color:#1f2340b3}
 .kv[hidden]{display:none}
+.pno [data-feature=tabs],.pno .zm,.pno [data-feature=metro]{display:none!important}.pno .sheet.nonames .sys{margin-bottom:0!important}   /* piano pieces (two staves), Mali 10.12 */
 .keysel{gap:8px;cursor:default}.seg{display:inline-flex;background:#1f234014;border-radius:999px;padding:2px}
 .seg button{font:500 14px Rubik,system-ui,sans-serif;border:0;border-radius:999px;padding:3px 11px;background:none;color:#1f2340b3;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
 .seg button:hover{color:#1f2340}.seg button.on{background:#2fa6d8;color:#fff}.seg button:focus-visible{outline:2px solid #2fa6d8;outline-offset:1px}

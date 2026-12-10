@@ -32,7 +32,7 @@ async def grab():
                 out[sid]=await pg.evaluate("""id=>{const s=tavli.songs.find(x=>x.id===id);if(!s)return null;
                   const v=x=>({k:x.key||(s.keys||[])[0]||null,notes:x.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar,ts:n.ts||null,rep:!!n.rep,vo:n.vo||0,fe:!!n.fe})),seq:x.seq||null,sheet:tavli.sheet(x),sheet2:tavli.sheet(x,2,330),sheet2n:tavli.sheet(x,2,330,false,true),tab:tavli.sheet(x,4,520,true),tab2:tavli.sheet(x,2,330,true),z8:tavli.sheet(x,8,940),zt8:tavli.sheet(x,8,940,true),z6:tavli.sheet(x,6,720),zt6:tavli.sheet(x,6,720,true),z5:tavli.sheet(x,5,620),zt5:tavli.sheet(x,5,620,true),z3:tavli.sheet(x,3,430),z1:tavli.sheet(x,1,230),zt3:tavli.sheet(x,3,430,true),zt1:tavli.sheet(x,1,230,true)});
                   const ks=(s.keys||[null]).map(k=>k?tavli.transpose(s,k.replace(/[+-]$/,'')):s),sh=s.sh&&!s.seq;
-                  return {t:s.t,c:s.c,m:s.m,need:s.need,bpm:s.bpm,seq:s.seq||null,sh:sh?s.sh:0,vars:sh?[...ks.map(x=>({...v(tavli.shorten(x)),short:1})),...ks.map(v)]:ks.map(v)}}""",sid)
+                  return {t:s.t,c:s.c,m:s.m,pno:s.pno||0,need:s.need,bpm:s.bpm,seq:s.seq||null,sh:sh?s.sh:0,vars:sh?[...ks.map(x=>({...v(tavli.shorten(x)),short:1})),...ks.map(v)]:ks.map(v)}}""",sid)
                 if out[sid]:out[sid].update(out[sid]['vars'][0])
             await b.close();return out
     finally: srv.terminate()
@@ -124,7 +124,20 @@ def og_img(sid,P):   # the share card + the sheet picture (dev/song_images.py), 
     if not os.path.exists(os.path.join(d,f'{sid}-share.jpg')):return ''
     return (f'<meta property="og:image" content="{SITE}shirim/img/{sid}-share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
             f'<meta property="og:image:alt" content="{E(P["h1"])}"><meta name="twitter:card" content="summary_large_image">\n')
+PIECE_DIR=os.path.join(os.path.dirname(os.path.abspath(__file__)),'pieces')
+def piece(sid,s):   # a piano piece (songs.js pno:1, Mali 10.12): the sheet = two staves drawn by dev/piano_sheet.js, the page plays both hands
+    if not s.get('pno'):return None
+    sys.path.insert(0,PIECE_DIR);import piece as PC
+    f=os.path.join(PIECE_DIR,sid+'.json');bars=json.load(open(f));ks=KSMAP.get(s['t'],0)
+    draw=lambda per,W:subprocess.run(['node',os.path.join(os.path.dirname(PIECE_DIR),'piano_sheet.js'),f,str(per),str(W),str(ks),s['m'],P_TEMPO.get(sid,'')],capture_output=True,text=True,check=True).stdout
+    barLen=s.get('bar') or (lambda a,b:a*4/b)(*map(int,s['m'].split('/')))
+    return {'wide':draw(4,520),'narrow':draw(2,330),**PC.play(bars,barLen)}
+P_TEMPO={'gymnopedie-1':'Lent et douloureux'}   # the tempo word printed over the first line, as in the original
 def page(sid,P,s,more=''):
+    PN=piece(sid,s)
+    if PN:
+        for v in s['vars']:
+            v.update(sheet=PN['wide'],sheet2=PN['narrow'],sheet2n=PN['narrow'],tab='',tab2='',**{k:'' for k in ('z8','zt8','z6','zt6','z5','zt5','z3','zt3','z1','zt1')})
     names=note_names(s['notes']);V=s['vars'];multi=len(V)>1;minor='מינור' in P.get('key','')
     for v in V:v['id']=(v['k'] or '')+('~s' if v.get('short') else '')
     KS=[v for v in V if not v.get('short')]   # one per key
@@ -143,7 +156,7 @@ def page(sid,P,s,more=''):
     ZOOM[sid]=''.join(f'<div class="kz" data-k="{v["id"]}"><div class="s8 nt">{v["z8"]}</div><div class="s8 tb" data-feature="tabs">{v["zt8"]}</div><div class="s6 nt">{v["z6"]}</div><div class="s6 tb" data-feature="tabs">{v["zt6"]}</div><div class="s5 nt">{v["z5"]}</div><div class="s5 tb" data-feature="tabs">{v["zt5"]}</div><div class="s3 nt">{v["z3"]}</div><div class="s1 nt">{v["z1"]}</div><div class="s3 tb" data-feature="tabs">{v["zt3"]}</div><div class="s1 tb" data-feature="tabs">{v["zt1"]}</div></div>' for v in V)
     url=f'{SITE}shirim/{sid}/'
     # paths are written so build_main ('../../../' -> '../../') and site_pages ('"../../' -> '"/ma-hatav/') can fix them like the rest of the page
-    pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'bar':s.get('bar'),'pk':pickup(s),'bs':barstarts(s),'notes':midis(s),'seq':s.get('seq'),'kd':json.loads(kdata),'k0':V[0]['k'] or '','sh':1 if s.get('sh') else 0,'lv':LV,'mm':1 if MIDMONO else 0,'p2':1 if PIANO2 else 0,'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
+    pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'bar':s.get('bar'),'pk':pickup(s),'bs':barstarts(s),'notes':PN['notes'] if PN else midis(s),**({'pn':PN['pn'],'mt':PN['mt'],'end':PN['end']} if PN else {}),'seq':s.get('seq'),'kd':json.loads(kdata),'k0':V[0]['k'] or '','sh':1 if s.get('sh') else 0,'lv':LV,'mm':1 if MIDMONO else 0,'p2':1 if PIANO2 else 0,'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
     ld=json.dumps({"@context":"https://schema.org","@type":"MusicComposition","name":s['t'],"inLanguage":"he","composer":{"@type":"Person","name":"לחן עממי"} if 'עממי' in s['c'] else None,
         "musicalKey":P.get('key'),"url":url,"image":f'{SITE}shirim/img/{sid}.png' if PICS and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','beta','shirim','img',f'{sid}.png')) else None,"isPartOf":{"@type":"WebSite","name":"רה דיאז","url":SITE,"publisher":{"@type":"Organization","name":"רה דיאז"}}},ensure_ascii=False)
     ld=json.dumps({k:v for k,v in json.loads(ld).items() if v is not None},ensure_ascii=False)
@@ -206,6 +219,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .prow{{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:5px 0}}.prow+.prow{{border-top:1px solid #1f234014}}.prow .chip{{padding-inline:4px}}
 .lbl{{font-size:14px;color:#1f2340b3}}
 .kv[hidden]{{display:none}}
+.pno [data-feature=tabs],.pno .zm,.pno [data-feature=metro]{{display:none!important}}.pno .sheet.nonames .sys{{margin-bottom:0!important}}   /* piano pieces (two staves), Mali 10.12 */
 .keysel{{gap:8px;cursor:default}}.seg{{display:inline-flex;background:#1f234014;border-radius:999px;padding:2px}}
 .seg button{{font:500 14px Rubik,system-ui,sans-serif;border:0;border-radius:999px;padding:3px 11px;background:none;color:#1f2340b3;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}}
 .seg button:hover{{color:#1f2340}}.seg button.on{{background:#2fa6d8;color:#fff}}.seg button:focus-visible{{outline:2px solid #2fa6d8;outline-offset:1px}}
@@ -225,7 +239,7 @@ a.kprint{{text-decoration:none}}.pbrand{{display:none}}@media print{{.pbrand{{di
 </style></head><body>
 <a class="skip" href="#sheet">לדלג לתווים</a>
 {nav('../../','../','../../../','')}
-<main>
+<main{' class="pno"' if PN else ''}>
 <p class="pbrand"><img src="../../../logo-clef.png" alt="" width="30" height="32"><span><b>רה דיאז</b> – מדברים מוזיקה</span><span class="pu">rediez.co.il/{sid}</span></p>
 <h1>{E(P['h1'])}</h1>
 <p class="sub">{E(s['c'])} · <span id="keyName">{E(P.get('key',''))}</span> · משקל {E(s['m'])} <span class="lvl lv{['מתחילים','בינוני','מתקדם'].index(level(s)[1])}" data-feature="levels">רמה: {level(s)[1]}</span></p>
@@ -259,7 +273,7 @@ const PSET=(()=>{{try{{const q=new URLSearchParams(location.search).get('piano')
 async function piano(){{if(PAGE.p2&&!piano.fail){{try{{if(!PIANO.ready())await PIANO.init(AC,await (await fetch(PAGE.root+'sounds/piano-'+PSET+'.json')).json());return 'p2'}}catch(e){{piano.fail=1}}}}   // the new piano; if it can't load, the old one belowif(BUF)return BUF;const l=await (await fetch(PAGE.root+'sounds/piano.json')).json();
   BUF=await Promise.all(l.map(u=>new Promise(ok=>{{const b=atob(u.includes(',')?u.split(',')[1]:u),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))}})));return BUF}}
 function mark(i){{const V=[...SH.querySelectorAll('.kv:not([hidden])>div')].find(e=>e.offsetParent)||SH,h=V.querySelectorAll('.nh')[SEQ&&SEQ[i]!=null?SEQ[i]:i];if(!h){{MK.hidden=true;return}}const r=h.getBoundingClientRect(),sv=h.closest('svg').getBoundingClientRect(),o=SH.getBoundingClientRect();
-  MK.hidden=false;MK.style.left=(r.left+r.width/2-o.left)+'px';MK.style.top=(sv.top-o.top+sv.height*.12)+'px';MK.style.height=(sv.height*.62)+'px';MK.style.width=(sv.width*.045)+'px';MK.style.marginLeft=(-sv.width*.0225)+'px';
+  MK.hidden=false;MK.style.left=(r.left+r.width/2-o.left)+'px';MK.style.top=(sv.top-o.top+sv.height*(PAGE.pn?.25:.12))+'px';MK.style.height=(sv.height*(PAGE.pn?.62:.62))+'px';MK.style.width=(sv.width*.045)+'px';MK.style.marginLeft=(-sv.width*.0225)+'px';
   // keep the line being played near the top, so the next line is always in view
   const sy=h.closest('.sys'),all=[...V.querySelectorAll('.sys')],nx=all[all.indexOf(sy)+1],st=sy.getBoundingClientRect(),end=(nx||sy).getBoundingClientRect().bottom;
   const T=FS?12:70;if(st.top<T-10||end>innerHeight-8)(FS?STG:window).scrollBy({{top:st.top-T,behavior:RM?'auto':'smooth'}})}}   // full screen: the stage scrolls, not the page
@@ -279,6 +293,11 @@ async function listen(from){{from=typeof from==='number'?from:0;if(playing)retur
       // a dry wooden click: a very short burst of noise through a narrow filter (a plain tone sounds like water drops)
       const o=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();o.buffer=CLICK();f.type='bandpass';f.frequency.value=up?2600:1900;f.Q.value=4;
       o.connect(f);f.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(up?1.6:1,tt);g.gain.exponentialRampToValueAtTime(.001,tt+.03);o.start(tt);o.stop(tt+.04);srcs.push(o)}}}}
+  if(PAGE.pn){{const off=from?PAGE.mt[from]:0;starts=PAGE.mt.map((q,i)=>i<from?-1:t+(q-off)*beat);   // a piano piece: both hands (Mali 10.12)
+    PAGE.pn.forEach(([m,q,len,v])=>{{if(q<off-1e-6)return;const at=t+(q-off)*beat;
+      if(B==='p2'){{const s=PIANO.note(AC,AC.destination,m,at,len*beat,v);if(s)srcs.push(s);return}}
+      const b=B[m-60];if(b){{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85*v,at);g.gain.setTargetAtTime(0,at+Math.max(.3,len*beat*.9),.15);s.start(at);s.stop(at+len*beat+1);srcs.push(s)}}}});
+    endT=t+(PAGE.end-off)*beat+.5;raf=requestAnimationFrame(tick);return}}
   let q=0;const bar=PAGE.bar||4,down=x=>PAGE.bs?PAGE.bs.concat(PAGE.pk).some(y=>Math.abs(y-x)<1e-6):Math.abs(((x-PAGE.pk)%bar+bar)%bar)<1e-6;
   NOTES.forEach(([m,len,fe],i)=>{{const q0=q;q+=len;if(i<from){{starts.push(-1);return}}if(fe)len+=Math.min(len*.5,2);
     if(B==='p2'){{starts.push(t+at);const vel=Math.min(1,.62+(down(q0)?.1:Math.abs(q0-Math.round(q0))<1e-6?.03:0)+(len>=2?.05:0)+(i===NOTES.length-1?.04:0));   // a little stress on the bar's first beat and on long notes, like a person playing

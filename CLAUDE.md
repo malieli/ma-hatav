@@ -164,6 +164,14 @@ MIDI loses the pickup (give --pickup in the file's beats) and the spelling — p
 6. `python3 dev/song_pages.py && python3 dev/stamp.py beta`, screenshot the page (desktop + 393px phone), commit `בטא: …`, push.
 7. Review with Mali (in chunks if unsure of the reading). When she approves for production: add the title to `MAIN_SONGS` in build_main.py, show the build list, build.
 
+## Piano pieces — two staves (10.12, BETA: Satie Gymnopédie No. 1, id gymnopedie-1, Hebrew name 'גימנופדי מס׳ 1' — Mali chose the spelling)
+- songs.js `pno:1` = a piano piece: `n` = the melody only (right hand's upper voice, top note of chords; game, levels, list, mic follow use it).
+  The two-staff data is dev/pieces/<id>.json (bars {rh:[up,down],lh:[up,down]}), drawn by dev/piano_sheet.js (node; Bravura glyphs from game.js MG + dev/pieces/mg2.json).
+  song_pages.py piece(): wide = 4 bars a line (W520), phone = 2 (W330); PAGE.pn = every note of both hands [midi,start,len,vel] (ties merged), PAGE.mt = start of each melody note (marker), PAGE.notes = melody.
+  Colours + note names on the melody only (Mali). Chord notes below middle C sit in the bass staff, as in Satie's original. Piano pages (<main class=pno>) hide tabs, size (zoom) and metronome for now.
+- Source: first edition (IMSLP #965445, PDF Mali downloaded); typed from Mutopia's public-domain .ly, checked bar by bar against the scan (dev/gymnopedie/).
+- Not drawn yet: dynamics (pp, f), slurs/hairpins. Beams are not supported yet (Mali's own 'Invention' needs them — her next piano piece idea).
+
 ## Hall of fame (Supabase)
 - Project `ma-hatav`, table `hall_of_fame`, anonymous auth. Only the **publishable** key is in the code — that's fine and public by design.
 - Never ask for, store or use the database password or the secret/service_role key.
