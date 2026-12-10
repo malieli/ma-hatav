@@ -278,3 +278,14 @@ rhythm game later.
   Repeats: a tapped note takes the next time it sounds (seqOf). Piano pages: taps pick the nearest beat column (rect.on); mic follow on piano starts from 0.
   Playing bar hint: 'לחיצה על תו = קפיצה אליו'. stop() forgets the cue.
 - Fixed with it: the old-piano fallback in piano() was commented out by a '//' comment on the same line (only mattered if the new piano failed to load).
+
+## התווים שלי — the visitor's own sheet music (BETA 10.12, scheduled task Mali asked for)
+- Page: beta/shirim/sheli/ (built by dev/sheli.py from the can-can song page; song_pages.py calls it at the end, beta only). Code: beta/shirim/sheli.js + sheli.css.
+  Views: ./ = list · ./#new and ./#edit/<id> = editor · ?s=<id> = the song page (song.js loaded after the DOM is filled; PAGE.more = 'mine:more.html', a fetch override serves the extra sheets / size ladder).
+- Storage: IndexedDB 'rediez-mine' store 'songs' in the visitor's browser only (nothing sent anywhere). Record: {id,t,c,inst:'one'|'piano',m,key,ks,pk,bpm,notes:[{p:'G4',b,r}],rh,lh (piano, p may be a chord 'C4+E4'),file (Blob),fileName,fileType,created,updated}. Auto-saved while typing.
+- Upload: PDF or picture, shown next to the typing (PDF via self-hosted pdf.js 3.11.174 in beta/shirim/vendor/pdfjs, Apache-2.0), and under 'הקובץ המקורי' on the song page.
+- Typing: on-screen keyboard (2 octaves, white keys take the key signature), lengths + dot, ♯/♭/♮ for the next note, rest = added after the note, chips with bar lines (click = select → replace / delete), 'עריכה כטקסט' in the songs.js form. Piano: each hand separately, '+ לאקורד', the right hand = upper voice, the left hand = lower voice of dev/piano_sheet.js's drawer.
+- Drawing: one staff = the game's own sheetSVG from a hidden copy of the game (../../?render=1) — game.js now collects its song passes in PREP and has tavli.prep(song). Piano = beta/shirim/piano_sheet.js (dev/sheli.py builds it from dev/piano_sheet.js + glyphs); listening data = pplay() in sheli.js, a port of dev/pieces/piece.py play() without marks.
+- Not in v1 (decided alone, to confirm with Mali): no automatic recognition (oemer: ~108MB of models, doesn't run on today's onnxruntime/TF here; nothing usable runs inside a browser) · no game practice for own sheets · no pickup for piano · one voice per hand · colours off / note names on by default · page is noindex · not in the site menu yet. Privacy policy will need a line about this local storage before production.
+- Tester: check_site.py treats sheli/ as a list page (song checks only for pages with const PAGE).
+

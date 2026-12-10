@@ -47,8 +47,8 @@ def pages(t):
     """the pages of one target, as paths on the local server"""
     if t == 'beta':
         d = ROOT / 'beta' / 'shirim'
-        songs = sorted(p.parent.name for p in d.glob('*/index.html'))
-        lists = ['/ma-hatav/beta/shirim/'] + [f'/ma-hatav/beta/shirim/{n}' for n in ('beginners.html', 'intermediate.html', 'advanced.html', 'contact.html', 'access.html', 'terms.html', 'privacy.html') if (d / n).exists()] + [f'/ma-hatav/beta/shirim/{f.name}' for f in sorted(d.glob('hag-*.html'))]   # holiday pages (9.12)
+        songs = sorted(p.parent.name for p in d.glob('*/index.html') if '<script>const PAGE=' in p.read_text(encoding='utf-8'))   # not sheli/ (התווים שלי): it has no song of its own, it is checked as a list page
+        lists = ['/ma-hatav/beta/shirim/'] + [f'/ma-hatav/beta/shirim/{n}' for n in ('beginners.html', 'intermediate.html', 'advanced.html', 'contact.html', 'access.html', 'terms.html', 'privacy.html') if (d / n).exists()] + [f'/ma-hatav/beta/shirim/{f.name}' for f in sorted(d.glob('hag-*.html'))]+ (['/ma-hatav/beta/shirim/sheli/'] if (d / 'sheli' / 'index.html').exists() else [])   # holiday pages (9.12)
         return '/ma-hatav/beta/', [f'/ma-hatav/beta/shirim/{s}/' for s in songs], lists
     if t == 'main':
         d = ROOT / 'shirim'
@@ -92,7 +92,7 @@ def pick_changed(songs, lists):
                 if stem == i or stem.startswith(i + '-'): mine.add(i)
     shared = [f for f in files if f in SHARED]
     if shared: mine |= {i for i in SAMPLE if i in ids}
-    lst = [l for l in lists if any(f == d + (l.split('/shirim/')[-1] or 'index.html') for f in files)]
+    lst = [l for l in lists if any(f == d + ((lambda x: x + 'index.html' if not x or x.endswith('/') else x)(l.split('/shirim/')[-1])) for f in files)]
     if shared and lists[0] not in lst: lst.insert(0, lists[0])                # shared code → the list page too
     print(f"--changed: {len(files)} files changed → {len(mine)} song pages{' (sample: shared code changed)' if shared else ''}, {len(lst)} list pages, the game")
     return [ids[i] for i in sorted(mine)], lst
