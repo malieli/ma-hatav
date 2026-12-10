@@ -7,6 +7,10 @@
     python3 dev/check_site.py all             # all three
     every run also checks accessibility (axe-core, WCAG 2.1 A + AA) on every page — add --no-a11y to skip it
     add --quick → only the game + 3 song pages + the list page (for a fast look while working)
+    add --changed → beta only: just the pages touched since the last push (Mali 10.12, to save time) —
+        a song page whose files changed, list pages that changed, the game; if code shared by every song page
+        changed (song.js / song.css / list.js / game.js …), a sample of 5 different kinds of song page.
+        The pre-push hook uses it. The FULL run (no flag) is still a must before every production build.
 
 Each page is opened in headless Chrome at desktop size (1280px) and phone size (393px) and checked for:
   JavaScript errors · files that don't load (404) · a title, a description and one <h1> ·
@@ -23,7 +27,7 @@ SITE = ROOT.parent / 'malieli.github.io'                # the rediez.co.il repo,
 AXE = ROOT / 'dev' / 'vendor' / 'axe.min.js'
 PORT = 8791
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
-A11Y, QUICK = '--no-a11y' not in sys.argv, '--quick' in sys.argv   # the accessibility check runs every time (Mali, 9.12); --no-a11y skips it
+A11Y, QUICK, CHANGED = '--no-a11y' not in sys.argv, '--quick' in sys.argv, '--changed' in sys.argv   # the accessibility check runs every time (Mali, 9.12); --no-a11y skips it
 which = args[0] if args else 'beta'
 targets = ['beta', 'main', 'site'] if which == 'all' else [which]
 
@@ -61,6 +65,37 @@ def pages(t):
     acc = '/' + urllib.parse.quote('הצהרת-נגישות')
     if acc not in lists and (SITE / 'הצהרת-נגישות.html').exists(): lists.append(acc)
     return '/ma-hatav/', songs, lists
+
+
+# ---- --changed: which beta pages did this work touch? (Mali 10.12) ----
+SAMPLE = ['happy-birthday', 'maoz-tzur', 'morning-mood', 'largo-new-world', 'gymnopedie-1']   # beginner · repeats + keys · short/full · meter change + fermata · piano (two staves)
+SHARED = ('beta/shirim/song.js', 'beta/shirim/song.css', 'beta/shirim/list.js', 'beta/game.js', 'beta/style.css', 'beta/songs.js')
+def changed_files():
+    """files changed since the last push (origin/main), committed or not, + new files"""
+    import subprocess
+    run = lambda *c: subprocess.run(['git', '-C', str(ROOT), *c], capture_output=True, text=True).stdout.split('\n')
+    base = 'origin/main' if run('rev-parse', '--verify', '-q', 'origin/main')[0] else 'HEAD'
+    f = run('diff', '--name-only', base) + run('ls-files', '--others', '--exclude-standard')
+    return sorted({x for x in f if x})
+def pick_changed(songs, lists):
+    files = changed_files(); d = 'beta/shirim/'
+    ids = {s.rstrip('/').split('/')[-1]: s for s in songs}
+    mine = set()
+    for f in files:
+        if not f.startswith(d): continue
+        rest = f[len(d):]
+        first = rest.split('/')[0]
+        if first in ids: mine.add(first)                                     # beta/shirim/<id>/index.html
+        elif first in ('sheets', 'pdf', 'img'):                              # sheets/<id>.html, <id>-z.html, pdf/<id>.pdf, img/<id>.png
+            stem = rest.split('/')[-1].split('.')[0]
+            for i in ids:
+                if stem == i or stem.startswith(i + '-'): mine.add(i)
+    shared = [f for f in files if f in SHARED]
+    if shared: mine |= {i for i in SAMPLE if i in ids}
+    lst = [l for l in lists if any(f == d + (l.split('/shirim/')[-1] or 'index.html') for f in files)]
+    if shared and lists[0] not in lst: lst.insert(0, lists[0])                # shared code → the list page too
+    print(f"--changed: {len(files)} files changed → {len(mine)} song pages{' (sample: shared code changed)' if shared else ''}, {len(lst)} list pages, the game")
+    return [ids[i] for i in sorted(mine)], lst
 
 problems = []
 def bad(where, what): problems.append(f'{where}: {what}')
@@ -149,6 +184,7 @@ try:
         for t in targets:
             game, songs, lists = pages(t)
             if QUICK: songs = songs[:3]; lists = lists[:1]
+            elif CHANGED and t == 'beta': songs, lists = pick_changed(songs, lists)
             todo = [(game, 'game')] + [(s, 'song') for s in songs] + [(l, 'list') for l in lists]
             before = len(problems); seen = set(); nlinks = 0
             for phone in (False, True):

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Before every push: a quick run of the site tester on the beta (game + 3 song pages + the list), with the accessibility check.
+# Before every push: the site tester on the beta pages this push touched (--changed, Mali 10.12), with the accessibility check.
 # Turn it on in a clone with:  git config core.hooksPath dev/hooks      Skip once (only if you must): git push --no-verify
 cd "$(git rev-parse --show-toplevel)" || exit 1
-echo "pre-push: checking the beta (quick + accessibility)…"
-python3 dev/check_site.py beta --quick || { echo "pre-push: the tester found problems — fix them, or push with --no-verify"; exit 1; }
+echo "pre-push: checking the beta pages that changed (+ accessibility)…"
+python3 dev/check_site.py beta --changed || { echo "pre-push: the tester found problems — fix them, or push with --no-verify"; exit 1; }

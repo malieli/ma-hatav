@@ -11,7 +11,7 @@ Every change goes to the **beta first**. Only when Mali approves it ("תכניס
 Production is never edited by hand: it is **generated from the beta** by `dev/build_main.py`.
 
 ## How to save (the full loop)
-1. Clone: `git clone https://github.com/malieli/ma-hatav` (attach the repo with push access first). Then `git config core.hooksPath dev/hooks` — every push first runs the tester on the beta (quick + accessibility, ~1 min; Mali 9.12).
+1. Clone: `git clone https://github.com/malieli/ma-hatav` (attach the repo with push access first). Then `git config core.hooksPath dev/hooks` — every push first runs the tester on the beta pages that changed (--changed + accessibility; Mali 9.12/10.12).
 2. Edit the beta files:
    - `beta/index.html` — the page: toolbar, menus, popups, start/end cards (HTML only).
    - `beta/style.css` — all the styling.
@@ -19,7 +19,7 @@ Production is never edited by hand: it is **generated from the beta** by `dev/bu
    - `beta/game.js` — everything that runs (see "Code map").
    Then run `python3 dev/stamp.py beta` — it puts a fingerprint (`?v=…`) on each file link in index.html so browsers
    never mix an old JS with a new page (GitHub Pages lets browsers keep files ~10 min).
-3. Check: `python3 dev/check_site.py beta --quick` while working, and the full `python3 dev/check_site.py beta` before pushing (TESTER, 9.12: every page at 1280px + 393px — JS errors, 404s, title/description/one h1, sideways scroll on the phone, sheet notes, listen/stop, key tabs, short/full switch, links inside the site; accessibility (axe-core WCAG 2.1 AA, dev/vendor/axe.min.js) runs EVERY time since 9.12 (Mali), `--no-a11y` skips it; after a production build: `main` and `site`; exit 1 = broken). Also `node --check beta/game.js`; open it in headless Chrome (Playwright) via a local server
+3. Check: `python3 dev/check_site.py beta --changed` while working and before pushing (Mali 10.12: only the pages this work touched — the push hook runs it too; shared song-page code → a sample of 5 kinds of page, ~1 min; full run ~4.5 min), and the FULL `python3 dev/check_site.py beta` / `main` / `site` before every production build (TESTER, 9.12: every page at 1280px + 393px — JS errors, 404s, title/description/one h1, sideways scroll on the phone, sheet notes, listen/stop, key tabs, short/full switch, links inside the site; accessibility (axe-core WCAG 2.1 AA, dev/vendor/axe.min.js) runs EVERY time since 9.12 (Mali), `--no-a11y` skips it; after a production build: `main` and `site`; exit 1 = broken). Also `node --check beta/game.js`; open it in headless Chrome (Playwright) via a local server
    started from the repo root (e.g. `python3 -m http.server 8766`, then open `/beta/`) and look at screenshots
    on desktop and phone sizes (iPhone ~393×852).
 4. Commit + push to `main`:
