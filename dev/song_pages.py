@@ -131,7 +131,7 @@ def piece(sid,s):   # a piano piece (songs.js pno:1, Mali 10.12): the sheet = tw
     f=os.path.join(PIECE_DIR,sid+'.json');bars=json.load(open(f));ks=KSMAP.get(s['t'],0)
     draw=lambda per,W:subprocess.run(['node',os.path.join(os.path.dirname(PIECE_DIR),'piano_sheet.js'),f,str(per),str(W),str(ks),s['m'],P_TEMPO.get(sid,'')],capture_output=True,text=True,check=True,env={**os.environ,'STYLE':'mid'}).stdout   # 'mid' look: between the first try and the song pages (Mali 10.12)
     barLen=s.get('bar') or (lambda a,b:a*4/b)(*map(int,s['m'].split('/')))
-    return {'wide':draw(4,520),'narrow':draw(2,330),'z8':draw(8,940),'z6':draw(6,720),'z5':draw(5,620),'z3':draw(3,430),'z1':draw(1,230),**PC.play(bars,barLen)}   # z* = the size ladder (Mali 10.12: piano pieces get − גודל + too)
+    return {'wide':draw(4,520),'narrow':draw(2,330),'z8':draw(8,940),'z6':draw(6,720),'z5':draw(5,620),'z3':draw(3,430),'z1':draw(1,230),'prt':draw(6,800),**PC.play(bars,barLen)}   # z* = the size ladder (Mali 10.12: piano pieces get − גודל + too)
 P_TEMPO={'gymnopedie-1':'Lent et douloureux'}   # the tempo word printed over the first line, as in the original
 def page(sid,P,s,more=''):
     PN=piece(sid,s)
@@ -150,6 +150,7 @@ def page(sid,P,s,more=''):
     # phone: a second layout for note names OFF, only where it differs (lines keep 2 bars; with names on, crowded bars get a line each) — Mali 9.12, לרגו
     nar=lambda v:(f'<div class="narrow nt wn">{v["sheet2"]}</div><div class="narrow nt xn">{v["sheet2n"]}</div>' if v['sheet2n']!=v['sheet2'] else f'<div class="narrow nt">{v["sheet2"]}</div>')
     first=f'<div class="kv" data-k="{V[0]["id"]}"><div class="wide nt">{V[0]["sheet"]}</div>{nar(V[0])}</div>'
+    if PN:first=first[:-6]+f'<div class="prt nt">{PN["prt"]}</div></div>'   # print / PDF: 6 bars a line (13 lines, 3 pages) (Mali 10.12: no wasted room on paper)
     sheets=''.join(f'<div class="kv" data-k="{v["id"]}"{"" if i==0 else " hidden"}><div class="wide nt">{v["sheet"]}</div>{nar(v)}<div class="wide tb" data-feature="tabs">{v["tab"]}</div><div class="narrow tb" data-feature="tabs">{v["tab2"]}</div></div>' for i,v in enumerate(V))
     kdata=json.dumps({v['id']:{'n':midis(v),'names':note_names(v['notes']),'key':(P.get('key','') if (v['k'] or '')==(V[0]['k'] or '') else key_full(v['k'],minor))} for v in V},ensure_ascii=False) if multi else '{}'
     SHEETS[sid]=sheets
@@ -219,7 +220,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .prow{{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:5px 0}}.prow+.prow{{border-top:1px solid #1f234014}}.prow .chip{{padding-inline:4px}}
 .lbl{{font-size:14px;color:#1f2340b3}}
 .kv[hidden]{{display:none}}
-.pno [data-feature=tabs],.pno [data-feature=metro],.pno .cfg .chip{{display:none!important}}.pno .sheet.nonames .sys{{margin-bottom:0!important}}   /* piano pieces (two staves), Mali 10.12 */
+.pno [data-feature=tabs],.pno [data-feature=metro],.pno .cfg .chip{{display:none!important}}.prt{{display:none}}@media print{{.pno .kv>div{{display:none!important}}.pno .kv>.prt{{display:block!important}}}}.pno .sheet.nonames .sys{{margin-bottom:0!important}}   /* piano pieces (two staves), Mali 10.12 */
 .keysel{{gap:8px;cursor:default}}.seg{{display:inline-flex;background:#1f234014;border-radius:999px;padding:2px}}
 .seg button{{font:500 14px Rubik,system-ui,sans-serif;border:0;border-radius:999px;padding:3px 11px;background:none;color:#1f2340b3;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}}
 .seg button:hover{{color:#1f2340}}.seg button.on{{background:#2fa6d8;color:#fff}}.seg button:focus-visible{{outline:2px solid #2fa6d8;outline-offset:1px}}
