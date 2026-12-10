@@ -3,7 +3,7 @@
 // o = {per: bars per line, W: width px, ks: key signature (+2 = two sharps), m: '3/4', tempo: 'Lent et douloureux', MG: glyphs}
 function pianoSVG(bars,o){
   const MG=o.MG,per=o.per||4,W=o.W||520,ks=o.ks||0,[mn,md]=(o.m||'4/4').split('/').map(Number),barLen=mn*4/md;
-  const SITE=o.style==='site',sp=SITE?10:(o.sp||7),K=sp/250,INK='#1f2340',LINE='#1f2340',LW=SITE?1.3:.9,BW=SITE?1.3:1.1,SW=SITE?1.2:1.1;   // site = the song pages' look (sheetSVG: space 10, lines 1.3)
+  const MID=o.style==='mid',SITE=o.style==='site'||MID,sp=MID?8.2:SITE?10:(o.sp||7),K=sp/250,INK='#1f2340',LINE='#1f2340',LW=MID?1.1:SITE?1.3:.9,BW=MID?1.2:SITE?1.3:1.1,SW=MID?1.15:SITE?1.2:1.1;   // mid = between the two (Mali 10.12)   // site = the song pages' look (sheetSVG: space 10, lines 1.3)
   const NOTE_COL=['#e5483f','#f28c28','#f2c21b','#3fae5a','#2fa6d8','#7e57c2','#e35d9c'],NM=['דו','רה','מי','פה','סול','לה','סי'];   // the game's colours and names — on the melody only (Mali 10.12)
   const tieIn={};   // per voice: pitches that arrive tied from the previous note (drawn dark, no name: the melody marker counts only the notes you play)
   const f=v=>Math.round(v*10)/10;
