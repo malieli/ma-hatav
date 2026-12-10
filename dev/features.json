@@ -18,13 +18,13 @@
     "fullscreen": true,
     "holpages": true,
     "pdf": true,
-    "piano2": false,
-    "legal": false
+    "piano2": true,
+    "legal": true
   },
   "site": {
     "_how": "Settings for the production site pages (not HTML switches). songimg: og:image share card + sheet picture on song pages — Mali 9.12: wait, she is choosing which picture (maybe one for all songs). midmono: intermediate (בינוני) songs open with note names but no colours — Mali 9.12, beta. piano2: the new piano sound on song pages (Dec 2026) — beta only until Mali approves.",
     "songimg": false,
     "midmono": true,
-    "piano2": false
+    "piano2": true
   }
 }
