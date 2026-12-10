@@ -50,28 +50,30 @@ const SUSTAIN={accordion:1,flute:1,violin:1},LOUD={};
 // A set = {m:[midi of each sample], d:[mp3 data URIs]}, one sample every 3 semitones (C2..C7); notes in between are
 // the nearest sample played a little faster/slower. Each note: lowpass by loudness (soft = darker, like a real piano),
 // held for its length, then the damper (a quick, smooth fade); a repeated key damps the earlier one; a light room echo.
-function makePiano(){let M=null,B=null,bus=null;const live={};
+function makePiano(){let M=null,B=null,bus=null,I=null;const live={};
   function dec(AC,u){return new Promise(ok=>{try{const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))}catch(e){ok(null)}})}
   function room(AC){const sr=AC.sampleRate,n=Math.round(sr*1.6),ir=AC.createBuffer(2,n,sr);let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647*2-1;
     for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<n;i++){const t=i/sr;if(t<.012)continue;lp+=(rnd()-lp)*Math.max(.08,.55-t*.3);d[i]=lp*Math.exp(-t/.28)}}
     return ir}
   function out(AC,dest){if(bus&&bus.AC===AC&&bus.dest===dest)return bus;const dry=AC.createGain(),cv=AC.createConvolver(),wet=AC.createGain();
     cv.buffer=room(AC);wet.gain.value=.5;const lvl=AC.createGain();lvl.gain.value=.6;   // .6: as loud as the game's other instruments (the old piano was softer, and much softer at the top)
-    dry.connect(lvl);cv.connect(wet);wet.connect(lvl);lvl.connect(dest);return bus={AC,dest,dry,cv}}
+    dry.connect(lvl);cv.connect(wet);wet.connect(lvl);lvl.connect(dest);return bus={AC,dest,dry,cv,lvl}}
   function damp(v,t){try{v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,.03);v.src.stop(t+.25)}catch(e){}}
   return {
-    init(AC,set){if(B)return Promise.resolve();M=set.m;return Promise.all(set.d.map(u=>dec(AC,u))).then(b=>{B=b})},
+    init(AC,set){return I||(I=(M=set.m,Promise.all(set.d.map(u=>dec(AC,u))).then(b=>{B=b})))},
     ready:()=>!!B,
     // m = midi, t = start (AudioContext time), dur = seconds the key is held, vel 0..1
     note(AC,dest,m,t,dur=1.1,vel=.8){if(!B)return null;let k=0;M.forEach((x,i)=>{if(Math.abs(x-m)<Math.abs(M[k]-m))k=i});const buf=B[k];if(!buf)return null;
       const o=out(AC,dest),src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),send=AC.createGain();
       src.buffer=buf;src.playbackRate.value=2**((m-M[k])/12);
-      f.type='lowpass';f.Q.value=.4;f.frequency.value=Math.min(16000,(900+vel*vel*7000)*2**((m-60)/24));
+      f.type='lowpass';f.Q.value=0;f.frequency.value=Math.min(16000,(900+vel*vel*7000)*2**((m-60)/24));
       const off=t+Math.max(.1,dur),end=Math.min(off+.7,t+buf.duration/src.playbackRate.value);
       g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vel,t+.004);g.gain.setValueAtTime(vel,off);g.gain.setTargetAtTime(0,off,.11);
-      send.gain.value=.18;src.connect(f);f.connect(g);g.connect(o.dry);g.connect(send);send.connect(o.cv);
-      if(live[m]&&live[m].end>t)damp(live[m],t);
-      src.start(t);src.stop(Math.max(t+.05,end));const v={src,g,end};live[m]=v;return src}
+      send.gain.value=.7;src.connect(f);f.connect(g);g.connect(o.dry);g.connect(send);send.connect(o.cv);
+      if(live[m]&&live[m].t<t&&live[m].end>t)damp(live[m],t);
+      src.start(t);src.stop(Math.max(t+.05,end));const v={src,g,end,t};if(!live[m]||live[m].t<t)live[m]=v;return src},
+    // stop everything smoothly (~30 ms) instead of cutting: fade the level, then let it come back for the next tune
+    hush(AC){if(!bus||bus.AC!==AC)return;const g=bus.lvl.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(0,t,.01);g.setValueAtTime(.6,t+.09)}
   }}
 const PIANO=makePiano();
 //PIANO-END
@@ -146,7 +148,7 @@ const PCN=['דו','דו♯','רה','מי♭','מי','פה','פה♯','סול','�
 // the note the player is asked for right now (singing a little off is fine: up to three quarters of a tone)
 const micTarget=()=>intro?pc(intro.n):st==='play'&&active.length?pc(active[0]):-1;
 const MIC=makeEar({ac:()=>AC,tr:()=>OPT.tr,target:()=>micTarget(),note:p=>heard(p),level:(p,r)=>micPill(p,r)});
-const snd=m=>{if(!MIC.live||!OPT.tr)return m;const s=m-OPT.tr;return s<60?s+12:s};   // listening with a transposing instrument: play the note as it sounds on that instrument
+const snd=m=>{if(!MIC.live||!OPT.tr)return m;const s=m-OPT.tr;return s<60&&!P2?s+12:s};   // the old piano started at C4; the new one (piano2) goes down to C2   // listening with a transposing instrument: play the note as it sounds on that instrument
 function heard(p){if(paused||document.hidden)return;
   if(intro){introKey(p);return}
   if(song&&on('follow')){followHeard(p);return}
