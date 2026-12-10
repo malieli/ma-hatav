@@ -68,5 +68,6 @@ no rests, values as written (older songs stay doubled), full key names ("סול 
 - Hall of fame: the table doesn't load on the live game ("לא הצלחנו לטעון את הטבלה"). No code change found — most likely the
   Supabase free project got paused. Mali will check the dashboard (Restore) at her computer; supabase.co is blocked in this
   environment. If that was it: offer a weekly keep-alive (e.g. a GitHub Action that reads the table).
+- In beta, waiting for Mali: jump with the marker (tap a note; site.jump) — NOTES.md 'Jump with the marker'.
 - Next (Mali 10.12): split dev/song_pages.py — move the song pages' CSS/JS out of Python strings into real files (step 3 of the speed-up).
 - More open ideas: NOTES.md → "Open ideas (not decided)" and the improvements doc.

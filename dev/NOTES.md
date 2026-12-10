@@ -268,3 +268,11 @@ Key choice per song (Mali's rules): 3 keys, not too low, few sharps/flats; label
 Song pages: change key + choose instrument together (range, transposing instruments: trumpet/sax, trombone in bass clef) — postponed by Mali · Song view: scroll smoothly instead of turning every two lines · Progress bar for the 20 notes · decluttering the round summary · timed challenge mode · hall-of-fame invite after good rounds / weekly table ·
 writing the copyright-free holiday melodies into the songs mode (list: https://claude.ai/artifact/DzrVd6gENAuk3dAMSikwib) ·
 rhythm game later.
+
+## Jump with the marker (10.12, BETA — features.json site.jump=false keeps it out of production pages)
+- Mali's idea 10.12 ('קפיצה עם הסמן קדימה'). song_pages.py JUMP → PAGE.jp. Tap/click a note on the sheet (nearest note to the tap, on that line):
+  nothing playing → the marker waits there (light blue, MK.cue, CUE = index) and listening / Space / the mic follow start from it;
+  listening → goes on from that note (keeps pause state); following with the mic → waits for that note. ← / → move one note.
+  Repeats: a tapped note takes the next time it sounds (seqOf). Piano pages: taps pick the nearest beat column (rect.on); mic follow on piano starts from 0.
+  Playing bar hint: 'לחיצה על תו = קפיצה אליו'. stop() forgets the cue.
+- Fixed with it: the old-piano fallback in piano() was commented out by a '//' comment on the same line (only mattered if the new piano failed to load).

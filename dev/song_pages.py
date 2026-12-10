@@ -159,7 +159,7 @@ def page(sid,P,s,more=''):
     ZOOM[sid]=''.join(f'<div class="kz" data-k="{v["id"]}"><div class="s8 nt">{v["z8"]}</div><div class="s8 tb" data-feature="tabs">{v["zt8"]}</div><div class="s6 nt">{v["z6"]}</div><div class="s6 tb" data-feature="tabs">{v["zt6"]}</div><div class="s5 nt">{v["z5"]}</div><div class="s5 tb" data-feature="tabs">{v["zt5"]}</div><div class="s3 nt">{v["z3"]}</div><div class="s1 nt">{v["z1"]}</div><div class="s3 tb" data-feature="tabs">{v["zt3"]}</div><div class="s1 tb" data-feature="tabs">{v["zt1"]}</div></div>' for v in V)
     url=f'{SITE}shirim/{sid}/'
     # paths are written so build_main ('../../../' -> '../../') and site_pages ('"../../' -> '"/ma-hatav/') can fix them like the rest of the page
-    pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'bar':s.get('bar'),'pk':pickup(s),'bs':barstarts(s),'notes':PN['notes'] if PN else midis(s),**({'pn':PN['pn'],'mt':PN['mt'],'oq':PN['oq'],'end':PN['end']} if PN else {}),'seq':s.get('seq'),'kd':json.loads(kdata),'k0':V[0]['k'] or '','sh':1 if s.get('sh') else 0,'lv':LV,'mm':1 if MIDMONO else 0,'p2':1 if PIANO2 else 0,'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
+    pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'bar':s.get('bar'),'pk':pickup(s),'bs':barstarts(s),'notes':PN['notes'] if PN else midis(s),**({'pn':PN['pn'],'mt':PN['mt'],'oq':PN['oq'],'end':PN['end']} if PN else {}),'seq':s.get('seq'),'kd':json.loads(kdata),'k0':V[0]['k'] or '','sh':1 if s.get('sh') else 0,'lv':LV,'mm':1 if MIDMONO else 0,'p2':1 if PIANO2 else 0,'jp':1 if JUMP else 0,'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
     ld=json.dumps({"@context":"https://schema.org","@type":"MusicComposition","name":s['t'],"inLanguage":"he","composer":{"@type":"Person","name":"לחן עממי"} if 'עממי' in s['c'] else None,
         "musicalKey":P.get('key'),"url":url,"image":f'{SITE}shirim/img/{sid}.png' if PICS and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','beta','shirim','img',f'{sid}.png')) else None,"isPartOf":{"@type":"WebSite","name":"רה דיאז","url":SITE,"publisher":{"@type":"Organization","name":"רה דיאז"}}},ensure_ascii=False)
     ld=json.dumps({k:v for k,v in json.loads(ld).items() if v is not None},ensure_ascii=False)
@@ -187,7 +187,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .game{{position:fixed;inset:0;z-index:10;background:#f4f7fb;display:flex;flex-direction:column}}.game[hidden]{{display:none}}.game iframe{{border:0;width:100%;flex:1;display:block}}
 .close{{flex:none;font:600 14px Rubik,system-ui,sans-serif;border:0;padding:8px 16px;background:#1f2340;color:#fff;cursor:pointer;text-align:left}}
 .lvl{{display:inline-block;margin-inline-start:8px;padding:2px 11px;border-radius:999px;font-size:13px;font-weight:600;vertical-align:1px;background:#e7f5ec;color:#1e7a45}}.lvl.lv1{{background:#fff4d6;color:#8a6100}}.lvl.lv2{{background:#fde8e6;color:#b23a2e}}
-.mono .nh,.mono .nn,.mono .fret{{fill:#1f2340}}   /* no colours: note heads, their names and the tab numbers all go dark */.sheet{{position:relative}}.mark{{position:absolute;width:26px;margin-left:-13px;border-radius:9px;background:#2fa6d833;pointer-events:none;transition:left .08s linear,top .15s}}.mark.follow{{background:#ffc92866;transition:left .25s cubic-bezier(.45,0,.2,1),top .3s cubic-bezier(.45,0,.2,1),background .2s}}.mark.miss{{background:#e5483f40}}.cta .follow.on{{background:#ffc928;color:#1f2340}}.trsel{{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}}.trsel[hidden]{{display:none}}.heard{{font-weight:600;min-width:3em;opacity:.8}}.mark[hidden]{{display:none}}.nonames .nn{{display:none}}
+.mono .nh,.mono .nn,.mono .fret{{fill:#1f2340}}   /* no colours: note heads, their names and the tab numbers all go dark */.sheet{{position:relative}}.mark{{position:absolute;width:26px;margin-left:-13px;border-radius:9px;background:#2fa6d833;pointer-events:none;transition:left .08s linear,top .15s}}.mark.follow{{background:#ffc92866;transition:left .25s cubic-bezier(.45,0,.2,1),top .3s cubic-bezier(.45,0,.2,1),background .2s}}.mark.miss{{background:#e5483f40}}.mark.cue{{background:#2fa6d855}}.sheet.jp svg{{cursor:pointer}}.cta .follow.on{{background:#ffc928;color:#1f2340}}.trsel{{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}}.trsel[hidden]{{display:none}}.heard{{font-weight:600;min-width:3em;opacity:.8}}.mark[hidden]{{display:none}}.nonames .nn{{display:none}}
 .more{{max-width:860px;margin:0 auto;padding:6px 18px 30px;color:#1f2340}}
 .more h2,.more h3{{font-size:13px;font-weight:500;letter-spacing:.02em;margin:0 0 6px;color:#1f2340b0}}.more h3{{margin-top:22px}}
 .more .ml{{display:flex;flex-direction:column}}
@@ -255,7 +255,7 @@ a.kprint{{text-decoration:none}}.pbrand{{display:none}}@media print{{.pbrand{{di
 </div>
 <div class="krow noprint">{keyrow}<div class="kact"><a class="kgame" id="playGame" href="../../?song={sid}">{ICO_PLAY}<span>לתרגל<span class="lg"> במשחק</span></span></a><button type="button" class="kprint" onclick="print()" title="הדפסה" aria-label="הדפסה">{ICO_PRINT}<span class="lg">הדפסה</span></button><a class="kprint" data-feature="pdf" href="../pdf/{sid}.pdf" download="{E(s['t'])} – תווים.pdf" title="הורדת קובץ PDF" aria-label="הורדת קובץ PDF">{ICO_DL}<span class="lg">PDF</span></a></div></div>
 <div class="sheet{' kt' if multi else ''}{' mono nonames' if ADV else (' mono' if NOCOL else '')}" id="sheet" tabindex="-1" role="img" aria-label="התווים של {E(s['t'])}" aria-describedby="noteNames">{first}</div>
-<div class="pbar noprint" id="pbar" hidden><button type="button" id="pp"></button><button type="button" id="ps">{ICO_STOP}<span>עצירה</span></button><small>רווח = הפסקה / המשך</small></div>
+<div class="pbar noprint" id="pbar" hidden><button type="button" id="pp"></button><button type="button" id="ps">{ICO_STOP}<span>עצירה</span></button><small>רווח = הפסקה / המשך{'<br>לחיצה על תו = קפיצה אליו' if JUMP else ''}</small></div>
 </div>
 {lyrics(P)}
 {video(P)}
@@ -273,7 +273,8 @@ const BPM=PAGE.bpm,KD=PAGE.kd,RM=matchMedia('(prefers-reduced-motion: reduce)').
 const PRESSED=()=>document.querySelectorAll('.ktabs button,.vtabs button,[data-tr]').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));   // screen readers hear which key / version / instrument is chosen
 const LBI={json.dumps(ICO_LISTEN+'<span>האזנה</span>')},LBS={json.dumps(ICO_STOP+'<span>עצירה</span>')},PPI={json.dumps(ICO_PAUSE+'<span>הפסקה</span>')},PRI={json.dumps(ICO_LISTEN+'<span>המשך</span>')};let AC,BUF=null,srcs=[],tm=[],playing=false;const LB=document.getElementById('listen'),SH=document.getElementById('sheet'),MK=document.createElement('div');MK.className='mark';MK.hidden=true;SH.appendChild(MK);
 const PSET=(()=>{{try{{const q=new URLSearchParams(location.search).get('piano');if(q==='sal'||q==='ms'){{sessionStorage.setItem('piano',q);return q}}return sessionStorage.getItem('piano')||'ms'}}catch(e){{return 'ms'}}}})();
-async function piano(){{if(PAGE.p2&&!piano.fail){{try{{if(!PIANO.ready())await PIANO.init(AC,await (await fetch(PAGE.root+'sounds/piano-'+PSET+'.json')).json());return 'p2'}}catch(e){{piano.fail=1}}}}   // the new piano; if it can't load, the old one belowif(BUF)return BUF;const l=await (await fetch(PAGE.root+'sounds/piano.json')).json();
+async function piano(){{if(PAGE.p2&&!piano.fail){{try{{if(!PIANO.ready())await PIANO.init(AC,await (await fetch(PAGE.root+'sounds/piano-'+PSET+'.json')).json());return 'p2'}}catch(e){{piano.fail=1}}}}   // the new piano; if it can't load, the old one below
+if(BUF)return BUF;const l=await (await fetch(PAGE.root+'sounds/piano.json')).json();
   BUF=await Promise.all(l.map(u=>new Promise(ok=>{{const b=atob(u.includes(',')?u.split(',')[1]:u),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))}})));return BUF}}
 let ONSET=false;
 function mark(i){{const V=[...SH.querySelectorAll('.kv:not([hidden])>div')].find(e=>e.offsetParent)||SH,h=V.querySelectorAll(ONSET?'rect.on':'.nh')[SEQ&&SEQ[i]!=null?SEQ[i]:i];if(!h){{MK.hidden=true;return}}const r=h.getBoundingClientRect(),sv=h.closest('svg').getBoundingClientRect(),o=SH.getBoundingClientRect();
@@ -282,13 +283,14 @@ function mark(i){{const V=[...SH.querySelectorAll('.kv:not([hidden])>div')].find
   const sy=h.closest('.sys'),all=[...V.querySelectorAll('.sys')],nx=all[all.indexOf(sy)+1],st=sy.getBoundingClientRect(),end=(nx||sy).getBoundingClientRect().bottom;
   const T=FS?12:70;if(st.top<T-10||end>innerHeight-8)(FS?STG:window).scrollBy({{top:st.top-T,behavior:RM?'auto':'smooth'}})}}   // full screen: the stage scrolls, not the page
 let starts=[],endT=0,raf=0,paused=false;const PB=document.getElementById('pbar'),PP=document.getElementById('pp');
-function stop(){{ONSET=false;const hz=PAGE.p2&&AC&&PIANO.ready();if(hz)PIANO.hush(AC);srcs.forEach(x=>{{try{{x.stop(hz?AC.currentTime+.06:0)}}catch(e){{}}}});srcs=[];tm.forEach(clearTimeout);tm=[];cancelAnimationFrame(raf);playing=false;MK.hidden=true;LB.innerHTML=LBI;LB.classList.remove('on');PB.hidden=true;
+let CUE=0;   // where listening starts when nothing plays (jump)
+function stop(){{CUE=0;MK.classList.remove('cue');ONSET=false;const hz=PAGE.p2&&AC&&PIANO.ready();if(hz)PIANO.hush(AC);srcs.forEach(x=>{{try{{x.stop(hz?AC.currentTime+.06:0)}}catch(e){{}}}});srcs=[];tm.forEach(clearTimeout);tm=[];cancelAnimationFrame(raf);playing=false;MK.hidden=true;LB.innerHTML=LBI;LB.classList.remove('on');PB.hidden=true;
   if(paused&&AC){{AC.resume()}}paused=false;PP.innerHTML=PPI}}
 // the marker follows the sound itself (AudioContext time), so pausing the sound pauses the marker too
 function tick(){{if(!playing)return;const t=AC.currentTime;let i=-1;while(i+1<starts.length&&starts[i+1]<=t)i++;if(i>=0&&i!==tick.i){{tick.i=i;mark(i)}}if(t>endT){{stop();return}}raf=requestAnimationFrame(tick)}}
 function pause(){{if(!playing)return;paused=!paused;if(paused){{AC.suspend();PP.innerHTML=PRI}}else{{AC.resume();PP.innerHTML=PPI}}}}
 async function listen(from){{from=typeof from==='number'?from:0;if(playing)return stop();if(listen.busy)return;listen.busy=1;if(EAR&&EAR.live)fstop();AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();LB.querySelector('span').textContent='…';
-  let B;try{{B=await piano()}}finally{{listen.busy=0}}playing=true;paused=false;LB.innerHTML=LBS;LB.classList.add('on');PB.hidden=false;PP.innerHTML=PPI;const beat=60/(BPM*SPD);let t=AC.currentTime+.15,at=0;starts=[];tick.i=-1;
+  let B;try{{B=await piano()}}finally{{listen.busy=0}}playing=true;paused=false;CUE=0;MK.classList.remove('cue');LB.innerHTML=LBS;LB.classList.add('on');PB.hidden=false;PP.innerHTML=PPI;const beat=60/(BPM*SPD);let t=AC.currentTime+.15,at=0;starts=[];tick.i=-1;
   if(METRO){{const[na,nb]=PAGE.meter.split('/').map(Number),barQ=PAGE.bar||na*4/nb,bq=barQ/(nb===8&&na%3===0&&na>3?na/3:na),pos=NOTES.slice(0,from).reduce((a,n)=>a+n[1],0),end=NOTES.reduce((a,n)=>a+n[1],0);
     const FX=[];{{let ps=0;NOTES.forEach((n,i)=>{{ps+=n[1];if(n[2]&&i>=from)FX.push([ps,Math.min(n[1]*.5,2)])}})}}const xb=q=>FX.reduce((a,[e,x])=>a+(e<=q+1e-6?x:0),0);   // fermatas: the clicks after one wait for it
     let q0=from?Math.ceil((pos-PAGE.pk)/bq-1e-6)*bq+PAGE.pk:PAGE.pk-barQ;   // from the start: one bar to count in (a pickup is played inside it)
@@ -311,7 +313,7 @@ async function listen(from){{from=typeof from==='number'?from:0;if(playing)retur
       const s=PIANO.note(AC,AC.destination,m,t+at,len*beat,vel);if(s)srcs.push(s);at+=len*beat;return}}
     const b=B[m-60];starts.push(t+at);if(b){{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,t+at);g.gain.setTargetAtTime(0,t+at+Math.max(.3,len*beat*.9),.15);s.start(t+at);s.stop(t+at+len*beat+1);srcs.push(s)}}
     at+=len*beat}});endT=t+at+.5;raf=requestAnimationFrame(tick)}}
-LB.addEventListener('click',listen);
+LB.addEventListener('click',()=>listen(CUE));
 // piano pieces: 'סימני ביצוע' shows / hides dynamics, slurs and hairpins, and listening follows them or not (Mali 10.12); remembered for every piece
 const MKB=document.getElementById('marks');let MKOFF=false;try{{MKOFF=localStorage.getItem('rediez-marks')==='0'}}catch(e){{}}
 if(MKB&&PAGE.pn){{MKB.checked=!MKOFF;SH.classList.toggle('nomarks',MKOFF);MKB.addEventListener('change',()=>{{MKOFF=!MKB.checked;SH.classList.toggle('nomarks',MKOFF);try{{localStorage.setItem('rediez-marks',MKOFF?'0':'1')}}catch(e){{}}
@@ -330,7 +332,21 @@ const MT=document.getElementById('metro');if(MT){{MT.checked=METRO;MT.addEventLi
 PP.addEventListener('click',pause);document.getElementById('ps').addEventListener('click',stop);
 // space bar: pause / go on while the tune plays; start it when nothing plays
 addEventListener('keydown',e=>{{const ae=document.activeElement;if(e.code!=='Space'||e.repeat||ae&&/^(BUTTON|A|INPUT|TEXTAREA|SELECT|IFRAME|SUMMARY)$/.test(ae.tagName)||!G.hidden)return;e.preventDefault();   // not when a button, link or toggle has the focus: there Space presses it (keyboard users, WCAG 2.1.1)
-  if(playing)pause();else if(!(EAR&&EAR.live))listen()}});
+  if(playing)pause();else if(!(EAR&&EAR.live))listen(CUE)}});
+// ---- jump (Mali 10.12, PAGE.jp): tap a note → the marker moves there. Nothing playing: listening starts from it ·
+// listening: it goes on from there · following with the mic: it waits for that note. ← / → = one note back / on.
+function hits(){{const V=[...SH.querySelectorAll('.kv:not([hidden])>div')].find(e=>e.offsetParent)||SH;return[...V.querySelectorAll(PAGE.pn&&!(EAR&&EAR.live)?'rect.on':'.nh')]}}
+function seqOf(v,near){{if(!SEQ||PAGE.pn)return v;let b=-1;for(let i=0;i<SEQ.length;i++)if(SEQ[i]===v){{if(b<0)b=i;if(i>=near){{b=i;break}}}}return b}}   // with repeats a note sounds twice: take the next time it comes
+function jumpTo(i){{const live=EAR&&EAR.live,n=live||!PAGE.pn?NOTES.length:PAGE.oq.length;if(i<0||i>=n)return;
+  if(live){{FI=i;lastT=0;MISS=0;mark(i);return}}
+  if(playing){{const wp=paused;stop();listen(i).then(()=>{{if(wp)pause()}});return}}
+  CUE=i;ONSET=!!PAGE.pn;mark(i);MK.classList.add('cue')}}
+if(PAGE.jp){{SH.classList.add('jp');
+  SH.addEventListener('click',e=>{{const sv=e.target.closest&&e.target.closest('svg');if(!sv||!SH.contains(sv))return;const H=hits(),here=H.filter(h=>h.closest('svg')===sv);if(!here.length)return;
+    let b=here[0],bd=1e9;here.forEach(h=>{{const r=h.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-e.clientX);if(d<bd){{bd=d;b=h}}}});   // the note nearest to the tap, on that line
+    const live=EAR&&EAR.live;jumpTo(seqOf(H.indexOf(b),playing?Math.max(0,tick.i):live?FI:CUE))}});
+  addEventListener('keydown',e=>{{if(!G.hidden||!(e.key==='ArrowRight'||e.key==='ArrowLeft'))return;const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test(ae.tagName))return;
+    const live=EAR&&EAR.live;if(!playing&&!live&&MK.hidden)return;e.preventDefault();jumpTo((playing?Math.max(0,tick.i):live?FI:CUE)+(e.key==='ArrowRight'?1:-1))}})}}
 for(const id of['mono','nonames'])document.getElementById(id).addEventListener('change',e=>document.getElementById('sheet').classList.toggle(id,!e.target.checked));
 // the page holds only the first key's music; the other keys and the guitar tab come from one more file, the first time they're needed
 let FULL=null;function full(){{return FULL=FULL||fetch(PAGE.more).then(r=>{{if(!r.ok)throw r.status;return r.text()}}).then(h=>{{const cur=KEY||Object.keys(KD)[0]||'',t=document.createElement('template');t.innerHTML=h;
@@ -374,7 +390,7 @@ FB.addEventListener('click',async()=>{{if(EAR&&EAR.live)return fstop();stop();
   AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();
   EAR=EAR||makeEar({{ac:()=>AC,tr:()=>TR,target:()=>fpc(FI),note:fheard,level:flevel}});
   try{{await EAR.start()}}catch(e){{FB.querySelector('span').textContent=e&&e.name==='NotAllowedError'?'אין אישור למיקרופון':'המיקרופון לא נפתח';return}}
-  FI=0;lastT=0;guard=0;REC=[];MISS=0;MK.classList.add('follow');mark(0);FB.classList.remove('done');FB.classList.add('on');FB.innerHTML='{ICO_MIC}<span>מקשיבים · עצירה</span>';TB.hidden=false;HD.textContent='🎤 …'}});
+  FI=PAGE.pn?0:CUE;CUE=0;MK.classList.remove('cue');lastT=0;guard=0;REC=[];MISS=0;MK.classList.add('follow');mark(FI);FB.classList.remove('done');FB.classList.add('on');FB.innerHTML='{ICO_MIC}<span>מקשיבים · עצירה</span>';TB.hidden=false;HD.textContent='🎤 …'}});
 // a sheet's id = its key, + '~s' for the short version (songs.js sh:8, switch versions); the page opens on the short one
 let SHORT=!!PAGE.sh;const vid=(k,sh)=>(k||PAGE.k0)+(sh?'~s':'');
 async function setKey(k){{if(!KD[k])return;await full();stop();if(EAR&&EAR.live){{FI=0;setTimeout(()=>mark(0),50)}}const[kb,vs]=(k+'~').split('~'),was=SHORT;SHORT=vs==='s';if(PAGE.sh&&was!==SHORT){{const lv=PAGE.lv[SHORT?'s':'f'],L=document.querySelector('.lvl');if(L){{L.textContent='רמה: '+lv;L.className='lvl lv'+['מתחילים','בינוני','מתקדם'].indexOf(lv)}}
@@ -606,6 +622,7 @@ data=asyncio.run(grab())
 OUT='beta/shirim'
 PIANO2=('--main' not in sys.argv) or json.load(open('dev/features.json')).get('site',{}).get('piano2',False)   # the new piano sound (Dec 2026) — beta now, production once approved
 MIDMONO=('--main' not in sys.argv) or json.load(open('dev/features.json')).get('site',{}).get('midmono',False)   # intermediate songs open without colours (Mali 9.12) — beta now, production once approved
+JUMP=('--main' not in sys.argv) or json.load(open('dev/features.json')).get('site',{}).get('jump',False)   # tap a note to start from it / jump there (Mali 10.12) — beta now, production once approved
 PICS=('--main' not in sys.argv) or json.load(open('dev/features.json')).get('site',{}).get('songimg',False)   # production pages get the song pictures only once Mali approves (features.json site.songimg)
 if '--main' in sys.argv:   # for build_main: the same pages, but only the songs approved for production, into beta/shirim-main (same depth, same paths)
     MAIN=eval(re.search(r"MAIN_SONGS=(\[[^\]]*\])",open('dev/build_main.py').read()).group(1))
