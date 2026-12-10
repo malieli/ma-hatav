@@ -23,8 +23,8 @@ def melody(bars):
             out.append(f"{top(e['p'])} {fmt(e['d'])}")
     return ','.join(out)
 def fmt(x):return str(int(x)) if abs(x-round(x))<1e-9 else str(x)
-DYN={'pp':.72,'p':.84,'mp':.94,'mf':1,'f':1.18,'ff':1.3}
-HAIR=.22   # a hairpin grows (or fades back) by about a fifth
+DYN={'pp':.88,'p':.94,'mp':.98,'mf':1,'f':1.1,'ff':1.18}   # gentle: the piano engine also darkens soft notes (lowpass by velocity), so a wide range sounded muffled (Mali 10.12)
+HAIR=.12   # a hairpin grows (or fades back) by about a fifth
 def play(bars,barLen,marks=()):
     dyn=sorted((m['at'][0],DYN[m['v']]) for m in marks if m['t']=='dyn')
     Q=lambda bb:(bb[0]-1)*barLen+bb[1]
