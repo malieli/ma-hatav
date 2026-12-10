@@ -71,7 +71,8 @@ def key_full(k,minor): return (key_he(REL_MIN[k])+' מינור') if minor else (
 def note_names(notes):
     used=sorted({(n['d'],n['a']) for n in notes});return ' · '.join(dict.fromkeys(nm({'d':d,'a':a}) for d,a in used))
 G=open('beta/game.js').read()
-EAR=G[G.index('//EAR —'):G.index('\n//EAR-END')]   # the game's listening code, so the pages hear exactly like the game
+EAR=G[G.index('//EAR —'):G.index('\n//EAR-END')]
+PIANOJS=G[G.index('//PIANO —'):G.index('\n//PIANO-END')]   # the game's piano engine (Dec 2026, site setting piano2)   # the game's listening code, so the pages hear exactly like the game
 def barstarts(v):   # where each bar starts (quarter notes) — only for songs that change their time signature, so the metronome stresses the right beat
     if not any(n.get('ts') for n in v['notes']) and not v.get('mc'):return None
     q=0;out=[]
@@ -142,7 +143,7 @@ def page(sid,P,s,more=''):
     ZOOM[sid]=''.join(f'<div class="kz" data-k="{v["id"]}"><div class="s8 nt">{v["z8"]}</div><div class="s8 tb" data-feature="tabs">{v["zt8"]}</div><div class="s6 nt">{v["z6"]}</div><div class="s6 tb" data-feature="tabs">{v["zt6"]}</div><div class="s5 nt">{v["z5"]}</div><div class="s5 tb" data-feature="tabs">{v["zt5"]}</div><div class="s3 nt">{v["z3"]}</div><div class="s1 nt">{v["z1"]}</div><div class="s3 tb" data-feature="tabs">{v["zt3"]}</div><div class="s1 tb" data-feature="tabs">{v["zt1"]}</div></div>' for v in V)
     url=f'{SITE}shirim/{sid}/'
     # paths are written so build_main ('../../../' -> '../../') and site_pages ('"../../' -> '"/ma-hatav/') can fix them like the rest of the page
-    pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'bar':s.get('bar'),'pk':pickup(s),'bs':barstarts(s),'notes':midis(s),'seq':s.get('seq'),'kd':json.loads(kdata),'k0':V[0]['k'] or '','sh':1 if s.get('sh') else 0,'lv':LV,'mm':1 if MIDMONO else 0,'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
+    pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'bar':s.get('bar'),'pk':pickup(s),'bs':barstarts(s),'notes':midis(s),'seq':s.get('seq'),'kd':json.loads(kdata),'k0':V[0]['k'] or '','sh':1 if s.get('sh') else 0,'lv':LV,'mm':1 if MIDMONO else 0,'p2':1 if PIANO2 else 0,'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
     ld=json.dumps({"@context":"https://schema.org","@type":"MusicComposition","name":s['t'],"inLanguage":"he","composer":{"@type":"Person","name":"לחן עממי"} if 'עממי' in s['c'] else None,
         "musicalKey":P.get('key'),"url":url,"image":f'{SITE}shirim/img/{sid}.png' if PICS and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','beta','shirim','img',f'{sid}.png')) else None,"isPartOf":{"@type":"WebSite","name":"רה דיאז","url":SITE,"publisher":{"@type":"Organization","name":"רה דיאז"}}},ensure_ascii=False)
     ld=json.dumps({k:v for k,v in json.loads(ld).items() if v is not None},ensure_ascii=False)
@@ -254,7 +255,8 @@ const SEQ=PAGE.seq||null,EXP=a=>SEQ?SEQ.map(i=>a[i]):a;let NOTES=EXP(PAGE.notes)
 const BPM=PAGE.bpm,KD=PAGE.kd,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;   // RM: the person asked their device for less motion — the page jumps instead of gliding
 const PRESSED=()=>document.querySelectorAll('.ktabs button,.vtabs button,[data-tr]').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));   // screen readers hear which key / version / instrument is chosen
 const LBI={json.dumps(ICO_LISTEN+'<span>האזנה</span>')},LBS={json.dumps(ICO_STOP+'<span>עצירה</span>')},PPI={json.dumps(ICO_PAUSE+'<span>הפסקה</span>')},PRI={json.dumps(ICO_LISTEN+'<span>המשך</span>')};let AC,BUF=null,srcs=[],tm=[],playing=false;const LB=document.getElementById('listen'),SH=document.getElementById('sheet'),MK=document.createElement('div');MK.className='mark';MK.hidden=true;SH.appendChild(MK);
-async function piano(){{if(BUF)return BUF;const l=await (await fetch(PAGE.root+'sounds/piano.json')).json();
+const PSET=(()=>{{try{{const q=new URLSearchParams(location.search).get('piano');if(q==='sal'||q==='ms'){{sessionStorage.setItem('piano',q);return q}}return sessionStorage.getItem('piano')||'sal'}}catch(e){{return 'sal'}}}})();
+async function piano(){{if(PAGE.p2){{if(!PIANO.ready())await PIANO.init(AC,await (await fetch(PAGE.root+'sounds/piano-'+PSET+'.json')).json());return 'p2'}}if(BUF)return BUF;const l=await (await fetch(PAGE.root+'sounds/piano.json')).json();
   BUF=await Promise.all(l.map(u=>new Promise(ok=>{{const b=atob(u.includes(',')?u.split(',')[1]:u),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))}})));return BUF}}
 function mark(i){{const V=[...SH.querySelectorAll('.kv:not([hidden])>div')].find(e=>e.offsetParent)||SH,h=V.querySelectorAll('.nh')[SEQ&&SEQ[i]!=null?SEQ[i]:i];if(!h){{MK.hidden=true;return}}const r=h.getBoundingClientRect(),sv=h.closest('svg').getBoundingClientRect(),o=SH.getBoundingClientRect();
   MK.hidden=false;MK.style.left=(r.left+r.width/2-o.left)+'px';MK.style.top=(sv.top-o.top+sv.height*.12)+'px';MK.style.height=(sv.height*.62)+'px';MK.style.width=(sv.width*.045)+'px';MK.style.marginLeft=(-sv.width*.0225)+'px';
@@ -277,7 +279,11 @@ async function listen(from){{from=typeof from==='number'?from:0;if(playing)retur
       // a dry wooden click: a very short burst of noise through a narrow filter (a plain tone sounds like water drops)
       const o=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();o.buffer=CLICK();f.type='bandpass';f.frequency.value=up?2600:1900;f.Q.value=4;
       o.connect(f);f.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(up?1.6:1,tt);g.gain.exponentialRampToValueAtTime(.001,tt+.03);o.start(tt);o.stop(tt+.04);srcs.push(o)}}}}
-  NOTES.forEach(([m,len,fe],i)=>{{if(i<from){{starts.push(-1);return}}if(fe)len+=Math.min(len*.5,2);const b=B[m-60];starts.push(t+at);if(b){{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,t+at);g.gain.setTargetAtTime(0,t+at+Math.max(.3,len*beat*.9),.15);s.start(t+at);s.stop(t+at+len*beat+1);srcs.push(s)}}
+  let q=0;const bar=PAGE.bar||4,down=x=>PAGE.bs?PAGE.bs.concat(PAGE.pk).some(y=>Math.abs(y-x)<1e-6):Math.abs(((x-PAGE.pk)%bar+bar)%bar)<1e-6;
+  NOTES.forEach(([m,len,fe],i)=>{{const q0=q;q+=len;if(i<from){{starts.push(-1);return}}if(fe)len+=Math.min(len*.5,2);
+    if(B==='p2'){{starts.push(t+at);const vel=Math.min(1,.62+(down(q0)?.1:Math.abs(q0-Math.round(q0))<1e-6?.03:0)+(len>=2?.05:0)+(i===NOTES.length-1?.04:0));   // a little stress on the bar's first beat and on long notes, like a person playing
+      const s=PIANO.note(AC,AC.destination,m,t+at,len*beat,vel);if(s)srcs.push(s);at+=len*beat;return}}
+    const b=B[m-60];starts.push(t+at);if(b){{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,t+at);g.gain.setTargetAtTime(0,t+at+Math.max(.3,len*beat*.9),.15);s.start(t+at);s.stop(t+at+len*beat+1);srcs.push(s)}}
     at+=len*beat}});endT=t+at+.5;raf=requestAnimationFrame(tick)}}
 LB.addEventListener('click',listen);
 // listening speed: slow / normal / fast (saved for every song page); changing it while the tune plays goes on from the same note
@@ -308,6 +314,7 @@ addEventListener('keydown',e=>{{if(e.key==='Escape'&&!G.hidden)closeGame()}});
 document.getElementById('playGame').addEventListener('click',e=>{{e.preventDefault();openGame()}});
 // ---- play on an instrument: the page listens and the marker follows the player on this sheet ----
 {EAR}
+{PIANOJS}
 const PCN=['דו','דו♯','רה','מי♭','מי','פה','פה♯','סול','סול♯','לה','סי♭','סי'],FB=document.getElementById('followGame'),FBI=FB.innerHTML,TB=document.getElementById('trBox'),HD=document.getElementById('heard');
 let EAR=null,FI=0,TR=0;try{{TR=+(localStorage.getItem('rediez-tr')||0)}}catch(e){{}}
 const fpc=i=>NOTES[i]?((NOTES[i][0]%12)+12)%12:-1;
@@ -566,6 +573,7 @@ def list_js(data):
     return LIST_JS.replace('__SONGS__',json.dumps(rows,ensure_ascii=False))
 data=asyncio.run(grab())
 OUT='beta/shirim'
+PIANO2=('--main' not in sys.argv) or json.load(open('dev/features.json')).get('site',{}).get('piano2',False)   # the new piano sound (Dec 2026) — beta now, production once approved
 MIDMONO=('--main' not in sys.argv) or json.load(open('dev/features.json')).get('site',{}).get('midmono',False)   # intermediate songs open without colours (Mali 9.12) — beta now, production once approved
 PICS=('--main' not in sys.argv) or json.load(open('dev/features.json')).get('site',{}).get('songimg',False)   # production pages get the song pictures only once Mali approves (features.json site.songimg)
 if '--main' in sys.argv:   # for build_main: the same pages, but only the songs approved for production, into beta/shirim-main (same depth, same paths)

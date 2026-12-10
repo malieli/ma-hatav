@@ -3,7 +3,8 @@ const SEQ=PAGE.seq||null,EXP=a=>SEQ?SEQ.map(i=>a[i]):a;let NOTES=EXP(PAGE.notes)
 const BPM=PAGE.bpm,KD=PAGE.kd,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;   // RM: the person asked their device for less motion — the page jumps instead of gliding
 const PRESSED=()=>document.querySelectorAll('.ktabs button,.vtabs button,[data-tr]').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));   // screen readers hear which key / version / instrument is chosen
 const LBI="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z\" fill=\"currentColor\"/></svg><span>\u05d4\u05d0\u05d6\u05e0\u05d4</span>",LBS="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\" fill=\"currentColor\"/></svg><span>\u05e2\u05e6\u05d9\u05e8\u05d4</span>",PPI="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\" fill=\"currentColor\"/><rect x=\"14\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\" fill=\"currentColor\"/></svg><span>\u05d4\u05e4\u05e1\u05e7\u05d4</span>",PRI="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z\" fill=\"currentColor\"/></svg><span>\u05d4\u05de\u05e9\u05da</span>";let AC,BUF=null,srcs=[],tm=[],playing=false;const LB=document.getElementById('listen'),SH=document.getElementById('sheet'),MK=document.createElement('div');MK.className='mark';MK.hidden=true;SH.appendChild(MK);
-async function piano(){if(BUF)return BUF;const l=await (await fetch(PAGE.root+'sounds/piano.json')).json();
+const PSET=(()=>{try{const q=new URLSearchParams(location.search).get('piano');if(q==='sal'||q==='ms'){sessionStorage.setItem('piano',q);return q}return sessionStorage.getItem('piano')||'sal'}catch(e){return 'sal'}})();
+async function piano(){if(PAGE.p2){if(!PIANO.ready())await PIANO.init(AC,await (await fetch(PAGE.root+'sounds/piano-'+PSET+'.json')).json());return 'p2'}if(BUF)return BUF;const l=await (await fetch(PAGE.root+'sounds/piano.json')).json();
   BUF=await Promise.all(l.map(u=>new Promise(ok=>{const b=atob(u.includes(',')?u.split(',')[1]:u),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))})));return BUF}
 function mark(i){const V=[...SH.querySelectorAll('.kv:not([hidden])>div')].find(e=>e.offsetParent)||SH,h=V.querySelectorAll('.nh')[SEQ&&SEQ[i]!=null?SEQ[i]:i];if(!h){MK.hidden=true;return}const r=h.getBoundingClientRect(),sv=h.closest('svg').getBoundingClientRect(),o=SH.getBoundingClientRect();
   MK.hidden=false;MK.style.left=(r.left+r.width/2-o.left)+'px';MK.style.top=(sv.top-o.top+sv.height*.12)+'px';MK.style.height=(sv.height*.62)+'px';MK.style.width=(sv.width*.045)+'px';MK.style.marginLeft=(-sv.width*.0225)+'px';
@@ -26,7 +27,11 @@ async function listen(from){from=typeof from==='number'?from:0;if(playing)return
       // a dry wooden click: a very short burst of noise through a narrow filter (a plain tone sounds like water drops)
       const o=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();o.buffer=CLICK();f.type='bandpass';f.frequency.value=up?2600:1900;f.Q.value=4;
       o.connect(f);f.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(up?1.6:1,tt);g.gain.exponentialRampToValueAtTime(.001,tt+.03);o.start(tt);o.stop(tt+.04);srcs.push(o)}}
-  NOTES.forEach(([m,len,fe],i)=>{if(i<from){starts.push(-1);return}if(fe)len+=Math.min(len*.5,2);const b=B[m-60];starts.push(t+at);if(b){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,t+at);g.gain.setTargetAtTime(0,t+at+Math.max(.3,len*beat*.9),.15);s.start(t+at);s.stop(t+at+len*beat+1);srcs.push(s)}
+  let q=0;const bar=PAGE.bar||4,down=x=>PAGE.bs?PAGE.bs.concat(PAGE.pk).some(y=>Math.abs(y-x)<1e-6):Math.abs(((x-PAGE.pk)%bar+bar)%bar)<1e-6;
+  NOTES.forEach(([m,len,fe],i)=>{const q0=q;q+=len;if(i<from){starts.push(-1);return}if(fe)len+=Math.min(len*.5,2);
+    if(B==='p2'){starts.push(t+at);const vel=Math.min(1,.62+(down(q0)?.1:Math.abs(q0-Math.round(q0))<1e-6?.03:0)+(len>=2?.05:0)+(i===NOTES.length-1?.04:0));   // a little stress on the bar's first beat and on long notes, like a person playing
+      const s=PIANO.note(AC,AC.destination,m,t+at,len*beat,vel);if(s)srcs.push(s);at+=len*beat;return}
+    const b=B[m-60];starts.push(t+at);if(b){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,t+at);g.gain.setTargetAtTime(0,t+at+Math.max(.3,len*beat*.9),.15);s.start(t+at);s.stop(t+at+len*beat+1);srcs.push(s)}
     at+=len*beat});endT=t+at+.5;raf=requestAnimationFrame(tick)}
 LB.addEventListener('click',listen);
 // listening speed: slow / normal / fast (saved for every song page); changing it while the tune plays goes on from the same note
@@ -100,6 +105,34 @@ function makeEar(o){
     buf=new Float32Array(an.fftSize);E.live=true;E.armed=true;E.last=-1;E.hist=[];E.floor=.004;E.deaf=a.currentTime+.3;timer=setInterval(tick,35)};
   E.stop=()=>{E.live=false;clearInterval(timer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null};
   return E}
+//PIANO — the piano engine, shared by the game and the song pages (dev/song_pages.py copies this block)
+// A set = {m:[midi of each sample], d:[mp3 data URIs]}, one sample every 3 semitones (C2..C7); notes in between are
+// the nearest sample played a little faster/slower. Each note: lowpass by loudness (soft = darker, like a real piano),
+// held for its length, then the damper (a quick, smooth fade); a repeated key damps the earlier one; a light room echo.
+function makePiano(){let M=null,B=null,bus=null;const live={};
+  function dec(AC,u){return new Promise(ok=>{try{const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))}catch(e){ok(null)}})}
+  function room(AC){const sr=AC.sampleRate,n=Math.round(sr*1.6),ir=AC.createBuffer(2,n,sr);let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647*2-1;
+    for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<n;i++){const t=i/sr;if(t<.012)continue;lp+=(rnd()-lp)*Math.max(.08,.55-t*.3);d[i]=lp*Math.exp(-t/.28)}}
+    return ir}
+  function out(AC,dest){if(bus&&bus.AC===AC&&bus.dest===dest)return bus;const dry=AC.createGain(),cv=AC.createConvolver(),wet=AC.createGain();
+    cv.buffer=room(AC);wet.gain.value=.5;const lvl=AC.createGain();lvl.gain.value=.6;   // .6: as loud as the game's other instruments (the old piano was softer, and much softer at the top)
+    dry.connect(lvl);cv.connect(wet);wet.connect(lvl);lvl.connect(dest);return bus={AC,dest,dry,cv}}
+  function damp(v,t){try{v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,.03);v.src.stop(t+.25)}catch(e){}}
+  return {
+    init(AC,set){if(B)return Promise.resolve();M=set.m;return Promise.all(set.d.map(u=>dec(AC,u))).then(b=>{B=b})},
+    ready:()=>!!B,
+    // m = midi, t = start (AudioContext time), dur = seconds the key is held, vel 0..1
+    note(AC,dest,m,t,dur=1.1,vel=.8){if(!B)return null;let k=0;M.forEach((x,i)=>{if(Math.abs(x-m)<Math.abs(M[k]-m))k=i});const buf=B[k];if(!buf)return null;
+      const o=out(AC,dest),src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),send=AC.createGain();
+      src.buffer=buf;src.playbackRate.value=2**((m-M[k])/12);
+      f.type='lowpass';f.Q.value=.4;f.frequency.value=Math.min(16000,(900+vel*vel*7000)*2**((m-60)/24));
+      const off=t+Math.max(.1,dur),end=Math.min(off+.7,t+buf.duration/src.playbackRate.value);
+      g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vel,t+.004);g.gain.setValueAtTime(vel,off);g.gain.setTargetAtTime(0,off,.11);
+      send.gain.value=.18;src.connect(f);f.connect(g);g.connect(o.dry);g.connect(send);send.connect(o.cv);
+      if(live[m]&&live[m].end>t)damp(live[m],t);
+      src.start(t);src.stop(Math.max(t+.05,end));const v={src,g,end};live[m]=v;return src}
+  }}
+const PIANO=makePiano();
 const PCN=['דו','דו♯','רה','מי♭','מי','פה','פה♯','סול','סול♯','לה','סי♭','סי'],FB=document.getElementById('followGame'),FBI=FB.innerHTML,TB=document.getElementById('trBox'),HD=document.getElementById('heard');
 let EAR=null,FI=0,TR=0;try{TR=+(localStorage.getItem('rediez-tr')||0)}catch(e){}
 const fpc=i=>NOTES[i]?((NOTES[i][0]%12)+12)%12:-1;
