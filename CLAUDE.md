@@ -164,7 +164,7 @@ MIDI loses the pickup (give --pickup in the file's beats) and the spelling — p
 6. `python3 dev/song_pages.py && python3 dev/stamp.py beta`, screenshot the page (desktop + 393px phone), commit `בטא: …`, push.
 7. Review with Mali (in chunks if unsure of the reading). When she approves for production: add the title to `MAIN_SONGS` in build_main.py, show the build list, build.
 
-## Piano pieces — two staves (10.12, BETA: Satie Gymnopédie No. 1, id gymnopedie-1, Hebrew name 'גימנופדי מס׳ 1' — Mali chose the spelling)
+## Piano pieces — two staves (10.12, IN PRODUCTION + SITE 10.12 (approved by Mali; site only, game:0): Satie Gymnopédie No. 1, id gymnopedie-1, Hebrew name 'גימנופדי מס׳ 1' — Mali chose the spelling)
 - songs.js `pno:1` = a piano piece: `n` = the melody only (right hand's upper voice, top note of chords; game, levels, list, mic follow use it).
   The two-staff data is dev/pieces/<id>.json (bars {rh:[up,down],lh:[up,down]}), drawn by dev/piano_sheet.js (node; Bravura glyphs from game.js MG + dev/pieces/mg2.json).
   song_pages.py piece(): wide = 4 bars a line (W520), phone = 2 (W330); PAGE.pn = every note of both hands [midi,start,len,vel] (ties merged), PAGE.mt = start of each melody note (marker), PAGE.notes = melody.
@@ -174,6 +174,7 @@ MIDI loses the pickup (give --pickup in the file's beats) and the spelling — p
   {t:'dyn', at:[bar,beat], v:'pp'|'p'|'mp'|'mf'|'f'|'ff'} — drawn between the staves, ending just before beat 2; listening plays softer/louder from that bar (piece.py DYN);
   {t:'slur', from:[bar,beat], to:[bar,beat]} — an arc over the melody, above the stems, split across lines; drawn only (Mali: the player needn't do anything with it now).
   Bars count from 1, beats from 0 in quarters. Gymnopédie: dynamics + slurs from the first edition (= Mutopia's, checked against the scan). {t:'cresc'|'dim', from, to} — hairpins on one row above the line's highest stem, the slur rides above them; listening (piano pieces) schedules ~3 s ahead with a pump timer, not all notes at once (phones broke up, Mali 10.12); it swells / fades along them (piece.py swell, HAIR=.12; DYN kept gentle .88–1.18 — a wide range made the piano muffled, since the engine darkens soft notes; Mali 10.12). SWITCH 'סימני ביצוע' (Mali 10.12; .pmk chip, only on piano pages): all marks carry class mk, off = .sheet.nomarks hides them AND listening uses each note's plain loudness (5th item of PAGE.pn); remembered in localStorage rediez-marks.
+- TESTER: check_site presses Space on the 'סימני ביצוע' toggle (#marks) on piano pages (main.pno has no colour toggle).
 - LEVEL: level() adds 12 for a piano piece (PNO_T = titles with pno:1) — two staves at once; Gymnopédie = מתקדם (Mali 10.12). Beams are not supported yet (Mali's own 'Invention' needs them — her next piano piece idea).
 
 ## Hall of fame (Supabase)

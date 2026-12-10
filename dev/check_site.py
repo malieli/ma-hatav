@@ -96,9 +96,10 @@ def check_page(ctx, url, kind, phone):
             ln = pg.evaluate('NOTES.length')
             if not ln: bad(where, 'no notes to play')
             if not phone:
-                pg.focus('#mono'); was = pg.evaluate("document.getElementById('mono').checked"); pg.keyboard.press('Space'); pg.wait_for_timeout(200)   # keyboard: Space presses a toggle, it doesn't start the tune
-                if pg.evaluate("document.getElementById('mono').checked") == was or pg.evaluate('playing'): bad(where, 'Space on a toggle did not press it (or started the tune)')
-                pg.evaluate("w=>{const c=document.getElementById('mono');if(c.checked!==w){c.checked=w;c.dispatchEvent(new Event('change'))}}", was)   # put it back (the input itself is hidden behind its drawn toggle)
+                tg = 'marks' if pg.query_selector('main.pno') else 'mono'   # piano pages hide the colour toggle; they have 'סימני ביצוע' (10.12)
+                pg.focus('#'+tg); was = pg.evaluate("t=>document.getElementById(t).checked", tg); pg.keyboard.press('Space'); pg.wait_for_timeout(200)   # keyboard: Space presses a toggle, it doesn't start the tune
+                if pg.evaluate("t=>document.getElementById(t).checked", tg) == was or pg.evaluate('playing'): bad(where, 'Space on a toggle did not press it (or started the tune)')
+                pg.evaluate("([t,w])=>{const c=document.getElementById(t);if(c.checked!==w){c.checked=w;c.dispatchEvent(new Event('change'))}}", [tg, was])   # put it back (the input itself is hidden behind its drawn toggle)
                 pg.click('#listen')
                 try: pg.wait_for_function('playing', timeout=5000)
                 except Exception: bad(where, 'listening did not start')
