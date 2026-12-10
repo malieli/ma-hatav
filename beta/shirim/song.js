@@ -28,7 +28,7 @@ async function listen(from){from=typeof from==='number'?from:0;if(playing)return
       const o=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();o.buffer=CLICK();f.type='bandpass';f.frequency.value=up?2600:1900;f.Q.value=4;
       o.connect(f);f.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(up?1.6:1,tt);g.gain.exponentialRampToValueAtTime(.001,tt+.03);o.start(tt);o.stop(tt+.04);srcs.push(o)}}
   if(PAGE.pn){const off=from?PAGE.mt[from]:0;starts=PAGE.mt.map((q,i)=>i<from?-1:t+(q-off)*beat);   // a piano piece: both hands (Mali 10.12)
-    PAGE.pn.forEach(([m,q,len,v])=>{if(q<off-1e-6)return;const at=t+(q-off)*beat;
+    PAGE.pn.forEach(([m,q,len,v,v0])=>{if(q<off-1e-6)return;if(MKOFF)v=v0;   // performance marks off: every note at its plain loudnessconst at=t+(q-off)*beat;
       if(B==='p2'){const s=PIANO.note(AC,AC.destination,m,at,len*beat,v);if(s)srcs.push(s);return}
       const b=B[m-60];if(b){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85*v,at);g.gain.setTargetAtTime(0,at+Math.max(.3,len*beat*.9),.15);s.start(at);s.stop(at+len*beat+1);srcs.push(s)}});
     endT=t+(PAGE.end-off)*beat+.5;raf=requestAnimationFrame(tick);return}
@@ -39,6 +39,10 @@ async function listen(from){from=typeof from==='number'?from:0;if(playing)return
     const b=B[m-60];starts.push(t+at);if(b){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,t+at);g.gain.setTargetAtTime(0,t+at+Math.max(.3,len*beat*.9),.15);s.start(t+at);s.stop(t+at+len*beat+1);srcs.push(s)}
     at+=len*beat});endT=t+at+.5;raf=requestAnimationFrame(tick)}
 LB.addEventListener('click',listen);
+// piano pieces: 'סימני ביצוע' shows / hides dynamics, slurs and hairpins, and listening follows them or not (Mali 10.12); remembered for every piece
+const MKB=document.getElementById('marks');let MKOFF=false;try{MKOFF=localStorage.getItem('rediez-marks')==='0'}catch(e){}
+if(MKB&&PAGE.pn){MKB.checked=!MKOFF;SH.classList.toggle('nomarks',MKOFF);MKB.addEventListener('change',()=>{MKOFF=!MKB.checked;SH.classList.toggle('nomarks',MKOFF);try{localStorage.setItem('rediez-marks',MKOFF?'0':'1')}catch(e){}
+  if(playing){const i=Math.max(0,tick.i);stop();listen(i)}})}
 // listening speed: slow / normal / fast (saved for every song page); changing it while the tune plays goes on from the same note
 let SPD=1;try{SPD=+(localStorage.getItem('rediez-speed')||1)||1}catch(e){}
 const RT=document.getElementById('rate'),SPS=[1,1.3,.7];if(!SPS.includes(SPD))SPD=1;

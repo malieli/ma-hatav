@@ -4,7 +4,7 @@
 function pianoSVG(bars,o){
   let marks=o.marks||[];if(!Array.isArray(bars)){marks=bars.marks||[];bars=bars.bars}   // {bars, marks}: marks = dynamics + slurs, apart from the notes (dev/pieces/piece.py)
   bars=bars.map(b=>({...b}));marks.filter(m=>m.t==='dyn').forEach(m=>{const b=bars[m.at[0]-1];if(b)b.dyn=m.v});
-  const SLURS=marks.filter(m=>m.t==='slur');
+  const SLURS=marks.filter(m=>m.t==='slur'),HAIRS=marks.filter(m=>m.t==='cresc'||m.t==='dim');   // every mark carries class mk: the page's 'סימני ביצוע' switch hides them
   const MG=o.MG,per=o.per||4,W=o.W||520,ks=o.ks||0,[mn,md]=(o.m||'4/4').split('/').map(Number),barLen=mn*4/md;
   const MID=o.style==='mid',SITE=o.style==='site'||MID,sp=MID?8.2:SITE?10:(o.sp||7),K=sp/250,INK='#1f2340',LINE='#1f2340',LW=MID?1.1:SITE?1.3:.9,BW=MID?1.2:SITE?1.3:1.1,SW=MID?1.15:SITE?1.2:1.1;   // mid = between the two (Mali 10.12)   // site = the song pages' look (sheetSVG: space 10, lines 1.3)
   const NOTE_COL=['#e5483f','#f28c28','#f2c21b','#3fae5a','#2fa6d8','#7e57c2','#e35d9c'],NM=['דו','רה','מי','פה','סול','לה','סי'];   // the game's colours and names — on the melody only (Mali 10.12)
@@ -15,7 +15,7 @@ function pianoSVG(bars,o){
   const SH=[3,0,4,1,5,2,6],FL=[6,2,5,1,4,0,3];   // letters (C=0) of sharps / flats in key-signature order
   const ksAlt=l=>ks>0&&SH.slice(0,ks).includes(l)?1:ks<0&&FL.slice(0,-ks).includes(l)?-1:0;
   // staff geometry inside one system (y down): treble top line at T, bass top line at B
-  const top=o.names?6.4*sp:SLURS.length?6.2*sp:o.tempo?4.4*sp:3.2*sp,T=top,TB=T+4*sp,B=TB+6.5*sp,BB=B+4*sp,H=BB+(o.names?6.6:5.2)*sp;
+  const top=o.names?6.4*sp:HAIRS.length?8.3*sp:SLURS.length?6.2*sp:o.tempo?4.4*sp:3.2*sp,T=top,TB=T+4*sp,B=TB+6.5*sp,BB=B+4*sp,H=BB+(o.names?6.6:5.2)*sp;
   const yT=d=>TB-(d-2)*sp/2, yB=d=>BB-(d+10)*sp/2;   // d: C4 = 0; treble bottom line E4 = 2, bass bottom line G2 = -10
   const lines=[];for(let i=0;i<bars.length;i+=per)lines.push(bars.slice(i,i+per).map((b,k)=>({...b,no:i+k})));
   const gl=(k,x,y,sx=1,sy=1,c=INK,cl='')=>`<path${cl?` class="${cl}"`:''} d="${MG[k].p}" fill="${c}" transform="translate(${f(x)} ${f(y)}) scale(${f(K*sx*1000)/1000} ${-f(K*sy*1000)/1000})"/>`;
@@ -45,7 +45,7 @@ function pianoSVG(bars,o){
       [[T,yT],[B,yB]].forEach(([t])=>{num(mn,t+sp);num(md,t+3*sp)})}
     if(SITE&&!first)s+=`<text x="${f(x0+1)}" y="${f(T-.9*sp)}" font-size="11" font-style="italic" font-family="'Times New Roman',Georgia,serif" fill="${INK}">${L[0].no+1}</text>`;
     if(first&&o.tempo)s+=`<text x="${f(xs-1.5*sp)}" y="${f(T-1.6*sp)}" font-family="Georgia,serif" font-weight="bold" font-style="italic" font-size="${f(1.55*sp)}" fill="${INK}" text-anchor="start" direction="ltr">${o.tempo}</text>`;
-    const heads=[];   // for ties: {staff,voice,bar,ev,pitch,x,y}
+    const heads=[],BX={};   // for ties: {staff,voice,bar,ev,pitch,x,y}
     L.forEach((bar,bi)=>{
       const bx=xs+bi*bw,last=bar.no===bars.length-1;
       // bar line (through both staves)
@@ -57,7 +57,8 @@ function pianoSVG(bars,o){
       const state={rh:{},lh:{}};
       const OL=[...ons].sort((a,b)=>a-b),GW=OL.map((t,i)=>29+14*Math.sqrt((OL[i+1]??barLen)-t)),GT=GW.reduce((a,b)=>a+b,0);
       const xAt=SITE?t=>{let x=bx+1.4*sp;for(let i=0;i<OL.length&&OL[i]<t-1e-6;i++)x+=GW[i]/GT*(bw-2.4*sp);return x}:t=>bx+1.6*sp+(t/barLen)*(bw-2.6*sp);
-      if(bar.dyn){const dw=[...bar.dyn].reduce((a,c)=>a+gw(c==='f'?'dynF':'dynP')*.82,0);let dx=Math.max(bx+.6*sp,xAt(Math.min(1,barLen))-dw-.7*sp);const dy=TB+(B-TB)*.62;[...bar.dyn].forEach(c=>{const g=c==='f'?'dynF':'dynP';s+=gl(g,dx,dy);dx+=gw(g)*.82})}   // pp / p / f between the staves, as in the original (Mali 10.12)   // dynamics end just before beat 2, clear of the stems
+      BX[bar.no]=xAt;
+      if(bar.dyn){const dw=[...bar.dyn].reduce((a,c)=>a+gw(c==='f'?'dynF':'dynP')*.82,0);let dx=Math.max(bx+.6*sp,xAt(Math.min(1,barLen))-dw-.7*sp);const dy=TB+(B-TB)*.62;[...bar.dyn].forEach(c=>{const g=c==='f'?'dynF':'dynP';s+=gl(g,dx,dy,1,1,INK,'mk');dx+=gw(g)*.82})}   // pp / p / f between the staves, as in the original (Mali 10.12)   // dynamics end just before beat 2, clear of the stems
       s+=`<g class="col" data-q="${barQ[bar.no]}" data-x="${f(bx)}" data-w="${f(bw)}"></g>`;
       ['rh','lh'].forEach(h=>{
         const yy=h==='rh'?yT:yB,mid=h==='rh'?6:-6,stT=h==='rh'?T:B,stB=h==='rh'?TB:BB;
@@ -115,13 +116,21 @@ function pianoSVG(bars,o){
     const tieArc=(x1,x2,y,up)=>{const dy=up?-1:1,yy=y+dy*.6*sp,c=dy*1.4*sp;return `<path d="M${f(x1)} ${f(yy)}C${f(x1+(x2-x1)*.25)} ${f(yy+c)} ${f(x2-(x2-x1)*.25)} ${f(yy+c)} ${f(x2)} ${f(yy)}C${f(x2-(x2-x1)*.25)} ${f(yy+c*.75)} ${f(x1+(x2-x1)*.25)} ${f(yy+c*.75)} ${f(x1)} ${f(yy)}Z" fill="${INK}"/>`};
     // slurs over the melody: one arc above the stems; a slur that runs on to the next line is drawn in two parts
     const b0=L[0].no,b1=L[L.length-1].no,mel=heads.filter(q=>q.h==='rh'&&q.vi===0);
+    // hairpins (< >) just above the stems, under the slur, as in the original
+    const HY=[],HROW=Math.min(T-1.2*sp,...mel.map(q=>q.y-3.5*sp))-1.1*sp;   // one row for the line's hairpins, above its highest stem
+    HAIRS.forEach(m=>{const fa=m.from[0]-1,ta=m.to[0]-1;if(ta<b0||fa>b1)return;
+      const xa=fa>=b0?BX[fa](m.from[1])+HW*.3:xs-.2*sp,xz=ta<=b1?BX[ta](m.to[1])-.3*sp:xe-.5*sp;if(xz-xa<1.5*sp)return;
+      const y=HROW,o2=.55*sp;
+      const cr=m.t==='cresc',open=(cr?fa>=b0:ta<=b1)?0:o2*.5;   // the narrow end stays a little open when the hairpin goes on to the next line
+      const xp=cr?xa:xz,xw=cr?xz:xa;s+=`<path class="mk" d="M${f(xw)} ${f(y-o2)}L${f(xp)} ${f(y-open)}M${f(xp)} ${f(y+open)}L${f(xw)} ${f(y+o2)}" fill="none" stroke="${INK}" stroke-width="1"/>`;HY.push([xa,xz,y-o2])});
     SLURS.forEach(m=>{const fa=m.from[0]-1,ta=m.to[0]-1;if(ta<b0||fa>b1)return;
       const top_=(bn,bt)=>mel.filter(q=>q.bar===bn&&Math.abs(q.t-bt)<1e-3).sort((a,b)=>a.y-b.y)[0];
       const A=fa>=b0?top_(fa,m.from[1]):null,Z=ta<=b1?top_(ta,m.to[1]):null;
       const x1=A?A.x+HW*.7:xs-.4*sp,x2=Z?Z.x+HW*.3:xe-.4*sp;
       const inside=mel.filter(q=>q.x>=x1-HW&&q.x<=x2+HW);const tip=Math.min(T-.6*sp,...inside.map(q=>q.y-3.5*sp));
-      const y1=A?Math.min(A.y-3.9*sp,tip+1.4*sp):tip+.4*sp,y2=Z?Math.min(Z.y-3.9*sp,tip+1.4*sp):tip+.4*sp,c=Math.min(y1,y2,tip)-Math.min(1.6*sp,(x2-x1)*.12)-.2*sp,th=.16*sp;
-      s+=`<path d="M${f(x1)} ${f(y1)}C${f(x1+(x2-x1)*.2)} ${f(c)} ${f(x2-(x2-x1)*.2)} ${f(c)} ${f(x2)} ${f(y2)}C${f(x2-(x2-x1)*.2)} ${f(c+th*2.2)} ${f(x1+(x2-x1)*.2)} ${f(c+th*2.2)} ${f(x1)} ${f(y1)}Z" fill="${INK}"/>`});
+      const hy0=Math.min(Infinity,...HY.filter(([a,z])=>z>x1-2*sp&&a<x2+2*sp).map(([a,z,yy])=>yy)),cap=v=>Math.min(v,hy0-.55*sp);   // with hairpins under it, the whole slur rides above them
+      const y1=cap(A?Math.min(A.y-3.9*sp,tip+1.4*sp):tip+.4*sp),y2=cap(Z?Math.min(Z.y-3.9*sp,tip+1.4*sp):tip+.4*sp),hy=Math.min(Infinity,...HY.filter(([a,z])=>z>x1&&a<x2).map(([a,z,yy])=>yy)),c=Math.min(Math.min(y1,y2,tip)-Math.min(1.6*sp,(x2-x1)*.12)-.2*sp,hy-1.25*sp),th=.16*sp;
+      s+=`<path class="mk" d="M${f(x1)} ${f(y1)}C${f(x1+(x2-x1)*.2)} ${f(c)} ${f(x2-(x2-x1)*.2)} ${f(c)} ${f(x2)} ${f(y2)}C${f(x2-(x2-x1)*.2)} ${f(c+th*2.2)} ${f(x1+(x2-x1)*.2)} ${f(c+th*2.2)} ${f(x1)} ${f(y1)}Z" fill="${INK}"/>`});
     pending.forEach(p=>{const nx=heads.find(q=>q.h===p.h&&q.vi===p.vi&&q.pitch===p.pitch);const x2=nx?nx.x-.15*sp:xs+.5*sp;s+=tieArc(xs-1.2*sp,x2,p.y2,p.up)});
     pending=[];
     heads.forEach((hd,i)=>{if(!hd.e.t)return;const nx=heads.find((q,j)=>j>i&&q.h===hd.h&&q.vi===hd.vi&&q.pitch===hd.pitch&&q.e!==hd.e);
