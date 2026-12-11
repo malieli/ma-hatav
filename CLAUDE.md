@@ -69,4 +69,5 @@ no rests, values as written (older songs stay doubled), full key names ("סול 
 - Jump with the marker (tap a note; site.jump=true) is IN PRODUCTION + SITE 10.12 — NOTES.md 'Jump with the marker'.
 - Next (Mali 10.12): split dev/song_pages.py — move the song pages' CSS/JS out of Python strings into real files (step 3 of the speed-up).
 - Reading notes from a picture (OMR) is its own project in the PRIVATE repo malieli/readNote (data, tags, benchmark). The התווים שלי page was taken out of the beta 11.12 (Mali: a big project to go deep into first); its code is in readNote/web/.
+- קריאת תווים guide (dev/learn.py → kriat-tavim.html, site rediez.co.il/קריאת-תווים/) is LIVE 11.12 — NOTES.md 'קריאת תווים'. Next from the old Re Diez site (stats in that section): קריאת קצב, מפתח פה, טיונר/מטרונום, תווים לחלילית, טאבים לגיטרה, תווים לפסנתר.
 - More open ideas: NOTES.md → "Open ideas (not decided)" and the improvements doc.
