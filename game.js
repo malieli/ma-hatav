@@ -618,8 +618,8 @@ const LINKED=on('songlink')?SONGS.findIndex(s=>s.id===new URLSearchParams(locati
 const EMBED=LINKED>=0&&new URLSearchParams(location.search).has('embed');
 if(LINKED>=0&&on('songkeys')){const k=new URLSearchParams(location.search).get('key');if(k)SONGS[LINKED]=transpose(SONGS[LINKED],k)}
 // short + full version (switch versions, Mali 9.12): sh:8 in songs.js = the short version is the first 8 bars (the pickup isn't counted); the song page starts on the short one
-function shorten(s){if(!s.sh||s.seq)return s;const cut=shCut(s);
-  return {...s,notes:s.notes.slice(0,cut).map((n,i,a)=>i===a.length-1?{...n,fin:true,br:false,sec:false}:n),short:true}}
+function shorten(s){if(!s.sh)return s;const cut=shCut(s);   // a song with repeats (minuet, Mali 11.12): the short = its first bars, once — no repeat signs, no seq
+  const o={...s,notes:s.notes.slice(0,cut).map((n,i,a)=>{const m=s.seq?{...n,rep:false,rs:false,vo:0}:n;return i===a.length-1?{...m,fin:true,br:false,sec:false}:m}),short:true};delete o.seq;return o}
 if(LINKED>=0&&on('versions')&&new URLSearchParams(location.search).get('v')==='short')SONGS[LINKED]=shorten(SONGS[LINKED])
 // the song pages generator (dev/song_pages.py) reads the songs and draws their sheets through this
 window.tavli={songs:SONGS,sheet:(s,per,W,tab,nn)=>sheetSVG(s,per,W,tab,nn),transpose:(s,k)=>transpose(s,k),shorten:s=>shorten(s)};
