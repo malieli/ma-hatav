@@ -852,7 +852,7 @@ if LEGAL_ON:
 # The PDFs + small previews live in beta/shirim/blank/ (same file names as on the old site: /wp-content/uploads/2012/08/<name>.pdf). Switch 'blank'.
 BLANK=[   # (group, [(file without .pdf, title, details)]) — Mali's own words from the old post (11.12: keep her text)
  ('חמשות',[
-  ('דפי_תווים_ריקים','דף תווים נקי ומחוייך','בלי מפתח, בלי חלוקה לתיבות ובלי משקל (מומלץ)'),
+  ('דפי_תווים_ריקים','דף תווים נקי','בלי מפתח, בלי חלוקה לתיבות ובלי משקל (מומלץ)'),
   ('no_clef_no_bars_no_time','דף תווים נקי','בלי מפתח, בלי חלוקה לתיבות ובלי משקל'),
   ('no_clef_no_bars_no_time_130','דף תווים ענק','מתאים לילדים, בלי מפתח, בלי חלוקה לתיבות ובלי משקל'),
   ('sol_no_bars_no_time','דף תווים במפתח סול','בלי חלוקה לתיבות ובלי משקל'),
