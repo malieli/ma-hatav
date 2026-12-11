@@ -16,20 +16,33 @@ DBG = False
 SH, FL = [3, 0, 4, 1, 5, 2, 6], [6, 2, 5, 1, 4, 0, 3]   # letters made sharp / flat by the key signature, in order
 
 def staves(g):
+    """five evenly spaced dark rows = one staff. Other dark rows (beams, text) may sit between them, so for each row
+    we look for four more at the same spacing instead of taking five rows in a row."""
     ink = 255 - g.astype(np.float32); prof = ink.mean(1)
-    pk, _ = find_peaks(prof, height=prof.max() * .25, distance=4)
-    out, i = [], 0
-    while i + 4 < len(pk):
-        ys = pk[i:i + 5]; d = np.diff(ys)
-        if d.min() > 4 and d.max() - d.min() <= max(2, .25 * d.mean()):
-            s = float(d.mean()); band = g[int(ys[0]):int(ys[-1]) + 1] < 215
-            xs = np.where(band[[int(y - ys[0]) for y in ys]].all(0))[0]
-            run = max((len(r_) for r_ in np.split(xs, np.where(np.diff(xs) > 3)[0] + 1)), default=0)
-            if run > g.shape[1] * .4 and s >= 6:
-                out.append(dict(ys=[float(y) for y in ys], s=s, x0=int(xs.min()), x1=int(xs.max())))
-            i += 5
-        else:
-            i += 1
+    pk, _ = find_peaks(prof, height=prof.max() * .2, distance=4)
+    out, used = [], set()
+    for a in range(len(pk)):
+        if pk[a] in used: continue
+        found = None
+        for b in range(a + 1, min(a + 4, len(pk))):
+            d = pk[b] - pk[a]
+            if not 5 <= d <= 45: continue
+            ys = [pk[a], pk[b]]; ok = True
+            for k in (2, 3, 4):
+                dd = (ys[-1] - ys[0]) / (len(ys) - 1)
+                want = ys[-1] + dd; near = [p for p in pk if abs(p - want) <= max(2, .2 * dd)]
+                if not near: ok = False; break
+                ys.append(min(near, key=lambda p: abs(p - want)))
+            if ok and np.ptp(np.diff(ys)) > max(2, .25 * np.mean(np.diff(ys))): ok = False
+            if ok: found = ys; break
+        if not found: continue
+        ys = np.array(found, float); s = float(np.diff(ys).mean())
+        band = g[int(ys[0]):int(ys[-1]) + 1] < 215
+        xs = np.where(band[[int(y - ys[0]) for y in ys]].all(0))[0]
+        run = max((len(r_) for r_ in np.split(xs, np.where(np.diff(xs) > 3)[0] + 1)), default=0) if len(xs) else 0
+        if run > g.shape[1] * .4 and s >= 6 and not any(o['ys'][0] - 2 * o['s'] < ys[2] < o['ys'][-1] + 2 * o['s'] for o in out):
+            out.append(dict(ys=[float(y) for y in ys], s=s, x0=int(xs.min()), x1=int(xs.max())))
+            used.update(int(y) for y in found)
     return out
 
 def unline(M, ys, y0, lw):
