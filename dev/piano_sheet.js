@@ -67,9 +67,14 @@ function pianoSVG(bars,o){
         bar[h].forEach((v,vi)=>{
           if(empty(v)&&(vi===1&&h==='rh'||vi===0&&h==='lh'))return;   // the second voice disappears when it has nothing in this bar
           const other=bar[h][1-vi],alone=empty(other);
+          // beams (Mali 11.12, Minuet in G with both hands): eighths/sixteenths inside the same beat are joined, as in the game (6/8 etc.: beat = dotted quarter)
+          const U=md===8&&mn%3===0?1.5:1,gOf=[],GR=[];{let tt=0,cur=null;const close=()=>{if(cur&&cur.length>1)GR.push(cur);else if(cur)cur.forEach(i=>gOf[i]=undefined);cur=null};
+            v.forEach((e,i)=>{const beat=Math.floor((tt+1e-6)/U),inBeat=e.p.length&&e.d<1&&Math.floor((tt+e.d-1e-6)/U)===beat;
+              if(inBeat){if(cur&&cur.beat===beat)cur.push(i);else{close();cur=[i];cur.beat=beat}gOf[i]=cur}else close();tt+=e.d});close()}
+          const GUP=new Map(),GN=new Map();GR.forEach(g=>{let u=vi===0;if(alone){const ds=g.flatMap(i=>v[i].p.map(n=>parse(n).d));u=ds.reduce((a,b)=>a+b,0)/ds.length<=mid}GUP.set(g,u);GN.set(g,[])});
           let t=0;
-          v.forEach(e=>{
-            const x=xAt(t);
+          v.forEach((e,ei)=>{
+            const x=xAt(t),grp=gOf[ei]&&GN.has(gOf[ei])?gOf[ei]:null;
             if(!e.p.length&&h==='lh'&&vi===0){   // left hand's upper voice: no rest when the chord above it is sounding (one chord across both staves, as in the original)
               let tt=0;const rhv=bar.rh[1].find(x=>{const hit=tt<=t+1e-6&&t<tt+x.d-1e-6;tt+=x.d;return hit});
               if(rhv&&rhv.p.length||rhv&&bar.rh[1].some(x=>x.p.length)){t+=e.d;return}}
@@ -80,10 +85,10 @@ function pianoSVG(bars,o){
                 let tt=0;const oe=other.find(x=>{const hit=Math.abs(tt-t)<1e-6;tt+=x.d;return hit});
                 if(!alone&&oe&&!oe.p.length&&Math.abs(oe.d-e.d)<1e-6){if(vi===0){t+=e.d;return}ry=stT+2*sp}   // both voices rest together: one shared rest in the middle (Mali 10.12)
                 else if(!alone&&oe&&oe.p.length){const ds=oe.p.map(n=>parse(n).d);ry=vi===0?Math.min(ry,yy(Math.max(...ds))-2.4*sp):Math.max(ry,yy(Math.min(...ds))+2.4*sp)}
-                s+=gl('restQuarter',x+.1*sp,ry)}
+                s+=e.d<1-1e-6?gl('rest8',x+.15*sp,ry-.2*sp):gl('restQuarter',x+.1*sp,ry)}
               tieIn[h+vi]=[];t+=e.d;return}
             const ns=e.p.map(parse).sort((a,b)=>a.d-b.d);
-            let up=vi===0;if(alone){const av=ns.reduce((a,n)=>a+n.d,0)/ns.length;up=av<=mid}
+            let up=vi===0;if(alone){const av=ns.reduce((a,n)=>a+n.d,0)/ns.length;up=av<=mid}if(grp)up=GUP.get(grp);
             // accidentals: a sign when the note differs from the key or from earlier in the bar
             const acc=ns.map(n=>{const k=n.l+'_'+n.o,cur=k in state[h]?state[h][k]:ksAlt(n.l);state[h][k]=n.a;return n.a===cur?null:n.a});
             // heads: a second in a chord sits on the other side of the stem
@@ -108,10 +113,21 @@ function pianoSVG(bars,o){
               if(Math.abs(e.d-3)<1e-6||Math.abs(e.d-1.5)<1e-6||Math.abs(e.d-.75)<1e-6){const dy=(n.d%2===0)?-sp/2:0;s+=gl('dot',x+HW+(side.some(v=>v>0)?HW:0)+.35*sp,y+dy)}
               heads.push({h,vi,bar:bar.no,t,e,pitch:n.d*10+n.a,x:hx,y,up,last:false})});
             tieIn[h+vi]=e.t?ns.map(n=>n.d*10+n.a):[];
-            if(head!=='nhWhole'){const yl=yy(ns[0].d),yh=yy(ns[ns.length-1].d);
-              if(up){const sx=x+HW-.6;s+=ln(sx,yl-.0,sx,Math.min(yh-3.5*sp,h==='rh'?yy(6):yy(-6)),SW)}
-              else{const sx=x+.6;s+=ln(sx,yh,sx,Math.max(yl+3.5*sp,h==='rh'?yy(6):yy(-6)),SW)}}
-            t+=e.d})})});
+            const base=e.d>=1-1e-6?1:e.d>=.5-1e-6?.5:.25;
+            if(grp)GN.get(grp).push({x,yl:yy(ns[0].d),yh:yy(ns[ns.length-1].d),base});
+            else if(head!=='nhWhole'){const yl=yy(ns[0].d),yh=yy(ns[ns.length-1].d);let sx,ey;
+              if(up){sx=x+HW-.6;ey=Math.min(yh-3.5*sp,h==='rh'?yy(6):yy(-6));s+=ln(sx,yl-.0,sx,ey,SW)}
+              else{sx=x+.6;ey=Math.max(yl+3.5*sp,h==='rh'?yy(6):yy(-6));s+=ln(sx,yh,sx,ey,SW)}
+              if(base<1)s+=gl((base===.5?'flag8':'flag16')+(up?'Up':'Down'),sx-.6,ey)}
+            t+=e.d});
+          // the joined groups: flat beam (like the game's sheets), every stem reaches it
+          GN.forEach((g,key)=>{if(!g.length)return;const up=GUP.get(key),th=.5*sp,gap=.75*sp;
+            const by=up?Math.min(...g.map(q=>q.yh-3.5*sp),h==='rh'?yy(6):yy(-6)):Math.max(...g.map(q=>q.yl+3.5*sp),h==='rh'?yy(6):yy(-6));
+            const sx=g.map(q=>up?q.x+HW-.6:q.x+.6);g.forEach((q,i)=>s+=ln(sx[i],up?q.yl:q.yh,sx[i],by,SW));
+            const bm=(a,b,off)=>s+=`<rect x="${f(Math.min(a,b)-SW/2)}" y="${f(up?by+off:by-off-th)}" width="${f(Math.abs(b-a)+SW)}" height="${f(th)}" fill="${INK}"/>`;
+            bm(sx[0],sx[sx.length-1],0);
+            for(let i=0;i<g.length-1;i++)if(g[i].base<.5&&g[i+1].base<.5)bm(sx[i],sx[i+1],gap);
+            g.forEach((q,i)=>{if(q.base<.5&&!(g[i-1]&&g[i-1].base<.5)&&!(g[i+1]&&g[i+1].base<.5)){const st=.9*sp;bm(sx[i],i?sx[i]-st:sx[i]+st,gap)}})})})});
       });
     // ties: from a tied head to the same pitch in the same voice next time it sounds
     const tieArc=(x1,x2,y,up)=>{const dy=up?-1:1,yy=y+dy*.6*sp,c=dy*1.4*sp;return `<path d="M${f(x1)} ${f(yy)}C${f(x1+(x2-x1)*.25)} ${f(yy+c)} ${f(x2-(x2-x1)*.25)} ${f(yy+c)} ${f(x2)} ${f(yy)}C${f(x2-(x2-x1)*.25)} ${f(yy+c*.75)} ${f(x1+(x2-x1)*.25)} ${f(yy+c*.75)} ${f(x1)} ${f(yy)}Z" fill="${INK}"/>`};
