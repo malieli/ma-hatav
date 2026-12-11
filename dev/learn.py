@@ -113,7 +113,7 @@ EXA = [name(x.split(' ')[0]) for x in EX['ex'][0].split(',')]   # the exercise's
 import random; EXB = sorted(EXA, key=lambda x: random.Random(7).random())   # the name chips, mixed (fixed order, so the page doesn't change on every build)
 random.Random(5).shuffle(EXB)
 STEPS = [('hamesha', 'החמשה ומפתח סול'), ('tavim', 'התווים מדו עד דו'), ('tirgul', 'תרגול'), ('klidim', 'התווים על המקלדת'), ('heteq', 'דיאז, במול ובקר')]
-TOC = ''.join(f'<a href="#{a}" data-s="{i+1}" aria-label="שלב {i+1}: {t}"><i aria-hidden="true">{i+1}</i><span>{t}</span></a>' for i, (a, t) in enumerate(STEPS))
+TOC = ''.join(f'<a href="#{a}" data-s="{i+1}"><i aria-hidden="true">{i+1}</i><span>{t}</span></a>' for i, (a, t) in enumerate(STEPS))
 ACC = {   # the דיאז / במול / בקר demo: staff picture + keyboard + a short explanation
   'n': ('a-n', {'G4': NOTE_COL['G']}, 'זה סול. בחרו סימן כדי לראות מה הוא עושה.'),
   's': ('a-s', {'G#4': '#ffc928'}, 'סול דיאז: חצי טון מעל סול. בפסנתר זה הקליד השחור שמימין לסול.'),
