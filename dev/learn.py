@@ -16,13 +16,20 @@ def name(n):
 # example id: (notes 'C4 1,…', key signature, bars a line, width)
 EX = {
   'sol':    ('G4 4', 0, 1, 230),
+  'si':     ('B4 4', 0, 1, 230),
+  'mi':     ('E4 4', 0, 1, 230),
+  'do':     ('C4 4', 0, 1, 230),
   'scale':  ('C4 1,D4 1,E4 1,F4 1,G4 1,A4 1,B4 1,C5 1', 0, 2, 520),
   'lines':  ('E4 1,G4 1,B4 1,D5 1,F5 4', 0, 2, 430),
   'spaces': ('F4 1,A4 1,C5 1,E5 1', 0, 1, 330),
-  'acc':    ('F4 1,F#4 1,B4 1,Bb4 1', 0, 1, 330),
+  'a-n':    ('G4 4', 0, 1, 230),
+  'a-s':    ('G#4 4', 0, 1, 230),
+  'a-f':    ('Gb4 4', 0, 1, 230),
+  'a-b':    ('G#4 2,G4 2', 0, 1, 230),
   'bar':    ('F#4 1,G4 1,F#4 1,F4 1', 0, 1, 330),
   'key':    ('G4 1,F#4 1,E4 1,F4 1', 1, 1, 330),
   'ex':     ('C5 1,Bb4 1,A4 1,F#4 1,G4 1,E4 1,C#5 1,D5 1', 0, 2, 520),
+  'c5':     ('Bb4 4', 0, 1, 230),
 }
 QUIZ = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'G5', 'A5']   # one note each, names hidden; the first 8 = דו עד דו
 def songs_js():
@@ -57,64 +64,95 @@ def fig(k, cap='', play=True, hide=False, label=''):
     return (f'<figure class="fx{" nonames" if hide else ""}" data-m="{json.dumps([midi(x) for x in notes])}">'
             f'<div class="sv" role="img" aria-label="{E(al)}" style="max-width:{w}px">{pic(k)}</div>'
             f'<figcaption>{btn}{cap}</figcaption></figure>')
-# the keyboard: two octaves C4–B5, white keys with their names, black keys between them
-def keyboard(octs=('4', '5'), cls='w'):
-    W, H, BW, BH = 40, 150, 24, 92
+# a piano keyboard drawn in SVG. play=True: keys are buttons that sound; hl = {note: colour} paints keys (examples), dim = the other black keys fade
+NOTE_COL = {'C': '#e5483f', 'D': '#f28c28', 'E': '#f2c21b', 'F': '#3fae5a', 'G': '#2fa6d8', 'A': '#7e57c2', 'B': '#e35d9c'}   # the game's note colours
+def keyboard(octs=('4', '5'), cls='', play=True, hl=None, dim=False, label='מקלדת פסנתר מדו'):
+    W, H, BW, BH = 40, 150, 24, 92; hl = hl or {}
     whites = [o + l for o in octs for l in 'CDEFGAB']
-    s = f'<svg class="{cls}" viewBox="0 0 {W*len(whites)+2} {H+2}" role="group" aria-label="מקלדת פסנתר מדו">'
+    s = f'<svg class="{cls}" viewBox="0 0 {W*len(whites)+2} {H+2}" role="{"group" if play else "img"}" aria-label="{E(label)}">'
+    btn = lambda n: f' tabindex="0" role="button" aria-label="{name(n)}"' if play else ''
     for i, w in enumerate(whites):
-        n = w[1] + w[0]
-        s += (f'<g class="key wk" data-m="{midi(n)}" tabindex="0" role="button" aria-label="{name(n)}"><rect x="{1+i*W}" y="1" width="{W}" height="{H}" rx="5"/>'
+        n = w[1] + w[0]; c = hl.get(n)
+        s += (f'<g class="key wk{" hl" if c else ""}" data-m="{midi(n)}"{btn(n)}><rect x="{1+i*W}" y="1" width="{W}" height="{H}" rx="5"{f" style=\"fill:{c}\"" if c else ""}/>'
               f'<text x="{1+i*W+W/2}" y="{H-14}" text-anchor="middle">{name(n)}</text></g>')
     for i, w in enumerate(whites):
         if w[1] in 'CDFGA':
-            n = w[1] + '#' + w[0]
-            s += (f'<g class="key bk" data-m="{midi(n)}" tabindex="0" role="button" aria-label="{name(n)}"><rect x="{1+(i+1)*W-BW/2}" y="1" width="{BW}" height="{BH}" rx="3"/></g>')
+            n = w[1] + '#' + w[0]; c = hl.get(n)
+            s += (f'<g class="key bk{" hl" if c else ""}{" dim" if dim and not c else ""}" data-m="{midi(n)}"{btn(n)}><rect x="{1+(i+1)*W-BW/2}" y="1" width="{BW}" height="{BH}" rx="3"{f" style=\"fill:{c}\"" if c else ""}/></g>')
     return s + '</svg>'
+def kfig(hl, cap, label):
+    return f'<figure class="kx">{keyboard(("4",), play=False, hl=hl, dim=True, label=label)}<figcaption>{cap}</figcaption></figure>'
+def small(k, cap):   # a small one-note picture with its caption (like the סול picture)
+    n = EX[k][0].split(' ')[0]
+    return (f'<figure class="fx sm" data-m="[{midi(n)}]"><div class="sv" role="img" aria-label="התו {name(n)}" style="max-width:230px">{SV[k]}</div>'
+            f'<figcaption>{cap}</figcaption></figure>')
+def chk(step, q, opts, ok, pic=''):   # a small check at the end of a section: the right answer marks the step done (Mali 11.12)
+    b = ''.join(f'<button type="button"{" data-ok=\"1\"" if o == ok else ""}>{o}</button>' for o in opts)
+    return (f'<div class="chk" data-step="{step}"><p class="cq"><span class="cn">בדיקה קטנה</span>{q}</p>{pic}<div class="co" role="group" aria-label="תשובות">{b}</div>'
+            f'<p class="cm" role="status" aria-live="polite"></p></div>')
+def kchk(step, q, target):   # a check on a playable keyboard: tap the right key
+    return (f'<div class="chk kchk" data-step="{step}" data-t="{LET[target[0]]}"><p class="cq"><span class="cn">בדיקה קטנה</span>{q}</p>'
+            f'<div class="kb kb1">{keyboard(("4",), label="מקלדת לבדיקה")}</div><p class="cm" role="status" aria-live="polite"></p></div>')
 QZ = {q: {'m': midi(q), 'n': NAMES[q[0]], 's': SV['Q-' + q]} for q in QUIZ}
+STEPS = [('hamesha', 'החמשה ומפתח סול'), ('tavim', 'התווים מדו עד דו'), ('tirgul', 'תרגול'), ('klidim', 'התווים על המקלדת'), ('heteq', 'דיאז, במול ובקר')]
+TOC = ''.join(f'<a href="#{a}" data-s="{i+1}"><i aria-hidden="true">{i+1}</i>{t}</a>' for i, (a, t) in enumerate(STEPS))
+ACC = {   # the דיאז / במול / בקר demo: staff picture + keyboard + a short explanation
+  'n': ('a-n', {'G4': NOTE_COL['G']}, 'זה סול. בחרו סימן כדי לראות מה הוא עושה.'),
+  's': ('a-s', {'G#4': '#ffc928'}, 'סול דיאז: חצי טון מעל סול. בפסנתר זה הקליד השחור שמימין לסול.'),
+  'f': ('a-f', {'F#4': '#ffc928'}, 'סול במול: חצי טון מתחת לסול. בפסנתר זה הקליד השחור שמשמאל לסול.'),
+  'b': ('a-b', {'G4': NOTE_COL['G']}, 'בקר מבטל את הדיאז: אחרי סול דיאז, הבקר מחזיר לסול הרגיל, הקליד הלבן.'),
+}
+ACCDATA = {k: {'s': SV[e], 'k': keyboard(('4',), play=False, hl=hl, label='מקלדת'), 't': t, 'm': [midi(x.split(' ')[0]) for x in EX[e][0].split(',')]} for k, (e, hl, t) in ACC.items()}
 BODY = f"""<section class="hero" aria-labelledby="pageTitle"><div class="hin"><div><h1 id="pageTitle">קריאת תווים – מדריך למתחילים</h1>
-<p>קריאת תווים מתחלקת לשני תחומים: קריאת הצלילים – איזה תו לנגן, וקריאת הקצב – כמה זמן הוא נמשך. כאן נתחיל מקריאת הצלילים. אפשר ללחוץ על כל תו ולשמוע אותו.</p></div></div></section>
+<p>קריאת תווים מתחלקת לשני תחומים: קריאת הצלילים – איזה תו לנגן, וקריאת הקצב – כמה זמן הוא נמשך. כאן נתחיל מקריאת הצלילים, בחמישה שלבים קצרים. אפשר ללחוץ על כל תו ולשמוע אותו, ובסוף כל שלב יש בדיקה קטנה.</p></div></div></section>
 <main class="learn">
-<nav class="toc" aria-label="בעמוד הזה"><a href="#hamesha">החמשה ומפתח סול</a><a href="#tavim">התווים מדו עד דו</a><a href="#tirgul">תרגול</a><a href="#klidim">התווים על המקלדת</a><a href="#heteq">דיאז, במול ובקר</a></nav>
+<nav class="toc" aria-label="השלבים בעמוד"><div class="tl">{TOC}</div><p class="tp" aria-live="polite"></p></nav>
 
-<section id="hamesha" aria-labelledby="h-hamesha"><h2 id="h-hamesha">החמשה ומפתח סול</h2>
+<section id="hamesha" aria-labelledby="h-hamesha"><h2 id="h-hamesha"><span class="sn">שלב 1</span>החמשה ומפתח סול</h2>
 <p>את התווים כותבים על <b>חמשה</b> – חמישה קווים מקבילים. את הצליל מזהים לפי המקום שלו בחמשה: ככל שהתו גבוה יותר בחמשה, הצליל גבוה יותר.</p>
 <p>בתחילת החמשה יש <b>מפתח</b>. הנפוץ ביותר הוא <b>מפתח סול</b>, והוא "מחבק" את הקו השני מלמטה – על הקו הזה יושב הצליל סול. כל שאר התווים נקראים ביחס אליו.</p>
 {fig('sol','התו סול יושב על הקו השני מלמטה, בדיוק איפה שמפתח סול מסתלסל.')}
 <p class="aside">יש גם <b>מפתח פה</b>, שבו מנגנים כלים נמוכים כמו צ'לו, בסון וטובה, וגם יד שמאל בפסנתר. כאן נשתמש במפתח סול.</p>
+{chk(1,'על איזה קו יושב התו סול?',['הקו התחתון','הקו השני מלמטה','הקו האמצעי'],'הקו השני מלמטה')}
 </section>
 
-<section id="tavim" aria-labelledby="h-tavim"><h2 id="h-tavim">התווים מדו עד דו</h2>
+<section id="tavim" aria-labelledby="h-tavim"><h2 id="h-tavim"><span class="sn">שלב 2</span>התווים מדו עד דו</h2>
 <p>אלה שמונת התווים מדו נמוך ועד דו גבוה. כל תו עולה צעד אחד: פעם על קו, פעם בין שני קווים. מקו אחד לקו שמעליו עולים שני צלילים.</p>
 {fig('scale','דו, רה, מי, פה, סול, לה, סי, דו')}
-<p>כמה נקודות שעוזרות לזכור:</p>
-<ul><li><b>סי</b> נמצא על הקו האמצעי.</li><li><b>מי</b> נמצא על הקו התחתון.</li><li><b>דו</b> נמצא שני צלילים מתחת למי, ולכן צריך להוסיף לו קו קטן משלו – <b>קו עזר</b>.</li></ul>
-<div class="two">{fig('lines','על הקווים, מלמטה למעלה: מי, סול, סי, רה, פה')}{fig('spaces','בין הקווים, מלמטה למעלה: פה, לה, דו, מי')}</div>
+<p>שלושה תווים שכדאי לזכור, כי מהם קל למצוא את כל השאר:</p>
+<div class="three">{small('si','<b>סי</b> נמצא על הקו האמצעי.')}{small('mi','<b>מי</b> נמצא על הקו התחתון.')}{small('do','<b>דו</b> נמצא שני צלילים מתחת למי, ולכן יש לו קו קטן משלו – <b>קו עזר</b>.')}</div>
+<p>ועוד דרך לזכור: התווים שיושבים על הקווים, והתווים שבין הקווים.</p>
+{fig('lines','על הקווים, מלמטה למעלה: מי, סול, סי, רה, פה')}
+{fig('spaces','בין הקווים, מלמטה למעלה: פה, לה, דו, מי')}
+{chk(2,'איזה תו זה?',['לה','סי','דו'],'סי',pic='<div class="cpic nonames" role="img" aria-label="תו על הקו האמצעי">'+SV['Q-B4']+'</div>')}
 </section>
 
-<section id="tirgul" aria-labelledby="h-tirgul"><h2 id="h-tirgul">תרגול: איזה תו זה?</h2>
-<p>מופיע תו אחד – בחרו את השם שלו. עשרה תווים בכל סבב.</p>
-<div class="quiz" id="quiz">
+<section id="tirgul" aria-labelledby="h-tirgul"><h2 id="h-tirgul"><span class="sn">שלב 3</span>תרגול: איזה תו זה?</h2>
+<p>מופיע תו אחד – בחרו את השם שלו. עשרה תווים בכל סבב. סבב עם 7 תשובות נכונות או יותר בניסיון הראשון משלים את השלב.</p>
+<div class="quiz" id="quiz" data-step="3">
 <div class="qrange" role="group" aria-label="טווח התווים"><button type="button" data-r="8" aria-pressed="true">דו עד דו</button><button type="button" data-r="13" aria-pressed="false">כל החמשה</button></div>
 <div class="qcard"><div class="qnote nonames" role="img" aria-label="תו על החמשה"></div>
 <div class="qbtns" role="group" aria-label="שם התו">{''.join(f'<button type="button" data-n="{n}">{n}</button>' for n in ['דו','רה','מי','פה','סול','לה','סי'])}</div>
 <p class="qmsg" role="status" aria-live="polite"></p><p class="qcount" aria-hidden="true"></p></div>
-<div class="qend" hidden><p class="qres"></p><div class="qgo"><button type="button" class="qagain">עוד סבב</button><a class="go" href="../">להמשיך לתרגל בתו-לי</a></div></div>
+<div class="qend" hidden><p class="qres" role="status"></p><div class="qgo"><button type="button" class="qagain">עוד סבב</button><a class="go" href="../">להמשיך לתרגל בתו-לי</a></div></div>
 </div>
 </section>
 
-<section id="klidim" aria-labelledby="h-klidim"><h2 id="h-klidim">התווים על המקלדת</h2>
+<section id="klidim" aria-labelledby="h-klidim"><h2 id="h-klidim"><span class="sn">שלב 4</span>התווים על המקלדת</h2>
 <p>הקלידים השחורים בפסנתר מסודרים בקבוצות של שניים ושל שלושה, וזה מה שעוזר למצוא את התווים:</p>
-<ul><li>שלושת הקלידים הלבנים סביב <b>שני</b> הקלידים השחורים הם <b>דו, רה, מי</b>.</li><li>ארבעת הקלידים הלבנים סביב <b>שלושת</b> הקלידים השחורים הם <b>פה, סול, לה, סי</b>.</li><li>ואם רוצים לזכור רק דבר אחד: <b>דו</b> נמצא משמאל לשני הקלידים השחורים.</li></ul>
-<div class="kb">{keyboard()}{keyboard(('4',),'n')}</div>
-<p class="aside">אפשר ללחוץ על הקלידים ולנגן.</p>
+<div class="three">{kfig({'C4':NOTE_COL['C'],'D4':NOTE_COL['D'],'E4':NOTE_COL['E'],'C#4':'#1f2340','D#4':'#1f2340'},'שלושת הקלידים הלבנים סביב <b>שני</b> הקלידים השחורים הם <b>דו, רה, מי</b>.','דו, רה, מי סביב שני הקלידים השחורים')}{kfig({'F4':NOTE_COL['F'],'G4':NOTE_COL['G'],'A4':NOTE_COL['A'],'B4':NOTE_COL['B'],'F#4':'#1f2340','G#4':'#1f2340','A#4':'#1f2340'},'ארבעת הקלידים הלבנים סביב <b>שלושת</b> הקלידים השחורים הם <b>פה, סול, לה, סי</b>.','פה, סול, לה, סי סביב שלושת הקלידים השחורים')}{kfig({'C4':NOTE_COL['C'],'C#4':'#1f2340','D#4':'#1f2340'},'ואם רוצים לזכור רק דבר אחד: <b>דו</b> נמצא משמאל לשני הקלידים השחורים.','דו משמאל לשני הקלידים השחורים')}</div>
+<p>ועכשיו אפשר לנגן:</p>
+<div class="kb">{keyboard(cls='w')}{keyboard(('4',),'n')}</div>
+{kchk(4,'לחצו על הקליד <b>פה</b>.','F4')}
 </section>
 
-<section id="heteq" aria-labelledby="h-heteq"><h2 id="h-heteq">דיאז, במול ובקר</h2>
+<section id="heteq" aria-labelledby="h-heteq"><h2 id="h-heteq"><span class="sn">שלב 5</span>דִּיאֶז, בֶּמוֹל וּבֵקָר</h2>
 <p><b>סימני ההיתק</b> נכתבים לפני התו, ומשנים את הצליל בחצי טון:</p>
-<ul><li><b>דיאז ♯</b> – לנגן חצי טון מעל התו הכתוב.</li><li><b>במול ♭</b> – לנגן חצי טון מתחת לתו הכתוב.</li><li><b>בקר ♮</b> – מבטל את הדיאז או הבמול, וחוזרים לתו הרגיל.</li></ul>
-<p>בפסנתר, חצי טון הוא הקליד הקרוב ביותר: פה דיאז הוא הקליד השחור שמימין לפה, וסי במול הוא הקליד השחור שמשמאל לסי.</p>
-{fig('acc','פה, פה דיאז, סי, סי במול')}
+<ul><li><b>דִּיאֶז ♯</b> – לנגן חצי טון מעל התו הכתוב.</li><li><b>בֶּמוֹל ♭</b> – לנגן חצי טון מתחת לתו הכתוב.</li><li><b>בֵּקָר ♮</b> – מבטל את הדיאז או הבמול, וחוזרים לתו הרגיל.</li></ul>
+<p>נסו בעצמכם: בחרו סימן, וראו מה קורה לתו ולקליד.</p>
+<div class="acc" id="acc"><div class="ap"><div class="as nonames" role="img" aria-label="התו סול">{SV['a-n']}</div><div class="ak">{ACCDATA['n']['k']}</div></div>
+<div class="ab" role="group" aria-label="סימן ההיתק"><button type="button" data-a="s" aria-pressed="false"><span aria-hidden="true">♯</span>דִּיאֶז</button><button type="button" data-a="f" aria-pressed="false"><span aria-hidden="true">♭</span>בֶּמוֹל</button><button type="button" data-a="b" aria-pressed="false"><span aria-hidden="true">♮</span>בֵּקָר</button></div>
+<p class="at" role="status" aria-live="polite">{ACCDATA['n']['t']}</p></div>
 <h3>סימן אחד לכל התיבה</h3>
 <p>סימן היתק תקף עד סוף התיבה. אם אותו תו חוזר באותה תיבה, לא כותבים את הסימן שוב. בדוגמה: התו הראשון הוא פה דיאז, אחריו סול, ואז שוב פה דיאז – בלי לכתוב את הדיאז שוב. התו האחרון הוא פה רגיל, כי הבקר ביטל את הדיאז.</p>
 {fig('bar','פה דיאז, סול, פה דיאז, פה (בקר)')}
@@ -125,22 +163,31 @@ BODY = f"""<section class="hero" aria-labelledby="pageTitle"><div class="hin"><d
 <p>מה שמות התווים? נסו לבד, ורק אחר כך הציצו בתשובות.</p>
 <figure class="fx nonames" id="exf" data-m="{json.dumps([midi(x.split(' ')[0]) for x in EX['ex'][0].split(',')])}"><div class="sv" role="img" aria-label="תרגיל: שמונה תווים" style="max-width:{EX['ex'][3]}px">{pic('ex')}</div>
 <figcaption><button class="lp" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>האזנה</button><button class="ans" type="button" aria-pressed="false">הצגת התשובות</button></figcaption></figure>
+{chk(5,'איזה תו זה?',['סי','סי דיאז','סי במול'],'סי במול',pic='<div class="cpic nonames" role="img" aria-label="תו עם סימן היתק">'+SV['c5']+'</div>')}
 </section>
 
 <section class="next" aria-labelledby="h-next"><h2 id="h-next">ומה הלאה?</h2>
+<p class="fin" hidden>סיימתם את כל חמשת השלבים. כל הכבוד!</p>
 <p>הדרך הכי טובה ללמוד לקרוא תווים היא לקרוא הרבה. בתו-לי התווים מתקדמים אליכם ואתם מזהים אותם, והרמה עולה לאט. ובעמודי השירים יש שם מתחת לכל תו, כך שאפשר לנגן ולקרוא בו בזמן.</p>
 <p>את קריאת הקצב – כמה זמן נמשך כל תו – נלמד בעמוד נפרד.</p>
 <div class="qgo"><a class="go" href="../">למשחק תו-לי</a><a class="lk" href="beginners.html">תווים למתחילים ←</a></div>
 </section>
 </main>"""
-CSS = """.learn{font-size:17px;line-height:1.7;padding-bottom:30px}.learn>section>p,.learn>section>ul,.learn h3{max-width:720px}
-.learn h2{display:block;font-size:24px;margin:38px 0 8px}.learn h2::before{display:none}.learn h3{font-size:19px;margin:26px 0 4px}
+CSS = """.hero .hin p{max-width:none}.learn{font-size:17px;line-height:1.7;padding-bottom:30px}
+.learn h2{display:flex;align-items:baseline;gap:10px;font-size:24px;margin:40px 0 8px}.learn h2::before{display:none}.learn h2 .sn{font-size:14px;font-weight:600;color:#1a6f9a;background:#2fa6d81a;border-radius:999px;padding:1px 10px}.learn h3{font-size:19px;margin:26px 0 4px}
 .learn ul{padding-inline-start:22px;margin:0 0 12px}.learn li{margin:3px 0}.learn .aside{font-size:15.5px;opacity:.8}.learn a{color:#1a6f9a}
-.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;padding:0 0 6px;border-bottom:1px solid #1f234014}.toc a{color:#1f2340;text-decoration:none;opacity:.78;padding:4px 0}.toc a:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
+.toc{position:sticky;top:61px;z-index:4;background:#f4f7fb;padding:8px 0 6px;border-bottom:1px solid #1f234014;margin-bottom:4px}
+.tl{display:flex;gap:4px 16px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}.tl::-webkit-scrollbar{display:none}
+.tl a{display:inline-flex;align-items:center;gap:7px;color:#1f2340;text-decoration:none;font-size:15px;padding:3px 0;opacity:.85}.tl a:hover{opacity:1}
+.tl i{font-style:normal;width:22px;height:22px;border-radius:50%;border:1.5px solid #1f234040;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none;transition:background .4s cubic-bezier(.45,0,.2,1),border-color .4s}
+.tl a.done i{background:#3fae5a;border-color:#3fae5a;color:#fff;font-size:0}.tl a.done i::after{content:"✓";font-size:13px}
+.tp{margin:2px 0 0;font-size:13px;opacity:.75;min-height:1em}
 .fx{margin:14px 0 18px;background:#fff;border-radius:16px;padding:12px 14px 10px;box-shadow:0 1px 8px #1f234012}
 .fx .sv{margin:0 auto;cursor:pointer}.fx figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;font-size:15px;opacity:.9;margin-top:4px;text-align:center}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two .fx{margin:4px 0 14px}
-.sv .n,.kb svg.n{display:none!important}@media (max-width:600px){.sv .w,.kb svg.w{display:none!important}.sv .n,.kb svg.n{display:block!important}.sv{max-width:330px!important}}.nonames .nn{display:none}.nonames .nh{fill:#1f2340}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:10px 0 16px}.three .fx,.three .kx{margin:0;height:100%}
+.fx.sm figcaption{display:block;line-height:1.5}
+.kx{margin:0;background:#fff;border-radius:16px;padding:12px 14px 10px;box-shadow:0 1px 8px #1f234012}.kx svg{display:block;width:100%;max-width:240px;height:auto;margin:0 auto;direction:ltr}.kx figcaption{font-size:15px;line-height:1.5;margin-top:8px;text-align:center}
+.sv .n,.kb svg.n{display:none!important}.nonames .nn{display:none}.nonames .nh{fill:#1f2340}
 .nh{transition:stroke-width .3s cubic-bezier(.45,0,.2,1);stroke:#ffc928;stroke-width:0;paint-order:stroke}.nh.on{stroke-width:190}
 .lp,.ans,.qrange button,.qagain{font:inherit;font-size:15px;font-weight:600;color:#1f2340;background:#fff;border:1.5px solid #1f234026;border-radius:999px;padding:5px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .lp svg{width:15px;height:15px;fill:currentColor}.lp:hover,.ans:hover,.qrange button:hover,.qagain:hover{border-color:#1f234060}
@@ -149,17 +196,28 @@ CSS = """.learn{font-size:17px;line-height:1.7;padding-bottom:30px}.learn>sectio
 .qcard{background:#fff;border-radius:16px;padding:14px 16px 12px;box-shadow:0 1px 8px #1f234012;text-align:center}
 .qnote{max-width:230px;margin:0 auto}.qnote.ok .nh{fill:#3fae5a!important}
 .qbtns{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0 4px;direction:rtl}
-.qbtns button{font:inherit;font-weight:600;font-size:16px;padding:10px 0;border-radius:12px;border:1.5px solid #1f23401f;background:#f4f7fb;color:#1f2340;cursor:pointer;transition:background .2s,border-color .2s}
-.qbtns button:hover{border-color:#1f234055}.qbtns button.no{background:#fde4e2;border-color:#e8453c;animation:sh .35s}.qbtns button.yes{background:#ddf2e1;border-color:#3fae5a}
+.qbtns button,.co button{font:inherit;font-weight:600;font-size:16px;padding:10px 0;border-radius:12px;border:1.5px solid #1f23401f;background:#f4f7fb;color:#1f2340;cursor:pointer;transition:background .2s,border-color .2s}
+.qbtns button:hover,.co button:hover{border-color:#1f234055}.qbtns button.no,.co button.no{background:#fde4e2;border-color:#e8453c;animation:sh .35s}.qbtns button.yes,.co button.yes{background:#ddf2e1;border-color:#3fae5a}
 @keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .qmsg{min-height:1.6em;margin:6px 0 0;font-weight:500}.qcount{margin:0;font-size:14px;opacity:.75}
 .qend{background:#fff;border-radius:16px;padding:20px 16px;box-shadow:0 1px 8px #1f234012;text-align:center}.qres{font-size:20px;font-weight:700;margin:0 0 12px}
 .qgo{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 18px}.next .qgo{justify-content:flex-start;margin-top:6px}.learn .go{background:#ffc928;color:#1f2340;box-shadow:none;font-size:16px;padding:10px 22px}.learn .go:active{transform:none}.lk{font-weight:600}
+.chk{margin:22px 0 8px;max-width:560px;border:1.5px dashed #1f23402e;border-radius:16px;padding:14px 16px 10px;background:#ffffff80;transition:border-color .4s,background .4s}
+.chk.done{border-style:solid;border-color:#3fae5a;background:#3fae5a0d}
+.cq{margin:0 0 10px;font-weight:500}.cn{display:inline-block;font-size:13px;font-weight:700;color:#1a6f9a;margin-inline-end:10px}
+.co{display:flex;flex-wrap:wrap;gap:8px}.co button{padding:8px 16px;font-size:15.5px}.cm{min-height:1.5em;margin:8px 0 0;font-weight:500}.cm a{font-weight:600}
+.cpic{max-width:200px;margin:-4px 0 8px;background:#fff;border-radius:12px}.kb1{max-width:340px!important;margin:0 0 4px!important;box-shadow:none!important;padding:6px!important}
 .kb{background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 8px #1f234012;margin:14px 0 6px;max-width:720px}.kb svg{display:block;width:100%;height:auto;direction:ltr}
-.key{cursor:pointer;outline:none}.wk rect{fill:#fff;stroke:#1f234055;stroke-width:1.2}.wk text{font:500 13px Rubik,system-ui,sans-serif;fill:#1f2340b0}.bk rect{fill:#1f2340}
-.wk.on rect,.wk:focus-visible rect{fill:#ffe9a6}.bk.on rect,.bk:focus-visible rect{fill:#5a6080}
-@media (max-width:600px){.learn{font-size:16px}.two{grid-template-columns:1fr;gap:0}.qbtns{gap:4px}.qbtns button{font-size:14.5px;padding:9px 0}.wk text{font-size:15px}.kb{padding:8px}}
-@media (prefers-reduced-motion:reduce){.nh,.qbtns button{transition:none;animation:none}}
+.key{cursor:pointer;outline:none}.wk rect{fill:#fff;stroke:#1f234055;stroke-width:1.2}.wk text{font:500 13px Rubik,system-ui,sans-serif;fill:#1f2340b0}.wk.hl text{fill:#fff;font-weight:700}.bk rect{fill:#1f2340}.bk.dim rect{fill:#1f234033}
+.wk.on rect,.wk:focus-visible rect{fill:#ffe9a6}.bk.on rect,.bk:focus-visible rect{fill:#5a6080}.kx .key,.ak .key{cursor:default}
+.acc{max-width:620px;background:#fff;border-radius:16px;padding:14px 16px 12px;box-shadow:0 1px 8px #1f234012;margin:14px 0 10px}
+.ap{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}.as{max-width:230px;margin:0 auto;width:100%}.ak svg{display:block;width:100%;max-width:260px;margin:0 auto;direction:ltr}
+.ab{display:flex;justify-content:center;gap:8px;margin:12px 0 4px}.ab button{font:inherit;font-weight:600;font-size:16px;display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:999px;border:1.5px solid #1f234026;background:#fff;color:#1f2340;cursor:pointer}
+.ab button span{font-size:20px;line-height:1}.ab button[aria-pressed=true]{background:#1f2340;color:#fff;border-color:#1f2340}.at{text-align:center;margin:6px 0 0;min-height:3.2em}
+.fin{font-size:19px;font-weight:700;color:#2e8a46}
+@media (max-width:600px){.learn{font-size:16px}.three{grid-template-columns:1fr;gap:10px}.sv .w,.kb svg.w{display:none!important}.sv .n,.kb svg.n{display:block!important}.sv{max-width:330px!important}.three .sv{max-width:230px!important}
+.qbtns{gap:4px}.qbtns button{font-size:14.5px;padding:9px 0}.wk text{font-size:15px}.kb{padding:8px}.ap{grid-template-columns:1fr;gap:6px}.ab button{padding:8px 12px;font-size:15px}.toc{top:51px}.learn h2{font-size:21px}}
+@media (prefers-reduced-motion:reduce){.nh,.qbtns button,.co button,.tl i,.chk{transition:none;animation:none}}
 </style>"""
 G = open('beta/game.js').read()
 PIANOJS = G[G.index('//PIANO —'):G.index('\n//PIANO-END')]
@@ -169,19 +227,40 @@ const ROOT='../../';let AC=null,PL=null;
 function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
   if(!PL)PL=fetch(ROOT+'sounds/piano-ms.json').then(r=>r.json()).then(s=>PIANO.init(AC,s)).catch(()=>{});return AC}
 function beep(m,t,d){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.22,t+.01);g.gain.setTargetAtTime(0,t+d*.8,.08);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.4)}
-async function play(m,t,d=.9){ac();if(!PIANO.ready()){await Promise.race([PL,new Promise(r=>setTimeout(r,1500))])}const at=t||AC.currentTime+.02;if(!PIANO.note(AC,AC.destination,m,at,d,.8))beep(m,at,d)}
+const ready=async()=>{ac();if(!PIANO.ready())await Promise.race([PL,new Promise(r=>setTimeout(r,1500))])};
+async function play(m,t,d=.9){await ready();const at=t||AC.currentTime+.02;if(!PIANO.note(AC,AC.destination,m,at,d,.8))beep(m,at,d)}
+async function seq(M,step,els){await ready();const st=AC.currentTime+.08;M.forEach((m,i)=>{if(!PIANO.note(AC,AC.destination,m,st+i*step,step*.95,.8))beep(m,st+i*step,step*.95);if(els)setTimeout(()=>pulse(els[i],step*900),(st-AC.currentTime+i*step)*1000)})}
 function pulse(el,ms){if(!el)return;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),ms)}
-let run=0;
-document.querySelectorAll('figure.fx').forEach(f=>{const M=JSON.parse(f.dataset.m),H=()=>[...f.querySelectorAll('.nh')].filter(h=>h.getBoundingClientRect().width>0);
-  f.querySelector('.sv').addEventListener('click',e=>{const hs=H();let b=-1,bd=1e9;hs.forEach((h,i)=>{const r=h.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-e.clientX)+Math.abs(r.top+r.height/2-e.clientY)*.3;if(d<bd){bd=d;b=i}});if(b>=0){play(M[b]);pulse(hs[b],450)}});
-  const lp=f.querySelector('.lp');if(lp)lp.addEventListener('click',async()=>{const my=++run;ac();if(!PIANO.ready())await Promise.race([PL,new Promise(r=>setTimeout(r,1500))]);const hs=H(),st=AC.currentTime+.08,step=.62;
-    M.forEach((m,i)=>{if(!PIANO.note(AC,AC.destination,m,st+i*step,step*.95,.8))beep(m,st+i*step,step*.95);setTimeout(()=>{if(run===my)pulse(hs[i],step*900)},(st-AC.currentTime+i*step)*1000)})});
+const vis=r=>[...r.querySelectorAll('.nh')].filter(h=>h.getBoundingClientRect().width>0);
+document.querySelectorAll('figure.fx').forEach(f=>{const M=JSON.parse(f.dataset.m);
+  f.querySelector('.sv').addEventListener('click',e=>{const hs=vis(f);let b=-1,bd=1e9;hs.forEach((h,i)=>{const r=h.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-e.clientX)+Math.abs(r.top+r.height/2-e.clientY)*.3;if(d<bd){bd=d;b=i}});if(b>=0){play(M[b]);pulse(hs[b],450)}});
+  const lp=f.querySelector('.lp');if(lp)lp.addEventListener('click',()=>seq(M,.62,vis(f)));
   const an=f.querySelector('.ans');if(an)an.addEventListener('click',()=>{const on=an.getAttribute('aria-pressed')!=='true';an.setAttribute('aria-pressed',on);an.textContent=on?'הסתרת התשובות':'הצגת התשובות';f.classList.toggle('nonames',!on)})});
-document.querySelectorAll('.key').forEach(k=>{const go=()=>{play(+k.dataset.m,0,1.2);pulse(k,350)};k.addEventListener('pointerdown',e=>{e.preventDefault();go()});k.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
-// the quiz
+function keys(root,cb){root.querySelectorAll('.key[role=button]').forEach(k=>{const go=()=>{play(+k.dataset.m,0,1.2);pulse(k,350);if(cb)cb(k)};k.addEventListener('pointerdown',e=>{e.preventDefault();go()});k.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})})}
+keys(document.querySelector('.kb:not(.kb1)'));
+// progress: 5 steps, each closed by a small check (Mali 11.12); remembered in this browser
+const STEPS=document.querySelectorAll('.tl a'),N=STEPS.length;let DONE=[];try{DONE=JSON.parse(localStorage.getItem('rediez-learn')||'[]')}catch(e){}
+function show(){STEPS.forEach(a=>{const d=DONE.includes(+a.dataset.s);a.classList.toggle('done',d);a.querySelector('i').setAttribute('aria-label',d?'הושלם':'')});
+  document.querySelector('.tp').textContent=DONE.length?('השלמתם '+DONE.length+' מתוך '+N+' שלבים'+(DONE.length===N?' ✓':'')):'';
+  document.querySelector('.fin').hidden=DONE.length<N;
+  document.querySelectorAll('[data-step]').forEach(c=>{if(DONE.includes(+c.dataset.step))c.classList.add('done')})}
+function done(step,msgEl){const first=!DONE.includes(step);if(first){DONE.push(step);try{localStorage.setItem('rediez-learn',JSON.stringify(DONE))}catch(e){}}show();
+  if(msgEl){const nx=STEPS[step]?STEPS[step].getAttribute('href'):'#h-next';msgEl.innerHTML='✓ נכון! שלב '+step+' הושלם. <a href="'+nx+'">'+(step<N?'לשלב הבא ←':'ומה הלאה? ←')+'</a>'}}
+document.querySelectorAll('.chk:not(.kchk)').forEach(c=>{const m=c.querySelector('.cm');c.querySelectorAll('.co button').forEach(b=>b.addEventListener('click',()=>{
+  c.querySelectorAll('.co button').forEach(x=>x.className='');
+  if(b.dataset.ok){b.className='yes';c.querySelectorAll('.cpic').forEach(p=>p.classList.remove('nonames'));done(+c.dataset.step,m)}
+  else{void b.offsetWidth;b.className='no';m.textContent='לא בדיוק. נסו שוב.'}}))});
+document.querySelectorAll('.kchk').forEach(c=>{const m=c.querySelector('.cm'),t=+c.dataset.t;keys(c,k=>{if(+k.dataset.m%%12===t)done(+c.dataset.step,m);else m.textContent='זה '+k.getAttribute('aria-label')+'. נסו שוב.'})});
+// דיאז / במול / בקר
+const ACC=%s,AW=document.getElementById('acc');
+AW.querySelectorAll('.ab button').forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true',k=on?b.dataset.a:'n',d=ACC[k];
+  AW.querySelectorAll('.ab button').forEach(x=>x.setAttribute('aria-pressed',x===b&&on));
+  AW.querySelector('.as').innerHTML=d.s;AW.querySelector('.ak').innerHTML=d.k;AW.querySelector('.at').textContent=d.t;seq(d.m,.7,vis(AW.querySelector('.as')))}));
+AW.querySelector('.as').addEventListener('click',()=>{const k=(AW.querySelector('.ab [aria-pressed=true]')||{dataset:{a:'n'}}).dataset.a;seq(ACC[k].m,.7,vis(AW.querySelector('.as')))});
+// the quiz (step 3: a round with 7+ right the first time)
 const QZ=%s,QK=Object.keys(QZ),Q=document.getElementById('quiz'),QN=Q.querySelector('.qnote'),MSG=Q.querySelector('.qmsg'),CNT=Q.querySelector('.qcount'),END=Q.querySelector('.qend'),CARD=Q.querySelector('.qcard');
 let R=8,i=0,first=0,tried=false,cur=null,last=null,busy=false;
-function next(){if(i>=10){CARD.hidden=true;END.hidden=false;Q.querySelector('.qres').textContent=first+' מתוך 10 נכון בניסיון הראשון'+(first>=9?'. מצוין!':first>=6?'. יפה מאוד!':'');Q.querySelector('.qagain').focus();return}
+function next(){if(i>=10){CARD.hidden=true;END.hidden=false;const ok=first>=7;Q.querySelector('.qres').textContent=first+' מתוך 10 נכון בניסיון הראשון'+(first>=9?'. מצוין!':ok?'. יפה מאוד!':'. עוד סבב, ותגיעו ל־7?');if(ok)done(3);Q.querySelector('.qagain').focus();return}
   let k;do{k=QK[Math.floor(Math.random()*R)]}while(k===last);last=k;cur=QZ[k];tried=false;busy=false;
   QN.innerHTML=cur.s;QN.classList.add('nonames');QN.classList.remove('ok');MSG.textContent='';CNT.textContent='תו '+(i+1)+' מתוך 10';
   Q.querySelectorAll('.qbtns button').forEach(b=>b.className='')}
@@ -191,7 +270,7 @@ Q.querySelectorAll('.qbtns button').forEach(b=>b.addEventListener('click',()=>{i
   else{tried=true;b.className='';void b.offsetWidth;b.className='no';MSG.textContent='זה לא '+b.dataset.n+'. נסו שוב.'}}));
 Q.querySelectorAll('.qrange button').forEach(b=>b.addEventListener('click',()=>{R=+b.dataset.r;Q.querySelectorAll('.qrange button').forEach(x=>x.setAttribute('aria-pressed',x===b));restart()}));
 Q.querySelector('.qagain').addEventListener('click',restart);
-restart();
+restart();show();
 </script>"""
 t = open('beta/shirim/access.html', encoding='utf-8').read()
 title = 'קריאת תווים – מדריך למתחילים עם תרגול'
@@ -202,5 +281,5 @@ t = re.sub(r'<link rel="canonical" href="[^"]*">', f'<link rel="canonical" href=
 t = t.replace(' class="on" aria-current="page"', '')
 i = t.index('<section class="hero"'); j = t.index('</main>') + len('</main>')
 t = t[:i] + BODY + t[j:]
-t = t.replace('</style>', CSS, 1).replace('</body>', JS % (PIANOJS, json.dumps(QZ, ensure_ascii=False)) + '\n</body>', 1)
+t = t.replace('</style>', CSS, 1).replace('</body>', JS % (PIANOJS, json.dumps(ACCDATA, ensure_ascii=False), json.dumps(QZ, ensure_ascii=False)) + '\n</body>', 1)
 open(OUT, 'w', encoding='utf-8').write(t); print(f'wrote {OUT} ({len(t)//1024} KB)')
