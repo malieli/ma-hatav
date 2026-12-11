@@ -193,15 +193,13 @@ const pool=()=>ITEMS.slice(0,3+L);
 const TOTAL=20;
 
 const LET={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
-// every step that turns a songs.js line into notes is a pass: it runs on SONGS now, and tavli.prep() runs the same passes on one more song (the visitor's own sheet music, shirim/sheli — 10.12)
-const PREP=[],pass=f=>{PREP.push(f);SONGS.forEach(f)};
-pass(s=>s.notes=s.n.split(',').map(x=>{const t=x.trim().split(' '),MK=['/','||','|:',':|','[1','[2','^'],br=t.includes('/'),fe=t.includes('^'),sec=t.includes('||'),rs=t.includes('|:'),rep=t.includes(':|'),vo=t.includes('[1')?1:t.includes('[2')?2:0,[nt,b,r]=t.filter(v=>!MK.includes(v));const m=/^([A-G])([#b]?)(\d)$/.exec(nt);
+SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const t=x.trim().split(' '),MK=['/','||','|:',':|','[1','[2','^'],br=t.includes('/'),fe=t.includes('^'),sec=t.includes('||'),rs=t.includes('|:'),rep=t.includes(':|'),vo=t.includes('[1')?1:t.includes('[2')?2:0,[nt,b,r]=t.filter(v=>!MK.includes(v));const m=/^([A-G])([#b]?)(\d)$/.exec(nt);
   return {d:LET[m[1]]+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,b:+b,r:r?+r.slice(1):0,br,fe,sec,rs,rep,vo}}));   // r = rest after the note, in beats; / = breath mark after the note (end of a phrase); || = end of a part: double bar line, the next part starts a new line;
 // ^ = fermata (hold) on this note (Mali 10.12, לרגו bar 15)
 // |: = a repeat starts at this note's bar, :| = repeat back after this note, [1 / [2 = this note opens the 1st / 2nd ending (Mali, 9.12)
 // beam groups: eighths and sixteenths that sit inside the same beat are joined (in 6/8, 3/8, 9/8, 12/8 a beat = dotted quarter, so eighths go in threes)
 let grpId=0;
-pass(s=>{let pos=0,cur=null;const[mn,md]=s.m.split('/').map(Number),U=md===8&&mn%3===0?1.5:1;const close=()=>{if(cur&&cur.length>1){const id=++grpId,up=cur.reduce((a,n)=>a+n.d,0)/cur.length<6;cur.forEach(n=>{n.grp=id;n.up=up})}cur=null};
+SONGS.forEach(s=>{let pos=0,cur=null;const[mn,md]=s.m.split('/').map(Number),U=md===8&&mn%3===0?1.5:1;const close=()=>{if(cur&&cur.length>1){const id=++grpId,up=cur.reduce((a,n)=>a+n.d,0)/cur.length<6;cur.forEach(n=>{n.grp=id;n.up=up})}cur=null};
   s.notes.forEach(n=>{const beat=Math.floor((pos+1e-6)/U),inBeat=n.b<U&&Math.floor((pos+n.b-1e-6)/U)===beat;
     if(inBeat){if(cur&&cur.beat===beat)cur.push(n);else{close();cur=[n];cur.beat=beat}}else close();pos+=n.b;if(n.r)close();pos+=n.r});close()});
 // bar lines: a note that starts a new bar gets one before it; the last note gets the closing double line
@@ -212,9 +210,9 @@ function barMap(s){if(s._bm)return s._bm;const ch={};(s.mc||'').split(',').filte
   while(q<tot-1e-6){if(ch[no]){len=meterQ(ch[no]);ts[q.toFixed(3)]=ch[no]}at.push(q);q+=len;no++}
   return s._bm={at,ts}}
 const onBar=(s,pos)=>{if(s.mc)return pos>1e-6&&barMap(s).at.some(b=>Math.abs(b-pos)<1e-6);const r=(pos-s.pk)/s.bar;return pos>1e-6&&pos>=s.pk-1e-6&&Math.abs(r-Math.round(r))<1e-6};
-pass(s=>{let pos=0,carry=false;s.notes.forEach((n,i)=>{n.bar=carry||onBar(s,pos);if(s.mc&&n.bar)n.ts=barMap(s).ts[pos.toFixed(3)]||null;n.rnext=carry=!!n.r&&onBar(s,pos+n.b);pos+=n.b+n.r});s.notes[s.notes.length-1].fin=true});
+SONGS.forEach(s=>{let pos=0,carry=false;s.notes.forEach((n,i)=>{n.bar=carry||onBar(s,pos);if(s.mc&&n.bar)n.ts=barMap(s).ts[pos.toFixed(3)]||null;n.rnext=carry=!!n.r&&onBar(s,pos+n.b);pos+=n.b+n.r});s.notes[s.notes.length-1].fin=true});
 // play order with the repeats: s.seq = indices of s.notes in the order they are played (only for a song with :|)
-pass(s=>{const N=s.notes;if(!N.some(n=>n.rep))return;const seq=[],done=new Set();let i=0,second=false,guard=0;
+SONGS.forEach(s=>{const N=s.notes;if(!N.some(n=>n.rep))return;const seq=[],done=new Set();let i=0,second=false,guard=0;
   const from=i=>{for(let j=i;j>=0;j--){if(N[j].rs)return j;if(j<i&&N[j].rep)return j+1}return 0};
   while(i<N.length&&guard++<5000){const n=N[i];
     if(n.vo===1&&second){const j=N.findIndex((m,k)=>k>i&&m.vo===2);second=false;if(j>0){i=j;continue}}
@@ -227,7 +225,7 @@ const KS_FLAT=[6,9,5,8,4,7,3],KS_SHARP=[10,7,11,8,5,9,6];   // staff steps on th
 const ksAcc=(s,d)=>{const k=s.ks||0,l=mod(d,7);return k<0&&KS_FLAT.slice(0,-k).some(x=>mod(x,7)===l)?-1:k>0&&KS_SHARP.slice(0,k).some(x=>mod(x,7)===l)?1:0};
 // sa = sign to draw (0 = natural ♮); like printed music, a sign holds until the bar line, so a repeated note in the same bar gets none
 const signs=s=>{let cur={};s.notes.forEach(n=>{if(n.bar)cur={};const k=n.d in cur?cur[n.d]:ksAcc(s,n.d);n.sa=n.a===k?null:n.a;cur[n.d]=n.a})};
-pass(signs);
+SONGS.forEach(signs);
 // another key (switch songkeys): keys:['F','G'] in songs.js, the first one is the key the song is written in.
 // The tune moves by the shortest way (up to 6 semitones up or down), or as the key says: 'C+' = up, 'C-' = down; sharps/flats are spelled by the new key.
 const KEY_KS={C:0,G:1,D:2,A:3,E:4,B:5,'F#':6,F:-1,Bb:-2,Eb:-3,Ab:-4,Db:-5,Gb:-6};
@@ -609,11 +607,11 @@ const FEX=b=>Math.min(b*.5,2);   // fermata: hold half as long again (at most 2 
 function playSong(s){stopSong();const beat=60/s.bpm;let t0=.15;PL={s,t0:performance.now()/1000+.15,at:[],end:0};(s.seq?s.seq.map(i=>s.notes[i]):s.notes).forEach(n=>{PL.at.push(t0-.15);const src=play(midi(n),.85,t0);if(src)songSrc.push(src);t0+=(n.b+n.r+(n.fe?FEX(n.b):0))*beat});PL.end=t0-.15;return t0}
 // a song is open when every note's line/space is open and its sharp/flat (by sound) is open too
 function openWith(lv,n){const ps=ITEMS.slice(0,3+lv);return ps.some(p=>!p.a&&p.d===n.d)&&(!n.a||ps.some(p=>p.a&&pc(p)===pc(n)))}
-pass(s=>{s.need=MAXL+1;for(let lv=0;lv<=MAXL;lv++)if(s.notes.every(n=>openWith(lv,n))){s.need=lv;break}});
+SONGS.forEach(s=>{s.need=MAXL+1;for(let lv=0;lv<=MAXL;lv++)if(s.notes.every(n=>openWith(lv,n))){s.need=lv;break}});
 SONGS.sort((a,b)=>a.need-b.need);
 // a link from a song's own web page (?song=maoz-tzur) opens the songs list on that song, playable even before its level
 function shCut(s){let no=s.pk?0:1;for(let i=1;i<s.notes.length;i++)if(s.notes[i].bar&&++no>s.sh)return i;return s.notes.length}
-pass(s=>{if(s.sh&&!s.seq){const c=shCut(s);if(c<s.notes.length)s.notes[c-1].sec=true}});   // in the full version a thin double line marks where the short one ends (Mali)
+SONGS.forEach(s=>{if(s.sh&&!s.seq){const c=shCut(s);if(c<s.notes.length)s.notes[c-1].sec=true}});   // in the full version a thin double line marks where the short one ends (Mali)
 const LINKED=on('songlink')?SONGS.findIndex(s=>s.id===new URLSearchParams(location.search).get('song')):-1;
 // inside a song's web page (?song=…&embed=1) the start button plays that song right away
 const EMBED=LINKED>=0&&new URLSearchParams(location.search).has('embed');
@@ -623,7 +621,7 @@ function shorten(s){if(!s.sh||s.seq)return s;const cut=shCut(s);
   return {...s,notes:s.notes.slice(0,cut).map((n,i,a)=>i===a.length-1?{...n,fin:true,br:false,sec:false}:n),short:true}}
 if(LINKED>=0&&on('versions')&&new URLSearchParams(location.search).get('v')==='short')SONGS[LINKED]=shorten(SONGS[LINKED])
 // the song pages generator (dev/song_pages.py) reads the songs and draws their sheets through this
-window.tavli={songs:SONGS,prep:s=>{PREP.forEach(f=>f(s));return s},sheet:(s,per,W,tab,nn)=>sheetSVG(s,per,W,tab,nn),transpose:(s,k)=>transpose(s,k),shorten:s=>shorten(s)};
+window.tavli={songs:SONGS,sheet:(s,per,W,tab,nn)=>sheetSVG(s,per,W,tab,nn),transpose:(s,k)=>transpose(s,k),shorten:s=>shorten(s)};
 const SPB=$('sheetPrint'),SHB=$('sheetHear');
 const setHear=on=>{SHB.innerHTML=on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor"/></svg><span>עצירה</span>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="1.5" fill="currentColor"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.5" fill="currentColor"/></svg><span>האזנה</span>';SHB.setAttribute('aria-label',on?'לעצור את השיר':'להאזין לשיר')};
 const printSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>';

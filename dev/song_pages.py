@@ -805,6 +805,3 @@ LEGAL_ON=('--main' not in sys.argv) or json.load(open('dev/features.json'))['fea
 if LEGAL_ON:
   open(f'{OUT}/terms.html','w').write(legal('terms.html','תקנון','תקנון האתר רה דיאז ומשחק קריאת התווים תו-לי: שימוש בתווים, זכויות יוצרים וקרדיטים.','תקנון האתר','תנאי השימוש באתר, בתכנים ובמשחק קריאת התווים.',TERMS));print(f'wrote {OUT}/terms.html')
   open(f'{OUT}/privacy.html','w').write(legal('privacy.html','מדיניות פרטיות','מדיניות הפרטיות של רה דיאז ומשחק תו-לי: מה נשמר, איפה, ומה לא אוספים.','מדיניות פרטיות','מידע על איסוף, שמירה ושימוש במידע במסגרת האתר ומשחק קריאת התווים.',PRIV));print(f'wrote {OUT}/privacy.html')
-# התווים שלי (Mali 10.12, beta only for now): the visitor's own sheet music page, made from a song page — dev/sheli.py
-if '--main' not in sys.argv:
-  import sheli;sheli.build()
