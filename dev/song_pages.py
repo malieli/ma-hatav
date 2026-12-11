@@ -31,9 +31,9 @@ async def grab():
             for sid in PAGES:
                 out[sid]=await pg.evaluate("""id=>{const s=tavli.songs.find(x=>x.id===id);if(!s)return null;
                   const v=x=>({k:x.key||(s.keys||[])[0]||null,notes:x.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar,ts:n.ts||null,rep:!!n.rep,vo:n.vo||0,fe:!!n.fe})),seq:x.seq||null,sheet:tavli.sheet(x),sheet2:tavli.sheet(x,2,330),sheet2n:tavli.sheet(x,2,330,false,true),tab:tavli.sheet(x,4,520,true),tab2:tavli.sheet(x,2,330,true),z8:tavli.sheet(x,8,940),zt8:tavli.sheet(x,8,940,true),z6:tavli.sheet(x,6,720),zt6:tavli.sheet(x,6,720,true),z5:tavli.sheet(x,5,620),zt5:tavli.sheet(x,5,620,true),z3:tavli.sheet(x,3,430),z1:tavli.sheet(x,1,230),zt3:tavli.sheet(x,3,430,true),zt1:tavli.sheet(x,1,230,true)});
-                  const ks=(s.keys||[null]).map(k=>k?tavli.transpose(s,k.replace(/[+-]$/,'')):s),sh=s.sh&&!s.seq;
+                  const ks=(s.keys||[null]).map(k=>k?tavli.transpose(s,k.replace(/[+-]$/,'')):s),sh=s.sh;
                   return {t:s.t,c:s.c,m:s.m,pno:s.pno||0,need:s.need,bpm:s.bpm,seq:s.seq||null,sh:sh?s.sh:0,vars:sh?[...ks.map(x=>({...v(tavli.shorten(x)),short:1})),...ks.map(v)]:ks.map(v)}}""",sid)
-                if out[sid]:out[sid].update(out[sid]['vars'][0])
+                if out[sid]:sq=out[sid]['seq'];out[sid].update(out[sid]['vars'][0]);out[sid]['seq']=sq   # the page's seq = the full version's (the short one is played once)
             await b.close();return out
     finally: srv.terminate()
 def video(P):   # a recording of the song on YouTube (song_pages.json "youtube" = video id); loads only when scrolled to
@@ -148,11 +148,13 @@ def page(sid,P,s,more=''):
     for v in V:v['id']=(v['k'] or '')+('~s' if v.get('short') else '')
     KS=[v for v in V if not v.get('short')]   # one per key
     LV={'s' if v.get('short') else 'f':level({**v,'t':s['t']})[1] for v in V[::-1]}   # level of the short / the full version (first key)
-    lv0=level(s)[1];ADV=lv0=='מתקדם'   # the version the page opens on: advanced = no colours, no note names by default (Mali 9.12)
+    if not s.get('pno') and os.path.exists(os.path.join(PIECE_DIR,sid+'-2h.json')):sc=level({**[v for v in V if not v.get('short')][0],'t':s['t']})[0]+12;LV['h']='מתחילים' if sc<13 else 'בינוני' if sc<25 else 'מתקדם'   # two hands: the full melody + both staves (as a piano piece)
+    lv0=LV['s'] if s.get('sh') else level(s)[1];ADV=lv0=='מתקדם'   # the version the page opens on: advanced = no colours, no note names by default (Mali 9.12)
     NOCOL=ADV or (MIDMONO and lv0=='בינוני')   # intermediate = note names but no colours (Mali 9.12, features.json site.midmono)
     H2=hands2(sid,s)
-    verrow2=('<div class="vwrap" data-feature="hands2"><div class="vtabs htabs" role="group" aria-label="גרסה"><button type="button" data-h="" class="on">מנגינה</button><button type="button" data-h="2">שתי ידיים</button></div></div>') if H2 else ''
+    verrow2=('<div class="vwrap" data-feature="hands2"><div class="vtabs htabs" role="group" aria-label="גרסה"><button type="button" data-h="" class="on">מנגינה</button><button type="button" data-h="2">שתי ידיים</button></div></div>') if H2 and not s.get('sh') else ''
     verrow=('<div class="vwrap" data-feature="versions"><div class="vtabs" role="group" aria-label="גרסה"><button type="button" data-v="s" class="on">גרסה קצרה</button><button type="button" data-v="">גרסה מלאה</button></div></div>') if s.get('sh') else ''
+    if H2 and s.get('sh'):verrow=verrow.replace('גרסה מלאה</button>','גרסה מלאה</button><button type="button" data-h="2" data-feature="hands2">שתי ידיים</button>')   # three versions in one row (Mali 11.12, minuet)
     # several keys (switch songkeys): every key's sheet is in the page, the chosen one shows; ?key=G opens that one
     keyrow=('<div class="ktabs noprint" data-feature="songkeys" role="group" aria-label="סולם">'+''.join(f'<button type="button" data-k="{v["k"]}"{" class=on" if i==0 else ""}>{key_full(v["k"],minor)}</button>' for i,v in enumerate(KS))+'</div>') if len(KS)>1 else ''
     # phone: a second layout for note names OFF, only where it differs (lines keep 2 bars; with names on, crowded bars get a line each) — Mali 9.12, לרגו
@@ -254,7 +256,7 @@ a.kprint{{text-decoration:none}}.pbrand{{display:none}}@media print{{.pbrand{{di
 <main{' class="pno"' if PN else ''}>
 <p class="pbrand"><img src="../../../logo-clef.png" alt="" width="30" height="32"><span><b>רה דיאז</b> – מדברים מוזיקה</span><span class="pu">rediez.co.il/{sid}</span></p>
 <h1>{E(P['h1'])}</h1>
-<p class="sub">{E(s['c'])} · <span id="keyName">{E(P.get('key',''))}</span> · משקל {E(s['m'])} <span class="lvl lv{['מתחילים','בינוני','מתקדם'].index(level(s)[1])}" data-feature="levels">רמה: {level(s)[1]}</span></p>
+<p class="sub">{E(s['c'])} · <span id="keyName">{E(P.get('key',''))}</span> · משקל {E(s['m'])} <span class="lvl lv{['מתחילים','בינוני','מתקדם'].index(lv0)}" data-feature="levels">רמה: {lv0}</span></p>
 <p class="noprint">{E(P['intro'])}</p>
 <div id="stage">
 <div class="tools noprint">
@@ -277,7 +279,7 @@ a.kprint{{text-decoration:none}}.pbrand{{display:none}}@media print{{.pbrand{{di
 <div class="game" id="game" hidden role="dialog" aria-modal="true" aria-label="תרגול במשחק – {E(s['t'])}"><button class="close" id="closeGame">✕ חזרה לתווים</button><iframe id="gameFrame" title="תו-לי – {E(s['t'])}" allow="autoplay; microphone"></iframe></div>
 <script>const PAGE={pagedata};</script>
 <script>
-const SEQ=PAGE.seq||null,EXP=a=>SEQ?SEQ.map(i=>a[i]):a;let NOTES=EXP(PAGE.notes),KEY='';   // NOTES = in the order they are played (repeats written out); mark() finds the note on the sheet through SEQ
+let SEQ=PAGE.sh?null:PAGE.seq||null;const EXP=a=>SEQ?SEQ.map(i=>a[i]):a;let NOTES=EXP(PAGE.notes),KEY='';   // NOTES = in the order they are played (repeats written out); mark() finds the note on the sheet through SEQ
 const BPM=PAGE.bpm,KD=PAGE.kd,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;   // RM: the person asked their device for less motion — the page jumps instead of gliding
 const PRESSED=()=>document.querySelectorAll('.ktabs button,.vtabs button,[data-tr]').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));   // screen readers hear which key / version / instrument is chosen
 const LBI={json.dumps(ICO_LISTEN+'<span>האזנה</span>')},LBS={json.dumps(ICO_STOP+'<span>עצירה</span>')},PPI={json.dumps(ICO_PAUSE+'<span>הפסקה</span>')},PRI={json.dumps(ICO_LISTEN+'<span>המשך</span>')};let AC,BUF=null,srcs=[],tm=[],playing=false;const LB=document.getElementById('listen'),SH=document.getElementById('sheet'),MK=document.createElement('div');MK.className='mark';MK.hidden=true;SH.appendChild(MK);
@@ -404,15 +406,18 @@ FB.addEventListener('click',async()=>{{if(EAR&&EAR.live)return fstop();stop();
 let SHORT=!!PAGE.sh;const vid=(k,sh)=>(k||PAGE.k0)+(sh?'~s':'');
 async function setKey(k){{if(!KD[k])return;if(H2)await setHands(false);await full();stop();if(EAR&&EAR.live){{FI=0;setTimeout(()=>mark(0),50)}}const[kb,vs]=(k+'~').split('~'),was=SHORT;SHORT=vs==='s';if(PAGE.sh&&was!==SHORT){{const lv=PAGE.lv[SHORT?'s':'f'],L=document.querySelector('.lvl');if(L){{L.textContent='רמה: '+lv;L.className='lvl lv'+['מתחילים','בינוני','מתקדם'].indexOf(lv)}}
   for(const id of['mono','nonames']){{const c=document.getElementById(id);c.checked=SHORT&&lv!=='מתקדם'&&!(id==='mono'&&PAGE.mm&&lv==='בינוני');c.dispatchEvent(new Event('change'))}}}}   // full version, or any advanced one: no colours and no note names by default (Mali 9.12); the level shown follows the version
-KEY=kb===PAGE.k0?'':kb;NOTES=EXP(KD[k].n);document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.ktabs button[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===kb));document.querySelectorAll('.vtabs:not(.htabs) button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='s')===SHORT));PRESSED();
+KEY=kb===PAGE.k0?'':kb;SEQ=SHORT?null:PAGE.seq||null;NOTES=EXP(KD[k].n);document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.ktabs button[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===kb));document.querySelectorAll('.vtabs button[data-v]').forEach(b=>b.classList.toggle('on',(b.dataset.v==='s')===SHORT));PRESSED();
   document.getElementById('keyName').textContent=KD[k].key;document.getElementById('noteNames').textContent=KD[k].names;const q=new URLSearchParams();if(KEY)q.set('key',KEY);if(PAGE.sh&&!SHORT)q.set('v','full');history.replaceState(null,'',q.toString()?'?'+q:location.pathname)}}
 document.querySelectorAll('[data-k]').forEach(b=>b.tagName==='BUTTON'&&b.addEventListener('click',()=>setKey(vid(b.dataset.k,SHORT))));
-document.querySelectorAll('.vtabs:not(.htabs) button').forEach(b=>b.addEventListener('click',()=>setKey(vid(KEY,b.dataset.v==='s'))));
+document.querySelectorAll('.vtabs button[data-v]').forEach(b=>b.addEventListener('click',()=>setKey(vid(KEY,b.dataset.v==='s'))));
 // two hands (Mali 11.12, minuet): the same page also shows the piano version with both hands — the melody, its repeats and the mic follow stay the same
-var H2=false;const H2B=document.querySelectorAll('.htabs button'),H2K=['pn','mt','oq','end','oseq','mseq'];
+var H2=false;const H2B=document.querySelectorAll('.vtabs button[data-h]'),H2K=['pn','mt','oq','end','oseq','mseq'];
 async function setHands(on){{if(!PAGE.h2||on===H2)return;await full();stop();if(EAR&&EAR.live)fstop();if(on&&KEY)await setKey(vid('',SHORT));H2=on;
   for(const id of['mono','nonames']){{const c=document.getElementById(id);if(on)c.dataset.was=c.checked?'1':'';c.checked=on?false:c.dataset.was==='1';c.dispatchEvent(new Event('change'))}}   // the piano sheet has no colours or names (Mali 11.12: with colours on it showed nothing) — back to her choice after
-  if(on)Object.assign(PAGE,PAGE.h2);else H2K.forEach(k=>delete PAGE[k]);const M=document.querySelector('main');M.classList.toggle('pno',on);M.classList.toggle('h2',on);
+  if(on)Object.assign(PAGE,PAGE.h2);else H2K.forEach(k=>delete PAGE[k]);
+  SEQ=on||!SHORT?PAGE.seq||null:null;NOTES=EXP(KD[vid(KEY,on?false:SHORT)].n);   // two hands = the full melody with its repeats
+  {{const lv=PAGE.lv[on?'h':PAGE.sh&&SHORT?'s':'f'],L=document.querySelector('.lvl');if(L&&lv){{L.textContent='רמה: '+lv;L.className='lvl lv'+['מתחילים','בינוני','מתקדם'].indexOf(lv)}}}}
+  if(PAGE.sh)document.querySelectorAll('.vtabs button[data-v]').forEach(b=>b.classList.toggle('on',!on&&(b.dataset.v==='s')===SHORT));const M=document.querySelector('main');M.classList.toggle('pno',on);M.classList.toggle('h2',on);
   SH.querySelectorAll('.kv').forEach(e=>e.hidden=on?e.dataset.k!=='2h':e.dataset.k!==vid(KEY,SHORT));H2B.forEach(b=>b.classList.toggle('on',(b.dataset.h==='2')===on));PRESSED();
   const q=new URLSearchParams(location.search);if(on)q.set('v','2h');else q.delete('v');history.replaceState(null,'',q.toString()?'?'+q:location.pathname)}}
 H2B.forEach(b=>b.addEventListener('click',()=>setHands(b.dataset.h==='2')));
@@ -656,7 +661,7 @@ def cut(t,a,b):
 CSS=set();JS=set()
 for sid,t in HTML.items():
     css,pre,post=cut(t,'<style>\n','</style>');CSS.add(css);t=pre+'@@CSS@@'+post
-    js,pre,post=cut(t,'<script>\nconst SEQ=','\n</script>');JS.add('const SEQ='+js);t=pre+'@@JS@@'+post
+    js,pre,post=cut(t,'<script>\nlet SEQ=','\n</script>');JS.add('let SEQ='+js);t=pre+'@@JS@@'+post
     HTML[sid]=t
 assert len(CSS)==1 and len(JS)==1,'the style or code differs between song pages - it must not hold anything page-specific'
 CSS=CSS.pop();JS=JS.pop()
