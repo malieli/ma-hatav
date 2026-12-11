@@ -69,4 +69,5 @@ no rests, values as written (older songs stay doubled), full key names ("סול 
 - Jump with the marker (tap a note; site.jump=true) is IN PRODUCTION + SITE 10.12 — NOTES.md 'Jump with the marker'.
 - Next (Mali 10.12): split dev/song_pages.py — move the song pages' CSS/JS out of Python strings into real files (step 3 of the speed-up).
 - התווים שלי (visitor uploads + types sheet music, stored only in their browser) is IN BETA 10.12: beta/shirim/sheli/ — NOTES.md 'התווים שלי'.
+- Reading notes from a picture (OMR) is its own project in the PRIVATE repo malieli/readNote (data, tags, benchmark). dev/omr here is the old prototype.
 - More open ideas: NOTES.md → "Open ideas (not decided)" and the improvements doc.
