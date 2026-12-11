@@ -39,17 +39,17 @@ async function listen(from){from=typeof from==='number'?from:0;if(playing)return
       if(k<EV.length)tm.push(setTimeout(pump,400))};pump();
     endT=t+(PAGE.end-off)*beat+.5;raf=requestAnimationFrame(tick);return}
   let q=0;const bar=PAGE.bar||4,down=x=>PAGE.bs?PAGE.bs.concat(PAGE.pk).some(y=>Math.abs(y-x)<1e-6):Math.abs(((x-PAGE.pk)%bar+bar)%bar)<1e-6;
-  const TRL=(m,u,t0,d,fn)=>{let tt=t0,k=0;const st=Math.min(.085,d/6),e=t0+d*.7;while(tt<e){fn(k%2?m:u,tt,st*1.4);tt+=st;k++}fn(m,tt,t0+d-tt)};   // a trill: upper and main note in turn, from the upper one, then the main note to the end (Mali 11.12)
+  const TRL=(m,u,t0,d,fn)=>{const n=d>.5?6:4,st=Math.min(.09,d/(n+1));for(let k=0;k<n;k++)fn(k%2?m:u,t0+k*st,st);fn(m,t0+n*st,d-n*st)};   // a trill: upper and main note in turn, from the upper one, then the main note to the end (Mali 11.12)
   NOTES.forEach(([m,len,fe,tu,gm],i)=>{const q0=q;q+=len;if(i<from){starts.push(-1);return}if(fe)len+=Math.min(len*.5,2);
     if(B==='p2'){starts.push(t+at);const vel=Math.min(1,.62+(down(q0)?.1:Math.abs(q0-Math.round(q0))<1e-6?.03:0)+(len>=2?.05:0)+(i===NOTES.length-1?.04:0));   // a little stress on the bar's first beat and on long notes, like a person playing
       const pn=(mm,a2,d2,vv)=>{const s=PIANO.note(AC,AC.destination,mm,a2,d2,vv);if(s)srcs.push(s)},gd=gm?Math.min(.25,len/2)*beat:0;if(gm)pn(gm,t+at,gd,vel);   // a grace note: on the beat, a sixteenth taken from its note (Mali 11.12)
-      if(tu)TRL(m,tu,t+at+gd,len*beat-gd,(mm,a2,d2)=>pn(mm,a2,d2,vel*.9));else pn(m,t+at+gd,len*beat-gd,gm?vel*.92:vel);at+=len*beat;return}
-    starts.push(t+at);const one=(mm,a2,d2)=>{const b=B[mm-60];if(!b)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,a2);g.gain.setTargetAtTime(0,a2+Math.max(d2<.25?.05:.3,d2*.9),d2<.25?.04:.15);s.start(a2);s.stop(a2+d2+1);srcs.push(s)};const gd=gm?Math.min(.25,len/2)*beat:0;if(gm)one(gm,t+at,gd);if(tu)TRL(m,tu,t+at+gd,len*beat-gd,one);else one(m,t+at+gd,len*beat-gd);
+      if(tu&&!MKOFF)TRL(m,tu,t+at+gd,len*beat-gd,(mm,a2,d2)=>pn(mm,a2,d2,vel*.9));else pn(m,t+at+gd,len*beat-gd,gm?vel*.92:vel);at+=len*beat;return}
+    starts.push(t+at);const one=(mm,a2,d2)=>{const b=B[mm-60];if(!b)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,a2);g.gain.setTargetAtTime(0,a2+Math.max(d2<.25?.05:.3,d2*.9),d2<.25?.04:.15);s.start(a2);s.stop(a2+d2+1);srcs.push(s)};const gd=gm?Math.min(.25,len/2)*beat:0;if(gm)one(gm,t+at,gd);if(tu&&!MKOFF)TRL(m,tu,t+at+gd,len*beat-gd,one);else one(m,t+at+gd,len*beat-gd);
     at+=len*beat});endT=t+at+.5;raf=requestAnimationFrame(tick)}
 LB.addEventListener('click',()=>listen(CUE));
 // piano pieces: 'סימני ביצוע' shows / hides dynamics, slurs and hairpins, and listening follows them or not (Mali 10.12); remembered for every piece
 const MKB=document.getElementById('marks');let MKOFF=false;try{MKOFF=localStorage.getItem('rediez-marks')==='0'}catch(e){}
-if(MKB&&PAGE.pn){MKB.checked=!MKOFF;SH.classList.toggle('nomarks',MKOFF);MKB.addEventListener('change',()=>{MKOFF=!MKB.checked;SH.classList.toggle('nomarks',MKOFF);try{localStorage.setItem('rediez-marks',MKOFF?'0':'1')}catch(e){}
+if(MKB&&(PAGE.pn||PAGE.mk)){MKB.checked=!MKOFF;SH.classList.toggle('nomarks',MKOFF);MKB.addEventListener('change',()=>{MKOFF=!MKB.checked;SH.classList.toggle('nomarks',MKOFF);try{localStorage.setItem('rediez-marks',MKOFF?'0':'1')}catch(e){}
   if(playing){const i=Math.max(0,tick.i);stop();listen(i)}})}
 // listening speed: slow / normal / fast (saved for every song page); changing it while the tune plays goes on from the same note
 let SPD=1;try{SPD=+(localStorage.getItem('rediez-speed')||1)||1}catch(e){}
@@ -86,7 +86,7 @@ let FULL=null;function full(){return FULL=FULL||fetch(PAGE.more).then(r=>{if(!r.
   SH.querySelectorAll('.kv').forEach(e=>e.remove());SH.prepend(t.content);SH.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==cur);mergeZ()}).catch(e=>{FULL=null;throw e})}
 document.getElementById('tabs').addEventListener('change',async e=>{if(e.target.checked)await full();SH.classList.toggle('tabs',e.target.checked);if(!MK.hidden&&EAR&&EAR.live)mark(FI)});   // guitar tab under the music (fret numbers, first position)
 const G=document.getElementById('game'),F=document.getElementById('gameFrame');
-const openGame=()=>{if(FS)setFS(false);if(EAR&&EAR.live)fstop();stop();F.src=PAGE.game+'?song='+PAGE.id+'&embed=1'+(KEY?'&key='+encodeURIComponent(KEY):'')+(SHORT==='s'?'&v=short':SHORT==='m'?'&v=mid':'');G.hidden=false;document.body.style.overflow='hidden';BEHIND().forEach(e=>e.inert=true);document.getElementById('closeGame').focus()};
+const openGame=()=>{if(FS)setFS(false);if(EAR&&EAR.live)fstop();stop();F.src=PAGE.game+'?song='+PAGE.id+'&embed=1'+(KEY?'&key='+encodeURIComponent(KEY):'')+(SHORT==='s'?'&v=short':SHORT==='m'||PAGE.gmax?'&v=mid':'');G.hidden=false;document.body.style.overflow='hidden';BEHIND().forEach(e=>e.inert=true);document.getElementById('closeGame').focus()};
 const BEHIND=()=>document.querySelectorAll('body>*:not(#game):not(script)');   // while the game is open, the page behind it is out of reach (keyboard / screen reader)
 const closeGame=()=>{if(G.hidden)return;G.hidden=true;F.src='about:blank';document.body.style.overflow='';BEHIND().forEach(e=>e.inert=false);document.getElementById('playGame').focus()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!G.hidden)closeGame()});

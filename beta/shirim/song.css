@@ -45,7 +45,7 @@ h2{font-size:21px;margin:28px 0 8px}
 .prow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:5px 0}.prow+.prow{border-top:1px solid #1f234014}.prow .chip{padding-inline:4px}
 .lbl{font-size:14px;color:#1f2340b3}
 .kv[hidden]{display:none}
-.pno [data-feature=tabs],.pno:not(.h2) [data-feature=metro],.pno .cfg .chip:not(.pmk),.pmk{display:none!important}.pno .cfg .pmk{display:inline-flex!important}.sheet.nomarks .mk{display:none}.prt{display:none}@media print{.pno .kv>div{display:none!important}.pno .kv>.prt{display:block!important}}.pno .sheet.nonames .sys{margin-bottom:0!important}   /* piano pieces (two staves), Mali 10.12 */
+.pno [data-feature=tabs],.pno:not(.h2) [data-feature=metro],.pno .cfg .chip:not(.pmk),.pmk{display:none!important}.pno .cfg .pmk{display:inline-flex!important}.sheet.nomarks .mk{display:none}.hasmk .cfg .pmk{display:inline-flex!important}.prt{display:none}@media print{.pno .kv>div{display:none!important}.pno .kv>.prt{display:block!important}}.pno .sheet.nonames .sys{margin-bottom:0!important}   /* piano pieces (two staves), Mali 10.12 */
 .h2 .ktabs,.h2 .cfg .pmk{display:none!important}.h2 .cfg .htabs{display:flex!important}
 .keysel{gap:8px;cursor:default}.seg{display:inline-flex;background:#1f234014;border-radius:999px;padding:2px}
 .seg button{font:500 14px Rubik,system-ui,sans-serif;border:0;border-radius:999px;padding:3px 11px;background:none;color:#1f2340b3;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}

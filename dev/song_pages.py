@@ -32,8 +32,10 @@ async def grab():
                 out[sid]=await pg.evaluate("""id=>{const s=tavli.songs.find(x=>x.id===id);if(!s)return null;
                   const v=x=>({k:x.key||(s.keys||[])[0]||null,notes:x.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar,ts:n.ts||null,rep:!!n.rep,vo:n.vo||0,fe:!!n.fe,tr:!!n.tr,gr:n.gr||null})),seq:x.seq||null,sheet:tavli.sheet(x),sheet2:tavli.sheet(x,2,330),sheet2n:tavli.sheet(x,2,330,false,true),tab:tavli.sheet(x,4,520,true),tab2:tavli.sheet(x,2,330,true),z8:tavli.sheet(x,8,940),zt8:tavli.sheet(x,8,940,true),z6:tavli.sheet(x,6,720),zt6:tavli.sheet(x,6,720,true),z5:tavli.sheet(x,5,620),zt5:tavli.sheet(x,5,620,true),z3:tavli.sheet(x,3,430),z1:tavli.sheet(x,1,230),zt3:tavli.sheet(x,3,430,true),zt1:tavli.sheet(x,1,230,true)});
                   const ks=(s.keys||[null]).map(k=>k?tavli.transpose(s,k.replace(/[+-]$/,'')):s),sh=s.sh;
-                  return {t:s.t,c:s.c,m:s.m,pno:s.pno||0,need:s.need,bpm:s.bpm,seq:s.seq||null,sh:sh?s.sh:0,sm:sh&&s.sm?s.sm:0,vars:sh?[...ks.map(x=>({...v(tavli.shorten(x)),short:1})),...(s.sm?ks.map(x=>({...v(tavli.shorten(x,true)),mid:1})):[]),...ks.map(v)]:ks.map(v)}}""",sid)
-                if out[sid]:sq=out[sid]['seq'];out[sid].update(out[sid]['vars'][0]);out[sid]['seq']=sq   # the page's seq = the full version's (the short one is played once)
+                  return {t:s.t,c:s.c,m:s.m,pno:s.pno||0,lv:s.lv||null,gmax:s.gmax||0,need:s.need,bpm:s.bpm,seq:s.seq||null,sh:sh?s.sh:0,sm:sh&&s.sm?s.sm:0,vars:sh?[...ks.map(x=>({...v(tavli.shorten(x)),short:1})),...(s.sm?ks.map(x=>({...v(tavli.shorten(x,true)),mid:1})):[]),...ks.map(v)]:ks.map(v)}}""",sid)
+                if out[sid]:sq=out[sid]['seq'];out[sid].update(out[sid]['vars'][0]);out[sid]['seq']=sq
+                if out[sid] and out[sid].get('lv'):out[sid]['lvo']=out[sid]['lv'].split(',')[-1]   # a level set by hand (songs.js lv:'short,middle,full'): the song's level = the full version's
+                # the page's seq = the full version's (the short one is played once)
             await b.close();return out
     finally: srv.terminate()
 def video(P):   # a recording of the song on YouTube (song_pages.json "youtube" = video id); loads only when scrolled to
@@ -96,6 +98,7 @@ def level(v):
     RHYTHM, weighted: eighths add, how much of the song is eighths adds more, sixteenths add a lot · dotted notes · length.
     Values are read as written on the page (the older songs are doubled there, and the reader reads the page).
     Borders: <13 מתחילים, <25 בינוני, else מתקדם (Mali: no advanced songs yet, maybe later)."""
+    if v.get('lvo'):return (level({**v,'lvo':None})[0],v['lvo'])   # set by hand in songs.js (lv:), Mali 11.12
     ns=v['notes'];ks=KSMAP.get(v['t'],0)
     ms=[60+12*(n['d']//7)+[0,2,4,5,7,9,11][n['d']%7]+n['a'] for n in ns];bs=[n['b'] for n in ns]
     kacc=lambda d:-1 if ks<0 and d%7 in FL7[:-ks] else 1 if ks>0 and d%7 in SH7[:ks] else 0
@@ -151,7 +154,9 @@ def page(sid,P,s,more=''):
     names=note_names(s['notes']);V=s['vars'];multi=len(V)>1;minor='מינור' in P.get('key','')
     for v in V:v['id']=(v['k'] or '')+('~s' if v.get('short') else '~m' if v.get('mid') else '')
     KS=[v for v in V if not v.get('short') and not v.get('mid')]   # one per key
-    LV={'s' if v.get('short') else 'm' if v.get('mid') else 'f':level({**v,'t':s['t']})[1] for v in V[::-1]}   # level of the short / the full version (first key)
+    HASMK=any(' mk"' in (v.get('sheet') or '') for v in V)   # trill / slurs / staccato on the page → the סימני ביצוע switch (Mali 11.12)
+    LVH=dict(zip(['s','m','f'] if s.get('sm') else ['s','f'],s['lv'].split(','))) if s.get('lv') else {}
+    LV={(ver:='s' if v.get('short') else 'm' if v.get('mid') else 'f'):level({**v,'t':s['t'],'lvo':LVH.get(ver)})[1] for v in V[::-1]}   # level of the short / the full version (first key)
     if not s.get('pno') and os.path.exists(os.path.join(PIECE_DIR,sid+'-2h.json')):sc=level({**KS[0],'t':s['t']})[0]+12;LV['h']='מתחילים' if sc<13 else 'בינוני' if sc<25 else 'מתקדם'   # two hands: the full melody + both staves (as a piano piece)
     lv0=LV['s'] if s.get('sh') else level(s)[1];ADV=lv0=='מתקדם'   # the version the page opens on: advanced = no colours, no note names by default (Mali 9.12)
     NOCOL=ADV or (MIDMONO and lv0=='בינוני')   # intermediate = note names but no colours (Mali 9.12, features.json site.midmono)
@@ -173,7 +178,7 @@ def page(sid,P,s,more=''):
     if H2:ZOOM[sid]+=f'<div class="kz" data-k="2h">'+''.join(f'<div class="s{z} nt">{H2["z"+z]}</div>' for z in ('8','6','5','3','1'))+'</div>'
     url=f'{SITE}shirim/{sid}/'
     # paths are written so build_main ('../../../' -> '../../') and site_pages ('"../../' -> '"/ma-hatav/') can fix them like the rest of the page
-    pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'bar':s.get('bar'),'pk':pickup(s),'bs':barstarts(s),'notes':PN['notes'] if PN else midis(s),**({'pn':PN['pn'],'mt':PN['mt'],'oq':PN['oq'],'end':PN['end']} if PN else {}),**({'h2':{k:H2[k] for k in ('pn','mt','oq','end','oseq','mseq') if k in H2}} if H2 else {}),'seq':s.get('seq'),'kd':json.loads(kdata),'k0':V[0]['k'] or '','sh':1 if s.get('sh') else 0,'sm':1 if s.get('sm') else 0,'lv':LV,'mm':1 if MIDMONO else 0,'p2':1 if PIANO2 else 0,'jp':1 if JUMP else 0,'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
+    pagedata=json.dumps({'id':sid,'bpm':s['bpm'],'meter':s['m'],'bar':s.get('bar'),'pk':pickup(s),'bs':barstarts(s),'notes':PN['notes'] if PN else midis(s),**({'pn':PN['pn'],'mt':PN['mt'],'oq':PN['oq'],'end':PN['end']} if PN else {}),**({'h2':{k:H2[k] for k in ('pn','mt','oq','end','oseq','mseq') if k in H2}} if H2 else {}),'seq':s.get('seq'),'kd':json.loads(kdata),'k0':V[0]['k'] or '','sh':1 if s.get('sh') else 0,'sm':1 if s.get('sm') else 0,'gmax':1 if s.get('gmax') else 0,'mk':1 if HASMK else 0,'lv':LV,'mm':1 if MIDMONO else 0,'p2':1 if PIANO2 else 0,'jp':1 if JUMP else 0,'root':'../../../','game':'../../','more':f'../sheets/{sid}.html'},ensure_ascii=False)
     ld=json.dumps({"@context":"https://schema.org","@type":"MusicComposition","name":s['t'],"inLanguage":"he","composer":{"@type":"Person","name":"לחן עממי"} if 'עממי' in s['c'] else None,
         "musicalKey":P.get('key'),"url":url,"image":f'{SITE}shirim/img/{sid}.png' if PICS and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','beta','shirim','img',f'{sid}.png')) else None,"isPartOf":{"@type":"WebSite","name":"רה דיאז","url":SITE,"publisher":{"@type":"Organization","name":"רה דיאז"}}},ensure_ascii=False)
     ld=json.dumps({k:v for k,v in json.loads(ld).items() if v is not None},ensure_ascii=False)
@@ -236,7 +241,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .prow{{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:5px 0}}.prow+.prow{{border-top:1px solid #1f234014}}.prow .chip{{padding-inline:4px}}
 .lbl{{font-size:14px;color:#1f2340b3}}
 .kv[hidden]{{display:none}}
-.pno [data-feature=tabs],.pno:not(.h2) [data-feature=metro],.pno .cfg .chip:not(.pmk),.pmk{{display:none!important}}.pno .cfg .pmk{{display:inline-flex!important}}.sheet.nomarks .mk{{display:none}}.prt{{display:none}}@media print{{.pno .kv>div{{display:none!important}}.pno .kv>.prt{{display:block!important}}}}.pno .sheet.nonames .sys{{margin-bottom:0!important}}   /* piano pieces (two staves), Mali 10.12 */
+.pno [data-feature=tabs],.pno:not(.h2) [data-feature=metro],.pno .cfg .chip:not(.pmk),.pmk{{display:none!important}}.pno .cfg .pmk{{display:inline-flex!important}}.sheet.nomarks .mk{{display:none}}.hasmk .cfg .pmk{{display:inline-flex!important}}.prt{{display:none}}@media print{{.pno .kv>div{{display:none!important}}.pno .kv>.prt{{display:block!important}}}}.pno .sheet.nonames .sys{{margin-bottom:0!important}}   /* piano pieces (two staves), Mali 10.12 */
 .h2 .ktabs,.h2 .cfg .pmk{{display:none!important}}.h2 .cfg .htabs{{display:flex!important}}
 .keysel{{gap:8px;cursor:default}}.seg{{display:inline-flex;background:#1f234014;border-radius:999px;padding:2px}}
 .seg button{{font:500 14px Rubik,system-ui,sans-serif;border:0;border-radius:999px;padding:3px 11px;background:none;color:#1f2340b3;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}}
@@ -257,7 +262,7 @@ a.kprint{{text-decoration:none}}.pbrand{{display:none}}@media print{{.pbrand{{di
 </style></head><body>
 <a class="skip" href="#sheet">לדלג לתווים</a>
 {nav('../../','../','../../../','')}
-<main{' class="pno"' if PN else ''}>
+<main{' class="pno"' if PN else ' class="hasmk"' if HASMK else ''}>
 <p class="pbrand"><img src="../../../logo-clef.png" alt="" width="30" height="32"><span><b>רה דיאז</b> – מדברים מוזיקה</span><span class="pu">rediez.co.il/{sid}</span></p>
 <h1>{E(P['h1'])}</h1>
 <p class="sub">{E(s['c'])} · <span id="keyName">{E(P.get('key',''))}</span> · משקל {E(s['m'])} <span class="lvl lv{['מתחילים','בינוני','מתקדם'].index(lv0)}" data-feature="levels">רמה: {lv0}</span></p>
@@ -323,17 +328,17 @@ async function listen(from){{from=typeof from==='number'?from:0;if(playing)retur
       if(k<EV.length)tm.push(setTimeout(pump,400))}};pump();
     endT=t+(PAGE.end-off)*beat+.5;raf=requestAnimationFrame(tick);return}}
   let q=0;const bar=PAGE.bar||4,down=x=>PAGE.bs?PAGE.bs.concat(PAGE.pk).some(y=>Math.abs(y-x)<1e-6):Math.abs(((x-PAGE.pk)%bar+bar)%bar)<1e-6;
-  const TRL=(m,u,t0,d,fn)=>{{let tt=t0,k=0;const st=Math.min(.085,d/6),e=t0+d*.7;while(tt<e){{fn(k%2?m:u,tt,st*1.4);tt+=st;k++}}fn(m,tt,t0+d-tt)}};   // a trill: upper and main note in turn, from the upper one, then the main note to the end (Mali 11.12)
+  const TRL=(m,u,t0,d,fn)=>{{const n=d>.5?6:4,st=Math.min(.09,d/(n+1));for(let k=0;k<n;k++)fn(k%2?m:u,t0+k*st,st);fn(m,t0+n*st,d-n*st)}};   // a trill: upper and main note in turn, from the upper one, then the main note to the end (Mali 11.12)
   NOTES.forEach(([m,len,fe,tu,gm],i)=>{{const q0=q;q+=len;if(i<from){{starts.push(-1);return}}if(fe)len+=Math.min(len*.5,2);
     if(B==='p2'){{starts.push(t+at);const vel=Math.min(1,.62+(down(q0)?.1:Math.abs(q0-Math.round(q0))<1e-6?.03:0)+(len>=2?.05:0)+(i===NOTES.length-1?.04:0));   // a little stress on the bar's first beat and on long notes, like a person playing
       const pn=(mm,a2,d2,vv)=>{{const s=PIANO.note(AC,AC.destination,mm,a2,d2,vv);if(s)srcs.push(s)}},gd=gm?Math.min(.25,len/2)*beat:0;if(gm)pn(gm,t+at,gd,vel);   // a grace note: on the beat, a sixteenth taken from its note (Mali 11.12)
-      if(tu)TRL(m,tu,t+at+gd,len*beat-gd,(mm,a2,d2)=>pn(mm,a2,d2,vel*.9));else pn(m,t+at+gd,len*beat-gd,gm?vel*.92:vel);at+=len*beat;return}}
-    starts.push(t+at);const one=(mm,a2,d2)=>{{const b=B[mm-60];if(!b)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,a2);g.gain.setTargetAtTime(0,a2+Math.max(d2<.25?.05:.3,d2*.9),d2<.25?.04:.15);s.start(a2);s.stop(a2+d2+1);srcs.push(s)}};const gd=gm?Math.min(.25,len/2)*beat:0;if(gm)one(gm,t+at,gd);if(tu)TRL(m,tu,t+at+gd,len*beat-gd,one);else one(m,t+at+gd,len*beat-gd);
+      if(tu&&!MKOFF)TRL(m,tu,t+at+gd,len*beat-gd,(mm,a2,d2)=>pn(mm,a2,d2,vel*.9));else pn(m,t+at+gd,len*beat-gd,gm?vel*.92:vel);at+=len*beat;return}}
+    starts.push(t+at);const one=(mm,a2,d2)=>{{const b=B[mm-60];if(!b)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,a2);g.gain.setTargetAtTime(0,a2+Math.max(d2<.25?.05:.3,d2*.9),d2<.25?.04:.15);s.start(a2);s.stop(a2+d2+1);srcs.push(s)}};const gd=gm?Math.min(.25,len/2)*beat:0;if(gm)one(gm,t+at,gd);if(tu&&!MKOFF)TRL(m,tu,t+at+gd,len*beat-gd,one);else one(m,t+at+gd,len*beat-gd);
     at+=len*beat}});endT=t+at+.5;raf=requestAnimationFrame(tick)}}
 LB.addEventListener('click',()=>listen(CUE));
 // piano pieces: 'סימני ביצוע' shows / hides dynamics, slurs and hairpins, and listening follows them or not (Mali 10.12); remembered for every piece
 const MKB=document.getElementById('marks');let MKOFF=false;try{{MKOFF=localStorage.getItem('rediez-marks')==='0'}}catch(e){{}}
-if(MKB&&PAGE.pn){{MKB.checked=!MKOFF;SH.classList.toggle('nomarks',MKOFF);MKB.addEventListener('change',()=>{{MKOFF=!MKB.checked;SH.classList.toggle('nomarks',MKOFF);try{{localStorage.setItem('rediez-marks',MKOFF?'0':'1')}}catch(e){{}}
+if(MKB&&(PAGE.pn||PAGE.mk)){{MKB.checked=!MKOFF;SH.classList.toggle('nomarks',MKOFF);MKB.addEventListener('change',()=>{{MKOFF=!MKB.checked;SH.classList.toggle('nomarks',MKOFF);try{{localStorage.setItem('rediez-marks',MKOFF?'0':'1')}}catch(e){{}}
   if(playing){{const i=Math.max(0,tick.i);stop();listen(i)}}}})}}
 // listening speed: slow / normal / fast (saved for every song page); changing it while the tune plays goes on from the same note
 let SPD=1;try{{SPD=+(localStorage.getItem('rediez-speed')||1)||1}}catch(e){{}}
@@ -370,7 +375,7 @@ let FULL=null;function full(){{return FULL=FULL||fetch(PAGE.more).then(r=>{{if(!
   SH.querySelectorAll('.kv').forEach(e=>e.remove());SH.prepend(t.content);SH.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==cur);mergeZ()}}).catch(e=>{{FULL=null;throw e}})}}
 document.getElementById('tabs').addEventListener('change',async e=>{{if(e.target.checked)await full();SH.classList.toggle('tabs',e.target.checked);if(!MK.hidden&&EAR&&EAR.live)mark(FI)}});   // guitar tab under the music (fret numbers, first position)
 const G=document.getElementById('game'),F=document.getElementById('gameFrame');
-const openGame=()=>{{if(FS)setFS(false);if(EAR&&EAR.live)fstop();stop();F.src=PAGE.game+'?song='+PAGE.id+'&embed=1'+(KEY?'&key='+encodeURIComponent(KEY):'')+(SHORT==='s'?'&v=short':SHORT==='m'?'&v=mid':'');G.hidden=false;document.body.style.overflow='hidden';BEHIND().forEach(e=>e.inert=true);document.getElementById('closeGame').focus()}};
+const openGame=()=>{{if(FS)setFS(false);if(EAR&&EAR.live)fstop();stop();F.src=PAGE.game+'?song='+PAGE.id+'&embed=1'+(KEY?'&key='+encodeURIComponent(KEY):'')+(SHORT==='s'?'&v=short':SHORT==='m'||PAGE.gmax?'&v=mid':'');G.hidden=false;document.body.style.overflow='hidden';BEHIND().forEach(e=>e.inert=true);document.getElementById('closeGame').focus()}};
 const BEHIND=()=>document.querySelectorAll('body>*:not(#game):not(script)');   // while the game is open, the page behind it is out of reach (keyboard / screen reader)
 const closeGame=()=>{{if(G.hidden)return;G.hidden=true;F.src='about:blank';document.body.style.overflow='';BEHIND().forEach(e=>e.inert=false);document.getElementById('playGame').focus()}};
 addEventListener('keydown',e=>{{if(e.key==='Escape'&&!G.hidden)closeGame()}});
