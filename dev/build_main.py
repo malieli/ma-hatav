@@ -22,7 +22,7 @@ F={f:open('beta/'+f).read() for f in FILES}
 FEATS=json.load(open('dev/features.json'))['features']
 used=set(re.findall(r"\bon\('([\w-]+)'\)",F['game.js']))|set(re.findall(r'data-feature="([\w-]+)"',F['index.html']+F['game.js']))
 import glob as _g
-used|=set(re.findall(r'data-feature="([\w-]+)"',''.join(open(x).read() for x in _g.glob('beta/shirim/*/index.html')+[f'beta/shirim/{f}.html' for f in ('index','beginners','intermediate','advanced','access','contact','terms','privacy') if os.path.exists(f'beta/shirim/{f}.html')])))   # switches used only on the song pages / the songs list
+used|=set(re.findall(r'data-feature="([\w-]+)"',''.join(open(x).read() for x in _g.glob('beta/shirim/*/index.html')+[f'beta/shirim/{f}.html' for f in ('index','beginners','intermediate','advanced','access','contact','terms','privacy','blank') if os.path.exists(f'beta/shirim/{f}.html')])))   # switches used only on the song pages / the songs list
 assert not used-set(FEATS),('switches used in the beta but missing from dev/features.json:',used-set(FEATS))
 assert not set(FEATS)-used,('switches in dev/features.json that the beta no longer uses (remove them):',set(FEATS)-used)
 off=[f for f,v in FEATS.items() if v is False]
@@ -81,13 +81,14 @@ for f in (glob.glob('beta/shirim/img/*.*') if json.load(open('dev/features.json'
 t=open('beta/shirim-main/index.html').read();assert t.count('../../')>=2
 if off: t=t.replace('</head>','<style>'+','.join(f'[data-feature="{f}"]' for f in off)+'{display:none!important}</style></head>',1)
 open('shirim/index.html','w').write(t.replace('../../','../'))
-for lp in ('beginners','intermediate','advanced','contact','access','terms','privacy'):   # the level pages (same folder, same paths as the list)
+for lp in ('beginners','intermediate','advanced','contact','access','terms','privacy','blank'):   # + blank = דפי תווים ריקים (Mali 11.12)   # the level pages (same folder, same paths as the list)
     if not os.path.exists(f'beta/shirim-main/{lp}.html'):   # a level with no songs has no page (מתקדם, 8.12)
         if os.path.exists(f'shirim/{lp}.html'):os.remove(f'shirim/{lp}.html')
         continue
     t=open(f'beta/shirim-main/{lp}.html').read()
     if off: t=t.replace('</head>','<style>'+','.join(f'[data-feature="{f}"]' for f in off)+'{display:none!important}</style></head>',1)
     open(f'shirim/{lp}.html','w').write(t.replace('../../','../'))
+if os.path.exists('shirim/blank.html'):shutil.copytree('beta/shirim/blank','shirim/blank')   # the 14 old blank-sheet PDFs + previews (site_pages puts the PDFs back at their old addresses)
 for f in sorted(glob.glob('beta/shirim-main/hag-*.html')):   # holiday pages (9.12): only holidays with 2+ approved songs get one
     t=open(f).read()
     if off: t=t.replace('</head>','<style>'+','.join(f'[data-feature="{x}"]' for x in off)+'{display:none!important}</style></head>',1)

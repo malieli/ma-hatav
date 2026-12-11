@@ -15,6 +15,7 @@ from urllib.parse import quote
 import re, sys, os, glob, shutil, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+BLANK, OLDUP = 'דפי_תווים', 'wp-content/uploads/2012/08/'   # blank sheet-music page: the OLD Re Diez address (2012 post) + its PDFs' old folder (Mali 11.12: keep the old links)
 SITE = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ROOT.parent / 'malieli.github.io')
 DOM = 'https://rediez.co.il/'
 assert (SITE / 'CNAME').read_text().strip() == 'rediez.co.il', 'not the site repo'
@@ -50,6 +51,7 @@ for sid in ids:
     t = t.replace('href="../contact.html"', f'href="/{quote("צור-קשר")}"').replace('href="../access.html"', f'href="/{quote("הצהרת-נגישות")}"').replace('href="../terms.html"', f'href="/{quote("תקנון")}"').replace('href="../privacy.html"', f'href="/{quote("מדיניות-פרטיות")}"')            # contact page (8.12), accessibility statement (9.12)
     t = t.replace('src="../song.js', 'src="/song.js').replace('href="../song.css', 'href="/song.css').replace('"more": "../sheets/', '"more": "/sheets/')
     t = t.replace('href="../pdf/', 'href="/pdf/')   # the song's PDF (9.12)
+    t = t.replace('href="../blank.html"', f'href="/{quote(BLANK)}/"')   # blank sheets, at the old Re Diez address (Mali 11.12)
     t = t.replace('src="../list.js', 'src="/list.js').replace('data-href="../ID/"', 'data-href="/ID"')   # the shared song list
     t = re.sub(r'href="\.\./([a-z0-9-]+)/"', lambda m: f'href="/{m.group(1)}"' if m.group(1) in ids else m.group(0), t)   # other songs (side list)
     assert '../' not in t, (sid, t[t.index('../') - 60:t.index('../') + 30])
@@ -70,6 +72,7 @@ def listpage(src, canon_from, canon_to, game_card):
     t = t.replace('href="../"', 'href="/ma-hatav/"').replace('href="./"', 'href="/"')
     for f, n in list(LVL.items()) + list(HOL.items()): t = t.replace(f'href="{f}.html"', f'href="/{quote(n)}"')
     t = t.replace('href="contact.html"', f'href="/{quote("צור-קשר")}"').replace('href="access.html"', f'href="/{quote("הצהרת-נגישות")}"').replace('href="terms.html"', f'href="/{quote("תקנון")}"').replace('href="privacy.html"', f'href="/{quote("מדיניות-פרטיות")}"')   # contact page (8.12), accessibility statement (9.12)
+    t = t.replace('href="blank.html"', f'href="/{quote(BLANK)}/"')   # blank sheets (11.12)
     t = rep(t, 'src="list.js?v=', 'src="/list.js?v=').replace('data-href="ID/"', 'data-href="/ID"')   # the shared song list ("השירים שלי")
     assert '../' not in t
     if game_card:
@@ -90,6 +93,13 @@ for f, n in (('terms', 'תקנון'), ('privacy', 'מדיניות-פרטיות')
     if (ROOT / f'shirim/{f}.html').exists(): (SITE / f'{n}.html').write_text(listpage(f'shirim/{f}.html', f'https://rediez.co.il/ma-hatav/shirim/{f}.html', DOM + quote(n), False), encoding='utf-8')
 if (ROOT / 'shirim/contact.html').exists():   # contact page, rediez.co.il/צור-קשר (8.12)
     (SITE / 'צור-קשר.html').write_text(listpage('shirim/contact.html', 'https://rediez.co.il/ma-hatav/shirim/contact.html', DOM + quote('צור-קשר'), False), encoding='utf-8')
+if (ROOT / 'shirim/blank.html').exists():   # דפי תווים ריקים (Mali 11.12): the page at its old address rediez.co.il/דפי_תווים/, the 14 PDFs at their old /wp-content/uploads/2012/08/<name>.pdf
+    shutil.rmtree(SITE / 'blank', ignore_errors=True); (SITE / 'blank').mkdir(); (SITE / OLDUP).mkdir(parents=True, exist_ok=True)
+    for f in (ROOT / 'shirim/blank').iterdir(): shutil.copy(f, (SITE / OLDUP if f.suffix == '.pdf' else SITE / 'blank') / f.name)
+    t = listpage('shirim/blank.html', 'https://rediez.co.il/ma-hatav/shirim/blank.html', DOM + quote(BLANK) + '/', False)
+    t = t.replace('href="blank/', f'href="/{OLDUP}').replace('src="blank/', 'src="/blank/')
+    assert 'blank/' not in t.replace('/blank/', ''), 'a blank-sheet link was not rewritten'
+    (SITE / BLANK).mkdir(exist_ok=True); (SITE / BLANK / 'index.html').write_text(t, encoding='utf-8')
 for f, n in list(LVL.items()) + list(HOL.items()):
     (SITE / f'{n}.html').write_text(listpage(f'shirim/{f}.html', f'https://rediez.co.il/ma-hatav/shirim/{f}.html', DOM + quote(n), False), encoding='utf-8')
 
@@ -104,6 +114,7 @@ shutil.rmtree(ROOT / 'shirim')
 os.makedirs(ROOT / 'shirim')
 (ROOT / 'shirim' / 'index.html').write_text(redirect('/'), encoding='utf-8')
 for f, n in list(LVL.items()) + list(HOL.items()): (ROOT / 'shirim' / f'{f}.html').write_text(redirect('/' + quote(n)), encoding='utf-8')
+if (SITE / BLANK / 'index.html').exists(): (ROOT / 'shirim' / 'blank.html').write_text(redirect(f'/{quote(BLANK)}/'), encoding='utf-8')
 (SITE / 'מתחילים.html').write_text(redirect('/' + BEG), encoding='utf-8')   # the first address, live for a few minutes on 7.12
 for sid in ids:
     os.makedirs(ROOT / 'shirim' / sid)
@@ -111,7 +122,7 @@ for sid in ids:
 # ---- for Google: sitemap + robots ----
 import datetime
 day = datetime.date.today().isoformat()
-urls = [DOM] + [DOM + quote(n) for n in LVL.values()] + [DOM + quote(n) for n in HOL.values()] + [DOM + s for s in ids] + [DOM + 'ma-hatav/']
+urls = [DOM] + [DOM + quote(n) for n in LVL.values()] + [DOM + quote(n) for n in HOL.values()] + ([DOM + quote(BLANK) + '/'] if (SITE / BLANK / 'index.html').exists() else []) + [DOM + s for s in ids] + [DOM + 'ma-hatav/']
 pic = lambda u: (f'<image:image><image:loc>{DOM}img/{u[len(DOM):]}.png</image:loc></image:image>' if u[len(DOM):] in ids and (SITE / 'img' / f'{u[len(DOM):]}.png').exists() else '')   # the sheet picture of a song page (Google Images)
 (SITE / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
     + ''.join(f'<url><loc>{u}</loc><lastmod>{day}</lastmod>{pic(u)}</url>\n' for u in urls) + '</urlset>\n', encoding='utf-8')
