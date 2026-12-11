@@ -32,7 +32,7 @@ async def grab():
                 out[sid]=await pg.evaluate("""id=>{const s=tavli.songs.find(x=>x.id===id);if(!s)return null;
                   const v=x=>({k:x.key||(s.keys||[])[0]||null,notes:x.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar,ts:n.ts||null,rep:!!n.rep,vo:n.vo||0,fe:!!n.fe,tr:!!n.tr,gr:n.gr||null})),seq:x.seq||null,sheet:tavli.sheet(x),sheet2:tavli.sheet(x,2,330),sheet2n:tavli.sheet(x,2,330,false,true),tab:tavli.sheet(x,4,520,true),tab2:tavli.sheet(x,2,330,true),z8:tavli.sheet(x,8,940),zt8:tavli.sheet(x,8,940,true),z6:tavli.sheet(x,6,720),zt6:tavli.sheet(x,6,720,true),z5:tavli.sheet(x,5,620),zt5:tavli.sheet(x,5,620,true),z3:tavli.sheet(x,3,430),z1:tavli.sheet(x,1,230),zt3:tavli.sheet(x,3,430,true),zt1:tavli.sheet(x,1,230,true)});
                   const ks=(s.keys||[null]).map(k=>k?tavli.transpose(s,k.replace(/[+-]$/,'')):s),sh=s.sh;
-                  return {t:s.t,c:s.c,m:s.m,pno:s.pno||0,lv:s.lv||null,gmax:s.gmax||0,need:s.need,bpm:s.bpm,seq:s.seq||null,sh:sh?s.sh:0,sm:sh&&s.sm?s.sm:0,vars:sh?[...ks.map(x=>({...v(tavli.shorten(x)),short:1})),...(s.sm?ks.map(x=>({...v(tavli.shorten(x,true)),mid:1})):[]),...ks.map(v)]:ks.map(v)}}""",sid)
+                  return {t:s.t,c:s.c,m:s.m,pno:s.pno||0,lv:s.lv||null,gmax:s.gmax||0,game:s.game===0?0:1,need:s.need,bpm:s.bpm,seq:s.seq||null,sh:sh?s.sh:0,sm:sh&&s.sm?s.sm:0,vars:sh?[...ks.map(x=>({...v(tavli.shorten(x)),short:1})),...(s.sm?ks.map(x=>({...v(tavli.shorten(x,true)),mid:1})):[]),...ks.map(v)]:ks.map(v)}}""",sid)
                 if out[sid]:sq=out[sid]['seq'];out[sid].update(out[sid]['vars'][0]);out[sid]['seq']=sq
                 if out[sid] and out[sid].get('lv'):out[sid]['lvo']=out[sid]['lv'].split(',')[-1]   # a level set by hand (songs.js lv:'short,middle,full'): the song's level = the full version's
                 # the page's seq = the full version's (the short one is played once)
@@ -157,6 +157,7 @@ def page(sid,P,s,more=''):
     HASMK=any(' mk"' in (v.get('sheet') or '') for v in V)   # trill / slurs / staccato on the page → the סימני ביצוע switch (Mali 11.12)
     LVH=dict(zip(['s','m','f'] if s.get('sm') else ['s','f'],s['lv'].split(','))) if s.get('lv') else {}
     LV={(ver:='s' if v.get('short') else 'm' if v.get('mid') else 'f'):level({**v,'t':s['t'],'lvo':LVH.get(ver)})[1] for v in V[::-1]}   # level of the short / the full version (first key)
+    if s.get('game',1) and LV.get('f')=='מתקדם' and not s.get('gmax') and not s.get('pno'):print(f'WARNING {sid}: מתקדם but in the game — Mali 11.12: advanced is not for the game → songs.js game:0, or gmax:1 (the game gets the short/middle version)')
     if not s.get('pno') and os.path.exists(os.path.join(PIECE_DIR,sid+'-2h.json')):sc=level({**KS[0],'t':s['t']})[0]+12;LV['h']='מתחילים' if sc<13 else 'בינוני' if sc<25 else 'מתקדם'   # two hands: the full melody + both staves (as a piano piece)
     lv0=LV['s'] if s.get('sh') else level(s)[1];ADV=lv0=='מתקדם'   # the version the page opens on: advanced = no colours, no note names by default (Mali 9.12)
     NOCOL=ADV or (MIDMONO and lv0=='בינוני')   # intermediate = note names but no colours (Mali 9.12, features.json site.midmono)
