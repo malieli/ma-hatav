@@ -322,9 +322,10 @@ def read(path, debug=None):
     return R
 
 def to_text(R):
-    ks = next((r['ks'] for r in R if r['ks']), 0)
+    ks0 = next((r['ks'] for r in R if r['ks']), 0)
     out = []
     for r in R:
+        ks = r['ks'] if r['ks'] else ks0   # every line repeats its key signature; fall back to the page's
         for e in r['ev']:
             if e.get('rest'):
                 if out: out[-1][2] += (meter(R) if e['q'] == 'bar' else e['q'])
@@ -332,7 +333,7 @@ def to_text(R):
             a = 1 if e['acc'] == 'sharp' else -1 if e['acc'] == 'flat' else 0 if e['acc'] == 'natural' else \
                 (1 if ks > 0 and e['l'] in SH[:ks] else -1 if ks < 0 and e['l'] in FL[:-ks] else 0)
             out.append([f"{LET[e['l']]}{'#' if a > 0 else 'b' if a < 0 else ''}{e['o']}", e['q'], 0])
-    return ks, ','.join(f"{p} {q:g}" + (f" r{r:g}" if r else '') for p, q, r in out)
+    return ks0, ','.join(f"{p} {q:g}" + (f" r{r:g}" if r else '') for p, q, r in out)
 
 if __name__ == '__main__':
     R = read(sys.argv[1], sys.argv[3] if len(sys.argv) > 3 else None)
