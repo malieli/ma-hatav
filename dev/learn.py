@@ -73,7 +73,7 @@ NOTE_COL = {'C': '#e5483f', 'D': '#f28c28', 'E': '#f2c21b', 'F': '#3fae5a', 'G':
 def keyboard(octs=('4', '5'), cls='', play=True, hl=None, dim=False, label='מקלדת פסנתר מדו', playhl=False):
     W, H, BW, BH = 40, 150, 24, 92; hl = hl or {}
     whites = [o + l for o in octs for l in 'CDEFGAB']
-    s = f'<svg class="{cls}" viewBox="0 0 {W*len(whites)+2} {H+2}" role="{"group" if play else "img"}" aria-label="{E(label)}">'
+    s = f'<svg class="{cls}" viewBox="0 0 {W*len(whites)+2} {H+2}" role="{"group" if play or playhl else "img"}" aria-label="{E(label)}">'
     btn = lambda n: f' tabindex="0" role="button" aria-label="{name(n)}"' if play or (playhl and n in hl) else ''
     for i, w in enumerate(whites):
         n = w[1] + w[0]; c = hl.get(n)
