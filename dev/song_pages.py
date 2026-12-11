@@ -116,6 +116,24 @@ MID=lambda d,a:60+12*(d//7)+[0,2,4,5,7,9,11][d%7]+a
 def upper(v,n):   # a trill's upper note: the next note of the scale (key signature of the song; F# -> G, G -> A)
     ks=v.get('ks',0);d=n['d']+1;L=d%7
     return MID(d,1 if ks>0 and L in [3,0,4,1,5,2,6][:ks] else -1 if ks<0 and L in [6,2,5,1,4,0,3][:-ks] else 0)
+# RECORDER (חלילית, Mali 11.12, switch recorder): which of a song's keys suits a soprano recorder best.
+# Written range דו–רה גבוה (C4–D6). Hard for beginners: דו♯ / מי♭ low (half holes) — such a key is never chosen; also counted:
+# other sharps/flats (forked fingerings), the top notes from מי high up (thumb half-hole), low דו. Lowest score wins; a tie keeps the page's own order.
+def rec_score(v):
+    m={MID(n['d'],n['a']) for n in v['notes']}
+    if not m or min(m)<60 or max(m)>86 or m&{61,63}:return None
+    s=sum(1 for x in m if x%12 in (1,3,6,8,10))+2*(68 in m)
+    s+=sum(1 for x in m if x>74)+sum(1 for x in m if x>79)+(60 in m)
+    return s
+def rec_key(s):   # → (key id as on the tabs, Hebrew key name) or None when no key suits / a piano piece
+    if s.get('pno'):return None
+    KS=[v for v in s['vars'] if not v.get('short') and not v.get('mid')]
+    sc=[(rec_score(v),i) for i,v in enumerate(KS)];sc=[x for x in sc if x[0] is not None and x[0]<=REC_MAX]
+    if not sc:return None
+    v=KS[min(sc)[1]];return v['k'] or ''
+REC_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 4.4L8 16" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M8.9 14.3l1.3 1.3-4.9 5.7-2.6-2.6z" fill="currentColor"/><path d="M18.4 3.2l2.4 2.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="15.6" cy="8.4" r=".8" fill="#fff"/><circle cx="13.4" cy="10.6" r=".8" fill="#fff"/><circle cx="11.2" cy="12.8" r=".8" fill="#fff"/></svg>'
+REC_MARK=f'<span class="rec" data-feature="recorder" title="הסולם שמתאים לחלילית">{REC_ICO}<span class="sr">· מתאים לחלילית</span></span>'
+REC_MAX=7   # above this the song isn't offered for recorder (7 keeps לאליזה; מינואט בסול / לרגו stay out)
 def midis(v): return [[MID(n['d'],n['a']),n['b']+n['r']]+([1 if n.get('fe') else 0,upper(v,n) if n.get('tr') else 0,MID(n['gr']['d'],n['gr']['a']) if n.get('gr') else 0] if n.get('fe') or n.get('tr') or n.get('gr') else []) for n in v['notes']]   # a 3rd item 1 = fermata (hold longer when listening); a 4th = a trill's upper note (Mali 11.12)
 ICO_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>'
 ICO_MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
@@ -166,7 +184,8 @@ def page(sid,P,s,more=''):
     verrow=('<div class="vwrap" data-feature="versions"><div class="vtabs" role="group" aria-label="גרסה"><button type="button" data-v="s" class="on">קצר</button>'+('<button type="button" data-v="m">בינוני</button>' if s.get('sm') else '')+'<button type="button" data-v="">מלא</button></div></div>') if s.get('sh') else ''
     if H2 and s.get('sh'):verrow=verrow.replace('מלא</button>','מלא</button><button type="button" data-h="2" data-feature="hands2">שתי ידיים</button>')   # three versions in one row (Mali 11.12, minuet)
     # several keys (switch songkeys): every key's sheet is in the page, the chosen one shows; ?key=G opens that one
-    keyrow=('<div class="ktabs noprint" data-feature="songkeys" role="group" aria-label="סולם">'+''.join(f'<button type="button" data-k="{v["k"]}"{" class=on" if i==0 else ""}>{key_full(v["k"],minor)}</button>' for i,v in enumerate(KS))+'</div>') if len(KS)>1 else ''
+    rk=rec_key(s)   # the key that suits a recorder (חלילית) gets a small recorder mark on its tab (Mali 11.12)
+    keyrow=('<div class="ktabs noprint" data-feature="songkeys" role="group" aria-label="סולם">'+''.join(f'<button type="button" data-k="{v["k"]}"{" class=on" if i==0 else ""}>{key_full(v["k"],minor)}{REC_MARK if (v["k"] or "")==rk else ""}</button>' for i,v in enumerate(KS))+'</div>') if len(KS)>1 else ''
     # phone: a second layout for note names OFF, only where it differs (lines keep 2 bars; with names on, crowded bars get a line each) — Mali 9.12, לרגו
     nar=lambda v:(f'<div class="narrow nt wn">{v["sheet2"]}</div><div class="narrow nt xn">{v["sheet2n"]}</div>' if v['sheet2n']!=v['sheet2'] else f'<div class="narrow nt">{v["sheet2"]}</div>')
     first=f'<div class="kv" data-k="{V[0]["id"]}"><div class="wide nt">{V[0]["sheet"]}</div>{nar(V[0])}</div>'
@@ -235,7 +254,7 @@ h2{{font-size:21px;margin:28px 0 8px}}
 .sheet.nonames .wide.nt .sys{{margin-bottom:-4.2%}}.sheet.nonames .narrow.nt .sys{{margin-bottom:-6.6%}}.skip{{position:absolute;inset-inline-start:12px;top:-60px;z-index:20;background:#1f2340;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;text-decoration:none}}.skip:focus{{top:10px}}#sheet:focus{{outline:none}}#sheet{{scroll-margin-top:84px}}.cfg{{display:flex;flex-wrap:wrap;gap:2px 16px;margin:12px 2px 0}}.cfg .chip{{padding-inline:2px}}
 .krow{{display:flex;align-items:flex-end;gap:8px;margin-top:14px}}.ktabs{{display:flex;gap:3px}}.vwrap{{display:contents}}@media (max-width:600px){{.vwrap{{display:flex;justify-content:center;flex:0 0 100%;margin-bottom:6px}}}}.vtabs{{display:inline-flex;align-self:center;background:#1f23400f;border-radius:999px;padding:3px;margin-inline-end:6px}}.vtabs button{{border:0;background:none;border-radius:999px;padding:5px 13px;font:500 14px Rubik,system-ui,sans-serif;color:#1f2340b3;cursor:pointer}}.vtabs button.on{{background:#fff;color:#1f2340;font-weight:600;box-shadow:0 1px 3px #1f234029}}
 .kact{{display:flex;gap:6px;margin-inline-start:auto;padding-bottom:6px}}.kgame,.kprint{{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:999px;padding:7px 14px;font:600 14px Rubik,system-ui,sans-serif;text-decoration:none;color:#1f2340;cursor:pointer;white-space:nowrap}}
-.kgame{{background:#ffc928}}.kgame:hover{{background:#ffbf00}}.kprint{{background:#fff;font-weight:500;box-shadow:inset 0 0 0 1px #1f23401f}}.kprint:hover{{box-shadow:inset 0 0 0 1px #1f234040}}.kgame svg,.kprint svg{{width:16px;height:16px;flex:none}}.ktabs button{{font:500 14px Rubik,system-ui,sans-serif;border:0;border-radius:12px 12px 0 0;padding:9px 15px;background:#1f23400d;color:#1f2340bf;cursor:pointer;white-space:nowrap}}.ktabs button:hover{{color:#1f2340}}.ktabs button.on{{background:#fff;color:#1f2340;font-weight:600;cursor:default}}.ktabs button:focus-visible{{outline:2px solid #2fa6d8;outline-offset:-2px}}
+.kgame{{background:#ffc928}}.kgame:hover{{background:#ffbf00}}.kprint{{background:#fff;font-weight:500;box-shadow:inset 0 0 0 1px #1f23401f}}.kprint:hover{{box-shadow:inset 0 0 0 1px #1f234040}}.kgame svg,.kprint svg{{width:16px;height:16px;flex:none}}.ktabs button{{font:500 14px Rubik,system-ui,sans-serif;border:0;border-radius:12px 12px 0 0;padding:9px 15px;background:#1f23400d;color:#1f2340bf;cursor:pointer;white-space:nowrap}}.ktabs button:hover{{color:#1f2340}}.ktabs button.on{{background:#fff;color:#1f2340;font-weight:600;cursor:default}}.ktabs button:focus-visible{{outline:2px solid #2fa6d8;outline-offset:-2px}}.ktabs .rec{{display:inline-flex;vertical-align:-3px;margin-inline-start:6px;color:#b08d57}}.ktabs .rec svg{{width:16px;height:16px}}.sr{{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 .sheet.kt{{border-top-right-radius:0}}.krow+.sheet{{margin-top:0!important}}
 .cta{{margin-top:14px}}
 .panel{{background:#fff;border-radius:14px;box-shadow:0 1px 3px #1f234014,inset 0 0 0 1px #1f23401f;padding:4px 10px}}
@@ -284,7 +303,7 @@ a.kprint{{text-decoration:none}}.pbrand{{display:none}}@media print{{.pbrand{{di
 <h2>על השיר</h2><p>{E(P['about'])}</p>{zmr(P)}</section>
 </main>
 {more}
-<footer><div class="fi"><nav class="fl" aria-label="קישורים"><a href="../">תווים לשירים</a><a href="../../">משחק קריאת תווים</a><a href="../contact.html" data-feature="contact">צור קשר</a><a href="../blank.html" data-feature="blank">דפי תווים ריקים</a><a href="../kriat-tavim.html" data-feature="learnlink">מדריך קריאת תווים</a><a href="../access.html">הצהרת נגישות</a><a href="../terms.html" data-feature="legal">תקנון</a><a href="../privacy.html" data-feature="legal">פרטיות</a></nav><p class="fc">© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות</p></div></footer>
+<footer><div class="fi"><nav class="fl" aria-label="קישורים"><a href="../">תווים לשירים</a><a href="../../">משחק קריאת תווים</a><a href="../contact.html" data-feature="contact">צור קשר</a><a href="../blank.html" data-feature="blank">דפי תווים ריקים</a><a href="../kriat-tavim.html" data-feature="learnlink">מדריך קריאת תווים</a><a href="../halilit.html" data-feature="recorder">תווים לחלילית</a><a href="../access.html">הצהרת נגישות</a><a href="../terms.html" data-feature="legal">תקנון</a><a href="../privacy.html" data-feature="legal">פרטיות</a></nav><p class="fc">© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות</p></div></footer>
 <button type="button" class="fsx noprint" id="fsX" aria-label="יציאה ממסך מלא" title="יציאה ממסך מלא">{ICO_FSX}</button><div class="fshint" id="fsHint" role="status"></div>
 <div class="game" id="game" hidden role="dialog" aria-modal="true" aria-label="תרגול במשחק – {E(s['t'])}"><button class="close" id="closeGame">✕ חזרה לתווים</button><iframe id="gameFrame" title="תו-לי – {E(s['t'])}" allow="autoplay; microphone"></iframe></div>
 <script>const PAGE={pagedata};</script>
@@ -484,7 +503,7 @@ LEVELS={'מתחילים':('beginners.html','#3fae5a'),'בינוני':('intermedi
 HOLPAGES=set()
 HOLS={'חנוכה':'hanukkah','פורים':'purim','פסח':'pesach','שבת ושמחות':'shabbat','ראש השנה':'rosh-hashana','סוכות ושמחת תורה':'sukkot','מוזיקה קלאסית':'classical'}   # holiday pages (Mali 9.12, beta): beta/shirim/hag-<slug>.html, for a holiday with 2+ songs
 def hol_h1(h): return 'תווים למוזיקה קלאסית' if h.startswith('מוזיקה') else 'תווים לשירי '+h
-def index(data,only=None,T=None,hol=None):
+def index(data,only=None,T=None,hol=None,rec=None):
     """the songs list. only = a level ('מתחילים') for the beginners page (Mali, 7.12): the same list, with only that level's songs"""
     T=T or dict(title='תווים לשירים להורדה – עם שמות התווים, להדפסה ולנגינה',desc='תווים לשירים לילדים, עם שם מתחת לכל תו: שירי חגים, שיר השמחה ועוד. להאזנה, להדפסה ולתרגול במשחק תו-לי.',
         canon=f'{SITE}shirim/',h1='תווים לשירים להורדה',p='שירים מוכרים בתווים פשוטים, עם שם מתחת לכל תו – להדפסה, לנגינה ולתרגול.')
@@ -495,19 +514,25 @@ def index(data,only=None,T=None,hol=None):
         '<a href="./" class="all">כל השירים</a>' if only or hol else '')+'</nav>'
     if hol is not None:   # a holiday page: the other holiday pages instead of the level buttons (their counts are for all songs)
         T['link']='<nav class="lvls" aria-label="חגים נוספים"><span>עוד:</span>'+''.join(f'<a href="hag-{HOLS[h]}.html" style="--c:{HOL_COL.get(h,"#f28c28")}"><i></i>{"מוזיקה קלאסית" if h.startswith("מוזיקה") else "שירי "+h}</a>' for h in HOLS if h in HOLPAGES and h!=hol)+'<a href="./" class="all">כל השירים</a></nav>'
+    if rec is not None:T['link']='<nav class="lvls" aria-label="עוד"><a href="./" class="all">כל השירים</a></nav>'
     E=html.escape
     def card(sid,col):
         d=data[sid];c=d['c'].split(' · ')[0]
+        if rec is not None:   # recorder page: open the song in the recorder key (?key=, the page marks that tab)
+            k=rec[sid];k0=next(v['k'] or '' for v in d['vars'] if not v.get('short') and not v.get('mid'))
+            kn=PAGES[sid].get('key','') if k==k0 else key_full(k,'מינור' in PAGES[sid].get('key',''))
+            return (f'<a class="song" href="{sid}/{"?key="+k if k!=k0 else ""}" data-lv="{level(d)[1]}" style="--c:{col}">{contour(d["notes"])}<b>{E(d["t"])}</b>'
+                    f'<span>{E(c)}<i class="lv" data-feature="levels"> · {level(d)[1]}</i></span><small>{E(kn)}</small></a>')
         return (f'<a class="song" href="{sid}/" data-lv="{level(d)[1]}" style="--c:{col}">{contour(d["notes"])}<b>{E(d["t"])}</b>'
                 f'<span>{E(c)}<i class="lv" data-feature="levels"> · {level(d)[1]}</i></span><small>{E(PAGES[sid].get("key",""))}</small></a>')
     groups={}                                   # one section per holiday, in the order they appear in song_pages.json; songs with no holiday go last
     for sid in PAGES:
-        if (not only or level(data[sid])[1]==only) and (hol is None or PAGES[sid].get('holiday','')==hol): groups.setdefault(PAGES[sid].get('holiday',''),[]).append(sid)
+        if (not only or level(data[sid])[1]==only) and (hol is None or PAGES[sid].get('holiday','')==hol) and (rec is None or sid in rec): groups.setdefault(PAGES[sid].get('holiday',''),[]).append(sid)
     order=sorted(groups,key=lambda h:h=='')
     slug=lambda h:'h'+str(order.index(h))
     chips=''.join(f'<a href="#{slug(h)}" data-hol="{E(h)}" style="--c:{HOL_COL.get(h,"#f28c28")}">{E(h or "נוספים")}</a>' for h in order)
-    hl=lambda h:f'<a class="hall" href="hag-{HOLS[h]}.html" data-feature="holpages">ל{"כל היצירות" if h.startswith("מוזיקה") else "כל שירי "+h} ←</a>' if hol is None and h in HOLPAGES else ''
-    if hol is not None:chips=''
+    hl=lambda h:f'<a class="hall" href="hag-{HOLS[h]}.html" data-feature="holpages">ל{"כל היצירות" if h.startswith("מוזיקה") else "כל שירי "+h} ←</a>' if hol is None and rec is None and h in HOLPAGES else ''
+    if hol is not None or rec is not None:chips=''
     cards=''.join(f'<section id="{slug(h)}" data-hol="{E(h)}"><h2 style="--c:{HOL_COL.get(h,"#f28c28")}">{E(h if h.startswith("מוזיקה") else "שירים ל"+h if h else "שירים נוספים")}<em>{len(groups[h])}</em>{hl(h)}</h2>'
                   f'<div class="list">{"".join(card(x,HOL_COL.get(h,"#f28c28")) for x in groups[h])}</div></section>' for h in order)
     n=sum(len(v) for v in groups.values())
@@ -584,7 +609,7 @@ order([].slice.call(document.querySelectorAll('section[data-hol]')));order([].sl
 <section class="ext" aria-labelledby="extH"><h2 id="extH" style="--c:#1f2340">מאגרי תווים נוספים</h2>
 <p class="sub">אתרים טובים שכדאי להכיר</p>
 <ul>{EXT}</ul></section></main>
-<footer><div class="fi"><nav class="fl" aria-label="קישורים"><a href="./">תווים לשירים</a><a href="../">משחק קריאת תווים</a><a href="contact.html" data-feature="contact">צור קשר</a><a href="blank.html" data-feature="blank">דפי תווים ריקים</a><a href="kriat-tavim.html" data-feature="learnlink">מדריך קריאת תווים</a><a href="access.html">הצהרת נגישות</a><a href="terms.html" data-feature="legal">תקנון</a><a href="privacy.html" data-feature="legal">פרטיות</a></nav><p class="fc">© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות</p></div></footer>
+<footer><div class="fi"><nav class="fl" aria-label="קישורים"><a href="./">תווים לשירים</a><a href="../">משחק קריאת תווים</a><a href="contact.html" data-feature="contact">צור קשר</a><a href="blank.html" data-feature="blank">דפי תווים ריקים</a><a href="kriat-tavim.html" data-feature="learnlink">מדריך קריאת תווים</a><a href="halilit.html" data-feature="recorder">תווים לחלילית</a><a href="access.html">הצהרת נגישות</a><a href="terms.html" data-feature="legal">תקנון</a><a href="privacy.html" data-feature="legal">פרטיות</a></nav><p class="fc">© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות</p></div></footer>
 <script src="list.js?v={LIST_V}" defer></script>
 </body></html>
 '''
@@ -735,6 +760,13 @@ for h,sl in HOLS.items():   # one page per holiday with 2+ songs (Mali 9.12, bet
            canon=f'{SITE}shirim/hag-{sl}.html',h1=H1,p=f'כל {what} באתר במקום אחד: {names} ועוד. מתחת לכל תו מופיע השם שלו, ואפשר להאזין, להדפיס ולתרגל במשחק.')
     open(f,'w').write(index(data,None,T,hol=h));print('wrote',f)
 open(f'{OUT}/index.html','w').write(index(data));print(f'wrote {OUT}/index.html')
+# recorder page (Mali 11.12, beta, switch recorder): ONE page listing the songs that suit a recorder; each opens its usual page in the recorder key
+REC={x:k for x in PAGES if (k:=rec_key(data[x])) is not None}
+open(f'{OUT}/halilit.html','w').write(index(data,None,dict(title='תווים לחלילית – שירים עם שמות התווים, בסולם שנוח לחלילית',
+    desc='תווים לחלילית בחינם: שירי חגים, שיר השמחה ועוד – כל שיר בסולם שנוח לנגן בחלילית, עם שם מתחת לכל תו. להאזנה, להדפסה ולנגינה.',
+    canon=f'{SITE}shirim/halilit.html',h1='תווים לחלילית',
+    p='שירים מוכרים לנגינה בחלילית. כל שיר נפתח בסולם שהכי נוח לחלילית: בלי חצאי חורים בתווים הנמוכים, ובלי הרבה תווים גבוהים. מתחת לכל תו מופיע השם שלו.'),rec=REC))
+print(f'wrote {OUT}/halilit.html',len(REC),'songs')
 # contact page (Mali, 8.12): the list page's frame with a form instead of the songs; messages go to her e-mail through Formspree (her form xaejnjnl)
 FORM='https://formspree.io/f/xaejnjnl'
 def contact():

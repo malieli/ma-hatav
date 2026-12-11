@@ -48,7 +48,7 @@ def pages(t):
     if t == 'beta':
         d = ROOT / 'beta' / 'shirim'
         songs = sorted(p.parent.name for p in d.glob('*/index.html') if '<script>const PAGE=' in p.read_text(encoding='utf-8'))   # not sheli/ (התווים שלי): it has no song of its own, it is checked as a list page
-        lists = ['/ma-hatav/beta/shirim/'] + [f'/ma-hatav/beta/shirim/{n}' for n in ('beginners.html', 'intermediate.html', 'advanced.html', 'contact.html', 'access.html', 'terms.html', 'privacy.html', 'kriat-tavim.html', 'blank.html') if (d / n).exists()] + [f'/ma-hatav/beta/shirim/{f.name}' for f in sorted(d.glob('hag-*.html'))]+ (['/ma-hatav/beta/shirim/sheli/'] if (d / 'sheli' / 'index.html').exists() else [])   # holiday pages (9.12)
+        lists = ['/ma-hatav/beta/shirim/'] + [f'/ma-hatav/beta/shirim/{n}' for n in ('beginners.html', 'intermediate.html', 'advanced.html', 'contact.html', 'access.html', 'terms.html', 'privacy.html', 'kriat-tavim.html', 'blank.html', 'halilit.html') if (d / n).exists()] + [f'/ma-hatav/beta/shirim/{f.name}' for f in sorted(d.glob('hag-*.html'))]+ (['/ma-hatav/beta/shirim/sheli/'] if (d / 'sheli' / 'index.html').exists() else [])   # holiday pages (9.12)
         return '/ma-hatav/beta/', [f'/ma-hatav/beta/shirim/{s}/' for s in songs], lists
     if t == 'main':
         d = ROOT / 'shirim'

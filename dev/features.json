@@ -22,7 +22,8 @@
     "legal": true,
     "hands2": true,
     "blank": true,
-    "learnlink": true
+    "learnlink": true,
+    "recorder": false
   },
   "site": {
     "_how": "Settings for the production site pages (not HTML switches). songimg: og:image share card + sheet picture on song pages — Mali 9.12: wait, she is choosing which picture (maybe one for all songs). midmono: intermediate (בינוני) songs open with note names but no colours — Mali 9.12, beta. piano2: the new piano sound on song pages (Dec 2026) — beta only until Mali approves. jump: tap a note to start listening from it / jump there, arrows move a note (Mali 10.12) — beta only until approved.",
