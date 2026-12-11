@@ -40,10 +40,11 @@ async function listen(from){from=typeof from==='number'?from:0;if(playing)return
     endT=t+(PAGE.end-off)*beat+.5;raf=requestAnimationFrame(tick);return}
   let q=0;const bar=PAGE.bar||4,down=x=>PAGE.bs?PAGE.bs.concat(PAGE.pk).some(y=>Math.abs(y-x)<1e-6):Math.abs(((x-PAGE.pk)%bar+bar)%bar)<1e-6;
   const TRL=(m,u,t0,d,fn)=>{let tt=t0,k=0;const st=Math.min(.085,d/6),e=t0+d*.7;while(tt<e){fn(k%2?m:u,tt,st*1.4);tt+=st;k++}fn(m,tt,t0+d-tt)};   // a trill: upper and main note in turn, from the upper one, then the main note to the end (Mali 11.12)
-  NOTES.forEach(([m,len,fe,tu],i)=>{const q0=q;q+=len;if(i<from){starts.push(-1);return}if(fe)len+=Math.min(len*.5,2);
+  NOTES.forEach(([m,len,fe,tu,gm],i)=>{const q0=q;q+=len;if(i<from){starts.push(-1);return}if(fe)len+=Math.min(len*.5,2);
     if(B==='p2'){starts.push(t+at);const vel=Math.min(1,.62+(down(q0)?.1:Math.abs(q0-Math.round(q0))<1e-6?.03:0)+(len>=2?.05:0)+(i===NOTES.length-1?.04:0));   // a little stress on the bar's first beat and on long notes, like a person playing
-      if(tu)TRL(m,tu,t+at,len*beat,(mm,a2,d2)=>{const s=PIANO.note(AC,AC.destination,mm,a2,d2,vel*.9);if(s)srcs.push(s)});else{const s=PIANO.note(AC,AC.destination,m,t+at,len*beat,vel);if(s)srcs.push(s)}at+=len*beat;return}
-    starts.push(t+at);const one=(mm,a2,d2)=>{const b=B[mm-60];if(!b)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,a2);g.gain.setTargetAtTime(0,a2+Math.max(tu?.05:.3,d2*.9),tu?.04:.15);s.start(a2);s.stop(a2+d2+1);srcs.push(s)};if(tu)TRL(m,tu,t+at,len*beat,one);else one(m,t+at,len*beat);
+      const pn=(mm,a2,d2,vv)=>{const s=PIANO.note(AC,AC.destination,mm,a2,d2,vv);if(s)srcs.push(s)},gd=gm?Math.min(.25,len/2)*beat:0;if(gm)pn(gm,t+at,gd,vel);   // a grace note: on the beat, a sixteenth taken from its note (Mali 11.12)
+      if(tu)TRL(m,tu,t+at+gd,len*beat-gd,(mm,a2,d2)=>pn(mm,a2,d2,vel*.9));else pn(m,t+at+gd,len*beat-gd,gm?vel*.92:vel);at+=len*beat;return}
+    starts.push(t+at);const one=(mm,a2,d2)=>{const b=B[mm-60];if(!b)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,a2);g.gain.setTargetAtTime(0,a2+Math.max(d2<.25?.05:.3,d2*.9),d2<.25?.04:.15);s.start(a2);s.stop(a2+d2+1);srcs.push(s)};const gd=gm?Math.min(.25,len/2)*beat:0;if(gm)one(gm,t+at,gd);if(tu)TRL(m,tu,t+at+gd,len*beat-gd,one);else one(m,t+at+gd,len*beat-gd);
     at+=len*beat});endT=t+at+.5;raf=requestAnimationFrame(tick)}
 LB.addEventListener('click',()=>listen(CUE));
 // piano pieces: 'סימני ביצוע' shows / hides dynamics, slurs and hairpins, and listening follows them or not (Mali 10.12); remembered for every piece

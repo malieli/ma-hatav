@@ -30,7 +30,7 @@ async def grab():
             out={}
             for sid in PAGES:
                 out[sid]=await pg.evaluate("""id=>{const s=tavli.songs.find(x=>x.id===id);if(!s)return null;
-                  const v=x=>({k:x.key||(s.keys||[])[0]||null,notes:x.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar,ts:n.ts||null,rep:!!n.rep,vo:n.vo||0,fe:!!n.fe,tr:!!n.tr})),seq:x.seq||null,sheet:tavli.sheet(x),sheet2:tavli.sheet(x,2,330),sheet2n:tavli.sheet(x,2,330,false,true),tab:tavli.sheet(x,4,520,true),tab2:tavli.sheet(x,2,330,true),z8:tavli.sheet(x,8,940),zt8:tavli.sheet(x,8,940,true),z6:tavli.sheet(x,6,720),zt6:tavli.sheet(x,6,720,true),z5:tavli.sheet(x,5,620),zt5:tavli.sheet(x,5,620,true),z3:tavli.sheet(x,3,430),z1:tavli.sheet(x,1,230),zt3:tavli.sheet(x,3,430,true),zt1:tavli.sheet(x,1,230,true)});
+                  const v=x=>({k:x.key||(s.keys||[])[0]||null,notes:x.notes.map(n=>({d:n.d,a:n.a,b:n.b,r:n.r,bar:!!n.bar,ts:n.ts||null,rep:!!n.rep,vo:n.vo||0,fe:!!n.fe,tr:!!n.tr,gr:n.gr||null})),seq:x.seq||null,sheet:tavli.sheet(x),sheet2:tavli.sheet(x,2,330),sheet2n:tavli.sheet(x,2,330,false,true),tab:tavli.sheet(x,4,520,true),tab2:tavli.sheet(x,2,330,true),z8:tavli.sheet(x,8,940),zt8:tavli.sheet(x,8,940,true),z6:tavli.sheet(x,6,720),zt6:tavli.sheet(x,6,720,true),z5:tavli.sheet(x,5,620),zt5:tavli.sheet(x,5,620,true),z3:tavli.sheet(x,3,430),z1:tavli.sheet(x,1,230),zt3:tavli.sheet(x,3,430,true),zt1:tavli.sheet(x,1,230,true)});
                   const ks=(s.keys||[null]).map(k=>k?tavli.transpose(s,k.replace(/[+-]$/,'')):s),sh=s.sh;
                   return {t:s.t,c:s.c,m:s.m,pno:s.pno||0,need:s.need,bpm:s.bpm,seq:s.seq||null,sh:sh?s.sh:0,sm:sh&&s.sm?s.sm:0,vars:sh?[...ks.map(x=>({...v(tavli.shorten(x)),short:1})),...(s.sm?ks.map(x=>({...v(tavli.shorten(x,true)),mid:1})):[]),...ks.map(v)]:ks.map(v)}}""",sid)
                 if out[sid]:sq=out[sid]['seq'];out[sid].update(out[sid]['vars'][0]);out[sid]['seq']=sq   # the page's seq = the full version's (the short one is played once)
@@ -113,7 +113,7 @@ MID=lambda d,a:60+12*(d//7)+[0,2,4,5,7,9,11][d%7]+a
 def upper(v,n):   # a trill's upper note: the next note of the scale (key signature of the song; F# -> G, G -> A)
     ks=v.get('ks',0);d=n['d']+1;L=d%7
     return MID(d,1 if ks>0 and L in [3,0,4,1,5,2,6][:ks] else -1 if ks<0 and L in [6,2,5,1,4,0,3][:-ks] else 0)
-def midis(v): return [[MID(n['d'],n['a']),n['b']+n['r']]+([1] if n.get('fe') else [0,upper(v,n)] if n.get('tr') else []) for n in v['notes']]   # a 3rd item 1 = fermata (hold longer when listening); a 4th = a trill's upper note (Mali 11.12)
+def midis(v): return [[MID(n['d'],n['a']),n['b']+n['r']]+([1 if n.get('fe') else 0,upper(v,n) if n.get('tr') else 0,MID(n['gr']['d'],n['gr']['a']) if n.get('gr') else 0] if n.get('fe') or n.get('tr') or n.get('gr') else []) for n in v['notes']]   # a 3rd item 1 = fermata (hold longer when listening); a 4th = a trill's upper note (Mali 11.12)
 ICO_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>'
 ICO_MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
 ICO_LISTEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>'
@@ -324,10 +324,11 @@ async function listen(from){{from=typeof from==='number'?from:0;if(playing)retur
     endT=t+(PAGE.end-off)*beat+.5;raf=requestAnimationFrame(tick);return}}
   let q=0;const bar=PAGE.bar||4,down=x=>PAGE.bs?PAGE.bs.concat(PAGE.pk).some(y=>Math.abs(y-x)<1e-6):Math.abs(((x-PAGE.pk)%bar+bar)%bar)<1e-6;
   const TRL=(m,u,t0,d,fn)=>{{let tt=t0,k=0;const st=Math.min(.085,d/6),e=t0+d*.7;while(tt<e){{fn(k%2?m:u,tt,st*1.4);tt+=st;k++}}fn(m,tt,t0+d-tt)}};   // a trill: upper and main note in turn, from the upper one, then the main note to the end (Mali 11.12)
-  NOTES.forEach(([m,len,fe,tu],i)=>{{const q0=q;q+=len;if(i<from){{starts.push(-1);return}}if(fe)len+=Math.min(len*.5,2);
+  NOTES.forEach(([m,len,fe,tu,gm],i)=>{{const q0=q;q+=len;if(i<from){{starts.push(-1);return}}if(fe)len+=Math.min(len*.5,2);
     if(B==='p2'){{starts.push(t+at);const vel=Math.min(1,.62+(down(q0)?.1:Math.abs(q0-Math.round(q0))<1e-6?.03:0)+(len>=2?.05:0)+(i===NOTES.length-1?.04:0));   // a little stress on the bar's first beat and on long notes, like a person playing
-      if(tu)TRL(m,tu,t+at,len*beat,(mm,a2,d2)=>{{const s=PIANO.note(AC,AC.destination,mm,a2,d2,vel*.9);if(s)srcs.push(s)}});else{{const s=PIANO.note(AC,AC.destination,m,t+at,len*beat,vel);if(s)srcs.push(s)}}at+=len*beat;return}}
-    starts.push(t+at);const one=(mm,a2,d2)=>{{const b=B[mm-60];if(!b)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,a2);g.gain.setTargetAtTime(0,a2+Math.max(tu?.05:.3,d2*.9),tu?.04:.15);s.start(a2);s.stop(a2+d2+1);srcs.push(s)}};if(tu)TRL(m,tu,t+at,len*beat,one);else one(m,t+at,len*beat);
+      const pn=(mm,a2,d2,vv)=>{{const s=PIANO.note(AC,AC.destination,mm,a2,d2,vv);if(s)srcs.push(s)}},gd=gm?Math.min(.25,len/2)*beat:0;if(gm)pn(gm,t+at,gd,vel);   // a grace note: on the beat, a sixteenth taken from its note (Mali 11.12)
+      if(tu)TRL(m,tu,t+at+gd,len*beat-gd,(mm,a2,d2)=>pn(mm,a2,d2,vel*.9));else pn(m,t+at+gd,len*beat-gd,gm?vel*.92:vel);at+=len*beat;return}}
+    starts.push(t+at);const one=(mm,a2,d2)=>{{const b=B[mm-60];if(!b)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,a2);g.gain.setTargetAtTime(0,a2+Math.max(d2<.25?.05:.3,d2*.9),d2<.25?.04:.15);s.start(a2);s.stop(a2+d2+1);srcs.push(s)}};const gd=gm?Math.min(.25,len/2)*beat:0;if(gm)one(gm,t+at,gd);if(tu)TRL(m,tu,t+at+gd,len*beat-gd,one);else one(m,t+at+gd,len*beat-gd);
     at+=len*beat}});endT=t+at+.5;raf=requestAnimationFrame(tick)}}
 LB.addEventListener('click',()=>listen(CUE));
 // piano pieces: 'סימני ביצוע' shows / hides dynamics, slurs and hairpins, and listening follows them or not (Mali 10.12); remembered for every piece

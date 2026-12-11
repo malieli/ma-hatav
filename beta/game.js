@@ -193,10 +193,10 @@ const pool=()=>ITEMS.slice(0,3+L);
 const TOTAL=20;
 
 const LET={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
-SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const t=x.trim().split(' '),MK=['/','||','|:',':|','[1','[2','^','tr','(',')','.','!'],br=t.includes('/'),fe=t.includes('^'),tr=t.includes('tr'),so=t.includes('('),sc=t.includes(')'),st=t.includes('.'),wd=t.includes('!'),sec=t.includes('||'),rs=t.includes('|:'),rep=t.includes(':|'),vo=t.includes('[1')?1:t.includes('[2')?2:0,[nt,b,r]=t.filter(v=>!MK.includes(v));const m=/^([A-G])([#b]?)(\d)$/.exec(nt);
-  return {d:LET[m[1]]+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,b:+b,r:r?+r.slice(1):0,br,fe,tr,so,sc,st,wd,sec,rs,rep,vo}}));   // r = rest after the note, in beats; / = breath mark after the note (end of a phrase); || = end of a part: double bar line, the next part starts a new line;
+SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const t=x.trim().split(' '),MK=['/','||','|:',':|','[1','[2','^','tr','(',')','.','!'],br=t.includes('/'),fe=t.includes('^'),tr=t.includes('tr'),so=t.includes('('),sc=t.includes(')'),st=t.includes('.'),wd=t.includes('!'),gt=t.find(v=>v.startsWith('g:')),gm=gt&&/^([A-G])([#b]?)(\d)$/.exec(gt.slice(2)),sec=t.includes('||'),rs=t.includes('|:'),rep=t.includes(':|'),vo=t.includes('[1')?1:t.includes('[2')?2:0,[nt,b,r]=t.filter(v=>!MK.includes(v)&&!v.startsWith('g:'));const m=/^([A-G])([#b]?)(\d)$/.exec(nt);const gr=gm?{d:LET[gm[1]]+7*(+gm[3]-4),a:gm[2]==='#'?1:gm[2]==='b'?-1:0}:null;
+  return {d:LET[m[1]]+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,b:+b,r:r?+r.slice(1):0,br,fe,tr,so,sc,st,wd,gr,sec,rs,rep,vo}}));   // r = rest after the note, in beats; / = breath mark after the note (end of a phrase); || = end of a part: double bar line, the next part starts a new line;
 // ^ = fermata (hold) on this note (Mali 10.12, לרגו bar 15)
-// tr = trill on this note · ( = a slur starts here, ) = it ends here · . = staccato dot · ! = staccatissimo wedge (Mali 11.12, מוזיקה לילית קטנה)
+// g:G4 = a grace note (small, before the beat's note — Mali 11.12: in Mozart they are the whole point) · tr = trill on this note · ( = a slur starts here, ) = it ends here · . = staccato dot · ! = staccatissimo wedge (Mali 11.12, מוזיקה לילית קטנה)
 // |: = a repeat starts at this note's bar, :| = repeat back after this note, [1 / [2 = this note opens the 1st / 2nd ending (Mali, 9.12)
 // beam groups: eighths and sixteenths that sit inside the same beat are joined (in 6/8, 3/8, 9/8, 12/8 a beat = dotted quarter, so eighths go in threes)
 let grpId=0;
@@ -646,7 +646,7 @@ function sheetSVG(s,per=4,W=520,tab=false,nn=false){   // nn = laid out for note
   {let v=0,l1=0,left=0;bars.forEach(b=>{if(b.some(n=>n.vo===1)){v=1;l1=0}else if(b.some(n=>n.vo===2)){v=2;left=l1}   // 1st / 2nd ending: which bars each covers
     if(v<=0)return;b.vol=v;b.vfirst=b.some(n=>n.vo===v);
     if(v===1){l1++;if(b[b.length-1].rep){b.vend=true;v=0}}else if(--left<=0){b.vend=true;v=0}})}
-  const nw=n=>29+14*Math.sqrt(Math.min(n.b,4))+(n.r?26:0)+(n.sa!=null?9:0);          // room a note takes, by its length (and its sharp/flat)
+  const nw=n=>29+14*Math.sqrt(Math.min(n.b,4))+(n.r?26:0)+(n.sa!=null?9:0)+(n.gr?13:0);          // room a note takes, by its length (and its sharp/flat)
   const fits=bs=>{if(nn)return true;const ns=bs.flat(),tot=ns.reduce((a,n)=>a+nw(n),0),av=W-110-Math.abs(s.ks||0)*10-bs.filter(b=>b[0].ts).length*TSW;return ns.every(n=>av*nw(n)/tot>=(n.a&&n.b<.5?28:18))};   // every note still gets room for its name (a sixteenth with ♯/♭ needs more: its name is wider, 9.12 בוקר)
   // four bars on a line, like a printed songbook; a pickup doesn't count, so the first line has it + four full bars (Mali, 7.12), if there's room
   const p0=s.pk&&fits(bars.slice(0,per+1))?per+1:per,sys=[];for(let i=0,n;i<bars.length;i+=n){n=i?per:p0;while(n>1&&!fits(bars.slice(i,i+n)))n--;for(let j=0;j<n-1&&i+j<bars.length;j++)if(bars[i+j].slice(-1)[0].sec){n=j+1;break}sys.push(bars.slice(i,i+n))}   // a line with many short notes gets fewer bars, so every name still fits
@@ -668,7 +668,7 @@ function sheetSVG(s,per=4,W=520,tab=false,nn=false){   // nn = laid out for note
     const FX=bs.filter(b=>b[0].ts).length*TSW,room=x1-x0-head-8-bs.filter(b=>b[0].rs).length*18,k=last&&need<room*.7?1.15:(room-FX)/(need-FX);   // a time signature inside the line keeps its full width (it was squeezed into the next note)   // a short last line keeps natural spacing
     let x=x0+head;const placed=[],bl=[],rests=[],rp=[];
     const vx=[];bs.forEach(bar=>{x+=5*k;if(bar[0].rs){rp.push([x-3*k,1]);x+=18}const bx0=x-5*k;if(bar[0].ts){tsig(bar[0].ts,x+TSW/2-7);x+=TSW}if(bar[0].sa!=null)x+=AW;if(carry){const r=26*k;rests.push([x+r*.45,carry.r]);x+=r;carry=null}
-      let pd=false;bar.forEach(n=>{if(pd&&n.sa!=null)x+=DA;pd=isDot(n);const w=(nw(n)-(n.rnext?26:0))*k,r=n.r&&!n.rnext?26*k:0;placed.push({n,x:x+(w-r)*.35+(n.sa!=null?5*k:0),y:yD(n.d),rx:r?x+w-r*.55:0,xe:x+w});if(n.rnext)carry=n;x+=w});x+=5*k;
+      let pd=false;bar.forEach(n=>{if(pd&&n.sa!=null)x+=DA;pd=isDot(n);const w=(nw(n)-(n.rnext?26:0))*k,r=n.r&&!n.rnext?26*k:0;placed.push({n,x:x+(w-r)*.35+(n.sa!=null?5*k:0)+(n.gr?9*k:0),y:yD(n.d),rx:r?x+w-r*.55:0,xe:x+w});if(n.rnext)carry=n;x+=w});x+=5*k;
       if(bar.vol)vx.push([bar,bx0,x]);if(bar[bar.length-1].rep){x+=8*k;bl.push([x-5,1.4]);bl.push([x+.5,5]);rp.push([x-10,-1]);x+=2.5}else if(bar[bar.length-1].fin){bl.push([x-5,1.4]);bl.push([x+.5,5]);x+=2.5}else if(bar[bar.length-1].sec){bl.push([x-3.5,1.3]);bl.push([x,1.3])}else bl.push([x,1.4])});
     barNo+=bs.length;
     if(tab){   // guitar tab: 6 lines (high E on top), a fret number on the string for each note, first position
@@ -703,6 +703,12 @@ function sheetSVG(s,per=4,W=520,tab=false,nn=false){   // nn = laid out for note
       if(a){const lp=placed[placed.length-1];if(lp!==a||a.cont)ends.push([a,{x:Math.min(x1-3,lp.xe+3),y:null,cont:1}])}slOpen=!!a&&!placed[placed.length-1].n.fin;
       ends.forEach(([a2,b2])=>{const na=a2.n||b2.n,below=sUp(na),ya=a2.y!=null?a2.y:b2.y,yz=b2.y!=null?b2.y:ya,xa=a2.x+(a2.cont?0:1.5),xb=b2.x-(b2.cont?0:1.5),off=below?8:-8,h=Math.max(4,Math.min(11,(xb-xa)*.13))*(below?1:-1),
         ay=ya+off,by=yz+off,ext=below?Math.max(ay,by):Math.min(ay,by),mx=(xa+xb)/2,my=ext+h*1.5;o+=`<path class="sl" d="M${f(xa)} ${f(ay)}Q${f(mx)} ${f(my)} ${f(xb)} ${f(by)}Q${f(mx)} ${f(my-(below?2:-2))} ${f(xa)} ${f(ay)}Z" fill="${INK}"/>`})}
+    // grace notes: a small sixteenth (stem up, flag) just before the note, with a small slur to it
+    placed.filter(p=>p.n.gr).forEach(p=>{const g=p.n.gr,gy=yD(g.d),z=.62,hw=gw('nhBlack')*z,gx=p.x-gw('nhBlack')/2-(p.n.sa!=null?gw('sharp')+5:0)-hw-5,sx=gx+hw-.5,ey=gy-24;
+      for(let d=0;d>=g.d;d-=2)ln(gx-2.5,yD(d),gx+hw+2.5,yD(d),1.2);for(let d=12;d<=g.d;d+=2)ln(gx-2.5,yD(d),gx+hw+2.5,yD(d),1.2);
+      o+=`<g class="gr"><path d="${MG.nhBlack.p}" fill="${INK}" transform="translate(${f(gx)} ${f(gy)}) scale(${K*z} ${-K*z})"/>`;ln(sx,gy-1.2,sx,ey,1);
+      o+=`<path d="${MG.flag16Up.p}" fill="${INK}" transform="translate(${f(sx-.4)} ${f(ey)}) scale(${K*z} ${-K*z})"/>`;
+      const ax=gx+hw*.5,bx=p.x-3,ay=gy+5,by=p.y+6,my=Math.max(ay,by)+4;o+=`<path d="M${f(ax)} ${f(ay)}Q${f((ax+bx)/2)} ${f(my)} ${f(bx)} ${f(by)}Q${f((ax+bx)/2)} ${f(my-1.4)} ${f(ax)} ${f(ay)}Z" fill="${INK}"/></g>`});
     // notes
     const groups={};
     placed.forEach(p=>{const {n,x,y}=p,b=n.b,base=b>=4?4:b>=2?2:b>=1?1:b>=.5?.5:.25,dot=Math.abs(b-base*1.5)<.01;
