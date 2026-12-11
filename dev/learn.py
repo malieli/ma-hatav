@@ -100,6 +100,19 @@ def pchk(step, q, pics, ok, m):   # choose the right picture (Mali 11.12: 'click
     b = ''.join(f'<button type="button" class="pb"{" data-ok=\"1\"" if k == ok else ""} aria-label="חמשה {i+1}"><span class="nonames">{SV[k]}</span></button>' for i, k in enumerate(pics))
     return (f'<div class="chk" data-step="{step}" data-m="{m}"><p class="cq"><span class="cn">בדיקה קטנה</span>{q}</p><div class="co pics" role="group" aria-label="תשובות">{b}</div>'
             f'<p class="cm" role="status" aria-live="polite"></p></div>')
+def lchk(step):   # one big staff, tap the line סול sits on (Mali 11.12: a big staff picture, click the right line)
+    g = SV['Q-G4']; clef = re.search(r'<path d="([^"]+)" fill="#1f2340" transform="translate\(13\.0 64\.0\)', g)[1]
+    head = re.search(r'<path class="nh" d="([^"]+)"', g)[1]
+    S, Y0 = 16, 22; ys = [Y0 + i * S for i in range(5)]   # top line first; the line of סול = ys[3]
+    k = S / 10 * 0.04
+    v = f'<svg viewBox="0 0 250 {Y0*2+4*S}" role="group" aria-label="חמשה: חמישה קווים">'
+    v += f'<path d="{clef}" fill="#1f2340" transform="translate(13 {ys[3]}) scale({k:.4f} -{k:.4f})"/>'
+    v += ''.join(f'<line class="sl" x1="6" y1="{y}" x2="244" y2="{y}"/>' for y in ys)
+    v += f'<path class="gh" d="{head}" transform="translate(150 {ys[3]}) scale({k:.4f} -{k:.4f})"/>'
+    names = ['הקו העליון', 'הקו השני מלמעלה', 'הקו האמצעי', 'הקו השני מלמטה', 'הקו התחתון']
+    v += ''.join(f'<rect class="hit" data-i="{i}"{" data-ok=\"1\"" if i == 3 else ""} x="60" y="{y-S/2}" width="190" height="{S}" tabindex="0" role="button" aria-label="{names[i]}"/>' for i, y in enumerate(ys))
+    return (f'<div class="chk lchk" data-step="{step}"><p class="cq"><span class="cn">בדיקה קטנה</span>על איזה קו יושב התו סול? לחצו על הקו.</p>'
+            f'<div class="bigst">{v}</svg></div><p class="cm" role="status" aria-live="polite"></p></div>')
 def kchk(step, targets):   # a check on a playable keyboard: tap the right key, five notes one after another (Mali 11.12)
     t = json.dumps([[LET[x], NAMES[x]] for x in targets], ensure_ascii=False)
     return (f'<div class="chk kchk" data-step="{step}" data-t=\'{t}\'><p class="cq"><span class="cn">בדיקה קטנה</span>לחצו על הקליד <b class="kt"></b>.<span class="cc"></span></p>'
@@ -131,7 +144,7 @@ BODY = f"""<section class="hero" aria-labelledby="pageTitle"><div class="hin"><d
 <p>בתחילת החמשה יש <b>מפתח</b>. הנפוץ ביותר הוא <b>מפתח סול</b>, והוא "מחבק" את הקו השני מלמטה – על הקו הזה יושב הצליל סול. כל שאר התווים נקראים ביחס אליו.</p>
 {fig('sol','התו סול יושב על הקו השני מלמטה, בדיוק איפה שמפתח סול מסתלסל.')}
 <p class="aside">יש גם <b>מפתח פה</b>, שבו מנגנים כלים נמוכים כמו צ'לו, בסון וטובה, וגם יד שמאל בפסנתר. כאן נשתמש במפתח סול.</p>
-{pchk(1,'איפה יושב התו סול? לחצו על החמשה הנכונה.',['Q-B4','Q-G4','Q-E4'],'Q-G4',67)}
+{lchk(1)}
 </section>
 
 <section id="tavim" aria-labelledby="h-tavim"><h2 id="h-tavim"><span class="sn">שלב 2</span>התווים מדו עד דו</h2>
@@ -229,6 +242,9 @@ CSS = """.hero .hin p{max-width:none;margin-bottom:0}.hero .hin{padding-bottom:1
 .chk.done{border-style:solid;border-color:#3fae5a;background:#3fae5a0d}
 .cq{margin:0 0 10px;font-weight:500}.cn{display:inline-block;font-size:13px;font-weight:700;color:#1a6f9a;margin-inline-end:10px}
 .co{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;direction:ltr}.co.pics{gap:10px}.co .pb{padding:4px 6px;background:#fff;width:160px;border-radius:12px}.co .pb svg{display:block;width:100%;height:auto}.co button{padding:8px 16px;font-size:15.5px}.cm{min-height:1.5em;margin:8px 0 0;font-weight:500}.cm a{font-weight:600}
+.bigst{max-width:440px;margin:0 auto 4px;background:#fff;border-radius:12px;padding:4px 0}.bigst svg{display:block;width:100%;height:auto;direction:ltr}
+.sl{stroke:#1f2340;stroke-width:1.2;transition:stroke .25s,stroke-width .25s}.sl.hov{stroke:#2fa6d8;stroke-width:3}.sl.yes{stroke:#3fae5a;stroke-width:3.5}.sl.no{stroke:#e8453c;stroke-width:3.5}
+.hit{fill:transparent;cursor:pointer;outline:none}.hit:focus-visible{fill:#2fa6d81f}.gh{fill:#3fae5a;opacity:0;transition:opacity .4s cubic-bezier(.45,0,.2,1)}.gh.on{opacity:1}.lchk.done .hit{cursor:default}
 .cpic{max-width:200px;margin:-4px auto 8px;background:#fff;border-radius:12px}.kb1{max-width:340px!important;margin:0 auto 4px!important;box-shadow:none!important;padding:6px!important}
 .kb{background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 8px #1f234012;margin:14px 0 6px;max-width:720px}.kb svg{display:block;width:100%;height:auto;direction:ltr}
 .key{cursor:pointer;outline:none}.wk rect{fill:#fff;stroke:#1f234055;stroke-width:1.2}.wk text{font:500 13px Rubik,system-ui,sans-serif;fill:#1f2340b0}.wk.hl text{fill:#1f2340;font-weight:700}.bk rect{fill:#1f2340}.bk.dim rect{fill:#1f234033}
@@ -284,6 +300,12 @@ document.querySelectorAll('.chk:not(.kchk)').forEach(c=>{const m=c.querySelector
   c.querySelectorAll('.co button').forEach(x=>x.classList.remove('yes','no'));
   if(b.dataset.ok){b.classList.add('yes');c.querySelectorAll('.cpic,.pb>span').forEach(p=>p.classList.remove('nonames'));if(c.dataset.m)play(+c.dataset.m);else blip(1);done(+c.dataset.step,m)}
   else{void b.offsetWidth;b.classList.add('no');blip(0);m.textContent='לא בדיוק. נסו שוב.'}}))});
+document.querySelectorAll('.lchk').forEach(c=>{const m=c.querySelector('.cm'),L=c.querySelectorAll('.sl'),G=c.querySelector('.gh');let ok=false;
+  c.querySelectorAll('.hit').forEach(h=>{const go=()=>{if(ok)return;const ln=L[+h.dataset.i];L.forEach(x=>x.classList.remove('no'));
+    if(h.dataset.ok){ok=true;ln.classList.add('yes');G.classList.add('on');play(67);done(+c.dataset.step,m)}
+    else{void ln.getBBox();ln.classList.add('no');blip(0);m.textContent='זה '+h.getAttribute('aria-label')+'. נסו שוב.';setTimeout(()=>ln.classList.remove('no'),700)}};
+    h.addEventListener('click',go);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+    h.addEventListener('pointerenter',()=>{if(!ok)L[+h.dataset.i].classList.add('hov')});h.addEventListener('pointerleave',()=>L[+h.dataset.i].classList.remove('hov'))})});
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 document.querySelectorAll('.kchk').forEach(c=>{const m=c.querySelector('.cm'),T=shuf(JSON.parse(c.dataset.t)),kt=c.querySelector('.kt'),cc=c.querySelector('.cc');let n=0,wait=false;
   const ask=()=>{kt.textContent=T[n][1];cc.textContent=' ('+(n+1)+' מתוך '+T.length+')'};ask();
