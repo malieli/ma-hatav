@@ -53,6 +53,7 @@ for sid in ids:
     t = t.replace('src="../song.js', 'src="/song.js').replace('href="../song.css', 'href="/song.css').replace('"more": "../sheets/', '"more": "/sheets/')
     t = t.replace('href="../pdf/', 'href="/pdf/')   # the song's PDF (9.12)
     t = t.replace('href="../blank.html"', f'href="/{quote(BLANK)}/"')   # blank sheets, at the old Re Diez address (Mali 11.12)
+    t = t.replace('href="../kriat-tavim.html"', f'href="/{quote(LEARN)}/"')   # the guide (11.12)
     t = t.replace('src="../list.js', 'src="/list.js').replace('data-href="../ID/"', 'data-href="/ID"')   # the shared song list
     t = re.sub(r'href="\.\./([a-z0-9-]+)/"', lambda m: f'href="/{m.group(1)}"' if m.group(1) in ids else m.group(0), t)   # other songs (side list)
     assert '../' not in t, (sid, t[t.index('../') - 60:t.index('../') + 30])
