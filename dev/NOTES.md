@@ -308,3 +308,10 @@ rhythm game later.
 - `sm:10` = a middle version (tabs קצר · בינוני · מלא, URL ?v=mid); its cut is `sec2` (double line, no forced line break in the full view). `smp:1` = the middle version is simplified (grace notes written out as 16ths, no wedges). `gmax:1` = the game gets at most the middle version (list + the page's "לתרגל במשחק"). `lv:'מתחילים,בינוני,מתקדם'` = levels set by hand per version; the song's level in lists = the last one.
 - YouTube: McGill Symphony Orchestra / Alexis Hauser (Mali chose, wording approved).
 - 11.12 rule (Mali): advanced (מתקדם) is not for the game. song_pages.py warns when a full version is מתקדם and the song is in the game without gmax → set game:0 or gmax:1. Applied: morning-mood game:0, minuet-in-g gmax:1 (short = בינוני).
+
+## Blank sheet-music pages — דפי תווים ריקים (11.12, BETA, switch blank=false)
+- Mali: bring back the old Re Diez post 'דפי תווים - מגוון דפי תווים ריקים להורדה והדפסה' (WP post 454, 2012, permalink rediez.co.il/דפי_תווים/) in the site's style, with ALL its 14 PDFs as they were, and keep the old links.
+- Source: Desktop\רה דיאז\כתבות_רה_דיאז\דפי תווים - מגוון…\images (old PDFs, US Letter, 7–10 staves a page). Old file addresses (from the WP backup): /wp-content/uploads/2012/08/<same file name>.pdf (all 14).
+- song_pages.py BLANK + blank() → beta/shirim/blank.html (list-page frame; groups חמשות · פסנתר · גיטרה · תופים; preview + title + details + 'הורדה · PDF'). Files: beta/shirim/blank/<name>.pdf + <name>.webp (360px previews). Footer link 'דפי תווים ריקים' (data-feature blank) on song + list pages. check_site lists blank.html.
+- TODO when Mali approves: build_main copy blank.html + blank/ to shirim/; site_pages: the page at the OLD address /דפי_תווים/ (folder דפי_תווים/index.html) with its PDF links pointing to /wp-content/uploads/2012/08/<name>.pdf (copy the PDFs there — one copy, old links keep working), previews at /blank/*.webp, footer links → /דפי_תווים/, add to sitemap; set blank=true.
+- Next ideas (Mali's first questions, not decided): new sheets in the Re Diez look (A4, staves per page, clef / piano / tabs, place for the song name).

@@ -284,7 +284,7 @@ a.kprint{{text-decoration:none}}.pbrand{{display:none}}@media print{{.pbrand{{di
 <h2>על השיר</h2><p>{E(P['about'])}</p>{zmr(P)}</section>
 </main>
 {more}
-<footer><div class="fi"><nav class="fl" aria-label="קישורים"><a href="../">תווים לשירים</a><a href="../../">משחק קריאת תווים</a><a href="../contact.html" data-feature="contact">צור קשר</a><a href="../access.html">הצהרת נגישות</a><a href="../terms.html" data-feature="legal">תקנון</a><a href="../privacy.html" data-feature="legal">פרטיות</a></nav><p class="fc">© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות</p></div></footer>
+<footer><div class="fi"><nav class="fl" aria-label="קישורים"><a href="../">תווים לשירים</a><a href="../../">משחק קריאת תווים</a><a href="../contact.html" data-feature="contact">צור קשר</a><a href="../blank.html" data-feature="blank">דפי תווים ריקים</a><a href="../access.html">הצהרת נגישות</a><a href="../terms.html" data-feature="legal">תקנון</a><a href="../privacy.html" data-feature="legal">פרטיות</a></nav><p class="fc">© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות</p></div></footer>
 <button type="button" class="fsx noprint" id="fsX" aria-label="יציאה ממסך מלא" title="יציאה ממסך מלא">{ICO_FSX}</button><div class="fshint" id="fsHint" role="status"></div>
 <div class="game" id="game" hidden role="dialog" aria-modal="true" aria-label="תרגול במשחק – {E(s['t'])}"><button class="close" id="closeGame">✕ חזרה לתווים</button><iframe id="gameFrame" title="תו-לי – {E(s['t'])}" allow="autoplay; microphone"></iframe></div>
 <script>const PAGE={pagedata};</script>
@@ -584,7 +584,7 @@ order([].slice.call(document.querySelectorAll('section[data-hol]')));order([].sl
 <section class="ext" aria-labelledby="extH"><h2 id="extH" style="--c:#1f2340">מאגרי תווים נוספים</h2>
 <p class="sub">אתרים טובים שכדאי להכיר</p>
 <ul>{EXT}</ul></section></main>
-<footer><div class="fi"><nav class="fl" aria-label="קישורים"><a href="./">תווים לשירים</a><a href="../">משחק קריאת תווים</a><a href="contact.html" data-feature="contact">צור קשר</a><a href="access.html">הצהרת נגישות</a><a href="terms.html" data-feature="legal">תקנון</a><a href="privacy.html" data-feature="legal">פרטיות</a></nav><p class="fc">© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות</p></div></footer>
+<footer><div class="fi"><nav class="fl" aria-label="קישורים"><a href="./">תווים לשירים</a><a href="../">משחק קריאת תווים</a><a href="contact.html" data-feature="contact">צור קשר</a><a href="blank.html" data-feature="blank">דפי תווים ריקים</a><a href="access.html">הצהרת נגישות</a><a href="terms.html" data-feature="legal">תקנון</a><a href="privacy.html" data-feature="legal">פרטיות</a></nav><p class="fc">© רה דיאז – מדברים מוזיקה · כל הזכויות שמורות</p></div></footer>
 <script src="list.js?v={LIST_V}" defer></script>
 </body></html>
 '''
@@ -847,3 +847,61 @@ LEGAL_ON=('--main' not in sys.argv) or json.load(open('dev/features.json'))['fea
 if LEGAL_ON:
   open(f'{OUT}/terms.html','w').write(legal('terms.html','תקנון','תקנון האתר רה דיאז ומשחק קריאת התווים תו-לי: שימוש בתווים, זכויות יוצרים וקרדיטים.','תקנון האתר','תנאי השימוש באתר, בתכנים ובמשחק קריאת התווים.',TERMS));print(f'wrote {OUT}/terms.html')
   open(f'{OUT}/privacy.html','w').write(legal('privacy.html','מדיניות פרטיות','מדיניות הפרטיות של רה דיאז ומשחק תו-לי: מה נשמר, איפה, ומה לא אוספים.','מדיניות פרטיות','מידע על איסוף, שמירה ושימוש במידע במסגרת האתר ומשחק קריאת התווים.',PRIV));print(f'wrote {OUT}/privacy.html')
+
+# blank sheet-music pages (Mali 11.12): the old Re Diez post /דפי_תווים/ (2012) brought back in the site's style, with ALL its 14 PDFs as they were.
+# The PDFs + small previews live in beta/shirim/blank/ (same file names as on the old site: /wp-content/uploads/2012/08/<name>.pdf). Switch 'blank'.
+BLANK=[   # (group, [(file without .pdf, title, details)])
+ ('חמשות',[
+  ('דפי_תווים_ריקים','דף תווים נקי ומחויך','עם מקום לשם השיר, בלי מפתח, בלי תיבות ובלי משקל · 10 חמשות · מומלץ'),
+  ('no_clef_no_bars_no_time','דף תווים נקי','בלי מפתח, בלי תיבות ובלי משקל · 8 חמשות'),
+  ('no_clef_no_bars_no_time_130','דף תווים ענק','חמשות גדולות, מתאים לילדים · בלי מפתח, בלי תיבות ובלי משקל'),
+  ('sol_no_bars_no_time','מפתח סול','בלי תיבות ובלי משקל · 8 חמשות'),
+  ('sol_bars_32_no_time','מפתח סול עם 32 תיבות','4 תיבות בכל חמשה, בלי משקל'),
+  ('fa_no_bars_no_time','מפתח פה','בלי תיבות ובלי משקל · 8 חמשות'),
+  ('fa_bars_32_no_time','מפתח פה עם 32 תיבות','4 תיבות בכל חמשה, בלי משקל'),
+  ('מחברת-תווים','מחברת תווים כמו של פעם','דף פשוט לאורך · 7 חמשות'),
+ ]),
+ ('פסנתר',[
+  ('דף-תווים-לפסנתר','דף תווים לפסנתר','שתי חמשות מחוברות: מפתח סול ומפתח פה · 5 שורות'),
+ ]),
+ ('גיטרה',[
+  ('guitar_no_bars_no_time','דף טאבים לגיטרה','בלי תיבות ובלי משקל · 8 שורות'),
+  ('guitar_no_clef_no_bars_no_time','דף לגיטרה – 6 קווים','בלי מפתח, בלי תיבות ובלי משקל'),
+  ('guitar_no_clef_no_bars_no_time_130','דף ענק לגיטרה','קווים גדולים, מתאים במיוחד לילדים'),
+ ]),
+ ('תופים',[
+  ('drums_no_bars_no_time','דף תווים לתופים','בלי תיבות ובלי משקל · 8 חמשות'),
+  ('drums_bars_32_no_time','דף תווים לתופים עם 32 תיבות','4 תיבות בכל חמשה, בלי משקל'),
+ ]),
+]
+def blank():
+    E=html.escape
+    t=index(data,None,dict(title='דפי תווים ריקים להורדה והדפסה – חמשות, פסנתר, טאבים לגיטרה | רה דיאז',
+        desc='דפי תווים ריקים בחינם להורדה והדפסה: חמשות במפתח סול ובמפתח פה, דף לפסנתר, טאבים לגיטרה, דף לתופים ודפים גדולים לילדים.',
+        canon=f'{SITE}shirim/blank.html',h1='דפי תווים ריקים',p=''))
+    i=t.index('<section class="hero"');j=t.index('</main>')+len('</main>')
+    groups=''
+    for g,items in BLANK:
+        groups+=f'<section class="bg" aria-labelledby="b-{E(g)}"><h2 id="b-{E(g)}">{E(g)}</h2><ul class="bl">'
+        for f,ti,dt in items:
+            groups+=(f'<li><a href="blank/{f}.pdf" download="{E(ti)} – רה דיאז.pdf"><span class="th"><img src="blank/{f}.webp" alt="" width="180" height="233" loading="lazy"></span>'
+                     f'<b>{E(ti)}</b><small>{E(dt)}</small><em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>הורדה · PDF</em></a></li>')
+        groups+='</ul></section>'
+    body=f"""<section class="hero" aria-labelledby="pageTitle"><div class="hin"><div><h1 id="pageTitle">דפי תווים ריקים להורדה והדפסה</h1>
+<p>פעם היינו הולכים לחנות וקונים מחברת תווים. היום מספיק לבחור דף, להוריד ולהדפיס – בחינם.</p></div></div></section>
+<main class="blank">{groups}</main>"""
+    css=""".blank{padding-bottom:34px}.blank .bg{margin:0 0 26px}.blank h2{font-size:21px;margin:0 0 12px;display:block}.blank h2::before{display:none}
+.bl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
+.bl a{display:flex;flex-direction:column;gap:3px;color:inherit;text-decoration:none;height:100%}
+.bl .th{display:block;background:#fff;border-radius:6px;box-shadow:0 1px 8px #1f234018;padding:6px;margin-bottom:8px;transition:transform .3s cubic-bezier(.45,0,.2,1),box-shadow .3s cubic-bezier(.45,0,.2,1)}
+.bl img{display:block;width:100%;height:auto;aspect-ratio:612/792;object-fit:contain}
+.bl a:hover .th,.bl a:focus-visible .th{transform:translateY(-3px);box-shadow:0 6px 18px #1f234024}
+.bl b{font-size:17px;line-height:1.3}.bl small{font-size:14px;opacity:.75;line-height:1.4}
+.bl em{margin-top:auto;padding-top:6px;font-style:normal;font-weight:600;font-size:15px;color:#1a6f9a;display:flex;align-items:center;gap:5px}
+.bl em svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:600px){.bl{grid-template-columns:1fr 1fr;gap:14px}.bl b{font-size:15.5px}.bl small{font-size:13px}}
+@media (prefers-reduced-motion:reduce){.bl .th{transition:none}}
+</style>"""
+    t=t[:i]+body+t[j:]
+    return t.replace('</style>',css,1)
+open(f'{OUT}/blank.html','w').write(blank());print(f'wrote {OUT}/blank.html')
