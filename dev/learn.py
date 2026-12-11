@@ -103,9 +103,9 @@ def pchk(step, q, pics, ok, m):   # choose the right picture (Mali 11.12: 'click
 def lchk(step):   # one big staff, tap the line סול sits on (Mali 11.12: a big staff picture, click the right line)
     g = SV['Q-G4']; clef = re.search(r'<path d="([^"]+)" fill="#1f2340" transform="translate\(13\.0 64\.0\)', g)[1]
     head = re.search(r'<path class="nh" d="([^"]+)"', g)[1]
-    S, Y0 = 16, 22; ys = [Y0 + i * S for i in range(5)]   # top line first; the line of סול = ys[3]
+    S, Y0 = 16, 36; ys = [Y0 + i * S for i in range(5)]   # top line first; the line of סול = ys[3]
     k = S / 10 * 0.04
-    v = f'<svg viewBox="0 0 250 {Y0*2+4*S}" role="group" aria-label="חמשה: חמישה קווים">'
+    v = f'<svg viewBox="0 0 250 {Y0+4*S+38}" role="group" aria-label="חמשה: חמישה קווים">'
     v += f'<path d="{clef}" fill="#1f2340" transform="translate(13 {ys[3]}) scale({k:.4f} -{k:.4f})"/>'
     v += ''.join(f'<line class="sl" x1="6" y1="{y}" x2="244" y2="{y}"/>' for y in ys)
     v += f'<path class="gh" d="{head}" transform="translate(150 {ys[3]}) scale({k:.4f} -{k:.4f})"/>'
