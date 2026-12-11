@@ -15,6 +15,7 @@ from urllib.parse import quote
 import re, sys, os, glob, shutil, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+LEARN = 'קריאת-תווים'   # the קריאת תווים guide: the OLD Re Diez address (2011 post, slug קריאת-תווים) — Mali 11.12
 BLANK, OLDUP = 'דפי_תווים', 'wp-content/uploads/2012/08/'   # blank sheet-music page: the OLD Re Diez address (2012 post) + its PDFs' old folder (Mali 11.12: keep the old links)
 SITE = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ROOT.parent / 'malieli.github.io')
 DOM = 'https://rediez.co.il/'
@@ -73,6 +74,7 @@ def listpage(src, canon_from, canon_to, game_card):
     for f, n in list(LVL.items()) + list(HOL.items()): t = t.replace(f'href="{f}.html"', f'href="/{quote(n)}"')
     t = t.replace('href="contact.html"', f'href="/{quote("צור-קשר")}"').replace('href="access.html"', f'href="/{quote("הצהרת-נגישות")}"').replace('href="terms.html"', f'href="/{quote("תקנון")}"').replace('href="privacy.html"', f'href="/{quote("מדיניות-פרטיות")}"')   # contact page (8.12), accessibility statement (9.12)
     t = t.replace('href="blank.html"', f'href="/{quote(BLANK)}/"')   # blank sheets (11.12)
+    t = t.replace('href="kriat-tavim.html"', f'href="/{quote(LEARN)}/"')   # the guide (11.12)
     t = rep(t, 'src="list.js?v=', 'src="/list.js?v=').replace('data-href="ID/"', 'data-href="/ID"')   # the shared song list ("השירים שלי")
     assert '../' not in t
     if game_card:
@@ -100,6 +102,12 @@ if (ROOT / 'shirim/blank.html').exists():   # דפי תווים ריקים (Mali
     t = t.replace('href="blank/', f'href="/{OLDUP}').replace('src="blank/', 'src="/blank/')
     assert 'blank/' not in t.replace('/blank/', ''), 'a blank-sheet link was not rewritten'
     (SITE / BLANK).mkdir(exist_ok=True); (SITE / BLANK / 'index.html').write_text(t, encoding='utf-8')
+if (ROOT / 'shirim/kriat-tavim.html').exists():   # קריאת תווים (Mali 11.12) at its old address rediez.co.il/קריאת-תווים/
+    src = (ROOT / 'shirim/kriat-tavim.html').read_text(encoding='utf-8')
+    src = rep(src, "const ROOT='../'", "const ROOT='/ma-hatav/'").replace('src="../results/', 'src="/ma-hatav/results/')   # piano sound + the finish drawing live with the game
+    (ROOT / 'shirim/kriat-tavim.html').write_text(src, encoding='utf-8')
+    t = listpage('shirim/kriat-tavim.html', 'https://rediez.co.il/ma-hatav/shirim/kriat-tavim.html', DOM + quote(LEARN) + '/', False)
+    (SITE / LEARN).mkdir(exist_ok=True); (SITE / LEARN / 'index.html').write_text(t, encoding='utf-8')
 for f, n in list(LVL.items()) + list(HOL.items()):
     (SITE / f'{n}.html').write_text(listpage(f'shirim/{f}.html', f'https://rediez.co.il/ma-hatav/shirim/{f}.html', DOM + quote(n), False), encoding='utf-8')
 
@@ -115,6 +123,7 @@ os.makedirs(ROOT / 'shirim')
 (ROOT / 'shirim' / 'index.html').write_text(redirect('/'), encoding='utf-8')
 for f, n in list(LVL.items()) + list(HOL.items()): (ROOT / 'shirim' / f'{f}.html').write_text(redirect('/' + quote(n)), encoding='utf-8')
 if (SITE / BLANK / 'index.html').exists(): (ROOT / 'shirim' / 'blank.html').write_text(redirect(f'/{quote(BLANK)}/'), encoding='utf-8')
+if (SITE / LEARN / 'index.html').exists(): (ROOT / 'shirim' / 'kriat-tavim.html').write_text(redirect(f'/{quote(LEARN)}/'), encoding='utf-8')
 (SITE / 'מתחילים.html').write_text(redirect('/' + BEG), encoding='utf-8')   # the first address, live for a few minutes on 7.12
 for sid in ids:
     os.makedirs(ROOT / 'shirim' / sid)
@@ -122,7 +131,7 @@ for sid in ids:
 # ---- for Google: sitemap + robots ----
 import datetime
 day = datetime.date.today().isoformat()
-urls = [DOM] + [DOM + quote(n) for n in LVL.values()] + [DOM + quote(n) for n in HOL.values()] + ([DOM + quote(BLANK) + '/'] if (SITE / BLANK / 'index.html').exists() else []) + [DOM + s for s in ids] + [DOM + 'ma-hatav/']
+urls = [DOM] + [DOM + quote(n) for n in LVL.values()] + [DOM + quote(n) for n in HOL.values()] + ([DOM + quote(BLANK) + '/'] if (SITE / BLANK / 'index.html').exists() else []) + ([DOM + quote(LEARN) + '/'] if (SITE / LEARN / 'index.html').exists() else []) + [DOM + s for s in ids] + [DOM + 'ma-hatav/']
 pic = lambda u: (f'<image:image><image:loc>{DOM}img/{u[len(DOM):]}.png</image:loc></image:image>' if u[len(DOM):] in ids and (SITE / 'img' / f'{u[len(DOM):]}.png').exists() else '')   # the sheet picture of a song page (Google Images)
 (SITE / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
     + ''.join(f'<url><loc>{u}</loc><lastmod>{day}</lastmod>{pic(u)}</url>\n' for u in urls) + '</urlset>\n', encoding='utf-8')

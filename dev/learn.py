@@ -5,7 +5,8 @@
 # The page frame (header, footer, styles) is taken from beta/shirim/access.html, which song_pages.py writes just before.
 import asyncio, json, html, re, subprocess, sys, time, os
 from playwright.async_api import async_playwright
-OUT = 'beta/shirim/kriat-tavim.html'
+MAIN = '--main' in sys.argv   # production copy: beta/shirim-main (build_main copies it to shirim/), framed by the production access.html
+OUT = 'beta/shirim-main/kriat-tavim.html' if MAIN else 'beta/shirim/kriat-tavim.html'
 SITE = 'https://rediez.co.il/ma-hatav/'
 LET = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 NAMES = {'C': 'דו', 'D': 'רה', 'E': 'מי', 'F': 'פה', 'G': 'סול', 'A': 'לה', 'B': 'סי'}
@@ -329,7 +330,7 @@ restart();show();
       addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up)})});
   lay();new ResizeObserver(lay).observe(F);addEventListener('load',lay)})();
 </script>"""
-t = open('beta/shirim/access.html', encoding='utf-8').read()
+t = open(('beta/shirim-main' if MAIN else 'beta/shirim') + '/access.html', encoding='utf-8').read()
 title = 'קריאת תווים – מדריך למתחילים עם תרגול'
 desc = 'איך קוראים תווים: החמשה, מפתח סול, התווים מדו עד דו, התווים על המקלדת, דיאז, במול ובקר – עם דוגמאות לשמיעה ותרגול בתוך העמוד.'
 t = re.sub(r'<title>[^<]*</title>', f'<title>{E(title)}</title>', t)

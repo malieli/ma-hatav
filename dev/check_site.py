@@ -53,7 +53,7 @@ def pages(t):
     if t == 'main':
         d = ROOT / 'shirim'
         songs = sorted(p.parent.name for p in d.glob('*/index.html') if '<script>const PAGE=' in p.read_text(encoding='utf-8'))
-        lists = [f'/ma-hatav/shirim/{n}' for n in ('', 'beginners.html', 'intermediate.html', 'advanced.html', 'contact.html', 'access.html', 'terms.html', 'privacy.html', 'blank.html') if (d / (n or 'index.html')).exists() and 'http-equiv="refresh"' not in (d / (n or 'index.html')).read_text(encoding='utf-8')]
+        lists = [f'/ma-hatav/shirim/{n}' for n in ('', 'beginners.html', 'intermediate.html', 'advanced.html', 'contact.html', 'access.html', 'terms.html', 'privacy.html', 'kriat-tavim.html', 'blank.html') if (d / (n or 'index.html')).exists() and 'http-equiv="refresh"' not in (d / (n or 'index.html')).read_text(encoding='utf-8')]
         return '/ma-hatav/', [f'/ma-hatav/shirim/{s}/' for s in songs], lists   # after site_pages these are redirects to rediez.co.il — then only the game is left here
     # site: every page in the sitemap
     sm = (SITE / 'sitemap.xml').read_text(encoding='utf-8')

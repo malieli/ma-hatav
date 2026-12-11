@@ -919,4 +919,4 @@ def blank():
     return t.replace('</style>',css,1)
 open(f'{OUT}/blank.html','w').write(blank());print(f'wrote {OUT}/blank.html')
 # קריאת תווים guide (Mali 11.12, beta only for now): dev/learn.py uses access.html above as its frame
-if '--main' not in sys.argv: subprocess.run([sys.executable,'dev/learn.py'],check=True)
+subprocess.run([sys.executable,'dev/learn.py']+(['--main'] if '--main' in sys.argv else []),check=True)   # approved for production 11.12
