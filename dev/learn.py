@@ -113,7 +113,7 @@ EXA = [name(x.split(' ')[0]) for x in EX['ex'][0].split(',')]   # the exercise's
 import random; EXB = sorted(EXA, key=lambda x: random.Random(7).random())   # the name chips, mixed (fixed order, so the page doesn't change on every build)
 random.Random(5).shuffle(EXB)
 STEPS = [('hamesha', 'החמשה ומפתח סול'), ('tavim', 'התווים מדו עד דו'), ('tirgul', 'תרגול'), ('klidim', 'התווים על המקלדת'), ('heteq', 'דיאז, במול ובקר')]
-TOC = ''.join(f'<a href="#{a}" data-s="{i+1}"><i aria-hidden="true">{i+1}</i>{t}</a>' for i, (a, t) in enumerate(STEPS))
+TOC = ''.join(f'<a href="#{a}" data-s="{i+1}" aria-label="שלב {i+1}: {t}"><i aria-hidden="true">{i+1}</i><span>{t}</span></a>' for i, (a, t) in enumerate(STEPS))
 ACC = {   # the דיאז / במול / בקר demo: staff picture + keyboard + a short explanation
   'n': ('a-n', {'G4': NOTE_COL['G']}, 'זה סול. בחרו סימן כדי לראות מה הוא עושה.'),
   's': ('a-s', {'G#4': '#ffc928'}, 'סול דיאז: חצי טון מעל סול. בפסנתר זה הקליד השחור שמימין לסול.'),
@@ -124,7 +124,7 @@ ACCDATA = {k: {'s': SV[e], 'k': keyboard(('4',), play=False, hl=hl, label='מק�
 BODY = f"""<section class="hero" aria-labelledby="pageTitle"><div class="hin"><div><h1 id="pageTitle">קריאת תווים – מדריך למתחילים</h1>
 <p>קריאת תווים מתחלקת לשני תחומים: קריאת הצלילים – איזה תו לנגן, וקריאת הקצב – כמה זמן הוא נמשך. כאן נתחיל מקריאת הצלילים, בחמישה שלבים קצרים. אפשר ללחוץ על כל תו ולשמוע אותו, ובסוף כל שלב יש בדיקה קטנה.</p></div></div></section>
 <main class="learn">
-<nav class="toc" aria-label="השלבים בעמוד"><div class="tl">{TOC}</div><p class="tp" aria-live="polite"></p></nav>
+<nav class="toc" aria-label="השלבים בעמוד"><div class="tl">{TOC}</div><p class="tp" aria-live="polite">חמישה שלבים</p></nav>
 
 <section id="hamesha" aria-labelledby="h-hamesha"><h2 id="h-hamesha"><span class="sn">שלב 1</span>החמשה ומפתח סול</h2>
 <p>את התווים כותבים על <b>חמשה</b> – חמישה קווים מקבילים. את הצליל מזהים לפי המקום שלו בחמשה: ככל שהתו גבוה יותר בחמשה, הצליל גבוה יותר.</p>
@@ -193,7 +193,7 @@ BODY = f"""<section class="hero" aria-labelledby="pageTitle"><div class="hin"><d
 <div class="qgo"><a class="go" href="../">למשחק תו-לי</a><a class="lk" href="beginners.html">תווים למתחילים ←</a></div>
 </section>
 </main>"""
-CSS = """.hero .hin p{max-width:none}.learn{font-size:17px;line-height:1.7;padding-bottom:30px}
+CSS = """.hero .hin p{max-width:none;margin-bottom:0}.hero .hin{padding-bottom:18px}.learn{font-size:17px;line-height:1.7;padding-bottom:30px}
 .learn h2{display:flex;align-items:baseline;gap:10px;font-size:24px;margin:40px 0 8px}.learn h2::before{display:none}.learn h2 .sn{font-size:14px;font-weight:600;color:#1a6f9a;background:#2fa6d81a;border-radius:999px;padding:1px 10px}.learn h3{font-size:19px;margin:26px 0 4px}
 .learn ul{padding-inline-start:22px;margin:0 0 12px}.learn li{margin:3px 0}.learn .aside{font-size:15.5px;opacity:.8}.learn a{color:#1a6f9a}
 .toc{position:sticky;top:61px;z-index:4;background:#f4f7fb;padding:8px 0 6px;border-bottom:1px solid #1f234014;margin-bottom:4px}
@@ -246,7 +246,7 @@ CSS = """.hero .hin p{max-width:none}.learn{font-size:17px;line-height:1.7;paddi
 .fin img{width:120px;height:auto;flex:none}.fin b{display:block;font-size:22px;color:#2e8a46;margin-bottom:4px}.fin span{font-size:16px}.fin[hidden]{display:none}.fin.pop{animation:okIn .6s cubic-bezier(.45,0,.2,1)}
 @keyframes okIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (max-width:600px){.fin{flex-direction:column;text-align:center;gap:8px}.co.pics{flex-direction:column;align-items:center}.co .pb{width:190px}.learn{font-size:16px}.three{grid-template-columns:1fr;gap:10px}.sv .w,.kb svg.w{display:none!important}.sv .n,.kb svg.n{display:block!important}.sv{max-width:330px!important}.three .sv{max-width:230px!important}
-.qbtns{gap:4px}.qbtns button{font-size:14.5px;padding:9px 0}.wk text{font-size:15px}.kb{padding:8px}.ap{grid-template-columns:1fr;gap:6px}.krows .kx{flex-direction:column;gap:8px}.krows .kx svg{width:100%;max-width:280px}.krows .kx figcaption{text-align:center;font-size:15px}.ab button{padding:8px 12px;font-size:15px}.toc{top:55px}.learn h2{font-size:21px}}
+.qbtns{gap:4px}.qbtns button{font-size:14.5px;padding:9px 0}.wk text{font-size:15px}.kb{padding:8px}.ap{grid-template-columns:1fr;gap:6px}.krows .kx{flex-direction:column;gap:8px}.krows .kx svg{width:100%;max-width:280px}.krows .kx figcaption{text-align:center;font-size:15px}.ab button{padding:8px 12px;font-size:15px}.toc{top:55px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}.tl{gap:6px}.tl a span{display:none}.tl i{width:28px;height:28px;font-size:13px}.tp{margin:0;font-size:14px}.learn h2{font-size:21px}}
 @media (prefers-reduced-motion:reduce){.nh,.qbtns button,.co button,.tl i,.chk{transition:none;animation:none}}
 </style>"""
 G = open('beta/game.js').read()
@@ -274,7 +274,7 @@ keys(document.querySelector('.kb:not(.kb1)'));document.querySelectorAll('.kx').f
 // progress: 5 steps, each closed by a small check (Mali 11.12); remembered in this browser
 const STEPS=document.querySelectorAll('.tl a'),N=STEPS.length;let DONE=[];try{DONE=JSON.parse(localStorage.getItem('rediez-learn')||'[]')}catch(e){}
 function show(){STEPS.forEach(a=>{const d=DONE.includes(+a.dataset.s);a.classList.toggle('done',d);a.querySelector('i').setAttribute('aria-label',d?'הושלם':'')});
-  document.querySelector('.tp').textContent=DONE.length?('השלמתם '+DONE.length+' מתוך '+N+' שלבים'+(DONE.length===N?' ✓':'')):'';
+  document.querySelector('.tp').textContent=DONE.length?('השלמתם '+DONE.length+' מתוך '+N+' שלבים'+(DONE.length===N?' ✓':'')):'חמישה שלבים';
   document.querySelector('.fin').hidden=DONE.length<N;
   document.querySelectorAll('[data-step]').forEach(c=>{if(DONE.includes(+c.dataset.step))c.classList.add('done')})}
 function done(step,msgEl){const first=!DONE.includes(step);if(first){DONE.push(step);try{localStorage.setItem('rediez-learn',JSON.stringify(DONE))}catch(e){}}show();
