@@ -187,7 +187,7 @@ def page(sid,P,s,more=''):
     return f'''<!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>{E(P['title'])} | רה דיאז</title>
+<title>{E(P['title'])}</title>
 <meta name="description" content="{E(P['description'])}">
 <link rel="canonical" href="{url}">
 <meta name="tavli-song" content="{E(s['t'])}">
@@ -486,7 +486,7 @@ HOLS={'חנוכה':'hanukkah','פורים':'purim','פסח':'pesach','שבת ו�
 def hol_h1(h): return 'תווים למוזיקה קלאסית' if h.startswith('מוזיקה') else 'תווים לשירי '+h
 def index(data,only=None,T=None,hol=None):
     """the songs list. only = a level ('מתחילים') for the beginners page (Mali, 7.12): the same list, with only that level's songs"""
-    T=T or dict(title='תווים לשירים להורדה – עם שמות התווים, להדפסה ולנגינה | רה דיאז',desc='תווים לשירים לילדים, עם שם מתחת לכל תו: שירי חגים, שיר השמחה ועוד. להאזנה, להדפסה ולתרגול במשחק תו-לי.',
+    T=T or dict(title='תווים לשירים להורדה – עם שמות התווים, להדפסה ולנגינה',desc='תווים לשירים לילדים, עם שם מתחת לכל תו: שירי חגים, שיר השמחה ועוד. להאזנה, להדפסה ולתרגול במשחק תו-לי.',
         canon=f'{SITE}shirim/',h1='תווים לשירים להורדה',p='שירים מוכרים בתווים פשוטים, עם שם מתחת לכל תו – להדפסה, לנגינה ולתרגול.')
     # the level buttons (Mali, 7.12): each leads to its own page; on a level page its button is marked and "כל השירים" leads back
     cnt={l:sum(1 for x in PAGES if level(data[x])[1]==l) for l in LEVELS}
@@ -709,13 +709,13 @@ for sid,t in HTML.items():
     open(f'{OUT}/{sid}/index.html','w').write(t);open(f'{OUT}/sheets/{sid}.html','w').write(more);open(f'{OUT}/sheets/{sid}-z.html','w').write(zm)
     print('wrote',f'{OUT}/{sid}/index.html',len(t)//1024,'KB + sheets',len(more)//1024,'KB')
 HOLPAGES.update(h for h in HOLS if sum(1 for x in PAGES if PAGES[x].get('holiday','')==h)>=2)
-LEVEL_T={'מתחילים':dict(title='תווים למתחילים – שירים קלים עם שמות התווים, להדפסה ולנגינה | רה דיאז',
+LEVEL_T={'מתחילים':dict(title='תווים למתחילים – שירים קלים עם שמות התווים, להדפסה ולנגינה',
     desc='תווים למתחילים: שירים קלים ומוכרים, עם שם מתחת לכל תו – להאזנה, להדפסה ולנגינה בפסנתר, בחליל או בכל כלי.',h1='תווים למתחילים',
     p='שירים קלים ומוכרים לנגינה ראשונה: מעט תווים שונים, בלי קפיצות גדולות, ובלי הרבה דיאזים ובמולים. מתחת לכל תו מופיע השם שלו.'),
-  'בינוני':dict(title='תווים ברמה בינונית – שירים עם שמות התווים, להדפסה ולנגינה | רה דיאז',
+  'בינוני':dict(title='תווים ברמה בינונית – שירים עם שמות התווים, להדפסה ולנגינה',
     desc='תווים ברמה בינונית: שירים מוכרים עם שם מתחת לכל תו, לנגנים שכבר מכירים את התווים – להאזנה, להדפסה ולנגינה.',h1='תווים ברמה בינונית',
     p='שירים לנגנים שכבר מכירים את התווים: טווח רחב יותר, קפיצות, תווים קצרים, ולפעמים דיאז או במול. מתחת לכל תו מופיע השם שלו.'),
-  'מתקדם':dict(title='תווים למתקדמים – שירים עם שמות התווים, להדפסה ולנגינה | רה דיאז',
+  'מתקדם':dict(title='תווים למתקדמים – שירים עם שמות התווים, להדפסה ולנגינה',
     desc='תווים למתקדמים: שירים ויצירות עם שם מתחת לכל תו, עם יותר דיאזים ובמולים וקצב מורכב – להאזנה, להדפסה ולנגינה.',h1='תווים למתקדמים',
     p='שירים ויצירות לנגנים מנוסים: יותר דיאזים ובמולים, טווח רחב וקצב מורכב יותר. מתחת לכל תו מופיע השם שלו.')}
 for l,(f,_) in LEVELS.items():
@@ -731,14 +731,14 @@ for h,sl in HOLS.items():   # one page per holiday with 2+ songs (Mali 9.12, bet
         continue
     ids=[x for x in PAGES if PAGES[x].get('holiday','')==h];names=', '.join(data[x]['t'] for x in ids[:3])
     H1=hol_h1(h);what='היצירות' if h.startswith('מוזיקה') else 'שירי '+h
-    T=dict(title=f'{H1} – {names} ועוד, עם שמות התווים | רה דיאז',desc=f'{H1}: {names} ועוד – עם שם מתחת לכל תו, להאזנה, להדפסה ולנגינה בכל כלי.',
+    T=dict(title=f'{H1} – {names} ועוד, עם שמות התווים',desc=f'{H1}: {names} ועוד – עם שם מתחת לכל תו, להאזנה, להדפסה ולנגינה בכל כלי.',
            canon=f'{SITE}shirim/hag-{sl}.html',h1=H1,p=f'כל {what} באתר במקום אחד: {names} ועוד. מתחת לכל תו מופיע השם שלו, ואפשר להאזין, להדפיס ולתרגל במשחק.')
     open(f,'w').write(index(data,None,T,hol=h));print('wrote',f)
 open(f'{OUT}/index.html','w').write(index(data));print(f'wrote {OUT}/index.html')
 # contact page (Mali, 8.12): the list page's frame with a form instead of the songs; messages go to her e-mail through Formspree (her form xaejnjnl)
 FORM='https://formspree.io/f/xaejnjnl'
 def contact():
-    t=index(data,None,dict(title='צור קשר | רה דיאז',desc='שאלה, הערה או בקשה לשיר? כתבו לנו.',canon=f'{SITE}shirim/contact.html',h1='צור קשר',p=''))
+    t=index(data,None,dict(title='צור קשר',desc='שאלה, הערה או בקשה לשיר? כתבו לנו.',canon=f'{SITE}shirim/contact.html',h1='צור קשר',p=''))
     i=t.index('<section class="hero"');j=t.index('</main>')+len('</main>')
     body=f"""<section class="hero" aria-labelledby="pageTitle"><div class="hin"><div><h1 id="pageTitle">צור קשר</h1>
 <p>שאלה, הערה, טעות בתווים או בקשה לשיר? נשמח לשמוע.</p></div></div></section>
@@ -763,7 +763,7 @@ f.innerHTML='<div class="ok"><span class="tick" aria-hidden="true"><svg viewBox=
     return t.replace('</style>',css,1)
 open(f'{OUT}/contact.html','w').write(contact());print(f'wrote {OUT}/contact.html')
 def access():   # accessibility statement (הצהרת נגישות), Mali 9.12 — coordinator: מלי ארואסטי, mali.aroesti@gmail.com
-    t=index(data,None,dict(title='הצהרת נגישות | רה דיאז',desc='הצהרת הנגישות של אתר רה דיאז ומשחק קריאת התווים תו-לי.',canon=f'{SITE}shirim/access.html',h1='הצהרת נגישות',p=''))
+    t=index(data,None,dict(title='הצהרת נגישות',desc='הצהרת הנגישות של אתר רה דיאז ומשחק קריאת התווים תו-לי.',canon=f'{SITE}shirim/access.html',h1='הצהרת נגישות',p=''))
     i=t.index('<section class="hero"');j=t.index('</main>')+len('</main>')
     body="""<section class="hero" aria-labelledby="pageTitle"><div class="hin"><div><h1 id="pageTitle">הצהרת נגישות</h1>
 <p>אתר רה דיאז ומשחק קריאת התווים תו-לי נבנו כך שכל אחד יוכל להשתמש בהם, גם אנשים עם מוגבלות.</p></div></div></section>
@@ -799,7 +799,7 @@ def access():   # accessibility statement (הצהרת נגישות), Mali 9.12 �
 open(f'{OUT}/access.html','w').write(access());print(f'wrote {OUT}/access.html')
 
 def legal(fn,title,desc,h1,lead,body):   # terms of use + privacy policy (Mali 10.12, like tavisraeli.co.il; switch legal) — same frame as the accessibility statement
-    t=index(data,None,dict(title=title+' | רה דיאז',desc=desc,canon=f'{SITE}shirim/{fn}',h1=h1,p=''))
+    t=index(data,None,dict(title=title,desc=desc,canon=f'{SITE}shirim/{fn}',h1=h1,p=''))
     i=t.index('<section class="hero"');j=t.index('</main>')+len('</main>')
     t=t[:i]+f'<section class="hero" aria-labelledby="pageTitle"><div class="hin"><div><h1 id="pageTitle">{h1}</h1>\n<p>{lead}</p></div></div></section>\n<main class="doc">\n{body}\n</main>'+t[j:]
     return t.replace('</style>',""".doc{line-height:1.7;font-size:17px;padding-bottom:34px}.doc>*{max-width:720px}.doc h2{font-size:21px;margin:26px 0 8px;display:block}.doc h2::before{display:none}.doc ul{padding-inline-start:22px;margin:0}.doc li{margin:4px 0}.doc a{color:#1a6f9a}
@@ -876,7 +876,7 @@ BLANK=[   # (group, [(file without .pdf, title, details)]) — Mali's own words 
 ]
 def blank():
     E=html.escape
-    t=index(data,None,dict(title='דפי תווים ריקים להורדה והדפסה – חמשות, פסנתר, טאבים לגיטרה | רה דיאז',
+    t=index(data,None,dict(title='דפי תווים ריקים להורדה והדפסה – חמשות, פסנתר, טאבים לגיטרה',
         desc='דפי תווים ריקים בחינם להורדה והדפסה: חמשות במפתח סול ובמפתח פה, דף לפסנתר, טאבים לגיטרה, דף לתופים ודפים גדולים לילדים.',
         canon=f'{SITE}shirim/blank.html',h1='דפי תווים ריקים',p=''))
     i=t.index('<section class="hero"');j=t.index('</main>')+len('</main>')
