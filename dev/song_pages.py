@@ -850,28 +850,28 @@ if LEGAL_ON:
 
 # blank sheet-music pages (Mali 11.12): the old Re Diez post /דפי_תווים/ (2012) brought back in the site's style, with ALL its 14 PDFs as they were.
 # The PDFs + small previews live in beta/shirim/blank/ (same file names as on the old site: /wp-content/uploads/2012/08/<name>.pdf). Switch 'blank'.
-BLANK=[   # (group, [(file without .pdf, title, details)])
+BLANK=[   # (group, [(file without .pdf, title, details)]) — Mali's own words from the old post (11.12: keep her text)
  ('חמשות',[
-  ('דפי_תווים_ריקים','דף תווים נקי ומחויך','עם מקום לשם השיר, בלי מפתח, בלי תיבות ובלי משקל · 10 חמשות · מומלץ'),
-  ('no_clef_no_bars_no_time','דף תווים נקי','בלי מפתח, בלי תיבות ובלי משקל · 8 חמשות'),
-  ('no_clef_no_bars_no_time_130','דף תווים ענק','חמשות גדולות, מתאים לילדים · בלי מפתח, בלי תיבות ובלי משקל'),
-  ('sol_no_bars_no_time','מפתח סול','בלי תיבות ובלי משקל · 8 חמשות'),
-  ('sol_bars_32_no_time','מפתח סול עם 32 תיבות','4 תיבות בכל חמשה, בלי משקל'),
-  ('fa_no_bars_no_time','מפתח פה','בלי תיבות ובלי משקל · 8 חמשות'),
-  ('fa_bars_32_no_time','מפתח פה עם 32 תיבות','4 תיבות בכל חמשה, בלי משקל'),
-  ('מחברת-תווים','מחברת תווים כמו של פעם','דף פשוט לאורך · 7 חמשות'),
+  ('דפי_תווים_ריקים','דף תווים נקי ומחוייך','בלי מפתח, בלי חלוקה לתיבות ובלי משקל (מומלץ)'),
+  ('no_clef_no_bars_no_time','דף תווים נקי','בלי מפתח, בלי חלוקה לתיבות ובלי משקל'),
+  ('no_clef_no_bars_no_time_130','דף תווים ענק','מתאים לילדים, בלי מפתח, בלי חלוקה לתיבות ובלי משקל'),
+  ('sol_no_bars_no_time','דף תווים במפתח סול','בלי חלוקה לתיבות ובלי משקל'),
+  ('sol_bars_32_no_time','דף תווים במפתח סול עם 32 תיבות','בלי משקל'),
+  ('fa_no_bars_no_time','דף תווים במפתח פה','בלי חלוקה לתיבות ובלי משקל'),
+  ('fa_bars_32_no_time','דף תווים במפתח פה עם 32 תיבות','בלי משקל'),
+  ('מחברת-תווים','מחברת תווים פשוטה כמו של פעם','לאורך'),
  ]),
  ('פסנתר',[
-  ('דף-תווים-לפסנתר','דף תווים לפסנתר','שתי חמשות מחוברות: מפתח סול ומפתח פה · 5 שורות'),
+  ('דף-תווים-לפסנתר','דף תווים לפסנתר','שתי חמשות, אחת במפתח סול ואחת במפתח פה'),
  ]),
  ('גיטרה',[
-  ('guitar_no_bars_no_time','דף טאבים לגיטרה','בלי תיבות ובלי משקל · 8 שורות'),
-  ('guitar_no_clef_no_bars_no_time','דף לגיטרה – 6 קווים','בלי מפתח, בלי תיבות ובלי משקל'),
-  ('guitar_no_clef_no_bars_no_time_130','דף ענק לגיטרה','קווים גדולים, מתאים במיוחד לילדים'),
+  ('guitar_no_bars_no_time','דף טאבים לגיטרה','בלי חלוקה לתיבות ובלי משקל'),
+  ('guitar_no_clef_no_bars_no_time','דף תווים לגיטרה (6 שורות)','בלי מפתח, בלי חלוקה לתיבות ובלי משקל'),
+  ('guitar_no_clef_no_bars_no_time_130','דף תווים ענק לגיטרה','מתאים במיוחד לילדים, בלי מפתח, בלי חלוקה לתיבות ובלי משקל'),
  ]),
  ('תופים',[
-  ('drums_no_bars_no_time','דף תווים לתופים','בלי תיבות ובלי משקל · 8 חמשות'),
-  ('drums_bars_32_no_time','דף תווים לתופים עם 32 תיבות','4 תיבות בכל חמשה, בלי משקל'),
+  ('drums_no_bars_no_time','דף תווים לתופים','בלי חלוקה לתיבות ובלי משקל'),
+  ('drums_bars_32_no_time','דף תווים לתופים עם 32 תיבות','בלי משקל'),
  ]),
 ]
 def blank():
@@ -888,9 +888,22 @@ def blank():
                      f'<b>{E(ti)}</b><small>{E(dt)}</small><em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>הורדה · PDF</em></a></li>')
         groups+='</ul></section>'
     body=f"""<section class="hero" aria-labelledby="pageTitle"><div class="hin"><div><h1 id="pageTitle">דפי תווים ריקים להורדה והדפסה</h1>
-<p>פעם היינו הולכים לחנות וקונים מחברת תווים. היום מספיק לבחור דף, להוריד ולהדפיס – בחינם.</p></div></div></section>
-<main class="blank">{groups}</main>"""
-    css=""".blank{padding-bottom:34px}.blank .bg{margin:0 0 26px}.blank h2{font-size:21px;margin:0 0 12px;display:block}.blank h2::before{display:none}
+<p>פעם היינו הולכים לחנות וקונים מחברת תווים. אני זוכרת את המחברת הראשונה שלי, המחברת של חלילית, שהיא חצי עמוד ומתפרסת על הצד, עם שורות גדולות כאלו.</p>
+<p>אחרי כמה שנים כבר היה איזה טמפלט בוורד שהיה אפשר להדפיס. ועכשיו פשוט מחפשים באינטרנט לא יותר משתי דקות ומוצאים בדיוק מה שרוצים, אם הסולם המתאים והמפתח הנכון, אפילו את הקצב אפשר לקבוע.</p></div></div></section>
+<main class="blank"><h2 class="bh">דפי תווים (חינם) להורדה והדפסה</h2>
+<p class="bi">לפניכם רשימה של מגוון דפי תווים, מכל מיני סוגים, עם חמשה אחת או יותר. ניתן ללחוץ על הלינק ולהדפיס את הקובץ.</p>
+{groups}
+<section class="bt" aria-labelledby="b-tool"><h2 id="b-tool">כלי ליצירת דפי תווים</h2>
+<p>אם זה לא מספיק, אז אפשר ליצור איזה דף תווים שרוצים מהאתר הזה – <a href="https://www.blanksheetmusic.net/" target="_blank" rel="noopener" dir="ltr">blanksheetmusic</a>. ניתן לקבוע באתר את:</p>
+<ul><li>סוג המפתח, מפתח סול/פה/אלט/טנור והמון אופציות לגיטריסטים, טאבים של שישה מיתרים, חמישה מיתרים, ועוד כל מיני מספרי מיתרים שאפשר ליצור לגיטרה</li>
+<li>ניתן ליצור מקבץ של חמשות, כמו זוג של מפתח סול ומפתח פה, מתאים לפסנתר</li>
+<li>ניתן להגדיל את החמשה ולהקטין אותה כמה שרוצים, מתאים לילדים שמתחילים ללמוד</li>
+<li>מספר החמשות בדף גם כן ניתן לבחירה, וניתן לשנות אותו מ־5 עד 15, כאשר ברירת המחדל היא 10</li>
+<li>ניתן להוסיף משקל</li>
+<li>ניתן לקבוע את מספר הדיאזים והבמולים בעמוד, לפי הסולם שאתה מעוניין</li></ul></section></main>"""
+    css=""".blank{padding-bottom:34px}.blank .bg{margin:0 0 26px}.blank .bh{font-size:23px;margin:0 0 6px}.blank .bi{margin:0 0 22px;max-width:720px;line-height:1.6}
+.blank .bt{max-width:720px;line-height:1.7;font-size:17px;margin-top:10px}.blank .bt ul{padding-inline-start:22px;margin:0}.blank .bt li{margin:4px 0}.blank .bt a{color:#1a6f9a}
+.hero .hin p+p{margin-top:8px}.blank h2{font-size:21px;margin:0 0 12px;display:block}.blank h2::before{display:none}
 .bl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
 .bl a{display:flex;flex-direction:column;gap:3px;color:inherit;text-decoration:none;height:100%}
 .bl .th{display:block;background:#fff;border-radius:6px;box-shadow:0 1px 8px #1f234018;padding:6px;margin-bottom:8px;transition:transform .3s cubic-bezier(.45,0,.2,1),box-shadow .3s cubic-bezier(.45,0,.2,1)}
