@@ -270,6 +270,10 @@ PIANOJS = G[G.index('//PIANO —'):G.index('\n//PIANO-END')]
 JS = """<script>
 %s
 const ROOT='../../';let AC=null,PL=null;
+// iPhone (Mali 11.12: no sound on her phone): play even when the phone is on silent, and unlock the sound on the first real tap (iOS only accepts touchend/click, not pointerdown)
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function unlockAudio(){try{ac();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
+['touchend','click','keydown'].forEach(ev=>addEventListener(ev,function u(){unlockAudio();if(AC&&AC.state==='running')removeEventListener(ev,u,true)},true));
 function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
   if(!PL)PL=fetch(ROOT+'sounds/piano-ms.json').then(r=>r.json()).then(s=>PIANO.init(AC,s)).catch(()=>{});return AC}
 function beep(m,t,d){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.22,t+.01);g.gain.setTargetAtTime(0,t+d*.8,.08);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.4)}
@@ -285,7 +289,7 @@ document.querySelectorAll('figure.fx').forEach(f=>{const M=JSON.parse(f.dataset.
   f.querySelector('.sv').addEventListener('click',e=>{const hs=vis(f);let b=-1,bd=1e9;hs.forEach((h,i)=>{const r=h.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-e.clientX)+Math.abs(r.top+r.height/2-e.clientY)*.3;if(d<bd){bd=d;b=i}});if(b>=0){play(M[b]);pulse(hs[b],450)}});
   const lp=f.querySelector('.lp');if(lp)lp.addEventListener('click',()=>seq(M,.62,vis(f)));
   const an=f.querySelector('.ans');if(an)an.addEventListener('click',()=>{const on=an.getAttribute('aria-pressed')!=='true';an.setAttribute('aria-pressed',on);an.textContent=on?'הסתרת התשובות':'הצגת התשובות';f.classList.toggle('nonames',!on)})});
-function keys(root,cb){root.querySelectorAll('.key[role=button]').forEach(k=>{const go=()=>{play(+k.dataset.m,0,1.2);pulse(k,350);if(cb)cb(k)};k.addEventListener('pointerdown',e=>{e.preventDefault();go()});k.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})})}
+function keys(root,cb){root.querySelectorAll('.key[role=button]').forEach(k=>{const go=()=>{play(+k.dataset.m,0,1.2);pulse(k,350);if(cb)cb(k)};k.addEventListener('pointerdown',e=>{e.preventDefault();if(e.pointerType==='mouse')go()});k.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')go()});k.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})})}
 keys(document.querySelector('.kb:not(.kb1)'));document.querySelectorAll('.kx').forEach(f=>keys(f));
 // progress: 5 steps, each closed by a small check (Mali 11.12); remembered in this browser
 const STEPS=document.querySelectorAll('.tl a'),N=STEPS.length;let DONE=[];try{DONE=JSON.parse(localStorage.getItem('rediez-learn')||'[]')}catch(e){}
