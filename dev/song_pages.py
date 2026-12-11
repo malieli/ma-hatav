@@ -153,8 +153,8 @@ def page(sid,P,s,more=''):
     NOCOL=ADV or (MIDMONO and lv0=='בינוני')   # intermediate = note names but no colours (Mali 9.12, features.json site.midmono)
     H2=hands2(sid,s)
     verrow2=('<div class="vwrap" data-feature="hands2"><div class="vtabs htabs" role="group" aria-label="גרסה"><button type="button" data-h="" class="on">מנגינה</button><button type="button" data-h="2">שתי ידיים</button></div></div>') if H2 and not s.get('sh') else ''
-    verrow=('<div class="vwrap" data-feature="versions"><div class="vtabs" role="group" aria-label="גרסה"><button type="button" data-v="s" class="on">גרסה קצרה</button><button type="button" data-v="">גרסה מלאה</button></div></div>') if s.get('sh') else ''
-    if H2 and s.get('sh'):verrow=verrow.replace('גרסה מלאה</button>','גרסה מלאה</button><button type="button" data-h="2" data-feature="hands2">שתי ידיים</button>')   # three versions in one row (Mali 11.12, minuet)
+    verrow=('<div class="vwrap" data-feature="versions"><div class="vtabs" role="group" aria-label="גרסה"><button type="button" data-v="s" class="on">קצר</button><button type="button" data-v="">מלא</button></div></div>') if s.get('sh') else ''
+    if H2 and s.get('sh'):verrow=verrow.replace('מלא</button>','מלא</button><button type="button" data-h="2" data-feature="hands2">שתי ידיים</button>')   # three versions in one row (Mali 11.12, minuet)
     # several keys (switch songkeys): every key's sheet is in the page, the chosen one shows; ?key=G opens that one
     keyrow=('<div class="ktabs noprint" data-feature="songkeys" role="group" aria-label="סולם">'+''.join(f'<button type="button" data-k="{v["k"]}"{" class=on" if i==0 else ""}>{key_full(v["k"],minor)}</button>' for i,v in enumerate(KS))+'</div>') if len(KS)>1 else ''
     # phone: a second layout for note names OFF, only where it differs (lines keep 2 bars; with names on, crowded bars get a line each) — Mali 9.12, לרגו
