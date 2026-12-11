@@ -95,6 +95,10 @@ def chk(step, q, opts, ok, pic=''):   # a small check at the end of a section: t
     b = ''.join(f'<button type="button"{" data-ok=\"1\"" if o == ok else ""}>{o}</button>' for o in opts)
     return (f'<div class="chk" data-step="{step}"><p class="cq"><span class="cn">בדיקה קטנה</span>{q}</p>{pic}<div class="co" role="group" aria-label="תשובות">{b}</div>'
             f'<p class="cm" role="status" aria-live="polite"></p></div>')
+def pchk(step, q, pics, ok, m):   # choose the right picture (Mali 11.12: 'click the right staff' instead of words); pics = example ids, ok = the right one, m = its midi
+    b = ''.join(f'<button type="button" class="pb"{" data-ok=\"1\"" if k == ok else ""} aria-label="חמשה {i+1}"><span class="nonames">{SV[k]}</span></button>' for i, k in enumerate(pics))
+    return (f'<div class="chk" data-step="{step}" data-m="{m}"><p class="cq"><span class="cn">בדיקה קטנה</span>{q}</p><div class="co pics" role="group" aria-label="תשובות">{b}</div>'
+            f'<p class="cm" role="status" aria-live="polite"></p></div>')
 def kchk(step, targets):   # a check on a playable keyboard: tap the right key, five notes one after another (Mali 11.12)
     t = json.dumps([[LET[x], NAMES[x]] for x in targets], ensure_ascii=False)
     return (f'<div class="chk kchk" data-step="{step}" data-t=\'{t}\'><p class="cq"><span class="cn">בדיקה קטנה</span>לחצו על הקליד <b class="kt"></b>.<span class="cc"></span></p>'
@@ -104,6 +108,9 @@ def mchk(step, qs):   # five questions in a row, each a note picture + three ans
     return (f'<div class="chk mchk" data-step="{step}"><p class="cq"><span class="cn">בדיקה קטנה</span>איזה תו זה?<span class="cc"></span></p><div class="cpic nonames" role="img" aria-label="תו עם סימן היתק"></div>'
             f'<div class="co" role="group" aria-label="תשובות"></div><p class="cm" role="status" aria-live="polite"></p><script type="application/json">{d}</script></div>')
 QZ = {q: {'m': midi(q), 'n': NAMES[q[0]], 's': SV['Q-' + q]} for q in QUIZ}
+EXA = [name(x.split(' ')[0]) for x in EX['ex'][0].split(',')]   # the exercise's answers, in order
+import random; EXB = sorted(EXA, key=lambda x: random.Random(7).random())   # the name chips, mixed (fixed order, so the page doesn't change on every build)
+random.Random(5).shuffle(EXB)
 STEPS = [('hamesha', 'החמשה ומפתח סול'), ('tavim', 'התווים מדו עד דו'), ('tirgul', 'תרגול'), ('klidim', 'התווים על המקלדת'), ('heteq', 'דיאז, במול ובקר')]
 TOC = ''.join(f'<a href="#{a}" data-s="{i+1}"><i aria-hidden="true">{i+1}</i>{t}</a>' for i, (a, t) in enumerate(STEPS))
 ACC = {   # the דיאז / במול / בקר demo: staff picture + keyboard + a short explanation
@@ -123,7 +130,7 @@ BODY = f"""<section class="hero" aria-labelledby="pageTitle"><div class="hin"><d
 <p>בתחילת החמשה יש <b>מפתח</b>. הנפוץ ביותר הוא <b>מפתח סול</b>, והוא "מחבק" את הקו השני מלמטה – על הקו הזה יושב הצליל סול. כל שאר התווים נקראים ביחס אליו.</p>
 {fig('sol','התו סול יושב על הקו השני מלמטה, בדיוק איפה שמפתח סול מסתלסל.')}
 <p class="aside">יש גם <b>מפתח פה</b>, שבו מנגנים כלים נמוכים כמו צ'לו, בסון וטובה, וגם יד שמאל בפסנתר. כאן נשתמש במפתח סול.</p>
-{chk(1,'על איזה קו יושב התו סול?',['הקו התחתון','הקו השני מלמטה','הקו האמצעי'],'הקו השני מלמטה')}
+{pchk(1,'איפה יושב התו סול? לחצו על החמשה הנכונה.',['Q-B4','Q-G4','Q-E4'],'Q-G4',67)}
 </section>
 
 <section id="tavim" aria-labelledby="h-tavim"><h2 id="h-tavim"><span class="sn">שלב 2</span>התווים מדו עד דו</h2>
@@ -170,14 +177,16 @@ BODY = f"""<section class="hero" aria-labelledby="pageTitle"><div class="hin"><d
 <p>אפשר לכתוב את הדיאזים והבמולים פעם אחת, ליד המפתח. כך הם תקפים לכל הקטע, וחוסכים לכתוב אותם ליד כל תו. בדוגמה יש דיאז על הקו של פה, ולכן כל פה בקטע הוא פה דיאז – חוץ מהתו האחרון, שלפניו בא בקר.</p>
 {fig('key','סול, פה דיאז, מי, פה (בקר)', label='התווים: סול, פה דיאז, מי, פה. ליד המפתח דיאז אחד, על פה')}
 <h3>תרגיל</h3>
-<p>מה שמות התווים? נסו לבד, ורק אחר כך הציצו בתשובות.</p>
-<figure class="fx nonames" id="exf" data-m="{json.dumps([midi(x.split(' ')[0]) for x in EX['ex'][0].split(',')])}"><div class="sv" role="img" aria-label="תרגיל: שמונה תווים" style="max-width:{EX['ex'][3]}px">{pic('ex')}</div>
-<figcaption><button class="lp" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>האזנה</button><button class="ans" type="button" aria-pressed="false">הצגת התשובות</button></figcaption></figure>
-{mchk(5,[('q-bb',['סי','סי דיאז','סי במול'],'סי במול'),('q-fs',['פה','פה דיאז','פה במול'],'פה דיאז'),('q-eb',['מי','מי דיאז','מי במול'],'מי במול'),('q-cs',['דו','דו דיאז','דו במול'],'דו דיאז'),('q-gs',['סול','סול דיאז','סול במול'],'סול דיאז')])}
+<p>מה שמות התווים? גררו כל שם אל התו שלו (או לחצו על שם ואז על התו). אפשר גם להציץ בתשובות.</p>
+<figure class="fx nonames" id="exf" data-a='{json.dumps(EXA, ensure_ascii=False)}' data-m="{json.dumps([midi(x.split(' ')[0]) for x in EX['ex'][0].split(',')])}"><div class="sv" role="img" aria-label="תרגיל: שמונה תווים" style="max-width:{EX['ex'][3]}px">{pic('ex')}</div>
+<div class="dd" aria-hidden="true"></div>
+<figcaption><button class="lp" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>האזנה</button><button class="ans" type="button" aria-pressed="false">הצגת התשובות</button></figcaption>
+<div class="bank" role="group" aria-label="שמות לגרירה: גררו כל שם אל התו שלו, או לחצו על שם ואז על התו">{''.join(f'<button type="button" class="chip" data-n="{n}">{n}</button>' for n in EXB)}</div><p class="cm dm" role="status" aria-live="polite"></p></figure>
+{mchk(5,[('q-bb',['סי במול','סי','סי דיאז'],'סי במול'),('q-fs',['פה במול','פה','פה דיאז'],'פה דיאז'),('q-eb',['מי במול','מי','מי דיאז'],'מי במול'),('q-cs',['דו במול','דו','דו דיאז'],'דו דיאז'),('q-gs',['סול במול','סול','סול דיאז'],'סול דיאז')])}
 </section>
 
 <section class="next" aria-labelledby="h-next"><h2 id="h-next">ומה הלאה?</h2>
-<p class="fin" hidden>סיימתם את כל חמשת השלבים. כל הכבוד!</p>
+<div class="fin" hidden><img src="../../results/res-win.webp" alt="" width="150" height="150"><div><b>סיימתם את המדריך!</b><span>עברתם את כל חמשת השלבים ואת כל הבדיקות. עכשיו אתם יודעים לקרוא את התווים מדו עד דו, למצוא אותם על המקלדת ולזהות דיאז, במול ובקר.</span></div></div>
 <p>הדרך הכי טובה ללמוד לקרוא תווים היא לקרוא הרבה. בתו-לי התווים מתקדמים אליכם ואתם מזהים אותם, והרמה עולה לאט. ובעמודי השירים יש שם מתחת לכל תו, כך שאפשר לנגן ולקרוא בו בזמן.</p>
 <p>את קריאת הקצב – כמה זמן נמשך כל תו – נלמד בעמוד נפרד.</p>
 <div class="qgo"><a class="go" href="../">למשחק תו-לי</a><a class="lk" href="beginners.html">תווים למתחילים ←</a></div>
@@ -206,18 +215,20 @@ CSS = """.hero .hin p{max-width:none}.learn{font-size:17px;line-height:1.7;paddi
 .quiz{max-width:560px;margin:14px 0 10px}.qrange{display:flex;gap:6px;margin-bottom:10px}
 .qcard{background:#fff;border-radius:16px;padding:14px 16px 12px;box-shadow:0 1px 8px #1f234012;text-align:center}
 .qnote{max-width:230px;margin:0 auto}.qnote.ok .nh{fill:#3fae5a!important}
-.qbtns{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0 4px;direction:rtl}
+.qbtns{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0 4px;direction:ltr}
 .qbtns button,.co button{font:inherit;font-weight:600;font-size:16px;padding:10px 0;border-radius:12px;border:1.5px solid #1f23401f;background:#f4f7fb;color:#1f2340;cursor:pointer;transition:background .2s,border-color .2s}
+.qbtns button{border-radius:4px 4px 12px 12px;background:#fffdf6;box-shadow:inset 0 -4px 0 var(--nc,#1f234014)}
+.qbtns button[data-n="דו"]{--nc:#e5483f80}.qbtns button[data-n="רה"]{--nc:#f28c2880}.qbtns button[data-n="מי"]{--nc:#f2c21b80}.qbtns button[data-n="פה"]{--nc:#3fae5a80}.qbtns button[data-n="סול"]{--nc:#2fa6d880}.qbtns button[data-n="לה"]{--nc:#7e57c280}.qbtns button[data-n="סי"]{--nc:#e35d9c80}
 .qbtns button:hover,.co button:hover{border-color:#1f234055}.qbtns button.no,.co button.no{background:#fde4e2;border-color:#e8453c;animation:sh .35s}.qbtns button.yes,.co button.yes{background:#ddf2e1;border-color:#3fae5a}
 @keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .qmsg{min-height:1.6em;margin:6px 0 0;font-weight:500}.qcount{margin:0;font-size:14px;opacity:.75}
 .qend{background:#fff;border-radius:16px;padding:20px 16px;box-shadow:0 1px 8px #1f234012;text-align:center}.qres{font-size:20px;font-weight:700;margin:0 0 12px}
 .qgo{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 18px}.next .qgo{justify-content:flex-start;margin-top:6px}.learn .go{background:#ffc928;color:#1f2340;box-shadow:none;font-size:16px;padding:10px 22px}.learn .go:active{transform:none}.lk{font-weight:600}
-.chk{margin:22px 0 8px;max-width:560px;border:1.5px dashed #1f23402e;border-radius:16px;padding:14px 16px 10px;background:#ffffff80;transition:border-color .4s,background .4s}
+.chk{margin:24px auto 8px;text-align:center;max-width:560px;border:1.5px dashed #1f23402e;border-radius:16px;padding:14px 16px 10px;background:#ffffff80;transition:border-color .4s,background .4s}
 .chk.done{border-style:solid;border-color:#3fae5a;background:#3fae5a0d}
 .cq{margin:0 0 10px;font-weight:500}.cn{display:inline-block;font-size:13px;font-weight:700;color:#1a6f9a;margin-inline-end:10px}
-.co{display:flex;flex-wrap:wrap;gap:8px}.co button{padding:8px 16px;font-size:15.5px}.cm{min-height:1.5em;margin:8px 0 0;font-weight:500}.cm a{font-weight:600}
-.cpic{max-width:200px;margin:-4px 0 8px;background:#fff;border-radius:12px}.kb1{max-width:340px!important;margin:0 0 4px!important;box-shadow:none!important;padding:6px!important}
+.co{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;direction:ltr}.co.pics{gap:10px}.co .pb{padding:4px 6px;background:#fff;width:160px;border-radius:12px}.co .pb svg{display:block;width:100%;height:auto}.co button{padding:8px 16px;font-size:15.5px}.cm{min-height:1.5em;margin:8px 0 0;font-weight:500}.cm a{font-weight:600}
+.cpic{max-width:200px;margin:-4px auto 8px;background:#fff;border-radius:12px}.kb1{max-width:340px!important;margin:0 auto 4px!important;box-shadow:none!important;padding:6px!important}
 .kb{background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 8px #1f234012;margin:14px 0 6px;max-width:720px}.kb svg{display:block;width:100%;height:auto;direction:ltr}
 .key{cursor:pointer;outline:none}.wk rect{fill:#fff;stroke:#1f234055;stroke-width:1.2}.wk text{font:500 13px Rubik,system-ui,sans-serif;fill:#1f2340b0}.wk.hl text{fill:#1f2340;font-weight:700}.bk rect{fill:#1f2340}.bk.dim rect{fill:#1f234033}
 .wk.on rect,.wk:focus-visible rect{fill:#ffe9a6}.bk.on rect,.bk:focus-visible rect{fill:#5a6080}.kx .key,.ak .key{cursor:default}.kx .key[role=button]{cursor:pointer}.kx .wk.on rect{fill:#ffe9a6!important}
@@ -225,8 +236,15 @@ CSS = """.hero .hin p{max-width:none}.learn{font-size:17px;line-height:1.7;paddi
 .ap{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}.as{max-width:230px;margin:0 auto;width:100%}.ak svg{display:block;width:100%;max-width:260px;margin:0 auto;direction:ltr}
 .ab{display:flex;justify-content:center;gap:8px;margin:12px 0 4px}.ab button{font:inherit;font-weight:600;font-size:16px;display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:999px;border:1.5px solid #1f234026;background:#fff;color:#1f2340;cursor:pointer}
 .ab button span{font-size:20px;line-height:1}.ab button[aria-pressed=true]{background:#1f2340;color:#fff;border-color:#1f2340}.at{text-align:center;margin:6px 0 0;min-height:3.2em}
-.fin{font-size:19px;font-weight:700;color:#2e8a46}
-@media (max-width:600px){.learn{font-size:16px}.three{grid-template-columns:1fr;gap:10px}.sv .w,.kb svg.w{display:none!important}.sv .n,.kb svg.n{display:block!important}.sv{max-width:330px!important}.three .sv{max-width:230px!important}
+.dd{position:absolute;inset:0;pointer-events:none}#exf{position:relative}.slot{position:absolute;transform:translateX(-50%);min-width:42px;height:28px;padding:0 6px;border:1.5px dashed #1f234055;border-radius:8px;background:#fff;pointer-events:auto;font-size:14px;font-weight:700;display:grid;place-items:center;cursor:pointer;transition:background .25s,border-color .25s}
+.slot.over{border-color:#2fa6d8;background:#2fa6d81a}.slot.ok{border:1.5px solid #3fae5a;background:#ddf2e1;color:#1f2340;cursor:default}.slot.no{animation:sh .35s;border-color:#e8453c}
+#exf .sv{padding-bottom:10px}.bank{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 2px}
+.chip{font:inherit;font-weight:700;font-size:15px;padding:6px 14px;border-radius:999px;border:1.5px solid #1f234026;background:#fffdf6;color:#1f2340;cursor:grab;touch-action:none;user-select:none}
+.chip.sel{background:#1f2340;color:#fff}.chip.away{opacity:.3}.chip.ghost{position:fixed;z-index:20;transform:translate(-50%,-60%);pointer-events:none;box-shadow:0 6px 18px #1f234033;cursor:grabbing}.dm{text-align:center}
+.fin{display:flex;align-items:center;gap:20px;background:#fff;border-radius:18px;padding:16px 22px;box-shadow:0 2px 14px #1f234012;border-top:5px solid #3fae5a;margin:10px 0 16px;max-width:720px}
+.fin img{width:120px;height:auto;flex:none}.fin b{display:block;font-size:22px;color:#2e8a46;margin-bottom:4px}.fin span{font-size:16px}.fin.pop{animation:okIn .6s cubic-bezier(.45,0,.2,1)}
+@keyframes okIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (max-width:600px){.fin{flex-direction:column;text-align:center;gap:8px}.co.pics{flex-direction:column;align-items:center}.co .pb{width:230px}.learn{font-size:16px}.three{grid-template-columns:1fr;gap:10px}.sv .w,.kb svg.w{display:none!important}.sv .n,.kb svg.n{display:block!important}.sv{max-width:330px!important}.three .sv{max-width:230px!important}
 .qbtns{gap:4px}.qbtns button{font-size:14.5px;padding:9px 0}.wk text{font-size:15px}.kb{padding:8px}.ap{grid-template-columns:1fr;gap:6px}.krows .kx{flex-direction:column;gap:8px}.krows .kx svg{width:100%;max-width:280px}.krows .kx figcaption{text-align:center;font-size:15px}.ab button{padding:8px 12px;font-size:15px}.toc{top:51px}.learn h2{font-size:21px}}
 @media (prefers-reduced-motion:reduce){.nh,.qbtns button,.co button,.tl i,.chk{transition:none;animation:none}}
 </style>"""
@@ -241,6 +259,9 @@ function beep(m,t,d){const o=AC.createOscillator(),g=AC.createGain();o.type='tri
 const ready=async()=>{ac();if(!PIANO.ready())await Promise.race([PL,new Promise(r=>setTimeout(r,1500))])};
 async function play(m,t,d=.9){await ready();const at=t||AC.currentTime+.02;if(!PIANO.note(AC,AC.destination,m,at,d,.8))beep(m,at,d)}
 async function seq(M,step,els){await ready();const st=AC.currentTime+.08;M.forEach((m,i)=>{if(!PIANO.note(AC,AC.destination,m,st+i*step,step*.95,.8))beep(m,st+i*step,step*.95);if(els)setTimeout(()=>pulse(els[i],step*900),(st-AC.currentTime+i*step)*1000)})}
+function blip(ok){ac();const t=AC.currentTime+.01,g=AC.createGain();g.connect(AC.destination);   // soft feedback when an answer has no note of its own (Mali 11.12)
+  if(ok){[1046.5,1568].forEach((f,i)=>{const o=AC.createOscillator(),e=AC.createGain();o.type='sine';o.frequency.value=f;e.gain.setValueAtTime(.0001,t+i*.09);e.gain.linearRampToValueAtTime(.07,t+i*.09+.015);e.gain.setTargetAtTime(0,t+i*.09+.05,.12);o.connect(e);e.connect(g);o.start(t+i*.09);o.stop(t+i*.09+.8)})}
+  else{const o=AC.createOscillator(),e=AC.createGain();o.type='sine';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(150,t+.18);e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(.09,t+.02);e.gain.setTargetAtTime(0,t+.08,.06);o.connect(e);e.connect(g);o.start(t);o.stop(t+.5)}}
 function pulse(el,ms){if(!el)return;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),ms)}
 const vis=r=>[...r.querySelectorAll('.nh')].filter(h=>h.getBoundingClientRect().width>0);
 document.querySelectorAll('figure.fx').forEach(f=>{const M=JSON.parse(f.dataset.m);
@@ -256,21 +277,22 @@ function show(){STEPS.forEach(a=>{const d=DONE.includes(+a.dataset.s);a.classLis
   document.querySelector('.fin').hidden=DONE.length<N;
   document.querySelectorAll('[data-step]').forEach(c=>{if(DONE.includes(+c.dataset.step))c.classList.add('done')})}
 function done(step,msgEl){const first=!DONE.includes(step);if(first){DONE.push(step);try{localStorage.setItem('rediez-learn',JSON.stringify(DONE))}catch(e){}}show();
+  if(first&&DONE.length===N){setTimeout(()=>{seq([60,64,67,72],.16);const f=document.querySelector('.fin');f.classList.add('pop');f.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})},900)}
   if(msgEl){const nx=STEPS[step]?STEPS[step].getAttribute('href'):'#h-next';msgEl.innerHTML='✓ נכון! שלב '+step+' הושלם. <a href="'+nx+'">'+(step<N?'לשלב הבא ←':'ומה הלאה? ←')+'</a>'}}
 document.querySelectorAll('.chk:not(.kchk)').forEach(c=>{const m=c.querySelector('.cm');c.querySelectorAll('.co button').forEach(b=>b.addEventListener('click',()=>{
-  c.querySelectorAll('.co button').forEach(x=>x.className='');
-  if(b.dataset.ok){b.className='yes';c.querySelectorAll('.cpic').forEach(p=>p.classList.remove('nonames'));done(+c.dataset.step,m)}
-  else{void b.offsetWidth;b.className='no';m.textContent='לא בדיוק. נסו שוב.'}}))});
+  c.querySelectorAll('.co button').forEach(x=>x.classList.remove('yes','no'));
+  if(b.dataset.ok){b.classList.add('yes');c.querySelectorAll('.cpic,.pb>span').forEach(p=>p.classList.remove('nonames'));if(c.dataset.m)play(+c.dataset.m);else blip(1);done(+c.dataset.step,m)}
+  else{void b.offsetWidth;b.classList.add('no');blip(0);m.textContent='לא בדיוק. נסו שוב.'}}))});
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 document.querySelectorAll('.kchk').forEach(c=>{const m=c.querySelector('.cm'),T=shuf(JSON.parse(c.dataset.t)),kt=c.querySelector('.kt'),cc=c.querySelector('.cc');let n=0,wait=false;
   const ask=()=>{kt.textContent=T[n][1];cc.textContent=' ('+(n+1)+' מתוך '+T.length+')'};ask();
-  keys(c,k=>{if(wait||n>=T.length)return;if(+k.dataset.m%%12===T[n][0]){n++;if(n>=T.length){cc.textContent='';done(+c.dataset.step,m)}else{m.textContent='נכון!';wait=true;setTimeout(()=>{wait=false;m.textContent='';ask()},700)}}else m.textContent='זה '+k.getAttribute('aria-label')+'. נסו שוב.'})});
+  keys(c,k=>{if(wait||n>=T.length)return;if(+k.dataset.m%%12===T[n][0]){n++;if(n>=T.length){cc.textContent='';done(+c.dataset.step,m)}else{m.textContent='נכון!';wait=true;setTimeout(()=>{wait=false;m.textContent='';ask()},700)}}else{blip(0);m.textContent='זה '+k.getAttribute('aria-label')+'. נסו שוב.'}})});
 document.querySelectorAll('.mchk').forEach(c=>{const Qs=shuf(JSON.parse(c.querySelector('script').textContent)),m=c.querySelector('.cm'),pic=c.querySelector('.cpic'),co=c.querySelector('.co'),cc=c.querySelector('.cc');let n=0,wait=false;
   const ask=()=>{const q=Qs[n];pic.innerHTML=q.s;pic.classList.add('nonames');cc.textContent=' ('+(n+1)+' מתוך '+Qs.length+')';m.textContent='';
     co.innerHTML=q.o.map(o=>'<button type="button">'+o+'</button>').join('');
     co.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(wait)return;co.querySelectorAll('button').forEach(x=>x.className='');
-      if(b.textContent===q.k){b.className='yes';pic.classList.remove('nonames');n++;if(n>=Qs.length){cc.textContent='';done(+c.dataset.step,m)}else{m.textContent='נכון!';wait=true;setTimeout(()=>{wait=false;ask()},900)}}
-      else{void b.offsetWidth;b.className='no';m.textContent='לא בדיוק. נסו שוב.'}}))};ask()});
+      if(b.textContent===q.k){b.className='yes';pic.classList.remove('nonames');blip(1);n++;if(n>=Qs.length){cc.textContent='';done(+c.dataset.step,m)}else{m.textContent='נכון!';wait=true;setTimeout(()=>{wait=false;ask()},900)}}
+      else{void b.offsetWidth;b.className='no';blip(0);m.textContent='לא בדיוק. נסו שוב.'}}))};ask()});
 // דיאז / במול / בקר
 const ACC=%s,AW=document.getElementById('acc');
 AW.querySelectorAll('.ab button').forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true',k=on?b.dataset.a:'n',d=ACC[k];
@@ -287,10 +309,25 @@ function next(){if(i>=QL){CARD.hidden=true;END.hidden=false;const ok=first>=4;Q.
 function restart(){i=0;first=0;CARD.hidden=false;END.hidden=true;next()}
 Q.querySelectorAll('.qbtns button').forEach(b=>b.addEventListener('click',()=>{if(busy)return;
   if(b.dataset.n===cur.n){busy=true;if(!tried)first++;b.className='yes';QN.classList.remove('nonames');QN.classList.add('ok');play(cur.m);MSG.textContent='נכון, זה '+cur.n+'!';i++;setTimeout(next,1100)}
-  else{tried=true;b.className='';void b.offsetWidth;b.className='no';MSG.textContent='זה לא '+b.dataset.n+'. נסו שוב.'}}));
+  else{tried=true;b.className='';void b.offsetWidth;b.className='no';blip(0);MSG.textContent='זה לא '+b.dataset.n+'. נסו שוב.'}}));
 Q.querySelectorAll('.qrange button').forEach(b=>b.addEventListener('click',()=>{R=+b.dataset.r;Q.querySelectorAll('.qrange button').forEach(x=>x.setAttribute('aria-pressed',x===b));restart()}));
 Q.querySelector('.qagain').addEventListener('click',restart);
 restart();show();
+// the exercise: drag each name under its note (or tap a name, then the note) — Mali 11.12
+(function(){const F=document.getElementById('exf'),A=JSON.parse(F.dataset.a),M=JSON.parse(F.dataset.m),DD=F.querySelector('.dd'),BK=F.querySelector('.bank'),MS=F.querySelector('.dm');let sel=null,placed=new Set();
+  function lay(){const fr=F.getBoundingClientRect(),hs=vis(F);DD.innerHTML='';hs.forEach((h,i)=>{const r=h.getBoundingClientRect(),sv=h.ownerSVGElement.getBoundingClientRect(),d=document.createElement('div');d.className='slot'+(placed.has(i)?' ok':'');d.dataset.i=i;d.textContent=placed.has(i)?A[i]:'';
+    d.style.left=(r.left+r.width/2-fr.left)+'px';d.style.top=(sv.bottom-fr.top-24)+'px';d.addEventListener('click',()=>{if(sel)put(sel,i)});DD.appendChild(d)})}
+  function put(chip,i){if(placed.has(i))return;const slot=DD.querySelector('[data-i="'+i+'"]');
+    if(chip.dataset.n===A[i]){placed.add(i);chip.remove();sel=null;play(M[i]);lay();MS.textContent=placed.size===A.length?'כל השמות במקום. מצוין!':'';if(placed.size===A.length)setTimeout(()=>blip(1),500)}
+    else{blip(0);if(slot){slot.classList.remove('no');void slot.offsetWidth;slot.classList.add('no')}MS.textContent='זה לא '+chip.dataset.n+'. נסו תו אחר.';chip.classList.remove('sel');sel=null}}
+  BK.querySelectorAll('.chip').forEach(ch=>{ch.addEventListener('click',()=>{if(ch.dataset.drag)return;BK.querySelectorAll('.chip').forEach(x=>x.classList.toggle('sel',x===ch&&!x.classList.contains('sel')));sel=ch.classList.contains('sel')?ch:null;MS.textContent=sel?'עכשיו לחצו על התו של '+ch.dataset.n+'.':''});
+    ch.addEventListener('pointerdown',e=>{const x0=e.clientX,y0=e.clientY;let g=null;
+      const mv=ev=>{if(!g&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>6){g=ch.cloneNode(true);g.className='chip ghost';document.body.appendChild(g);ch.classList.add('away')}
+        if(g){ev.preventDefault();g.style.left=ev.clientX+'px';g.style.top=ev.clientY+'px';DD.querySelectorAll('.slot').forEach(s=>{const r=s.getBoundingClientRect();s.classList.toggle('over',ev.clientX>r.left-8&&ev.clientX<r.right+8&&ev.clientY>r.top-14&&ev.clientY<r.bottom+14)})}};
+      const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(!g)return;g.remove();ch.classList.remove('away');ch.dataset.drag=1;setTimeout(()=>delete ch.dataset.drag,50);
+        const o=DD.querySelector('.slot.over');DD.querySelectorAll('.slot').forEach(s=>s.classList.remove('over'));if(o)put(ch,+o.dataset.i)};
+      addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up)})});
+  lay();new ResizeObserver(lay).observe(F);addEventListener('load',lay)})();
 </script>"""
 t = open('beta/shirim/access.html', encoding='utf-8').read()
 title = 'קריאת תווים – מדריך למתחילים עם תרגול'
