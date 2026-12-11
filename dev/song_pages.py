@@ -901,9 +901,9 @@ def blank():
 <li>מספר החמשות בדף גם כן ניתן לבחירה, וניתן לשנות אותו מ־5 עד 15, כאשר ברירת המחדל היא 10</li>
 <li>ניתן להוסיף משקל</li>
 <li>ניתן לקבוע את מספר הדיאזים והבמולים בעמוד, לפי הסולם שאתה מעוניין</li></ul></section></main>"""
-    css=""".blank{padding-bottom:34px}.blank .bg{margin:0 0 26px}.blank .bh{font-size:23px;margin:0 0 6px}.blank .bi{margin:0 0 22px;max-width:720px;line-height:1.6}
-.blank .bt{max-width:720px;line-height:1.7;font-size:17px;margin-top:10px}.blank .bt ul{padding-inline-start:22px;margin:0}.blank .bt li{margin:4px 0}.blank .bt a{color:#1a6f9a}
-.hero .hin p+p{margin-top:8px}.blank h2{font-size:21px;margin:0 0 12px;display:block}.blank h2::before{display:none}
+    css=""".blank{padding-bottom:34px}.blank .bg{margin:0 0 26px}.blank .bh{font-size:23px;margin:0 0 6px}.blank .bi{margin:0 0 22px;line-height:1.6}
+.blank .bt{line-height:1.7;font-size:17px;margin-top:10px}.blank .bt ul{padding-inline-start:22px;margin:0}.blank .bt li{margin:4px 0}.blank .bt a{color:#1a6f9a}
+.hero .hin p{max-width:none;margin-bottom:0}.hero .hin p+p{margin-top:10px}.blank h2{font-size:21px;margin:0 0 12px;display:block}.blank h2::before{display:none}
 .bl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
 .bl a{display:flex;flex-direction:column;gap:3px;color:inherit;text-decoration:none;height:100%}
 .bl .th{display:block;background:#fff;border-radius:6px;box-shadow:0 1px 8px #1f234018;padding:6px;margin-bottom:8px;transition:transform .3s cubic-bezier(.45,0,.2,1),box-shadow .3s cubic-bezier(.45,0,.2,1)}
