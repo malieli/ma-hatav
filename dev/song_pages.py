@@ -422,6 +422,11 @@ async function setHands(on){{if(!PAGE.h2||on===H2)return;await full();stop();if(
   const q=new URLSearchParams(location.search);if(on)q.set('v','2h');else q.delete('v');history.replaceState(null,'',q.toString()?'?'+q:location.pathname)}}
 H2B.forEach(b=>b.addEventListener('click',()=>setHands(b.dataset.h==='2')));
 if(PAGE.h2&&new URLSearchParams(location.search).get('v')==='2h')setHands(true);
+// safety net (Mali 11.12): never an empty sheet. If the view asked for isn't on the page, the switches that are on are turned off one by one (names, tabs, colours) until notes show; no sheet for the version → the first one
+{{const shown=()=>[...SH.querySelectorAll('.kv:not([hidden])')].some(v=>[...v.children].some(e=>e.offsetHeight>0));let tm=0;
+  const fix=()=>{{if(shown())return;if(!SH.querySelector('.kv:not([hidden])')){{const v=SH.querySelector(`.kv[data-k="${{vid(KEY,SHORT)}}"]`)||SH.querySelector(`.kv[data-k^="${{KEY||PAGE.k0}}"]`)||SH.querySelector('.kv');if(v)v.hidden=false;if(shown())return}}for(const[id,on]of[['nonames',true],['tabs',true],['mono',true]]){{const c=document.getElementById(id);if(c&&c.checked===on&&!c.closest('[hidden]')){{c.checked=!on;c.dispatchEvent(new Event('change'));if(shown())return}}}}
+}};
+  new MutationObserver(()=>{{clearTimeout(tm);tm=setTimeout(fix,350)}}).observe(SH,{{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']}})}}
 PRESSED();
 {{const u=new URLSearchParams(location.search),k=u.get('key'),f=PAGE.sh&&u.get('v')==='full';if(k||f)setKey(vid(k,PAGE.sh&&!f))}}
 document.getElementById('closeGame').addEventListener('click',closeGame);
@@ -431,7 +436,7 @@ const ZL=[['s8',1],['s6',1],['s5',1],['wide',1],['s3',1],['narrow',1],['s1',1]],
 let ZI=null,ZH=null,FS=false;const zsaved=()=>{{try{{const z=localStorage.getItem(ZK());if(z!==null&&ZL[+z])return +z}}catch(e){{}}return null}};ZI=zsaved();
 function mergeZ(){{if(!ZH)return;const t=document.createElement('template');t.innerHTML=ZH;
   SH.querySelectorAll('.kv').forEach(kv=>{{if(kv.querySelector('.s8'))return;const z=[...t.content.querySelectorAll('.kz')].find(e=>e.dataset.k===kv.dataset.k);if(z)kv.append(...z.children)}})}}
-let ZF=null;const zload=()=>ZF=ZF||fetch(PAGE.more.replace(/\\.html$/,'-z.html')).then(r=>{{if(!r.ok)throw r.status;return r.text()}}).then(h=>{{ZH=h;mergeZ()}}).catch(e=>{{ZF=null;throw e}});
+let ZF=null;const zload=()=>ZF=ZF||fetch(PAGE.more.replace(/\\.html(\\?v=\\w+)?$/,'-z.html')+(PAGE.zv?'?v='+PAGE.zv:'')).then(r=>{{if(!r.ok)throw r.status;return r.text()}}).then(h=>{{ZH=h;mergeZ()}}).catch(e=>{{ZF=null;throw e}});
 const ZO=document.getElementById('zOut'),ZN=document.getElementById('zIn'),ZR=document.getElementById('zReset');
 async function zoom(i,keep){{i=Math.max(0,Math.min(ZL.length-1,i));
 const[l,w]=ZL[i];if(/^s/.test(l))try{{await zload()}}catch(e){{return}}
@@ -686,6 +691,8 @@ for sid,t in HTML.items():
     t=t.replace('@@CSS@@',f'<link rel="stylesheet" href="../song.css?v={vh(CSS)}">',1)
     t=t.replace('@@JS@@',f'<script src="../song.js?v={vh(JS)}"></script>',1)
     t=t.replace('<body>\n','<body>\n'+defs+'\n',1)
+    # the sheets files carry a fingerprint too (Mali 11.12: a page newer than its cached sheets file showed an empty sheet)
+    t=t.replace(f'"more": "../sheets/{sid}.html"',f'"more": "../sheets/{sid}.html?v={vh(more)}", "zv": "{vh(zm)}"',1)
     os.makedirs(f'{OUT}/{sid}',exist_ok=True)
     open(f'{OUT}/{sid}/index.html','w').write(t);open(f'{OUT}/sheets/{sid}.html','w').write(more);open(f'{OUT}/sheets/{sid}-z.html','w').write(zm)
     print('wrote',f'{OUT}/{sid}/index.html',len(t)//1024,'KB + sheets',len(more)//1024,'KB')
