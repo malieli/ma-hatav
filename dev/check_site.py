@@ -143,10 +143,18 @@ def check_page(ctx, url, kind, phone):
                 for k in pg.evaluate("[...document.querySelectorAll('.ktabs button[data-k]')].map(b=>b.dataset.k)")[1:]:
                     pg.click(f'.ktabs button[data-k="{k}"]'); pg.wait_for_timeout(500)
                     if not pg.evaluate("(()=>{const v=document.querySelector('#sheet .kv:not([hidden])');return v&&v.querySelectorAll('.nh').length>0})()"): bad(where, f'key {k}: empty sheet')
-                if pg.query_selector('.vtabs button'):
+                if pg.query_selector('.vtabs:not(.htabs) button'):
                     pg.click('.vtabs button[data-v=""]'); pg.wait_for_timeout(500); a = pg.evaluate('NOTES.length')
                     pg.click('.vtabs button[data-v="s"]'); pg.wait_for_timeout(500); b = pg.evaluate('NOTES.length')
                     if not a > b: bad(where, f'short/full switch: full {a} notes, short {b}')
+                if pg.query_selector('.htabs button') and pg.is_visible('.htabs button[data-h="2"]'):   # two hands (Mali 11.12, minuet): the piano view shows, listens, and goes back
+                    pg.click('.htabs button[data-h="2"]'); pg.wait_for_timeout(700)
+                    if not pg.evaluate("(()=>{const v=document.querySelector('#sheet .kv:not([hidden])');return !!(v&&v.dataset.k==='2h'&&v.querySelectorAll('rect.on').length&&PAGE.pn)})()"): bad(where, 'two hands: piano sheet not shown')
+                    pg.click('#listen'); pg.wait_for_timeout(1500)
+                    if not pg.evaluate('playing'): bad(where, 'two hands: listening did not start')
+                    pg.click('#ps'); pg.wait_for_timeout(200)
+                    pg.click('.htabs button[data-h=""]'); pg.wait_for_timeout(500)
+                    if pg.evaluate('!!PAGE.pn'): bad(where, 'two hands: did not go back to the melody')
         except Exception as e: bad(where, f'player check failed ({str(e).splitlines()[0][:120]})')
     if kind == 'song' and not phone and pg.query_selector('#playGame'):   # the game opens over the page (keyboard: focus moves in, Escape closes, focus comes back)
         try:

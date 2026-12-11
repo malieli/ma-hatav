@@ -49,14 +49,21 @@ function pianoSVG(bars,o){
     L.forEach((bar,bi)=>{
       const bx=xs+bi*bw,last=bar.no===bars.length-1;
       // bar line (through both staves)
-      if(last){s+=ln(bx+bw-3.2,T,bx+bw-3.2,BB,1);s+=`<rect x="${f(bx+bw-2)}" y="${f(T)}" width="2.6" height="${f(BB-T)}" fill="${LINE}"/>`}
+      const dots=(x)=>[T,B].forEach(t=>[1.5,2.5].forEach(k=>s+=`<circle cx="${f(x)}" cy="${f(t+k*sp)}" r="${f(.24*sp)}" fill="${INK}"/>`));
+      if(bar.rep===':|'){s+=`<rect x="${f(bx+bw-2)}" y="${f(T)}" width="2.6" height="${f(BB-T)}" fill="${LINE}"/>`;s+=ln(bx+bw-4.4,T,bx+bw-4.4,BB,1);dots(bx+bw-4.4-.75*sp)}   // repeat back (Mali 11.12, minuet)
+      else if(last){s+=ln(bx+bw-3.2,T,bx+bw-3.2,BB,1);s+=`<rect x="${f(bx+bw-2)}" y="${f(T)}" width="2.6" height="${f(BB-T)}" fill="${LINE}"/>`}
       else s+=ln(bx+bw,T,bx+bw,BB,BW);
+      if(bar.rep==='|:'&&bar.no>0){const rx=bi===0?xs-.2*sp:bx;s+=`<rect x="${f(rx)}" y="${f(T)}" width="2.6" height="${f(BB-T)}" fill="${LINE}"/>`;s+=ln(rx+4.4,T,rx+4.4,BB,1);dots(rx+4.4+.75*sp)}
       // columns: every onset in the bar, with room for accidentals
       const ons=new Set([0]);['rh','lh'].forEach(h=>bar[h].forEach(v=>{let t=0;v.forEach(e=>{ons.add(+t.toFixed(3));t+=e.d})}));
       const accAt=new Set();
       const state={rh:{},lh:{}};
-      const OL=[...ons].sort((a,b)=>a-b),GW=OL.map((t,i)=>29+14*Math.sqrt((OL[i+1]??barLen)-t)),GT=GW.reduce((a,b)=>a+b,0);
-      const xAt=SITE?t=>{let x=bx+1.4*sp;for(let i=0;i<OL.length&&OL[i]<t-1e-6;i++)x+=GW[i]/GT*(bw-2.4*sp);return x}:t=>bx+1.6*sp+(t/barLen)*(bw-2.6*sp);
+      const OL=[...ons].sort((a,b)=>a-b);
+      const DENSE=['rh','lh'].some(h=>bar[h].some(v=>v.some(e=>e.d<1-1e-6)));   // only bars with eighths need it (the Gymnopédie stays as approved)
+      const accT=new Set();{const st={};['rh','lh'].forEach(h=>bar[h].forEach(v=>{let t=0;v.forEach(e=>{e.p.forEach(n=>{const q=parse(n),k=h+q.l+'_'+q.o,cur=k in st?st[k]:ksAlt(q.l);if(q.a!==cur)accT.add(+t.toFixed(3));st[k]=q.a});t+=e.d})}))}
+      const GW=OL.map((t,i)=>29+14*Math.sqrt((OL[i+1]??barLen)-t)+((DENSE&&OL[i+1]!=null&&accT.has(OL[i+1]))?30:0)),GT=GW.reduce((a,b)=>a+b,0);   // a sign on the next note: a little more room before it (minuet bar 21)
+      const RS=bar.rep==='|:'&&bar.no>0?1.3*sp:0,RE=bar.rep===':|'?1*sp:0;   // room for the repeat dots
+      const xAt=SITE?t=>{let x=bx+1.4*sp+RS;for(let i=0;i<OL.length&&OL[i]<t-1e-6;i++)x+=GW[i]/GT*(bw-2.4*sp-RS-RE);return x}:t=>bx+1.6*sp+RS+(t/barLen)*(bw-2.6*sp-RS-RE);
       BX[bar.no]=xAt;
       OL.forEach(t=>s+=`<rect class="on" x="${f(xAt(t))}" y="${f(T)}" width="${f(HW)}" height="1" fill="none"/>`);   // one per beat that sounds (either hand): the listening marker walks these (Mali 10.12)
       if(bar.dyn){const dw=[...bar.dyn].reduce((a,c)=>a+gw(c==='f'?'dynF':'dynP')*.82,0);let dx=Math.max(bx+.6*sp,xAt(Math.min(1,barLen))-dw-.7*sp);const dy=TB+(B-TB)*.62;[...bar.dyn].forEach(c=>{const g=c==='f'?'dynF':'dynP';s+=gl(g,dx,dy,1,1,INK,'mk');dx+=gw(g)*.82})}   // pp / p / f between the staves, as in the original (Mali 10.12)   // dynamics end just before beat 2, clear of the stems
@@ -68,7 +75,9 @@ function pianoSVG(bars,o){
           if(empty(v)&&(vi===1&&h==='rh'||vi===0&&h==='lh'))return;   // the second voice disappears when it has nothing in this bar
           const other=bar[h][1-vi],alone=empty(other);
           // beams (Mali 11.12, Minuet in G with both hands): eighths/sixteenths inside the same beat are joined, as in the game (6/8 etc.: beat = dotted quarter)
-          const U=md===8&&mn%3===0?1.5:1,gOf=[],GR=[];{let tt=0,cur=null;const close=()=>{if(cur&&cur.length>1)GR.push(cur);else if(cur)cur.forEach(i=>gOf[i]=undefined);cur=null};
+          const U=md===8&&mn%3===0?1.5:1,gOf=[],GR=[];
+          if(v.some(e=>e.bm)){let cur=null;v.forEach((e,i)=>{if(e.bm===1)cur=[];if(cur){cur.push(i);gOf[i]=cur}if(e.bm===2){if(cur.length>1)GR.push(cur);cur=null}})}   // the source's own beams (Minuet: four eighths under one beam)
+          else{let tt=0,cur=null;const close=()=>{if(cur&&cur.length>1)GR.push(cur);else if(cur)cur.forEach(i=>gOf[i]=undefined);cur=null};
             v.forEach((e,i)=>{const beat=Math.floor((tt+1e-6)/U),inBeat=e.p.length&&e.d<1&&Math.floor((tt+e.d-1e-6)/U)===beat;
               if(inBeat){if(cur&&cur.beat===beat)cur.push(i);else{close();cur=[i];cur.beat=beat}gOf[i]=cur}else close();tt+=e.d});close()}
           const GUP=new Map(),GN=new Map();GR.forEach(g=>{let u=vi===0;if(alone){const ds=g.flatMap(i=>v[i].p.map(n=>parse(n).d));u=ds.reduce((a,b)=>a+b,0)/ds.length<=mid}GUP.set(g,u);GN.set(g,[])});

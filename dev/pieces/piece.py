@@ -25,7 +25,36 @@ def melody(bars):
 def fmt(x):return str(int(x)) if abs(x-round(x))<1e-9 else str(x)
 DYN={'pp':.88,'p':.94,'mp':.98,'mf':1,'f':1.1,'ff':1.18}   # gentle: the piano engine also darkens soft notes (lowpass by velocity), so a wide range sounded muffled (Mali 10.12)
 HAIR=.12   # a hairpin grows (or fades back) by about a fifth
+def order(bars):   # the bars in the order they are played: bar 'rep' '|:' = a repeat starts here, ':|' = go back after this bar (Mali 11.12, minuet)
+    out=[];start=0;done=set()
+    i=0
+    while i<len(bars):
+        b=bars[i];out.append(i)
+        if b.get('rep')=='|:' and i not in done:start=i
+        if b.get('rep')==':|' and i not in done:done.add(i);i=start;continue
+        if b.get('rep')==':|':start=i+1
+        i+=1
+    return out
 def play(bars,barLen,marks=()):
+    seq=order(bars)
+    if seq!=list(range(len(bars))):   # repeats: play the bars in order, and tell the page which drawn onset each played one is
+        cnt=[];n=0
+        for b in bars:
+            ons={0.0}
+            for h in ('rh','lh'):
+                for v in b[h]:
+                    t=0
+                    for e in v:ons.add(round(t,3));t+=e['d']
+            cnt.append((n,len(ons)));n+=len(ons)
+        mcnt=[];m=0
+        for b in bars:
+            k=sum(1 for e in b['rh'][0] if e['p'] and not e.get('_tied'));mcnt.append((m,k));m+=k
+        P=_play([bars[i] for i in seq],barLen,[])   # (marks with repeats: not needed yet)
+        P['oseq']=[cnt[i][0]+j for i in seq for j in range(cnt[i][1])]
+        P['mseq']=[mcnt[i][0]+j for i in seq for j in range(mcnt[i][1])]
+        return P
+    return _play(bars,barLen,marks)
+def _play(bars,barLen,marks=()):
     dyn=sorted((m['at'][0],DYN[m['v']]) for m in marks if m['t']=='dyn')
     Q=lambda bb:(bb[0]-1)*barLen+bb[1]
     hp=sorted((Q(m['from']),Q(m['to']),m['t']) for m in marks if m['t'] in('cresc','dim'))
