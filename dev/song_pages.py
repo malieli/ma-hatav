@@ -183,13 +183,16 @@ REC_CSS="""
 @media (max-width:600px){.fgs{grid-template-columns:repeat(4,1fr)}}
 @media (prefers-reduced-motion:reduce){.fg{transition:none}}
 </style><script>
+var RS=null,RL=0;function rload(A){if(RL)return;RL=1;fetch('../../sounds/recorder-ms.json').then(function(r){return r.json()}).then(function(j){return Promise.all(j.d.map(function(u){return fetch(u).then(function(r){return r.arrayBuffer()}).then(function(x){return A.decodeAudioData(x)})})).then(function(b){RS={m:j.m,b:b}})}).catch(function(){})}
+function rplay(A,m){var t=A.currentTime+.02,g=A.createGain();g.connect(A.destination);
+if(RS){var i=0;RS.m.forEach(function(x,k){if(Math.abs(x-m)<Math.abs(RS.m[i]-m))i=k});var s=A.createBufferSource();s.buffer=RS.b[i];s.playbackRate.value=Math.pow(2,(m-RS.m[i])/12);
+g.gain.setValueAtTime(.9,t);g.gain.setValueAtTime(.9,t+.9);g.gain.linearRampToValueAtTime(0,t+1.05);s.connect(g);s.start(t);s.stop(t+1.1);return}
+var f=440*Math.pow(2,(m-69)/12),o=A.createOscillator(),o2=A.createOscillator(),g2=A.createGain();o.type='sine';o.frequency.value=f;o2.type='triangle';o2.frequency.value=f;g2.gain.value=.12;
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.06);g.gain.setValueAtTime(.22,t+.55);g.gain.linearRampToValueAtTime(0,t+1.05);o.connect(g);o2.connect(g2);g2.connect(g);o.start(t);o2.start(t);o.stop(t+1.1);o2.stop(t+1.1)}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.fg');if(!b)return;
-try{var A=window.__ac||(window.__ac=new (window.AudioContext||window.webkitAudioContext)());if(navigator.audioSession)navigator.audioSession.type='playback';A.resume();
-var f=440*Math.pow(2,(+b.dataset.m-69)/12),t=A.currentTime,o=A.createOscillator(),o2=A.createOscillator(),g=A.createGain(),g2=A.createGain();
-o.type='sine';o.frequency.value=f;o2.type='triangle';o2.frequency.value=f;g2.gain.value=.12;
-g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.06);g.gain.setValueAtTime(.22,t+.55);g.gain.linearRampToValueAtTime(0,t+1.05);
-o.connect(g);o2.connect(g2);g2.connect(g);g.connect(A.destination);o.start(t);o2.start(t);o.stop(t+1.1);o2.stop(t+1.1)}catch(x){}
+try{var A=window.__ac||(window.__ac=new (window.AudioContext||window.webkitAudioContext)());if(navigator.audioSession)navigator.audioSession.type='playback';A.resume();rload(A);rplay(A,+b.dataset.m)}catch(x){}
 document.querySelectorAll('.fg.on').forEach(function(x){x.classList.remove('on')});b.classList.add('on');setTimeout(function(){b.classList.remove('on')},900)});
+document.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('.fgs')&&window.AudioContext){var A=window.__ac||(window.__ac=new AudioContext());rload(A)}},{once:true,passive:true});
 </script><style>"""
 REC_NO={'שיר ערש של ברהמס'}   # left out by hand (Mali 12.12: too hard for recorder — low דו / רה in C, high notes in F and G)
 REC_MAX=8   # above this the song isn't offered for recorder
@@ -925,7 +928,7 @@ TERMS=f"""<h2>כללי</h2>
 <p>הנהלת האתר רשאית לעדכן מעת לעת את התכנים, השירותים ותנאי השימוש באתר. על השימוש באתר ועל תקנון זה חלים דיני מדינת ישראל.</p>
 <h2>קרדיטים ורישיונות</h2>
 <ul>
-<li>צליל הפסנתר: MS Basic של MuseScore (S. Christian Collins), על בסיס FluidR3 (Frank Wen) ו־FluidR3Mono (Michael Cowgill), ברישיון MIT.</li>
+<li>צלילי הפסנתר והחלילית: MS Basic של MuseScore (S. Christian Collins), על בסיס FluidR3 (Frank Wen) ו־FluidR3Mono (Michael Cowgill), ברישיון MIT.</li>
 <li>גופן התווים: Bravura של Steinberg, ברישיון SIL Open Font License.</li>
 </ul>
 <h2>יצירת קשר</h2>
