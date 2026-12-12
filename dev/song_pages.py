@@ -77,7 +77,8 @@ def note_names(notes):
     used=sorted({(n['d'],n['a']) for n in notes});return ' · '.join(dict.fromkeys(nm({'d':d,'a':a}) for d,a in used))
 G=open('beta/game.js').read()
 EAR=G[G.index('//EAR —'):G.index('\n//EAR-END')]
-PIANOJS=G[G.index('//PIANO —'):G.index('\n//PIANO-END')]   # the game's piano engine (Dec 2026, site setting piano2)   # the game's listening code, so the pages hear exactly like the game
+PIANOJS=G[G.index('//PIANO —'):G.index('\n//PIANO-END')]
+ACCTJS=G[G.index('//ACCOUNT —'):G.index('//ACCOUNT-END')]   # 'החשבון שלי' (Mali 12.12), shared with the game — goes into list.js   # the game's piano engine (Dec 2026, site setting piano2)   # the game's listening code, so the pages hear exactly like the game
 def barstarts(v):   # where each bar starts (quarter notes) — only for songs that change their time signature, so the metronome stresses the right beat
     if not any(n.get('ts') for n in v['notes']) and not v.get('mc'):return None
     q=0;out=[]
@@ -749,7 +750,7 @@ LIST_JS=r'''// shared by the song pages and the songs list: the list of songs, t
 // Each choice is written at once and announced with a 'rediez:set' event, so an open song page follows it (song.js).
 (()=>{
 const G=document.getElementById('gear');if(!G)return;
-const rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}},wr=(k,v)=>{try{if(v==='')localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
+const rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}},wr=(k,v)=>{try{if(v==='')localStorage.removeItem(k);else localStorage.setItem(k,v);const t=JSON.parse(localStorage.getItem('rediez-set-t')||'{}');t[k]=Date.now();localStorage.setItem('rediez-set-t',JSON.stringify(t))}catch(e){}};   // when each choice was made: the newest wins between devices ('החשבון שלי')
 const LV=[['','לפי רמת השיר'],['1','תמיד'],['0','בלי']];
 const ROWS=[   // [key, title, hint, choices, default]
  ['הצליל',[['rediez-snd','הצליל בהאזנה','בעמודי השירים ובמשחק. יצירות לפסנתר תמיד בפסנתר.',[['piano','פסנתר'],['recorder','חלילית']],'piano']]],
@@ -777,7 +778,7 @@ const V=document.createElement('div');V.className='setV';V.hidden=true;
 V.innerHTML='<div class="setC" role="dialog" aria-modal="true" aria-labelledby="setT"><button type="button" class="setX" aria-label="סגירה">✕</button><h2 id="setT">הגדרות</h2><p class="sub">לכל האתר ולמשחק</p>'+
   ROWS.map(([h,rs])=>'<h3>'+E(h)+'</h3>'+rs.map(([k,t,hint,ch])=>`<div class="setR"><b id="l-${k}">${E(t)}</b>${hint?'<small>'+E(hint)+'</small>':''}<div class="setS" role="group" aria-labelledby="l-${k}">`+
     ch.map(([v,n])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="false">${E(n)}</button>`).join('')+'</div></div>').join('')).join('')+
-  '<p class="foot">נשמר במכשיר הזה.</p></div>';
+  (typeof ACCT!=='undefined'?'<h3>החשבון שלי</h3><div class="setR" id="acctBox"></div>':'')+'<p class="foot">נשמר במכשיר הזה'+(typeof ACCT!=='undefined'?', ובחשבון אם נכנסים עם מייל':'')+'.</p></div>';
 document.body.appendChild(V);
 const C=V.firstElementChild,DEF=Object.fromEntries(ROWS.flatMap(r=>r[1]).map(r=>[r[0],r[4]]));
 const cur=k=>{const v=rd(k);return v===null||!V.querySelector(`[data-k="${k}"][data-v="${v}"]`)?DEF[k]:v};
@@ -785,7 +786,7 @@ const paint=()=>V.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-p
 V.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;wr(k,v);paint();
   document.dispatchEvent(new CustomEvent('rediez:set',{detail:{k,v}}))});
 let back=null;
-const open=()=>{back=document.activeElement;paint();V.hidden=false;V.scrollTop=0;G.setAttribute('aria-expanded','true');document.documentElement.style.overflow='hidden';C.querySelector('.setX').focus()};
+const open=()=>{back=document.activeElement;paint();if(typeof ACCT!=='undefined')ACCT.mount(document.getElementById('acctBox'));V.hidden=false;V.scrollTop=0;G.setAttribute('aria-expanded','true');document.documentElement.style.overflow='hidden';C.querySelector('.setX').focus()};
 const close=()=>{if(V.hidden)return;V.hidden=true;G.setAttribute('aria-expanded','false');document.documentElement.style.overflow='';if(back&&back.focus)back.focus()};
 G.addEventListener('click',()=>V.hidden?open():close());C.querySelector('.setX').addEventListener('click',close);
 V.addEventListener('pointerdown',e=>{if(e.target===V)close()});
@@ -833,12 +834,13 @@ box.firstElementChild.innerHTML='<h2>השיר הבא</h2><div class="ml">'+link(
   (my.length?'<h3>השירים שלי</h3><div class="ml">'+my.map(x=>link(box,x)).join('')+'</div>':'');
 })();
 '''
+ACCOUNT=('--main' not in sys.argv) or json.load(open('dev/features.json'))['features'].get('account',False)   # 'החשבון שלי' — beta now, production once approved
 def list_js(data):
     """difficulty = how many different notes the song uses + how many of them are sharps/flats (counted double) + length"""
     def diff(x):
         ns=data[x]['notes'];u={(n['d'],n['a']) for n in ns};return level(data[x])[0]   # the same score as the level shown on the pages
     rows=[[x,data[x]['t'],PAGES[x].get('holiday',''),HOL_COL.get(PAGES[x].get('holiday',''),'#f28c28'),round(diff(x),1)] for x in order()]
-    return LIST_JS.replace('__SONGS__',json.dumps(rows,ensure_ascii=False))
+    return (ACCTJS+'ACCT.auto();\n' if ACCOUNT else '')+LIST_JS.replace('__SONGS__',json.dumps(rows,ensure_ascii=False))
 data=asyncio.run(grab())
 if '--rec' in sys.argv:   # report: every key's recorder score and the chosen key (lower = easier; None = never)
     for x in PAGES:
