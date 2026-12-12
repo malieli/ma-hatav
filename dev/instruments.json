@@ -1,0 +1,100 @@
+{
+  "_how": "Instrument ranges (Mali 12.12). All notes are WRITTEN notes (what is on the sheet), scientific pitch: C4 = middle C (דו האמצעי), MIDI 60. 'sounds' = how many semitones the sound is from the written note (soprano recorder sounds an octave higher: +12; clarinet in Bb sounds a tone lower: -2). 'full' = the whole range of the instrument; 'easy' = where a beginner plays comfortably; 'hard' = written notes that are hard for beginners even inside the range. dev/song_pages.py uses the recorder entry to choose the recorder key. Ranges other than the recorder are general teaching knowledge — check before relying on them for a feature.",
+  "recorder": {
+    "he": "חלילית (סופרן)",
+    "sounds": 12,
+    "full": ["C4", "D6"],
+    "easy": ["E4", "D5"],
+    "hard": {
+      "C4": "דו נמוך: סוגרים את כל 8 החורים, כולל הזרת של יד ימין – קל לדלוף",
+      "D4": "רה נמוך: 7 חורים סגורים – קצת קשה בהתחלה",
+      "C#4": "חצי חור – לא בוחרים סולם עם התו הזה",
+      "D#4": "חצי חור – לא בוחרים סולם עם התו הזה",
+      "G#4": "אצבוע צולב (מזלג)",
+      "above D5": "מעל רה הגבוה פותחים חצי חור באגודל – כאן מתחילים נתקעים"
+    },
+    "fingering": "baroque (B on the body) or German; they differ in F and F#",
+    "sources": [
+      "https://musescore.com/articles/materials/recorder/recorder-songs",
+      "https://dynamicmusicroom.com/how-to-play-high-e-on-the-recorder/",
+      "https://learntoplayrecorder.pages.dev/lessons/absolute-beginner/tonguing-and-articulation",
+      "https://en.wikipedia.org/wiki/Soprano_recorder",
+      "https://hub.yamaha.com/the-recorder-its-an-instrument-not-a-toy"
+    ]
+  },
+  "alto-recorder": {
+    "he": "חלילית אלט (בפה)",
+    "sounds": 0,
+    "full": ["F4", "G6"],
+    "easy": ["A4", "G5"],
+    "notes": "Same fingerings as the soprano, a fifth up: the soprano's easy E4–D5 is A4–G5 here. Written at sounding pitch (sometimes with an 8 above the clef)."
+  },
+  "flute": {
+    "he": "חליל צד",
+    "sounds": 0,
+    "full": ["C4", "C7"],
+    "easy": ["F4", "F5"],
+    "notes": "B3 with a B foot joint. Low notes are soft, the third octave is hard."
+  },
+  "violin": {
+    "he": "כינור",
+    "sounds": 0,
+    "full": ["G3", "E7"],
+    "easy": ["G3", "B5"],
+    "notes": "easy = first position (no shifting). Keys with sharps (G, D, A major) sit best."
+  },
+  "clarinet": {
+    "he": "קלרינט (בסי♭)",
+    "sounds": -2,
+    "full": ["E3", "C7"],
+    "easy": ["E3", "A#4"],
+    "notes": "easy = below the 'break' (crossing B♭4 → B4 is the classic beginner difficulty)."
+  },
+  "alto-sax": {
+    "he": "סקסופון אלט (במי♭)",
+    "sounds": -9,
+    "full": ["A#3", "F6"],
+    "easy": ["D4", "C6"],
+    "notes": "The lowest notes (B♭3–C#4) and the palm keys (D6 up) are harder."
+  },
+  "tenor-sax": {
+    "he": "סקסופון טנור (בסי♭)",
+    "sounds": -14,
+    "full": ["A#3", "F6"],
+    "easy": ["D4", "C6"],
+    "notes": "Same written range and fingerings as the alto; sounds a ninth lower."
+  },
+  "trumpet": {
+    "he": "חצוצרה (בסי♭)",
+    "sounds": -2,
+    "full": ["F#3", "C6"],
+    "easy": ["C4", "C5"],
+    "notes": "Higher notes come with practice (G5 is a usual early goal)."
+  },
+  "melodica": {
+    "he": "מלודיקה",
+    "sounds": 0,
+    "full": ["F3", "C6"],
+    "easy": ["C4", "G5"],
+    "notes": "full = the common 32-key model (37 keys: F3–F6). Every key is as easy as any other."
+  },
+  "guitar": {
+    "he": "גיטרה",
+    "sounds": -12,
+    "full": ["E3", "B5"],
+    "easy": ["E3", "G#5"],
+    "notes": "Written an octave higher than it sounds. full = up to the 12th fret; easy = first position."
+  },
+  "piano": {
+    "he": "פסנתר",
+    "sounds": 0,
+    "full": ["A0", "C8"],
+    "easy": ["C3", "C6"]
+  },
+  "voice-child": {
+    "he": "שירה – ילדים",
+    "sounds": 0,
+    "full": ["A3", "E5"],
+    "easy": ["D4", "D5"]
+  }
+}

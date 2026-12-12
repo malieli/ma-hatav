@@ -119,11 +119,16 @@ def upper(v,n):   # a trill's upper note: the next note of the scale (key signat
 # RECORDER (חלילית, Mali 11.12, switch recorder): which of a song's keys suits a soprano recorder best.
 # Written range דו–רה גבוה (C4–D6). Hard for beginners: דו♯ / מי♭ low (half holes) — such a key is never chosen; also counted:
 # other sharps/flats (forked fingerings), the top notes from מי high up (thumb half-hole), low דו. Lowest score wins; a tie keeps the page's own order.
+INSTR=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'instruments.json')))   # instrument ranges (Mali 12.12), written notes
+def pmid(x):   # 'C#4' → 61
+    import re as _r;m=_r.match(r'([A-G])(#|b)?(-?\d)',x);return 12*(int(m[3])+1)+[0,2,4,5,7,9,11]['CDEFGAB'.index(m[1])]+{'#':1,'b':-1}.get(m[2] or '',0)
+RF=[pmid(x) for x in INSTR['recorder']['full']];RE=[pmid(x) for x in INSTR['recorder']['easy']]   # full C4–D6, easy E4–D5
 def rec_score(v):
     m={MID(n['d'],n['a']) for n in v['notes']}
-    if not m or min(m)<60 or max(m)>86 or m&{61,63}:return None
-    s=sum(1 for x in m if x%12 in (1,3,6,8,10))+2*(68 in m)
-    s+=sum(1 for x in m if x>74)+sum(1 for x in m if x>79)+(60 in m)
+    if not m or min(m)<RF[0] or max(m)>RF[1] or m&{61,63}:return None   # outside the recorder / low דו♯, מי♭ (half holes): never
+    s=3*(60 in m)+(62 in m)   # low דו (all 8 holes) is hard, low רה a little
+    s+=sum(2 if x<=79 else 3 for x in m if x>RE[1])   # above רה5 the thumb half-hole starts (Mali 12.12: keep songs low enough... but not too low)
+    s+=sum(3 if x%12 in (3,8) else 1 for x in m if x<=RE[1] and x%12 in (1,3,6,8,10))   # sharps/flats: פה♯, סי♭, דו♯5 a fork / easy; סול♯, מי♭5 hard
     return s
 def rec_key(s):   # → (key id as on the tabs, Hebrew key name) or None when no key suits / a piano piece
     if s.get('pno'):return None
@@ -182,7 +187,7 @@ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.06);g.gain.setV
 o.connect(g);o2.connect(g2);g2.connect(g);g.connect(A.destination);o.start(t);o2.start(t);o.stop(t+1.1);o2.stop(t+1.1)}catch(x){}
 document.querySelectorAll('.fg.on').forEach(function(x){x.classList.remove('on')});b.classList.add('on');setTimeout(function(){b.classList.remove('on')},900)});
 </script><style>"""
-REC_MAX=7   # above this the song isn't offered for recorder (7 keeps לאליזה; מינואט בסול / לרגו stay out)
+REC_MAX=8   # above this the song isn't offered for recorder
 def midis(v): return [[MID(n['d'],n['a']),n['b']+n['r']]+([1 if n.get('fe') else 0,upper(v,n) if n.get('tr') else 0,MID(n['gr']['d'],n['gr']['a']) if n.get('gr') else 0] if n.get('fe') or n.get('tr') or n.get('gr') else []) for n in v['notes']]   # a 3rd item 1 = fermata (hold longer when listening); a 4th = a trill's upper note (Mali 11.12)
 ICO_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>'
 ICO_MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
@@ -733,6 +738,11 @@ def list_js(data):
     rows=[[x,data[x]['t'],PAGES[x].get('holiday',''),HOL_COL.get(PAGES[x].get('holiday',''),'#f28c28'),round(diff(x),1)] for x in order()]
     return LIST_JS.replace('__SONGS__',json.dumps(rows,ensure_ascii=False))
 data=asyncio.run(grab())
+if '--rec' in sys.argv:   # report: every key's recorder score and the chosen key (lower = easier; None = never)
+    for x in PAGES:
+        d=data[x];KS=[v for v in d['vars'] if not v.get('short') and not v.get('mid')]
+        print(f"{d['t']:<28}",' '.join(f"{v['k']}:{rec_score(v)}" for v in KS),'->',rec_key(d))
+    sys.exit()
 OUT='beta/shirim'
 PIANO2=('--main' not in sys.argv) or json.load(open('dev/features.json')).get('site',{}).get('piano2',False)   # the new piano sound (Dec 2026) — beta now, production once approved
 MIDMONO=('--main' not in sys.argv) or json.load(open('dev/features.json')).get('site',{}).get('midmono',False)   # intermediate songs open without colours (Mali 9.12) — beta now, production once approved
@@ -814,7 +824,7 @@ REC={x:k for x in PAGES if (k:=rec_key(data[x])) is not None}
 open(f'{OUT}/halilit.html','w').write(index(data,None,dict(title='תווים לחלילית – שירים עם שמות התווים, בסולם שנוח לחלילית',
     desc='תווים לחלילית בחינם: שירי חגים, שיר השמחה ועוד – כל שיר בסולם שנוח לנגן בחלילית, עם שם מתחת לכל תו. להאזנה, להדפסה ולנגינה.',
     canon=f'{SITE}shirim/halilit.html',h1='תווים לחלילית',
-    p='שירים מוכרים לנגינה בחלילית. כל שיר נפתח בסולם שהכי נוח לחלילית.'),rec=REC).replace('<span class="count">','<a class="glink" href="#guide">מדריך קטן לנגינה בחלילית, עם אצבועים ↓</a><br><span class="count">',1).replace('<section class="ext"',REC_GUIDE+'<section class="ext"',1).replace('</style>',REC_CSS+'</style>',1))
+    p='שירים ומנגינות מוכרות בעיבודים המותאמים לנגינה בחלילית, עם שמות התווים לקריאה נוחה וללמידה עצמאית. מתאים למתחילים ולכל מי שרוצה ליהנות מנגינה ותרגול. אפשר להאזין לשירים, להדפיס את התווים ולתרגל במשחק קריאת התווים.'),rec=REC).replace(' שירים · לכל שיר אפשר להאזין, להדפיס ולתרגל במשחק</span>',' שירים</span>',1).replace('<span class="count">','<a class="glink" href="#guide">מדריך קטן לנגינה בחלילית, עם אצבועים ↓</a><br><span class="count">',1).replace('<section class="ext"',REC_GUIDE+'<section class="ext"',1).replace('</style>',REC_CSS+'</style>',1))
 print(f'wrote {OUT}/halilit.html',len(REC),'songs')
 # contact page (Mali, 8.12): the list page's frame with a form instead of the songs; messages go to her e-mail through Formspree (her form xaejnjnl)
 FORM='https://formspree.io/f/xaejnjnl'
