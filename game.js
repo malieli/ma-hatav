@@ -1,7 +1,7 @@
 {
 // feature switches: everything is on in the beta. A feature still being worked on is listed in dev/features.json,
 // and the main build turns it off there until Mali approves it. In code: if(on(NAME)){...}; on HTML elements: the attribute data-feature=NAME
-const FEAT={"songks": false};const on=f=>FEAT[f]!==false;
+const FEAT={"songks": false, "recorder": false};const on=f=>FEAT[f]!==false;
 const IMGDIR='img/',SPR={};['happy','idea','confused','hiding','thinking','sad'].forEach(k=>SPR[k]=IMGDIR+'note-'+k+'.webp');SPR.hiding=document.getElementById('startImg').src;
 // the piano starts downloading right away, in the background, so it's ready by the first key
 // new piano (Dec 2026, switch piano2): sample set chosen by ?piano=sal|ms (beta, for comparing); see makePiano below
@@ -193,7 +193,7 @@ const pool=()=>ITEMS.slice(0,3+L);
 const TOTAL=20;
 
 const LET={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
-SONGS.splice(0,SONGS.length,...SONGS.filter(s=>['מוזיקה לילית קטנה', 'גימנופדי מס׳ 1', 'לרגו – מהעולם החדש', 'בוקר', 'מינואט בסול', 'לאליזה', 'הבה נגילה', 'מה נשתנה', 'דיינו', 'אחד מי יודע', 'חג פורים', 'מעוז צור', 'שיר השמחה', 'סביבון', 'חנוכה חנוכה', 'הנרות הללו', 'משנכנס אדר', 'אדון הסליחות', 'אין אדיר', 'ימי החנוכה', 'לכבוד החנוכה', 'הנה מה טוב', 'הבה נרימה', 'מי ימלל', 'יום הולדת שמח', 'אחי יעקב'].includes(s.t)));
+SONGS.splice(0,SONGS.length,...SONGS.filter(s=>['הקנון', 'מוזיקה לילית קטנה', 'גימנופדי מס׳ 1', 'לרגו – מהעולם החדש', 'בוקר', 'מינואט בסול', 'לאליזה', 'הבה נגילה', 'מה נשתנה', 'דיינו', 'אחד מי יודע', 'חג פורים', 'מעוז צור', 'שיר השמחה', 'סביבון', 'חנוכה חנוכה', 'הנרות הללו', 'משנכנס אדר', 'אדון הסליחות', 'אין אדיר', 'ימי החנוכה', 'לכבוד החנוכה', 'הנה מה טוב', 'הבה נרימה', 'מי ימלל', 'יום הולדת שמח', 'אחי יעקב'].includes(s.t)));
 SONGS.forEach(s=>s.notes=s.n.split(',').map(x=>{const t=x.trim().split(' '),MK=['/','||','|:',':|','[1','[2','^','tr','(',')','.','!'],br=t.includes('/'),fe=t.includes('^'),tr=t.includes('tr'),so=t.includes('('),sc=t.includes(')'),st=t.includes('.'),wd=t.includes('!'),gt=t.find(v=>v.startsWith('g:')),gm=gt&&/^([A-G])([#b]?)(\d)$/.exec(gt.slice(2)),sec=t.includes('||'),rs=t.includes('|:'),rep=t.includes(':|'),vo=t.includes('[1')?1:t.includes('[2')?2:0,[nt,b,r]=t.filter(v=>!MK.includes(v)&&!v.startsWith('g:'));const m=/^([A-G])([#b]?)(\d)$/.exec(nt);const gr=gm?{d:LET[gm[1]]+7*(+gm[3]-4),a:gm[2]==='#'?1:gm[2]==='b'?-1:0}:null;
   return {d:LET[m[1]]+7*(+m[3]-4),a:m[2]==='#'?1:m[2]==='b'?-1:0,b:+b,r:r?+r.slice(1):0,br,fe,tr,so,sc,st,wd,gr,sec,rs,rep,vo}}));   // r = rest after the note, in beats; / = breath mark after the note (end of a phrase); || = end of a part: double bar line, the next part starts a new line;
 // ^ = fermata (hold) on this note (Mali 10.12, לרגו bar 15)

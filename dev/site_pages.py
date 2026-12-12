@@ -1,3 +1,4 @@
+import json
 #!/usr/bin/env python3
 """Publishes the Re Diez site pages (repo malieli.github.io = rediez.co.il) from the production song pages.
 
@@ -54,6 +55,7 @@ for sid in ids:
     t = t.replace('href="../pdf/', 'href="/pdf/')   # the song's PDF (9.12)
     t = t.replace('href="../blank.html"', f'href="/{quote(BLANK)}/"')   # blank sheets, at the old Re Diez address (Mali 11.12)
     t = t.replace('href="../kriat-tavim.html"', f'href="/{quote(LEARN)}/"')   # the guide (11.12)
+    t = re.sub(r'<a href="../halilit.html" data-feature="recorder">[^<]*</a>', '', t) if not json.load(open('dev/features.json'))['features'].get('recorder') else t.replace('href="../halilit.html"', 'href="/' + quote('תווים-לחלילית') + '/"')   # recorder page (12.12): no footer link while it is beta only
     t = t.replace('src="../list.js', 'src="/list.js').replace('data-href="../ID/"', 'data-href="/ID"')   # the shared song list
     t = re.sub(r'href="\.\./([a-z0-9-]+)/"', lambda m: f'href="/{m.group(1)}"' if m.group(1) in ids else m.group(0), t)   # other songs (side list)
     assert '../' not in t, (sid, t[t.index('../') - 60:t.index('../') + 30])
@@ -76,6 +78,7 @@ def listpage(src, canon_from, canon_to, game_card):
     t = t.replace('href="contact.html"', f'href="/{quote("צור-קשר")}"').replace('href="access.html"', f'href="/{quote("הצהרת-נגישות")}"').replace('href="terms.html"', f'href="/{quote("תקנון")}"').replace('href="privacy.html"', f'href="/{quote("מדיניות-פרטיות")}"')   # contact page (8.12), accessibility statement (9.12)
     t = t.replace('href="blank.html"', f'href="/{quote(BLANK)}/"')   # blank sheets (11.12)
     t = t.replace('href="kriat-tavim.html"', f'href="/{quote(LEARN)}/"')   # the guide (11.12)
+    t = re.sub(r'<a href="halilit.html" data-feature="recorder">[^<]*</a>', '', t) if not json.load(open('dev/features.json'))['features'].get('recorder') else t.replace('href="halilit.html"', 'href="/' + quote('תווים-לחלילית') + '/"')   # recorder page (12.12): no footer link while it is beta only
     t = rep(t, 'src="list.js?v=', 'src="/list.js?v=').replace('data-href="ID/"', 'data-href="/ID"')   # the shared song list ("השירים שלי")
     assert '../' not in t
     if game_card:
