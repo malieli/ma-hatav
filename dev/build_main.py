@@ -45,7 +45,7 @@ rep("let OPT={char:false,color:true,speed:'mid',mute:false,tr:0};","let OPT={cha
 rep("function saveOpt(){","Object.assign(OPT,FORCE);function saveOpt(){")
 rep("fetch('../sounds/","fetch('sounds/",2);rep("IMGDIR='../img/'","IMGDIR='img/'")
 # the new instruments stay in the beta until approved
-rep("const INSTS=[['piano','פסנתר'],['xylophone','קסילופון'],['marimba','מרימבה'],['vibraphone','ויברפון'],['celesta','צ׳לסטה'],['harp','נבל'],",
+rep("const INSTS=[['piano','פסנתר'],['recorder','חלילית'],['xylophone','קסילופון'],['marimba','מרימבה'],['vibraphone','ויברפון'],['celesta','צ׳לסטה'],['harp','נבל'],",
     "const INSTS=[['piano','פסנתר'],['xylophone','קסילופון'],")
 
 rep("AVDIR='../avatars/'","AVDIR='avatars/'");rep("RESDIR='../results/'","RESDIR='results/'")

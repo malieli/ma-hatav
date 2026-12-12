@@ -53,18 +53,21 @@ def lyrics(P):   # the words, for songs whose words are free to use (song_pages.
 
 ICO_GAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>'
 ICO_SONGS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5a2.5 2.5 0 1 1-2.5-2.5H9V5l11-2v12.5a2.5 2.5 0 1 1-2.5-2.5H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+ICO_GEAR='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'   # general settings (Mali 12.12) — the game's own gear
 def nav(game,songs,assets,here):
     """the site header: logo + name on the right, a short menu on the left. game/songs/assets = relative paths from this page."""
     item=lambda href,ico,label,key:f'<a href="{href}"{' class="on" aria-current="page"' if here==key else ''}>{ico}<span>{label}</span></a>'
     return (f'<header class="bar"><a class="brand" href="{songs}"><img src="{assets}logo-clef.png" alt="" width="38" height="40">'
             f'<span><b>רה דיאז</b><small>מדברים מוזיקה</small></span></a>'
-            f'<nav>{item(game,ICO_GAME,"משחק קריאת תווים","game")}{item(songs,ICO_SONGS,"תווים לשירים","songs")}</nav></header>')
+            f'<nav>{item(game,ICO_GAME,"משחק קריאת תווים","game")}{item(songs,ICO_SONGS,"תווים לשירים","songs")}'
+            f'<button type="button" class="gearB" id="gear" data-feature="settings" aria-label="הגדרות" title="הגדרות" aria-haspopup="dialog" aria-expanded="false">{ICO_GEAR}</button></nav></header>')
 NAV_CSS=(".bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid #1f234014;position:sticky;top:0;z-index:5}"
  ".bar .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}.bar img{height:40px;width:auto}"
  ".bar b{display:block;font-size:19px;line-height:1.1}.bar small{display:block;font-size:12px;opacity:.78}"
  ".bar nav{display:flex;gap:4px}.bar nav a{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;color:#1f2340;text-decoration:none;font-weight:600;font-size:15px}"
  ".bar nav a:hover{background:#1f23400d}.bar nav a.on{background:#ffc928}.bar nav svg{width:18px;height:18px}"
- ".bar nav a,.bar b{white-space:nowrap}@media (max-width:600px){.bar{padding:8px 10px}.bar small{display:none}.bar nav{gap:0}.bar nav a{padding:8px 8px;font-size:14px}.bar nav svg{display:none}.bar img{height:34px}.bar .brand{gap:7px}}")
+ ".bar nav .gearB{display:grid;place-items:center;width:40px;height:40px;margin-inline-start:4px;padding:0;border:0;border-radius:999px;background:none;color:#1f2340;cursor:pointer}.bar nav .gearB:hover,.bar nav .gearB[aria-expanded=true]{background:#1f23400d}.bar nav .gearB svg{width:21px;height:21px;display:block}.bar nav .gearB:focus-visible{outline:2px solid #2fa6d8;outline-offset:2px}"
+ ".bar nav a,.bar b{white-space:nowrap}@media (max-width:600px){.bar{padding:8px 10px}.bar small{display:none}.bar nav{gap:0}.bar nav a{padding:8px 8px;font-size:14px}.bar nav svg{display:none}.bar img{height:34px}.bar .brand{gap:7px}.bar nav a{padding:8px 6px}.bar nav .gearB{width:34px;height:34px;margin:0}.bar nav .gearB svg{display:block;width:20px;height:20px}}@media (max-width:384px){.bar{padding:8px 6px;gap:4px}.bar nav a{padding:8px 4px;font-size:13px}.bar .brand{gap:5px}.bar img{height:30px}.bar b{font-size:17px}.bar nav .gearB{width:30px}}")
 
 KEY_HE={'C':'דו','D':'רה','E':'מי','F':'פה','G':'סול','A':'לה','B':'סי'}
 def key_he(k): return KEY_HE[k[0]]+('♯' if k[1:]=='#' else '♭' if k[1:]=='b' else '')
@@ -396,7 +399,9 @@ const BPM=PAGE.bpm,KD=PAGE.kd,RM=matchMedia('(prefers-reduced-motion: reduce)').
 const PRESSED=()=>document.querySelectorAll('.ktabs button,.vtabs button,[data-tr]').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));   // screen readers hear which key / version / instrument is chosen
 const LBI={json.dumps(ICO_LISTEN+'<span>האזנה</span>')},LBS={json.dumps(ICO_STOP+'<span>עצירה</span>')},PPI={json.dumps(ICO_PAUSE+'<span>הפסקה</span>')},PRI={json.dumps(ICO_LISTEN+'<span>המשך</span>')};let AC,BUF=null,srcs=[],tm=[],playing=false;const LB=document.getElementById('listen'),SH=document.getElementById('sheet'),MK=document.createElement('div');MK.className='mark';MK.hidden=true;SH.appendChild(MK);
 const PSET=(()=>{{try{{const q=new URLSearchParams(location.search).get('piano');if(q==='sal'||q==='ms'){{sessionStorage.setItem('piano',q);return q}}return sessionStorage.getItem('piano')||'ms'}}catch(e){{return 'ms'}}}})();
-async function piano(){{if(PAGE.p2&&!piano.fail){{try{{if(!PIANO.ready())await PIANO.init(AC,await (await fetch(PAGE.root+'sounds/piano-'+PSET+'.json')).json());return 'p2'}}catch(e){{piano.fail=1}}}}   // the new piano; if it can't load, the old one below
+const SNDR=()=>{{try{{return localStorage.getItem('rediez-snd')==='recorder'&&!PAGE.pn}}catch(e){{return false}}}};   // general settings (Mali 12.12): listen with a recorder — not piano pieces / two hands
+async function piano(){{if(SNDR()&&!piano.rf){{try{{if(!RCD.ready())await RCD.init(AC,await (await fetch(PAGE.root+'sounds/recorder-ms.json')).json());return 'rec'}}catch(e){{piano.rf=1}}}}
+  if(PAGE.p2&&!piano.fail){{try{{if(!PIANO.ready())await PIANO.init(AC,await (await fetch(PAGE.root+'sounds/piano-'+PSET+'.json')).json());return 'p2'}}catch(e){{piano.fail=1}}}}   // the new piano; if it can't load, the old one below
 if(BUF)return BUF;const l=await (await fetch(PAGE.root+'sounds/piano.json')).json();
   BUF=await Promise.all(l.map(u=>new Promise(ok=>{{const b=atob(u.includes(',')?u.split(',')[1]:u),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))}})));return BUF}}
 let ONSET=false;
@@ -407,7 +412,7 @@ function mark(i){{const V=[...SH.querySelectorAll('.kv:not([hidden])>div')].find
   const T=FS?12:70;if(st.top<T-10||end>innerHeight-8)(FS?STG:window).scrollBy({{top:st.top-T,behavior:RM?'auto':'smooth'}})}}   // full screen: the stage scrolls, not the page
 let starts=[],endT=0,raf=0,paused=false;const PB=document.getElementById('pbar'),PP=document.getElementById('pp');
 let CUE=0;   // where listening starts when nothing plays (jump)
-function stop(){{CUE=0;MK.classList.remove('cue');ONSET=false;const hz=PAGE.p2&&AC&&PIANO.ready();if(hz)PIANO.hush(AC);srcs.forEach(x=>{{try{{x.stop(hz?AC.currentTime+.06:0)}}catch(e){{}}}});srcs=[];tm.forEach(clearTimeout);tm=[];cancelAnimationFrame(raf);playing=false;MK.hidden=true;LB.innerHTML=LBI;LB.classList.remove('on');PB.hidden=true;
+function stop(){{CUE=0;MK.classList.remove('cue');ONSET=false;const hz=AC&&(PAGE.p2&&PIANO.ready()||RCD.ready());if(hz){{PIANO.hush(AC);RCD.hush(AC)}}srcs.forEach(x=>{{try{{x.stop(hz?AC.currentTime+.06:0)}}catch(e){{}}}});srcs=[];tm.forEach(clearTimeout);tm=[];cancelAnimationFrame(raf);playing=false;MK.hidden=true;LB.innerHTML=LBI;LB.classList.remove('on');PB.hidden=true;
   if(paused&&AC){{AC.resume()}}paused=false;PP.innerHTML=PPI}}
 // the marker follows the sound itself (AudioContext time), so pausing the sound pauses the marker too
 function tick(){{if(!playing)return;const t=AC.currentTime;let i=-1;while(i+1<starts.length&&starts[i+1]<=t)i++;if(i>=0&&i!==tick.i){{tick.i=i;mark(i)}}if(t>endT){{stop();return}}raf=requestAnimationFrame(tick)}}
@@ -433,8 +438,8 @@ async function listen(from){{from=typeof from==='number'?from:0;if(playing)retur
   let q=0;const bar=PAGE.bar||4,down=x=>PAGE.bs?PAGE.bs.concat(PAGE.pk).some(y=>Math.abs(y-x)<1e-6):Math.abs(((x-PAGE.pk)%bar+bar)%bar)<1e-6;
   const TRL=(m,u,t0,d,fn)=>{{const n=Math.max(4,2*Math.round(d/.25)),st=d/n;for(let k=0;k<n;k++)fn(k%2?m:u,t0+k*st,st)}};   // a trill: upper/main in turn over the whole note, even (an eighth at 120 = 4 × 62ms; Mali 11.12: a bit slower), ends on the main note   // a trill: upper and main note in turn, from the upper one, then the main note to the end (Mali 11.12)
   NOTES.forEach(([m,len,fe,tu,gm],i)=>{{const q0=q;q+=len;if(i<from){{starts.push(-1);return}}if(fe)len+=Math.min(len*.5,2);
-    if(B==='p2'){{starts.push(t+at);const vel=Math.min(1,.62+(down(q0)?.1:Math.abs(q0-Math.round(q0))<1e-6?.03:0)+(len>=2?.05:0)+(i===NOTES.length-1?.04:0));   // a little stress on the bar's first beat and on long notes, like a person playing
-      const pn=(mm,a2,d2,vv)=>{{const s=PIANO.note(AC,AC.destination,mm,a2,d2,vv);if(s)srcs.push(s)}},gd=gm?Math.min(.25,len/2)*beat:0;if(gm)pn(gm,t+at,gd,vel);   // a grace note: on the beat, a sixteenth taken from its note (Mali 11.12)
+    if(B==='p2'||B==='rec'){{starts.push(t+at);const vel=Math.min(1,.62+(down(q0)?.1:Math.abs(q0-Math.round(q0))<1e-6?.03:0)+(len>=2?.05:0)+(i===NOTES.length-1?.04:0));   // a little stress on the bar's first beat and on long notes, like a person playing
+      const pn=(mm,a2,d2,vv)=>{{const s=B==='rec'?RCD.note(AC,AC.destination,mm+12,a2,d2*.97,vv):PIANO.note(AC,AC.destination,mm,a2,d2,vv);if(s)srcs.push(s)}},gd=gm?Math.min(.25,len/2)*beat:0;if(gm)pn(gm,t+at,gd,vel);   // a grace note: on the beat, a sixteenth taken from its note (Mali 11.12)
       if(tu&&!MKOFF)TRL(m,tu,t+at+gd,len*beat-gd,(mm,a2,d2)=>pn(mm,a2,d2,vel*.9));else pn(m,t+at+gd,len*beat-gd,gm?vel*.92:vel);at+=len*beat;return}}
     starts.push(t+at);const one=(mm,a2,d2)=>{{const b=B[mm-60];if(!b)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,a2);g.gain.setTargetAtTime(0,a2+Math.max(d2<.25?.05:.3,d2*.9),d2<.25?.04:.15);s.start(a2);s.stop(a2+d2+1);srcs.push(s)}};const gd=gm?Math.min(.25,len/2)*beat:0;if(gm)one(gm,t+at,gd);if(tu&&!MKOFF)TRL(m,tu,t+at+gd,len*beat-gd,one);else one(m,t+at+gd,len*beat-gd);
     at+=len*beat}});endT=t+at+.5;raf=requestAnimationFrame(tick)}}
@@ -455,6 +460,9 @@ let METRO=false;try{{METRO=localStorage.getItem('rediez-metro')==='1'}}catch(e){
 const MT=document.getElementById('metro');if(MT){{MT.checked=METRO;MT.addEventListener('change',()=>{{METRO=MT.checked;try{{localStorage.setItem('rediez-metro',METRO?'1':'0')}}catch(e){{}}
   if(playing){{const at=Math.max(0,tick.i),wasP=paused;stop();listen(at).then(()=>{{if(wasP)pause()}})}}}})}}
 PP.addEventListener('click',pause);document.getElementById('ps').addEventListener('click',stop);
+document.addEventListener('rediez:set',e=>{{const{{k,v}}=e.detail;   // the general settings sheet (list.js): follow it right away
+  if(k==='rediez-speed'){{SPD=SPS.includes(+v)?+v:1;paintSp()}}else if(k==='rediez-metro'){{METRO=v==='1';if(MT)MT.checked=METRO}}else if(k==='rediez-col'||k==='rediez-nm'){{VP();return}}else if(k!=='rediez-snd'||PAGE.pn)return;
+  if(playing){{const at=Math.max(0,tick.i),wasP=paused;stop();listen(at).then(()=>{{if(wasP)pause()}})}}}});
 // space bar: pause / go on while the tune plays; start it when nothing plays
 addEventListener('keydown',e=>{{const ae=document.activeElement;if(e.code!=='Space'||e.repeat||ae&&/^(BUTTON|A|INPUT|TEXTAREA|SELECT|IFRAME|SUMMARY)$/.test(ae.tagName)||!G.hidden)return;e.preventDefault();   // not when a button, link or toggle has the focus: there Space presses it (keyboard users, WCAG 2.1.1)
   if(playing)pause();else if(!(EAR&&EAR.live))listen(CUE)}});
@@ -473,6 +481,9 @@ if(PAGE.jp){{SH.classList.add('jp');
   addEventListener('keydown',e=>{{if(!G.hidden||!(e.key==='ArrowRight'||e.key==='ArrowLeft'))return;const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test(ae.tagName))return;
     const live=EAR&&EAR.live;if(!playing&&!live&&MK.hidden)return;e.preventDefault();jumpTo((playing?Math.max(0,tick.i):live?FI:CUE)+(e.key==='ArrowRight'?1:-1))}})}}
 for(const id of['mono','nonames'])document.getElementById(id).addEventListener('change',e=>document.getElementById('sheet').classList.toggle(id,!e.target.checked));
+// general settings (Mali 12.12): colours / note names 'always' or 'never' instead of by the song's level. DEFV = what the level gives (the page, or the version chosen)
+const DEFV={{mono:document.getElementById('mono').checked,nonames:document.getElementById('nonames').checked}};
+function VP(){{if(PAGE.pn||H2)return;for(const[id,k]of[['mono','rediez-col'],['nonames','rediez-nm']]){{const c=document.getElementById(id);let p=null;try{{p=localStorage.getItem(k)}}catch(e){{}}const w=p==='1'?true:p==='0'?false:DEFV[id];if(c.checked!==w){{c.checked=w;c.dispatchEvent(new Event('change'))}}}}}}
 // the page holds only the first key's music; the other keys and the guitar tab come from one more file, the first time they're needed
 let FULL=null;function full(){{return FULL=FULL||fetch(PAGE.more).then(r=>{{if(!r.ok)throw r.status;return r.text()}}).then(h=>{{const cur=KEY||Object.keys(KD)[0]||'',t=document.createElement('template');t.innerHTML=h;
   SH.querySelectorAll('.kv').forEach(e=>e.remove());SH.prepend(t.content);SH.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==cur);mergeZ()}}).catch(e=>{{FULL=null;throw e}})}}
@@ -519,7 +530,7 @@ FB.addEventListener('click',async()=>{{if(EAR&&EAR.live)return fstop();stop();
 // a sheet's id = its key, + '~s' for the short version (songs.js sh:8, switch versions); the page opens on the short one
 let SHORT=PAGE.sh?'s':'';const vid=(k,sh)=>(k||PAGE.k0)+(sh?'~'+sh:'');   // SHORT = the version: 's' short, 'm' middle (songs.js sm, Mali 11.12), '' full
 async function setKey(k){{if(!KD[k])return;if(H2)await setHands(false);await full();stop();if(EAR&&EAR.live){{FI=0;setTimeout(()=>mark(0),50)}}const[kb,vs]=(k+'~').split('~'),was=SHORT;SHORT=vs||'';if(PAGE.sh&&was!==SHORT){{const lv=PAGE.lv[SHORT||'f'],L=document.querySelector('.lvl');if(L){{L.textContent='רמה: '+lv;L.className='lvl lv'+['מתחילים','בינוני','מתקדם'].indexOf(lv)}}
-  for(const id of['mono','nonames']){{const c=document.getElementById(id);c.checked=!!SHORT&&lv!=='מתקדם'&&!(id==='mono'&&PAGE.mm&&lv==='בינוני');c.dispatchEvent(new Event('change'))}}}}   // full version, or any advanced one: no colours and no note names by default (Mali 9.12); the level shown follows the version
+  for(const id of['mono','nonames']){{const c=document.getElementById(id);c.checked=DEFV[id]=!!SHORT&&lv!=='מתקדם'&&!(id==='mono'&&PAGE.mm&&lv==='בינוני');c.dispatchEvent(new Event('change'))}}VP()}}   // full version, or any advanced one: no colours and no note names by default (Mali 9.12); the level shown follows the version
 KEY=kb===PAGE.k0?'':kb;SEQ=SHORT?null:PAGE.seq||null;NOTES=EXP(KD[k].n);document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.ktabs button[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===kb));document.querySelectorAll('.vtabs button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===SHORT));PRESSED();
   document.getElementById('keyName').textContent=KD[k].key;document.getElementById('noteNames').textContent=KD[k].names;const q=new URLSearchParams();if(KEY)q.set('key',KEY);if(PAGE.sh&&SHORT!=='s')q.set('v',SHORT==='m'?'mid':'full');history.replaceState(null,'',q.toString()?'?'+q:location.pathname)}}
 document.querySelectorAll('[data-k]').forEach(b=>b.tagName==='BUTTON'&&b.addEventListener('click',()=>setKey(vid(b.dataset.k,SHORT))));
@@ -543,6 +554,7 @@ if(PAGE.h2&&new URLSearchParams(location.search).get('v')==='2h')setHands(true);
   new MutationObserver(()=>{{clearTimeout(tm);tm=setTimeout(fix,350)}}).observe(SH,{{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']}})}}
 PRESSED();
 {{const u=new URLSearchParams(location.search),k=u.get('key'),uv=u.get('v'),f=PAGE.sh&&(uv==='full'||uv==='mid'&&PAGE.sm);if(k||f)setKey(vid(k,!PAGE.sh?'':uv==='full'?'':uv==='mid'&&PAGE.sm?'m':'s'))}}
+VP();   // the visitor's colours / names choice (general settings)
 document.getElementById('closeGame').addEventListener('click',closeGame);
 // ---- bigger / smaller notes (switch zoom) and full screen (switch fullscreen) — Mali 9.12 ----
 // one ladder from small to big: 8 / 6 / 5 / 4 / 3 / 2 / 1 bars a line (fewer bars = bigger notes). Computer opens on 4, phone on 2.
@@ -733,6 +745,53 @@ def more_songs(sid,data):
 
 LIST_JS=r'''// shared by the song pages and the songs list: the list of songs, the side list ("השיר הבא / שירים נוספים") chosen for this visitor,
 // and "השירים שלי" - the songs this visitor played, kept on this device only (localStorage). Built by dev/song_pages.py - don't edit by hand.
+// ---- general settings (⚙ in the top bar, Mali 12.12): one sheet for the whole site + the game's sound, kept on this device (localStorage).
+// Each choice is written at once and announced with a 'rediez:set' event, so an open song page follows it (song.js).
+(()=>{
+const G=document.getElementById('gear');if(!G)return;
+const rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}},wr=(k,v)=>{try{if(v==='')localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
+const LV=[['','לפי רמת השיר'],['1','תמיד'],['0','בלי']];
+const ROWS=[   // [key, title, hint, choices, default]
+ ['הצליל',[['rediez-snd','הצליל בהאזנה','בעמודי השירים ובמשחק. יצירות לפסנתר תמיד בפסנתר.',[['piano','פסנתר'],['recorder','חלילית']],'piano']]],
+ ['עמודי השירים',[['rediez-col','צבעים בתווים','',LV,''],['rediez-nm','שמות התווים','',LV,''],
+   ['rediez-speed','מהירות ההאזנה','',[['0.7','איטי'],['1','רגיל'],['1.3','מהיר']],'1'],['rediez-metro','מטרונום','',[['0','כבוי'],['1','פועל']],'0']]]];
+const E=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const st=document.createElement('style');st.textContent=`
+.setV{position:fixed;inset:0;z-index:50;background:#1f234055;overflow:auto;overscroll-behavior:contain;animation:setF .25s ease both}
+.setV[hidden]{display:none}
+.setC{position:relative;box-sizing:border-box;background:#fff;color:#1f2340;width:min(460px,calc(100% - 24px));margin:76px auto 24px 12px;border-radius:24px;padding:22px 22px 18px;box-shadow:0 18px 50px #0003;text-align:right;animation:setU .32s cubic-bezier(.2,.8,.25,1) both}
+.setC h2{margin:0 0 2px;font-size:22px}.setC .sub{margin:0 0 6px;font-size:14px;opacity:.72}
+.setC h3{margin:18px 0 2px;font-size:13px;font-weight:700;letter-spacing:.02em;opacity:.62}
+.setX{position:absolute;top:14px;inset-inline-end:14px;width:38px;height:38px;border-radius:12px;border:0;background:#f4f5fa;color:inherit;font-size:16px;cursor:pointer}
+.setR{padding:12px 0;border-bottom:1px solid #1f234014}.setR:last-child{border-bottom:0}
+.setR>b{display:block;font-size:16px}.setR>small{display:block;font-size:13px;opacity:.72;margin-top:2px}
+.setS{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.setS button{font:inherit;font-size:15px;font-weight:600;padding:7px 14px;border-radius:999px;border:1.5px solid #1f234024;background:#fff;color:#1f2340;cursor:pointer}
+.setS button:hover{border-color:#1f234055}.setS button[aria-pressed=true]{background:#ffc928;border-color:#ffc928}
+.setX:focus-visible,.setS button:focus-visible{outline:2px solid #2fa6d8;outline-offset:2px}
+.setC .foot{margin:12px 0 0;font-size:13px;opacity:.68}
+@keyframes setF{from{opacity:0}}@keyframes setU{from{opacity:0;transform:translateY(14px)}}
+@media (max-width:520px){.setC{width:100%;min-height:100%;margin:0;border-radius:0;padding:max(18px,env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))}.setX{top:max(14px,env(safe-area-inset-top))}}
+@media (prefers-reduced-motion:reduce){.setV,.setC{animation:none}}`;document.head.appendChild(st);
+const V=document.createElement('div');V.className='setV';V.hidden=true;
+V.innerHTML='<div class="setC" role="dialog" aria-modal="true" aria-labelledby="setT"><button type="button" class="setX" aria-label="סגירה">✕</button><h2 id="setT">הגדרות</h2><p class="sub">לכל האתר ולמשחק</p>'+
+  ROWS.map(([h,rs])=>'<h3>'+E(h)+'</h3>'+rs.map(([k,t,hint,ch])=>`<div class="setR"><b id="l-${k}">${E(t)}</b>${hint?'<small>'+E(hint)+'</small>':''}<div class="setS" role="group" aria-labelledby="l-${k}">`+
+    ch.map(([v,n])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="false">${E(n)}</button>`).join('')+'</div></div>').join('')).join('')+
+  '<p class="foot">נשמר במכשיר הזה.</p></div>';
+document.body.appendChild(V);
+const C=V.firstElementChild,DEF=Object.fromEntries(ROWS.flatMap(r=>r[1]).map(r=>[r[0],r[4]]));
+const cur=k=>{const v=rd(k);return v===null||!V.querySelector(`[data-k="${k}"][data-v="${v}"]`)?DEF[k]:v};
+const paint=()=>V.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',cur(b.dataset.k)===b.dataset.v));
+V.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;wr(k,v);paint();
+  document.dispatchEvent(new CustomEvent('rediez:set',{detail:{k,v}}))});
+let back=null;
+const open=()=>{back=document.activeElement;paint();V.hidden=false;V.scrollTop=0;G.setAttribute('aria-expanded','true');document.documentElement.style.overflow='hidden';C.querySelector('.setX').focus()};
+const close=()=>{if(V.hidden)return;V.hidden=true;G.setAttribute('aria-expanded','false');document.documentElement.style.overflow='';if(back&&back.focus)back.focus()};
+G.addEventListener('click',()=>V.hidden?open():close());C.querySelector('.setX').addEventListener('click',close);
+V.addEventListener('pointerdown',e=>{if(e.target===V)close()});
+addEventListener('keydown',e=>{if(V.hidden)return;if(e.key==='Escape'){e.preventDefault();close();return}
+  if(e.key==='Tab'){const f=[...C.querySelectorAll('button')],a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+})();
 (()=>{
 const SONGS=__SONGS__;   // [id, title, holiday, colour, difficulty], in the list page's order
 const BY=Object.fromEntries(SONGS.map(s=>[s[0],s]));

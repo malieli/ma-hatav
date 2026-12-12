@@ -44,13 +44,15 @@ const yOf=d=>midY-(d-6)*gap/2;
 const feetY=d=>yOf(d)+gap*.06;
 
 // ---------- audio: piano built in, other instruments loaded from sounds/*.json ----------
-const INSTS=[['piano','פסנתר'],['xylophone','קסילופון'],['marimba','מרימבה'],['vibraphone','ויברפון'],['celesta','צ׳לסטה'],['harp','נבל'],['accordion','אקורדיון'],['music-box','תיבת נגינה'],['guitar','גיטרה'],['flute','חליל'],['violin','כינור']];
+const INSTS=[['piano','פסנתר'],['recorder','חלילית'],['xylophone','קסילופון'],['marimba','מרימבה'],['vibraphone','ויברפון'],['celesta','צ׳לסטה'],['harp','נבל'],['accordion','אקורדיון'],['music-box','תיבת נגינה'],['guitar','גיטרה'],['flute','חליל'],['violin','כינור']];
 const SUSTAIN={accordion:1,flute:1,violin:1},LOUD={};
 //PIANO — the piano engine, shared by the game and the song pages (dev/song_pages.py copies this block)
 // A set = {m:[midi of each sample], d:[mp3 data URIs]}, one sample every 3 semitones (C2..C7); notes in between are
 // the nearest sample played a little faster/slower. Each note: lowpass by loudness (soft = darker, like a real piano),
 // held for its length, then the damper (a quick, smooth fade); a repeated key damps the earlier one; a light room echo.
-function makePiano(){let M=null,B=null,bus=null,I=null;const live={};
+// makePiano({wind:1}) = the same engine for a wind instrument (the recorder, Mali 12.12): no piano lowpass, a soft start,
+// the sound loops while the note is held (whole notes are longer than the sample) and stops quickly, less room echo.
+function makePiano(O={}){let M=null,B=null,bus=null,I=null;const live={},W=!!O.wind;
   function dec(AC,u){return new Promise(ok=>{try{const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))}catch(e){ok(null)}})}
   function room(AC){const sr=AC.sampleRate,n=Math.round(sr*1.6),ir=AC.createBuffer(2,n,sr);let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647*2-1;
     for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<n;i++){const t=i/sr;if(t<.012)continue;lp+=(rnd()-lp)*Math.max(.08,.55-t*.3);d[i]=lp*Math.exp(-t/.28)}}
@@ -66,30 +68,36 @@ function makePiano(){let M=null,B=null,bus=null,I=null;const live={};
     note(AC,dest,m,t,dur=1.1,vel=.8){if(!B)return null;let k=0;M.forEach((x,i)=>{if(Math.abs(x-m)<Math.abs(M[k]-m))k=i});const buf=B[k];if(!buf)return null;
       const o=out(AC,dest),src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),send=AC.createGain();
       src.buffer=buf;src.playbackRate.value=2**((m-M[k])/12);
-      f.type='lowpass';f.Q.value=0;f.frequency.value=Math.min(16000,(900+vel*vel*7000)*2**((m-60)/24));
-      const off=t+Math.max(.1,dur),end=Math.min(off+.7,t+buf.duration/src.playbackRate.value);
-      g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vel,t+.004);g.gain.setValueAtTime(vel,off);g.gain.setTargetAtTime(0,off,.11);
-      send.gain.value=.7;src.connect(f);f.connect(g);g.connect(o.dry);g.connect(send);send.connect(o.cv);
+      f.type='lowpass';f.Q.value=0;f.frequency.value=W?16000:Math.min(16000,(900+vel*vel*7000)*2**((m-60)/24));
+      if(W){const p=1/(440*2**((M[k]-69)/12));src.loop=true;src.loopStart=1.1;src.loopEnd=1.1+Math.round(1.3/p)*p;vel*=.6}   // loop whole waves of the sample's own note, so the join doesn't click
+      const off=t+Math.max(.1,dur),end=W?off+.3:Math.min(off+.7,t+buf.duration/src.playbackRate.value);
+      g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vel,t+(W?.025:.004));g.gain.setValueAtTime(vel,off);g.gain.setTargetAtTime(0,off,W?.035:.11);
+      send.gain.value=W?.35:.7;src.connect(f);f.connect(g);g.connect(o.dry);g.connect(send);send.connect(o.cv);
       if(live[m]&&live[m].t<t&&live[m].end>t)damp(live[m],t);
       src.start(t);src.stop(Math.max(t+.05,end));const v={src,g,end,t};if(!live[m]||live[m].t<t)live[m]=v;return src},
     // stop everything smoothly (~30 ms) instead of cutting: fade the level, then let it come back for the next tune
     hush(AC){if(!bus||bus.AC!==AC)return;const g=bus.lvl.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(0,t,.01);g.setValueAtTime(.6,t+.09)}
   }}
-const PIANO=makePiano();
+const PIANO=makePiano(),RCD=makePiano({wind:1});   // RCD: the recorder (sounds/recorder-ms.json, samples at the pitch a soprano recorder sounds — a written note + 12)
 //PIANO-END
 
 let AC=null,BUFS={},inst='piano',loading={};
 try{const v=localStorage.getItem('ma-hatav-beta-inst');if(INSTS.some(x=>x[0]===v))inst=v}catch(e){}
+// the site's general settings (⚙ on the song pages, Mali 12.12) and the game share one sound choice: piano or recorder.
+// A player who picked another instrument here (xylophone…) keeps it.
+const SND_K='rediez-snd';try{const s=localStorage.getItem(SND_K);if((s==='piano'||s==='recorder')&&(inst==='piano'||inst==='recorder')&&INSTS.some(x=>x[0]===s))inst=s}catch(e){}
 function ac(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();loadInst('piano');if(inst!=='piano')loadInst(inst)}if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
 function decodeAll(name,list){const arr=BUFS[name]=[];return Promise.all(list.map((u,k)=>new Promise(ok=>{try{const b=atob(u.includes(',')?u.split(',')[1]:u),a=new Uint8Array(b.length);
   for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,buf=>{arr[k]=buf;ok()},()=>ok())}catch(e){ok()}})))}
 function loadInst(name){if(loading[name])return loading[name];
+  if(name==='recorder')return loading[name]=fetch('../sounds/recorder-ms.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(l=>RCD.init(AC,l)).catch(()=>{delete loading[name];throw 0});
   loading[name]=name==='piano'?PIANO_P.then(l=>P2?PIANO.init(AC,l):decodeAll('piano',l)).catch(()=>{delete loading[name];throw 0}):fetch('../sounds/'+name+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(l=>decodeAll(name,l)).catch(()=>{delete loading[name];throw 0});
   return loading[name]}
 let MASTER=null;function master(a){if(!MASTER){MASTER=a.createGain();MASTER.gain.value=OPT.mute?0:1;MASTER.connect(a.destination)}return MASTER}
 function applyMute(){const b=$('muteBtn');b.classList.toggle('muted',!!OPT.mute);b.setAttribute('aria-pressed',!!OPT.mute);b.setAttribute('aria-label',OPT.mute?'צליל: כבוי':'צליל: פועל');
   if(MASTER&&AC)MASTER.gain.setTargetAtTime(OPT.mute?0:1,AC.currentTime,.05)}
-function play(m,vol=.9,delay=0){const a=ac();if(!a)return;const t=a.currentTime+delay,gn=a.createGain();gn.connect(master(a));if(MIC.live&&!OPT.mute)MIC.deaf=Math.max(MIC.deaf,t+1.25);
+function play(m,vol=.9,delay=0,dur=0){const a=ac();if(!a)return;const t=a.currentTime+delay,gn=a.createGain();gn.connect(master(a));if(MIC.live&&!OPT.mute)MIC.deaf=Math.max(MIC.deaf,t+1.25);
+  if(inst==='recorder'&&RCD.ready()){const v=RCD.note(a,master(a),m+12,t,dur?Math.min(dur,2.5):.75,Math.min(1,vol));if(v)return v}   // the recorder sounds an octave above the written note; until it loads, the piano
   if(P2&&!(inst!=='piano'&&BUFS[inst]&&BUFS[inst][m-60])){const v=PIANO.note(a,master(a),m,t,1.1,Math.min(1,vol*.95));if(v)return v}   // the new piano (also for notes another instrument doesn't have)
   const b=(BUFS[inst]&&BUFS[inst][m-60])||(BUFS.piano&&BUFS.piano[m-60]);const sus=b&&BUFS[inst]&&BUFS[inst][m-60]&&SUSTAIN[inst];
   if(b){const s=a.createBufferSource();s.buffer=b;s.connect(gn);const lo=(BUFS[inst]&&b===BUFS[inst][m-60]&&LOUD[inst])||1;gn.gain.setValueAtTime(vol*lo*(sus?.8:1),t);gn.gain.setTargetAtTime(0,t+(sus?.7:1.1),sus?.15:.25);s.start(t);s.stop(t+2.4);return s}
@@ -176,7 +184,7 @@ function setMic(v){const b=$('micBtn');if(!b)return;b.classList.toggle('on',v);b
   active.forEach(n=>{if(!n.opening&&!song)n.wait=waitT()})}
 function paintInsts(){document.querySelectorAll('.insts:not(.speeds)').forEach(box=>{box.innerHTML=INSTS.map(([k,n],i)=>`<button type="button" data-inst="${k}" class="${k===inst?'on':''}" aria-pressed="${k===inst}">${n}</button>`).join('')})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-inst]');if(!b)return;const k=b.dataset.inst;ac();
-  inst=k;try{localStorage.setItem('ma-hatav-beta-inst',k)}catch(err){}paintInsts();
+  inst=k;try{localStorage.setItem('ma-hatav-beta-inst',k);if(k==='piano'||k==='recorder')localStorage.setItem(SND_K,k)}catch(err){}paintInsts();
   loadInst(k).then(()=>{if(inst===k)[60,64,67].forEach((m,i)=>play(m,.7,i*.12))}).catch(()=>{inst='piano';paintInsts();[60,64,67].forEach((m,i)=>play(m,.7,i*.12))})});
 const fanfare=()=>[60,64,67,72].forEach((m,k)=>play(m,.7,k*.16));
 
@@ -606,7 +614,7 @@ function drawSongSheet(dt){
 let songSrc=[],previewT=0,previewing=-1;
 function stopSong(){PL=null;songSrc.forEach(s=>{try{s.stop()}catch(e){}});songSrc=[];clearTimeout(previewT);previewing=-1}
 const FEX=b=>Math.min(b*.5,2);   // fermata: hold half as long again (at most 2 beats more)
-function playSong(s){stopSong();const beat=60/s.bpm;let t0=.15;PL={s,t0:performance.now()/1000+.15,at:[],end:0};(s.seq?s.seq.map(i=>s.notes[i]):s.notes).forEach(n=>{PL.at.push(t0-.15);const src=play(midi(n),.85,t0);if(src)songSrc.push(src);t0+=(n.b+n.r+(n.fe?FEX(n.b):0))*beat});PL.end=t0-.15;return t0}
+function playSong(s){stopSong();const beat=60/s.bpm;let t0=.15;PL={s,t0:performance.now()/1000+.15,at:[],end:0};(s.seq?s.seq.map(i=>s.notes[i]):s.notes).forEach(n=>{PL.at.push(t0-.15);const src=play(midi(n),.85,t0,(n.b+n.r)*beat*.95);if(src)songSrc.push(src);t0+=(n.b+n.r+(n.fe?FEX(n.b):0))*beat});PL.end=t0-.15;return t0}
 // a song is open when every note's line/space is open and its sharp/flat (by sound) is open too
 function openWith(lv,n){const ps=ITEMS.slice(0,3+lv);return ps.some(p=>!p.a&&p.d===n.d)&&(!n.a||ps.some(p=>p.a&&pc(p)===pc(n)))}
 SONGS.forEach(s=>{s.need=MAXL+1;for(let lv=0;lv<=MAXL;lv++)if(s.notes.every(n=>openWith(lv,n))){s.need=lv;break}});

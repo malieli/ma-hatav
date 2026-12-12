@@ -4,7 +4,9 @@ const BPM=PAGE.bpm,KD=PAGE.kd,RM=matchMedia('(prefers-reduced-motion: reduce)').
 const PRESSED=()=>document.querySelectorAll('.ktabs button,.vtabs button,[data-tr]').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));   // screen readers hear which key / version / instrument is chosen
 const LBI="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z\" fill=\"currentColor\"/></svg><span>\u05d4\u05d0\u05d6\u05e0\u05d4</span>",LBS="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\" fill=\"currentColor\"/></svg><span>\u05e2\u05e6\u05d9\u05e8\u05d4</span>",PPI="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\" fill=\"currentColor\"/><rect x=\"14\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\" fill=\"currentColor\"/></svg><span>\u05d4\u05e4\u05e1\u05e7\u05d4</span>",PRI="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z\" fill=\"currentColor\"/></svg><span>\u05d4\u05de\u05e9\u05da</span>";let AC,BUF=null,srcs=[],tm=[],playing=false;const LB=document.getElementById('listen'),SH=document.getElementById('sheet'),MK=document.createElement('div');MK.className='mark';MK.hidden=true;SH.appendChild(MK);
 const PSET=(()=>{try{const q=new URLSearchParams(location.search).get('piano');if(q==='sal'||q==='ms'){sessionStorage.setItem('piano',q);return q}return sessionStorage.getItem('piano')||'ms'}catch(e){return 'ms'}})();
-async function piano(){if(PAGE.p2&&!piano.fail){try{if(!PIANO.ready())await PIANO.init(AC,await (await fetch(PAGE.root+'sounds/piano-'+PSET+'.json')).json());return 'p2'}catch(e){piano.fail=1}}   // the new piano; if it can't load, the old one below
+const SNDR=()=>{try{return localStorage.getItem('rediez-snd')==='recorder'&&!PAGE.pn}catch(e){return false}};   // general settings (Mali 12.12): listen with a recorder — not piano pieces / two hands
+async function piano(){if(SNDR()&&!piano.rf){try{if(!RCD.ready())await RCD.init(AC,await (await fetch(PAGE.root+'sounds/recorder-ms.json')).json());return 'rec'}catch(e){piano.rf=1}}
+  if(PAGE.p2&&!piano.fail){try{if(!PIANO.ready())await PIANO.init(AC,await (await fetch(PAGE.root+'sounds/piano-'+PSET+'.json')).json());return 'p2'}catch(e){piano.fail=1}}   // the new piano; if it can't load, the old one below
 if(BUF)return BUF;const l=await (await fetch(PAGE.root+'sounds/piano.json')).json();
   BUF=await Promise.all(l.map(u=>new Promise(ok=>{const b=atob(u.includes(',')?u.split(',')[1]:u),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))})));return BUF}
 let ONSET=false;
@@ -15,7 +17,7 @@ function mark(i){const V=[...SH.querySelectorAll('.kv:not([hidden])>div')].find(
   const T=FS?12:70;if(st.top<T-10||end>innerHeight-8)(FS?STG:window).scrollBy({top:st.top-T,behavior:RM?'auto':'smooth'})}   // full screen: the stage scrolls, not the page
 let starts=[],endT=0,raf=0,paused=false;const PB=document.getElementById('pbar'),PP=document.getElementById('pp');
 let CUE=0;   // where listening starts when nothing plays (jump)
-function stop(){CUE=0;MK.classList.remove('cue');ONSET=false;const hz=PAGE.p2&&AC&&PIANO.ready();if(hz)PIANO.hush(AC);srcs.forEach(x=>{try{x.stop(hz?AC.currentTime+.06:0)}catch(e){}});srcs=[];tm.forEach(clearTimeout);tm=[];cancelAnimationFrame(raf);playing=false;MK.hidden=true;LB.innerHTML=LBI;LB.classList.remove('on');PB.hidden=true;
+function stop(){CUE=0;MK.classList.remove('cue');ONSET=false;const hz=AC&&(PAGE.p2&&PIANO.ready()||RCD.ready());if(hz){PIANO.hush(AC);RCD.hush(AC)}srcs.forEach(x=>{try{x.stop(hz?AC.currentTime+.06:0)}catch(e){}});srcs=[];tm.forEach(clearTimeout);tm=[];cancelAnimationFrame(raf);playing=false;MK.hidden=true;LB.innerHTML=LBI;LB.classList.remove('on');PB.hidden=true;
   if(paused&&AC){AC.resume()}paused=false;PP.innerHTML=PPI}
 // the marker follows the sound itself (AudioContext time), so pausing the sound pauses the marker too
 function tick(){if(!playing)return;const t=AC.currentTime;let i=-1;while(i+1<starts.length&&starts[i+1]<=t)i++;if(i>=0&&i!==tick.i){tick.i=i;mark(i)}if(t>endT){stop();return}raf=requestAnimationFrame(tick)}
@@ -41,8 +43,8 @@ async function listen(from){from=typeof from==='number'?from:0;if(playing)return
   let q=0;const bar=PAGE.bar||4,down=x=>PAGE.bs?PAGE.bs.concat(PAGE.pk).some(y=>Math.abs(y-x)<1e-6):Math.abs(((x-PAGE.pk)%bar+bar)%bar)<1e-6;
   const TRL=(m,u,t0,d,fn)=>{const n=Math.max(4,2*Math.round(d/.25)),st=d/n;for(let k=0;k<n;k++)fn(k%2?m:u,t0+k*st,st)};   // a trill: upper/main in turn over the whole note, even (an eighth at 120 = 4 × 62ms; Mali 11.12: a bit slower), ends on the main note   // a trill: upper and main note in turn, from the upper one, then the main note to the end (Mali 11.12)
   NOTES.forEach(([m,len,fe,tu,gm],i)=>{const q0=q;q+=len;if(i<from){starts.push(-1);return}if(fe)len+=Math.min(len*.5,2);
-    if(B==='p2'){starts.push(t+at);const vel=Math.min(1,.62+(down(q0)?.1:Math.abs(q0-Math.round(q0))<1e-6?.03:0)+(len>=2?.05:0)+(i===NOTES.length-1?.04:0));   // a little stress on the bar's first beat and on long notes, like a person playing
-      const pn=(mm,a2,d2,vv)=>{const s=PIANO.note(AC,AC.destination,mm,a2,d2,vv);if(s)srcs.push(s)},gd=gm?Math.min(.25,len/2)*beat:0;if(gm)pn(gm,t+at,gd,vel);   // a grace note: on the beat, a sixteenth taken from its note (Mali 11.12)
+    if(B==='p2'||B==='rec'){starts.push(t+at);const vel=Math.min(1,.62+(down(q0)?.1:Math.abs(q0-Math.round(q0))<1e-6?.03:0)+(len>=2?.05:0)+(i===NOTES.length-1?.04:0));   // a little stress on the bar's first beat and on long notes, like a person playing
+      const pn=(mm,a2,d2,vv)=>{const s=B==='rec'?RCD.note(AC,AC.destination,mm+12,a2,d2*.97,vv):PIANO.note(AC,AC.destination,mm,a2,d2,vv);if(s)srcs.push(s)},gd=gm?Math.min(.25,len/2)*beat:0;if(gm)pn(gm,t+at,gd,vel);   // a grace note: on the beat, a sixteenth taken from its note (Mali 11.12)
       if(tu&&!MKOFF)TRL(m,tu,t+at+gd,len*beat-gd,(mm,a2,d2)=>pn(mm,a2,d2,vel*.9));else pn(m,t+at+gd,len*beat-gd,gm?vel*.92:vel);at+=len*beat;return}
     starts.push(t+at);const one=(mm,a2,d2)=>{const b=B[mm-60];if(!b)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.85,a2);g.gain.setTargetAtTime(0,a2+Math.max(d2<.25?.05:.3,d2*.9),d2<.25?.04:.15);s.start(a2);s.stop(a2+d2+1);srcs.push(s)};const gd=gm?Math.min(.25,len/2)*beat:0;if(gm)one(gm,t+at,gd);if(tu&&!MKOFF)TRL(m,tu,t+at+gd,len*beat-gd,one);else one(m,t+at+gd,len*beat-gd);
     at+=len*beat});endT=t+at+.5;raf=requestAnimationFrame(tick)}
@@ -63,6 +65,9 @@ let METRO=false;try{METRO=localStorage.getItem('rediez-metro')==='1'}catch(e){}
 const MT=document.getElementById('metro');if(MT){MT.checked=METRO;MT.addEventListener('change',()=>{METRO=MT.checked;try{localStorage.setItem('rediez-metro',METRO?'1':'0')}catch(e){}
   if(playing){const at=Math.max(0,tick.i),wasP=paused;stop();listen(at).then(()=>{if(wasP)pause()})}})}
 PP.addEventListener('click',pause);document.getElementById('ps').addEventListener('click',stop);
+document.addEventListener('rediez:set',e=>{const{k,v}=e.detail;   // the general settings sheet (list.js): follow it right away
+  if(k==='rediez-speed'){SPD=SPS.includes(+v)?+v:1;paintSp()}else if(k==='rediez-metro'){METRO=v==='1';if(MT)MT.checked=METRO}else if(k==='rediez-col'||k==='rediez-nm'){VP();return}else if(k!=='rediez-snd'||PAGE.pn)return;
+  if(playing){const at=Math.max(0,tick.i),wasP=paused;stop();listen(at).then(()=>{if(wasP)pause()})}});
 // space bar: pause / go on while the tune plays; start it when nothing plays
 addEventListener('keydown',e=>{const ae=document.activeElement;if(e.code!=='Space'||e.repeat||ae&&/^(BUTTON|A|INPUT|TEXTAREA|SELECT|IFRAME|SUMMARY)$/.test(ae.tagName)||!G.hidden)return;e.preventDefault();   // not when a button, link or toggle has the focus: there Space presses it (keyboard users, WCAG 2.1.1)
   if(playing)pause();else if(!(EAR&&EAR.live))listen(CUE)});
@@ -81,6 +86,9 @@ if(PAGE.jp){SH.classList.add('jp');
   addEventListener('keydown',e=>{if(!G.hidden||!(e.key==='ArrowRight'||e.key==='ArrowLeft'))return;const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test(ae.tagName))return;
     const live=EAR&&EAR.live;if(!playing&&!live&&MK.hidden)return;e.preventDefault();jumpTo((playing?Math.max(0,tick.i):live?FI:CUE)+(e.key==='ArrowRight'?1:-1))})}
 for(const id of['mono','nonames'])document.getElementById(id).addEventListener('change',e=>document.getElementById('sheet').classList.toggle(id,!e.target.checked));
+// general settings (Mali 12.12): colours / note names 'always' or 'never' instead of by the song's level. DEFV = what the level gives (the page, or the version chosen)
+const DEFV={mono:document.getElementById('mono').checked,nonames:document.getElementById('nonames').checked};
+function VP(){if(PAGE.pn||H2)return;for(const[id,k]of[['mono','rediez-col'],['nonames','rediez-nm']]){const c=document.getElementById(id);let p=null;try{p=localStorage.getItem(k)}catch(e){}const w=p==='1'?true:p==='0'?false:DEFV[id];if(c.checked!==w){c.checked=w;c.dispatchEvent(new Event('change'))}}}
 // the page holds only the first key's music; the other keys and the guitar tab come from one more file, the first time they're needed
 let FULL=null;function full(){return FULL=FULL||fetch(PAGE.more).then(r=>{if(!r.ok)throw r.status;return r.text()}).then(h=>{const cur=KEY||Object.keys(KD)[0]||'',t=document.createElement('template');t.innerHTML=h;
   SH.querySelectorAll('.kv').forEach(e=>e.remove());SH.prepend(t.content);SH.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==cur);mergeZ()}).catch(e=>{FULL=null;throw e})}
@@ -140,7 +148,9 @@ function makeEar(o){
 // A set = {m:[midi of each sample], d:[mp3 data URIs]}, one sample every 3 semitones (C2..C7); notes in between are
 // the nearest sample played a little faster/slower. Each note: lowpass by loudness (soft = darker, like a real piano),
 // held for its length, then the damper (a quick, smooth fade); a repeated key damps the earlier one; a light room echo.
-function makePiano(){let M=null,B=null,bus=null,I=null;const live={};
+// makePiano({wind:1}) = the same engine for a wind instrument (the recorder, Mali 12.12): no piano lowpass, a soft start,
+// the sound loops while the note is held (whole notes are longer than the sample) and stops quickly, less room echo.
+function makePiano(O={}){let M=null,B=null,bus=null,I=null;const live={},W=!!O.wind;
   function dec(AC,u){return new Promise(ok=>{try{const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);AC.decodeAudioData(a.buffer,ok,()=>ok(null))}catch(e){ok(null)}})}
   function room(AC){const sr=AC.sampleRate,n=Math.round(sr*1.6),ir=AC.createBuffer(2,n,sr);let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647*2-1;
     for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<n;i++){const t=i/sr;if(t<.012)continue;lp+=(rnd()-lp)*Math.max(.08,.55-t*.3);d[i]=lp*Math.exp(-t/.28)}}
@@ -156,16 +166,17 @@ function makePiano(){let M=null,B=null,bus=null,I=null;const live={};
     note(AC,dest,m,t,dur=1.1,vel=.8){if(!B)return null;let k=0;M.forEach((x,i)=>{if(Math.abs(x-m)<Math.abs(M[k]-m))k=i});const buf=B[k];if(!buf)return null;
       const o=out(AC,dest),src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),send=AC.createGain();
       src.buffer=buf;src.playbackRate.value=2**((m-M[k])/12);
-      f.type='lowpass';f.Q.value=0;f.frequency.value=Math.min(16000,(900+vel*vel*7000)*2**((m-60)/24));
-      const off=t+Math.max(.1,dur),end=Math.min(off+.7,t+buf.duration/src.playbackRate.value);
-      g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vel,t+.004);g.gain.setValueAtTime(vel,off);g.gain.setTargetAtTime(0,off,.11);
-      send.gain.value=.7;src.connect(f);f.connect(g);g.connect(o.dry);g.connect(send);send.connect(o.cv);
+      f.type='lowpass';f.Q.value=0;f.frequency.value=W?16000:Math.min(16000,(900+vel*vel*7000)*2**((m-60)/24));
+      if(W){const p=1/(440*2**((M[k]-69)/12));src.loop=true;src.loopStart=1.1;src.loopEnd=1.1+Math.round(1.3/p)*p;vel*=.6}   // loop whole waves of the sample's own note, so the join doesn't click
+      const off=t+Math.max(.1,dur),end=W?off+.3:Math.min(off+.7,t+buf.duration/src.playbackRate.value);
+      g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vel,t+(W?.025:.004));g.gain.setValueAtTime(vel,off);g.gain.setTargetAtTime(0,off,W?.035:.11);
+      send.gain.value=W?.35:.7;src.connect(f);f.connect(g);g.connect(o.dry);g.connect(send);send.connect(o.cv);
       if(live[m]&&live[m].t<t&&live[m].end>t)damp(live[m],t);
       src.start(t);src.stop(Math.max(t+.05,end));const v={src,g,end,t};if(!live[m]||live[m].t<t)live[m]=v;return src},
     // stop everything smoothly (~30 ms) instead of cutting: fade the level, then let it come back for the next tune
     hush(AC){if(!bus||bus.AC!==AC)return;const g=bus.lvl.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(0,t,.01);g.setValueAtTime(.6,t+.09)}
   }}
-const PIANO=makePiano();
+const PIANO=makePiano(),RCD=makePiano({wind:1});   // RCD: the recorder (sounds/recorder-ms.json, samples at the pitch a soprano recorder sounds — a written note + 12)
 const PCN=['דו','דו♯','רה','מי♭','מי','פה','פה♯','סול','סול♯','לה','סי♭','סי'],FB=document.getElementById('followGame'),FBI=FB.innerHTML,TB=document.getElementById('trBox'),HD=document.getElementById('heard');
 let EAR=null,FI=0,TR=0;try{TR=+(localStorage.getItem('rediez-tr')||0)}catch(e){}
 const fpc=i=>NOTES[i]?((NOTES[i][0]%12)+12)%12:-1;
@@ -199,7 +210,7 @@ FB.addEventListener('click',async()=>{if(EAR&&EAR.live)return fstop();stop();
 // a sheet's id = its key, + '~s' for the short version (songs.js sh:8, switch versions); the page opens on the short one
 let SHORT=PAGE.sh?'s':'';const vid=(k,sh)=>(k||PAGE.k0)+(sh?'~'+sh:'');   // SHORT = the version: 's' short, 'm' middle (songs.js sm, Mali 11.12), '' full
 async function setKey(k){if(!KD[k])return;if(H2)await setHands(false);await full();stop();if(EAR&&EAR.live){FI=0;setTimeout(()=>mark(0),50)}const[kb,vs]=(k+'~').split('~'),was=SHORT;SHORT=vs||'';if(PAGE.sh&&was!==SHORT){const lv=PAGE.lv[SHORT||'f'],L=document.querySelector('.lvl');if(L){L.textContent='רמה: '+lv;L.className='lvl lv'+['מתחילים','בינוני','מתקדם'].indexOf(lv)}
-  for(const id of['mono','nonames']){const c=document.getElementById(id);c.checked=!!SHORT&&lv!=='מתקדם'&&!(id==='mono'&&PAGE.mm&&lv==='בינוני');c.dispatchEvent(new Event('change'))}}   // full version, or any advanced one: no colours and no note names by default (Mali 9.12); the level shown follows the version
+  for(const id of['mono','nonames']){const c=document.getElementById(id);c.checked=DEFV[id]=!!SHORT&&lv!=='מתקדם'&&!(id==='mono'&&PAGE.mm&&lv==='בינוני');c.dispatchEvent(new Event('change'))}VP()}   // full version, or any advanced one: no colours and no note names by default (Mali 9.12); the level shown follows the version
 KEY=kb===PAGE.k0?'':kb;SEQ=SHORT?null:PAGE.seq||null;NOTES=EXP(KD[k].n);document.querySelectorAll('.kv').forEach(e=>e.hidden=e.dataset.k!==k);document.querySelectorAll('.ktabs button[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===kb));document.querySelectorAll('.vtabs button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===SHORT));PRESSED();
   document.getElementById('keyName').textContent=KD[k].key;document.getElementById('noteNames').textContent=KD[k].names;const q=new URLSearchParams();if(KEY)q.set('key',KEY);if(PAGE.sh&&SHORT!=='s')q.set('v',SHORT==='m'?'mid':'full');history.replaceState(null,'',q.toString()?'?'+q:location.pathname)}
 document.querySelectorAll('[data-k]').forEach(b=>b.tagName==='BUTTON'&&b.addEventListener('click',()=>setKey(vid(b.dataset.k,SHORT))));
@@ -223,6 +234,7 @@ if(PAGE.h2&&new URLSearchParams(location.search).get('v')==='2h')setHands(true);
   new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(fix,350)}).observe(SH,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']})}
 PRESSED();
 {const u=new URLSearchParams(location.search),k=u.get('key'),uv=u.get('v'),f=PAGE.sh&&(uv==='full'||uv==='mid'&&PAGE.sm);if(k||f)setKey(vid(k,!PAGE.sh?'':uv==='full'?'':uv==='mid'&&PAGE.sm?'m':'s'))}
+VP();   // the visitor's colours / names choice (general settings)
 document.getElementById('closeGame').addEventListener('click',closeGame);
 // ---- bigger / smaller notes (switch zoom) and full screen (switch fullscreen) — Mali 9.12 ----
 // one ladder from small to big: 8 / 6 / 5 / 4 / 3 / 2 / 1 bars a line (fewer bars = bigger notes). Computer opens on 4, phone on 2.
