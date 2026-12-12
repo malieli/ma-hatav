@@ -169,6 +169,7 @@ REC_GUIDE=('<section class="rg" id="guide" aria-labelledby="gH"><h2 id="gH" styl
  '<h3>חלילית גרמנית <small dir="ltr">(G)</small></h3><div class="fgs">'+''.join(fing_svg(d,a,REC_G.get((d,a),h),diff=(d,a) in REC_G) for d,a,h in REC_B)+'</div>'
  '<p class="leg2"><i></i> אצבוע שונה מהחלילית הבארוקית</p></section>')
 REC_CSS="""
+.song[hidden],main section[data-hol][hidden]{display:none!important}
 .glink{color:#1a6f9a;font-weight:600;text-decoration:none;font-size:16px}.glink:hover{text-decoration:underline}
 .rg{margin:44px 0 10px;padding-top:22px;border-top:1px solid #1f234014}.rg h2{margin:0 0 12px}.rg h3{font-size:19px;margin:22px 0 4px}
 .leg{margin:0 0 12px;font-size:14px;color:#1f2340b3}.leg i{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-inline-start:6px}.leg i.c{background:#1f2340}.leg i.o{background:#fff;box-shadow:inset 0 0 0 1.5px #1f2340}.leg i.h{background:linear-gradient(90deg,#1f2340 50%,#fff 50%);box-shadow:inset 0 0 0 1.5px #1f2340}
@@ -572,15 +573,24 @@ def index(data,only=None,T=None,hol=None,rec=None):
         '<a href="./" class="all">כל השירים</a>' if only or hol else '')+'</nav>'
     if hol is not None:   # a holiday page: the other holiday pages instead of the level buttons (their counts are for all songs)
         T['link']='<nav class="lvls" aria-label="חגים נוספים"><span>עוד:</span>'+''.join(f'<a href="hag-{HOLS[h]}.html" style="--c:{HOL_COL.get(h,"#f28c28")}"><i></i>{"מוזיקה קלאסית" if h.startswith("מוזיקה") else "שירי "+h}</a>' for h in HOLS if h in HOLPAGES and h!=hol)+'<a href="./" class="all">כל השירים</a></nav>'
-    if rec is not None:T['link']='<nav class="lvls" aria-label="עוד"><a href="./" class="all">כל השירים</a></nav>'
+    if rec is not None:   # recorder page: filter by level inside the page (Mali 12.12 — no extra pages); level = of the recorder key
+        RLV={x:level({**next(v for v in data[x]['vars'] if not v.get('short') and not v.get('mid') and (v['k'] or '')==rec[x]),'t':data[x]['t']})[1] for x in rec}
+        rc={l:sum(1 for x in rec if RLV[x]==l) for l in LEVELS}
+        T['link']=('<nav class="lvls rlv" aria-label="לפי רמה"><span>לפי רמה:</span>'+''.join(f'<a href="?lv={l}" data-lvf="{l}" style="--c:{LEVELS[l][1]}"><i></i>{l}<em>{rc[l]}</em></a>' for l in LEVELS if rc[l])+
+          '<a href="halilit.html" data-lvf="" class="all">כל השירים לחלילית</a></nav>'
+          '<script>(function(){var n=document.currentScript.previousElementSibling;function f(l){n.querySelectorAll("[data-lvf]").forEach(function(a){var on=a.dataset.lvf===l&&l;a.classList.toggle("on",!!on);if(on)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current")});'
+          'document.querySelectorAll(".list .song").forEach(function(c){c.hidden=!!l&&c.dataset.lv!==l});document.querySelectorAll("main section[data-hol]").forEach(function(s){var k=s.querySelectorAll(".song:not([hidden])").length,e=s.querySelector("h2 em");s.hidden=!k;if(e)e.textContent=k});'
+          'var c=document.querySelector(".count");if(c)c.textContent=document.querySelectorAll(".list .song:not([hidden])").length+" שירים"}'
+          'n.addEventListener("click",function(e){var a=e.target.closest("[data-lvf]");if(!a)return;e.preventDefault();var l=a.dataset.lvf,cur=n.querySelector(".on");if(cur&&cur.dataset.lvf===l)l="";f(l);history.replaceState(null,"",l?"?lv="+encodeURIComponent(l):location.pathname)});'
+          'document.addEventListener("DOMContentLoaded",function(){f(new URLSearchParams(location.search).get("lv")||"")})})()</script>')
     E=html.escape
     def card(sid,col):
         d=data[sid];c=d['c'].split(' · ')[0]
         if rec is not None:   # recorder page: open the song in the recorder key (?key=, the page marks that tab)
             k=rec[sid];k0=next(v['k'] or '' for v in d['vars'] if not v.get('short') and not v.get('mid'))
             kn=PAGES[sid].get('key','') if k==k0 else key_full(k,'מינור' in PAGES[sid].get('key',''))
-            return (f'<a class="song" href="{sid}/{"?key="+k if k!=k0 else ""}" data-lv="{level(d)[1]}" style="--c:{col}">{contour(d["notes"])}<b>{E(d["t"])}</b>'
-                    f'<span>{E(c)}<i class="lv" data-feature="levels"> · {level(d)[1]}</i></span><small>{E(kn)}</small></a>')
+            return (f'<a class="song" href="{sid}/{"?key="+k if k!=k0 else ""}" data-lv="{RLV[sid]}" style="--c:{col}">{contour(d["notes"])}<b>{E(d["t"])}</b>'
+                    f'<span>{E(c)}<i class="lv" data-feature="levels"> · {RLV[sid]}</i></span><small>{E(kn)}</small></a>')
         return (f'<a class="song" href="{sid}/" data-lv="{level(d)[1]}" style="--c:{col}">{contour(d["notes"])}<b>{E(d["t"])}</b>'
                 f'<span>{E(c)}<i class="lv" data-feature="levels"> · {level(d)[1]}</i></span><small>{E(PAGES[sid].get("key",""))}</small></a>')
     groups={}                                   # one section per holiday, in the order they appear in song_pages.json; songs with no holiday go last
@@ -609,7 +619,7 @@ def index(data,only=None,T=None,hol=None,rec=None):
 .hin{{position:relative;max-width:900px;margin:0 auto;padding:34px 18px 40px;display:flex;align-items:center;gap:26px}}
 .hin img{{width:clamp(120px,22vw,190px);height:auto;flex:none;filter:drop-shadow(0 10px 18px #1f234022)}}
 h1{{font:800 clamp(28px,5.2vw,44px)/1.1 Rubik,system-ui,sans-serif;margin:0 0 10px;text-wrap:balance}}
-.hin p{{margin:0 0 18px;font-size:17px;max-width:520px}}
+.hin p{{margin:0 0 18px;font-size:17px}}
 .go{{display:inline-flex;align-items:center;gap:8px;background:#e8453c;color:#fff;font-weight:700;font-size:17px;padding:11px 24px;border-radius:999px;text-decoration:none;box-shadow:0 5px 0 #b8322b,0 10px 22px #e8453c40}}
 .go:active{{transform:translateY(3px);box-shadow:0 2px 0 #b8322b}}.go svg{{width:18px;height:18px}}
 .count{{display:inline-block;font-size:15px;opacity:.7}}
