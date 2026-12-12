@@ -130,6 +130,22 @@ def rec_score(v):
     s+=sum(2 if x<=79 else 3 for x in m if x>RE[1])   # above רה5 the thumb half-hole starts (Mali 12.12: keep songs low enough... but not too low)
     s+=sum(3 if x%12 in (3,8) else 1 for x in m if x<=RE[1] and x%12 in (1,3,6,8,10))   # sharps/flats: פה♯, סי♭, דו♯5 a fork / easy; סול♯, מי♭5 hard
     return s
+def rec_level(v,title):
+    """recorder level (Mali 12.12: a second way to score, with the RANGE weighted higher, for the recorder page). Written notes, easy = E4–D5 (dev/instruments.json).
+    low: low דו / רה, and how much of the song sits there · high: every note above רה5 (thumb half-hole), more the higher, and how much of the song sits there ·
+    forks: פה♯ סי♭ דו♯5 / סול♯ מי♭5 · span past an octave · then reading: rhythm, leaps, length, repeats (as in level())."""
+    ns=v['notes'];ms=[MID(n['d'],n['a']) for n in ns];bs=[n['b'] for n in ns];N=len(ms);u=set(ms)
+    low=3*(60 in u)+(62 in u)+8*sum(m<RE[0] for m in ms)/N
+    high=sum(2 if m<=76 else 3 if m<=79 else 4 for m in u if m>RE[1])+10*sum(m>RE[1] for m in ms)/N
+    fork=sum(3 if m%12 in (3,8) else 1.5 for m in u if m%12 in (1,3,6,8,10))
+    span=max(0,max(ms)-min(ms)-12)/2
+    eighths=sum(b<1 for b in bs)/N;sixteenths=sum(b<.5 for b in bs)/N;dotted=any(abs(b-x)<.01 for b in bs for x in (1.5,.75,.375))
+    rhythm=(4 if sixteenths else 0)+(1.5 if eighths else 0)+eighths*5+sixteenths*8+(1 if dotted else 0)
+    leap=max([abs(a-b) for a,b in zip(ms,ms[1:])] or [0]);played=len(v.get('seq') or ns)
+    read=rhythm+leap/4+played/40+sum(1 for n in ns if n.get('rep'))*1.5+(2 if any(n.get('vo') for n in ns) else 0)
+    sc=round(low+high+fork+span+read,1)
+    return sc,('מתחילים' if sc<REC_LV[0] else 'בינוני' if sc<REC_LV[1] else 'מתקדם')
+REC_LV=(9,17)
 def rec_key(s):   # → (key id as on the tabs, Hebrew key name) or None when no key suits / a piano piece
     if s.get('pno') or s['t'] in REC_NO:return None
     KS=[v for v in s['vars'] if not v.get('short') and not v.get('mid')]
@@ -577,7 +593,7 @@ def index(data,only=None,T=None,hol=None,rec=None):
     if hol is not None:   # a holiday page: the other holiday pages instead of the level buttons (their counts are for all songs)
         T['link']='<nav class="lvls" aria-label="חגים נוספים"><span>עוד:</span>'+''.join(f'<a href="hag-{HOLS[h]}.html" style="--c:{HOL_COL.get(h,"#f28c28")}"><i></i>{"מוזיקה קלאסית" if h.startswith("מוזיקה") else "שירי "+h}</a>' for h in HOLS if h in HOLPAGES and h!=hol)+'<a href="./" class="all">כל השירים</a></nav>'
     if rec is not None:   # recorder page: filter by level inside the page (Mali 12.12 — no extra pages); level = of the recorder key
-        RLV={x:level({**next(v for v in data[x]['vars'] if not v.get('short') and not v.get('mid') and (v['k'] or '')==rec[x]),'t':data[x]['t']})[1] for x in rec}
+        RLV={x:rec_level(next(v for v in data[x]['vars'] if not v.get('short') and not v.get('mid') and (v['k'] or '')==rec[x]),data[x]['t'])[1] for x in rec}
         rc={l:sum(1 for x in rec if RLV[x]==l) for l in LEVELS}
         T['link']=('<nav class="lvls rlv" aria-label="לפי רמה"><span>לפי רמה:</span>'+''.join(f'<a href="?lv={l}" data-lvf="{l}" style="--c:{LEVELS[l][1]}"><i></i>{l}<em>{rc[l]}</em></a>' for l in LEVELS if rc[l])+
           '<a href="halilit.html" data-lvf="" class="all">כל השירים לחלילית</a></nav>'
@@ -593,19 +609,23 @@ def index(data,only=None,T=None,hol=None,rec=None):
             k=rec[sid];k0=next(v['k'] or '' for v in d['vars'] if not v.get('short') and not v.get('mid'))
             kn=PAGES[sid].get('key','') if k==k0 else key_full(k,'מינור' in PAGES[sid].get('key',''))
             return (f'<a class="song" href="{sid}/{"?key="+k if k!=k0 else ""}" data-lv="{RLV[sid]}" style="--c:{col}">{contour(d["notes"])}<b>{E(d["t"])}</b>'
-                    f'<span>{E(c)}<i class="lv" data-feature="levels"> · {RLV[sid]}</i></span><small>{E(kn)}</small></a>')
+                    f'<span>{E(c)}{E(" · "+PAGES[sid]["holiday"]) if PAGES[sid].get("holiday") and not PAGES[sid]["holiday"].startswith("מוזיקה") else ""}</span><small>{E(kn)}</small></a>')
         return (f'<a class="song" href="{sid}/" data-lv="{level(d)[1]}" style="--c:{col}">{contour(d["notes"])}<b>{E(d["t"])}</b>'
                 f'<span>{E(c)}<i class="lv" data-feature="levels"> · {level(d)[1]}</i></span><small>{E(PAGES[sid].get("key",""))}</small></a>')
     groups={}                                   # one section per holiday, in the order they appear in song_pages.json; songs with no holiday go last
     for sid in PAGES:
         if (not only or level(data[sid])[1]==only) and (hol is None or PAGES[sid].get('holiday','')==hol) and (rec is None or sid in rec): groups.setdefault(PAGES[sid].get('holiday',''),[]).append(sid)
     order=sorted(groups,key=lambda h:h=='')
+    if rec is not None:   # recorder page (Mali 12.12): grouped by recorder level, not by holiday
+        groups={l:[x for g in groups.values() for x in g if RLV[x]==l] for l in LEVELS};groups={l:g for l,g in groups.items() if g};order=list(groups)
+    COL=lambda h:LEVELS[h][1] if rec is not None else HOL_COL.get(h,"#f28c28")
+    HD=lambda h:{'מתחילים':'שירים למתחילים','בינוני':'שירים ברמה בינונית','מתקדם':'שירים למתקדמים'}[h] if rec is not None else (h if h.startswith("מוזיקה") else "שירים ל"+h if h else "שירים נוספים")
     slug=lambda h:'h'+str(order.index(h))
     chips=''.join(f'<a href="#{slug(h)}" data-hol="{E(h)}" style="--c:{HOL_COL.get(h,"#f28c28")}">{E(h or "נוספים")}</a>' for h in order)
     hl=lambda h:f'<a class="hall" href="hag-{HOLS[h]}.html" data-feature="holpages">ל{"כל היצירות" if h.startswith("מוזיקה") else "כל שירי "+h} ←</a>' if hol is None and rec is None and h in HOLPAGES else ''
     if hol is not None or rec is not None:chips=''
-    cards=''.join(f'<section id="{slug(h)}" data-hol="{E(h)}"><h2 style="--c:{HOL_COL.get(h,"#f28c28")}">{E(h if h.startswith("מוזיקה") else "שירים ל"+h if h else "שירים נוספים")}<em>{len(groups[h])}</em>{hl(h)}</h2>'
-                  f'<div class="list">{"".join(card(x,HOL_COL.get(h,"#f28c28")) for x in groups[h])}</div></section>' for h in order)
+    cards=''.join(f'<section id="{slug(h)}" data-hol="{E(h)}"><h2 style="--c:{COL(h)}">{E(HD(h))}<em>{len(groups[h])}</em>{hl(h)}</h2>'
+                  f'<div class="list">{"".join(card(x,COL(h)) for x in groups[h])}</div></section>' for h in order)
     n=sum(len(v) for v in groups.values())
     return f'''<!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -758,7 +778,7 @@ data=asyncio.run(grab())
 if '--rec' in sys.argv:   # report: every key's recorder score and the chosen key (lower = easier; None = never)
     for x in PAGES:
         d=data[x];KS=[v for v in d['vars'] if not v.get('short') and not v.get('mid')]
-        print(f"{d['t']:<28}",' '.join(f"{v['k']}:{rec_score(v)}" for v in KS),'->',rec_key(d))
+        k=rec_key(d);print(f"{d['t']:<28}",' '.join(f"{v['k']}:{rec_score(v)}" for v in KS),'->',k,'' if k is None else rec_level(next(v for v in KS if (v['k'] or '')==k),d['t']),level(d)[1])
     sys.exit()
 OUT='beta/shirim'
 PIANO2=('--main' not in sys.argv) or json.load(open('dev/features.json')).get('site',{}).get('piano2',False)   # the new piano sound (Dec 2026) — beta now, production once approved
