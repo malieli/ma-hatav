@@ -133,6 +133,55 @@ def rec_key(s):   # → (key id as on the tabs, Hebrew key name) or None when no
     v=KS[min(sc)[1]];return v['k'] or ''
 REC_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 4.4L8 16" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M8.9 14.3l1.3 1.3-4.9 5.7-2.6-2.6z" fill="currentColor"/><path d="M18.4 3.2l2.4 2.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="15.6" cy="8.4" r=".8" fill="#fff"/><circle cx="13.4" cy="10.6" r=".8" fill="#fff"/><circle cx="11.2" cy="12.8" r=".8" fill="#fff"/></svg>'
 REC_MARK=f'<span class="rec" data-feature="recorder" title="הסולם שמתאים לחלילית">{REC_ICO}<span class="sr">· מתאים לחלילית</span></span>'
+# the small recorder guide at the bottom of halilit.html (Mali 12.12): a few tips + a fingering chart (baroque fingering; the German פה below it).
+# holes top→bottom: thumb (back), 1-2-3 left hand, 4-5-6-7 right hand; 1 = closed. Tap a fingering to hear the note (soft tone, an octave up like a soprano recorder).
+REC_FING=[(0,0,'11111111'),(1,0,'11111110'),(2,0,'11111100'),(3,0,'11111011'),(3,1,'11110110'),(4,0,'11110000'),(5,0,'11100000'),(6,-1,'11011000'),(6,0,'11000000'),(7,0,'10100000'),(8,0,'00100000')]
+NOTE_COL=['#e5483f','#f28c28','#f2c21b','#3fae5a','#2fa6d8','#7e57c2','#e35d9c']
+def fing_svg(d,a,h,label=None):
+    E=html.escape;g=7;base=46   # staff: bottom line (מי) at y=base, 7px between lines
+    st=''.join(f'<line x1="4" x2="52" y1="{base-i*g}" y2="{base-i*g}"/>' for i in range(5))
+    y=base-(d-2)*g/2;led=f'<line class="lg" x1="19" x2="37" y1="{base+g}" y2="{base+g}"/>' if d==0 else ''
+    acc=f'<text x="15" y="{y+4.5}">{"♯" if a>0 else "♭"}</text>' if a else ''
+    head=f'<ellipse cx="28" cy="{y}" rx="4.6" ry="3.5" transform="rotate(-20 28 {y})" fill="{NOTE_COL[d%7]}"/>'
+    holes='';yy=78
+    for i,c in enumerate(h):
+        cx=20 if i==0 else 28
+        if i==4:yy+=6
+        holes+=f'<circle cx="{cx}" cy="{yy}" r="{4.4 if i else 3.6}" class="{"c" if c=="1" else "o"}"/>';yy+=13
+    m=MID(d,a)
+    return (f'<button type="button" class="fg" data-m="{m+12}" aria-label="{E(nm({"d":d,"a":a}))} – {"".join("סגור " if c=="1" else "פתוח " for c in h).strip()}">'
+            f'<svg viewBox="0 0 56 196" aria-hidden="true"><g class="st">{st}{led}</g>{acc}{head}<rect class="bd" x="21" y="70" width="14" height="{yy-70}" rx="7"/>{holes}</svg>'
+            f'<b style="--c:{NOTE_COL[d%7]}">{E(label or nm({"d":d,"a":a}))}</b></button>')
+REC_GUIDE=('<section class="rg" id="guide" aria-labelledby="gH"><h2 id="gH" style="--c:#b08d57">מדריך קטן לנגינה בחלילית</h2>'
+ '<ul class="tips"><li><b>איך מחזיקים:</b> יד שמאל למעלה ויד ימין למטה. האגודל של יד שמאל סוגר את החור שמאחור, ושלוש אצבעות סוגרות את שלושת החורים העליונים. ארבע אצבעות של יד ימין סוגרות את החורים התחתונים.</li>'
+ '<li><b>איך נושפים:</b> בעדינות, כאילו אומרים "טוּ" לתוך החלילית. נשיפה חזקה מדי מוציאה צפצוף.</li>'
+ '<li><b>סוגרים עד הסוף:</b> עם הכרית של האצבע, לא עם הקצה. אם יוצא צליל מוזר, כנראה אחד החורים לא סגור לגמרי.</li>'
+ '<li><b>מתחילים מסי, לה וסול:</b> שלושה תווים ביד שמאל בלבד. אחריהם יורדים לאט לתווים הנמוכים.</li></ul>'
+ '<h3>טבלת אצבועים</h3><p class="leg"><i class="c"></i> סגור <i class="o"></i> פתוח · העיגול הקטן משמאל הוא החור שמאחור (אגודל) · אפשר ללחוץ על אצבוע כדי לשמוע את התו</p>'
+ '<div class="fgs">'+''.join(fing_svg(d,a,h) for d,a,h in REC_FING)+'</div>'
+ '<div class="ger">'+fing_svg(3,0,'11111000','פה')+'<p>בחלילית בשיטה גרמנית (בדרך כלל אין עליה את האות B) מנגנים את פה כך, וגם פה♯ מנוגן אחרת. בשאר התווים בטבלה האצבוע זהה.</p></div></section>')
+REC_CSS="""
+.glink{color:#1a6f9a;font-weight:600;text-decoration:none;font-size:16px}.glink:hover{text-decoration:underline}
+.rg{margin:44px 0 10px;padding-top:22px;border-top:1px solid #1f234014}.rg h2{margin:0 0 12px}.rg h3{font-size:19px;margin:22px 0 4px}
+.tips{margin:0;padding-inline-start:20px;line-height:1.7;font-size:16px}.tips li{margin:6px 0}
+.leg{margin:0 0 12px;font-size:14px;color:#1f2340b3}.leg i{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-inline-start:6px}.leg i.c{background:#1f2340}.leg i.o{background:#fff;box-shadow:inset 0 0 0 1.5px #1f2340}
+.fgs{direction:ltr;display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+.fg{border:0;background:#fff;border-radius:12px;box-shadow:0 1px 6px #1f234014;padding:8px 4px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:inherit;transition:box-shadow .25s ease-in-out,transform .25s ease-in-out}
+.fg:hover{box-shadow:0 4px 14px #1f234024}.fg.on{transform:translateY(-2px);box-shadow:0 0 0 2px #b08d57}.fg:focus-visible{outline:2px solid #2fa6d8;outline-offset:2px}
+.fg svg{width:56px;height:auto}.fg .st line{stroke:#1f234080;stroke-width:1}.fg text{font-size:12px;fill:#1f2340}
+.fg .bd{fill:#f1e7d6}.fg circle.c{fill:#1f2340}.fg circle.o{fill:#fff;stroke:#1f2340;stroke-width:1.4}.fg b{font-size:15px;direction:rtl}
+.ger{display:flex;align-items:center;gap:14px;margin-top:14px;padding:10px 12px;background:#1f23400a;border-radius:12px}.ger .fg{flex:none;width:76px}.ger p{margin:0;font-size:14.5px;line-height:1.6}
+@media (max-width:600px){.fgs{grid-template-columns:repeat(4,1fr)}.tips{font-size:15px}}
+@media (prefers-reduced-motion:reduce){.fg{transition:none}}
+</style><script>
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.fg');if(!b)return;
+try{var A=window.__ac||(window.__ac=new (window.AudioContext||window.webkitAudioContext)());if(navigator.audioSession)navigator.audioSession.type='playback';A.resume();
+var f=440*Math.pow(2,(+b.dataset.m-69)/12),t=A.currentTime,o=A.createOscillator(),o2=A.createOscillator(),g=A.createGain(),g2=A.createGain();
+o.type='sine';o.frequency.value=f;o2.type='triangle';o2.frequency.value=f;g2.gain.value=.12;
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.06);g.gain.setValueAtTime(.22,t+.55);g.gain.linearRampToValueAtTime(0,t+1.05);
+o.connect(g);o2.connect(g2);g2.connect(g);g.connect(A.destination);o.start(t);o2.start(t);o.stop(t+1.1);o2.stop(t+1.1)}catch(x){}
+document.querySelectorAll('.fg.on').forEach(function(x){x.classList.remove('on')});b.classList.add('on');setTimeout(function(){b.classList.remove('on')},900)});
+</script><style>"""
 REC_MAX=7   # above this the song isn't offered for recorder (7 keeps לאליזה; מינואט בסול / לרגו stay out)
 def midis(v): return [[MID(n['d'],n['a']),n['b']+n['r']]+([1 if n.get('fe') else 0,upper(v,n) if n.get('tr') else 0,MID(n['gr']['d'],n['gr']['a']) if n.get('gr') else 0] if n.get('fe') or n.get('tr') or n.get('gr') else []) for n in v['notes']]   # a 3rd item 1 = fermata (hold longer when listening); a 4th = a trill's upper note (Mali 11.12)
 ICO_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>'
@@ -765,7 +814,7 @@ REC={x:k for x in PAGES if (k:=rec_key(data[x])) is not None}
 open(f'{OUT}/halilit.html','w').write(index(data,None,dict(title='תווים לחלילית – שירים עם שמות התווים, בסולם שנוח לחלילית',
     desc='תווים לחלילית בחינם: שירי חגים, שיר השמחה ועוד – כל שיר בסולם שנוח לנגן בחלילית, עם שם מתחת לכל תו. להאזנה, להדפסה ולנגינה.',
     canon=f'{SITE}shirim/halilit.html',h1='תווים לחלילית',
-    p='שירים מוכרים לנגינה בחלילית. כל שיר נפתח בסולם שהכי נוח לחלילית: בלי חצאי חורים בתווים הנמוכים, ובלי הרבה תווים גבוהים. מתחת לכל תו מופיע השם שלו.'),rec=REC))
+    p='שירים מוכרים לנגינה בחלילית. כל שיר נפתח בסולם שהכי נוח לחלילית.'),rec=REC).replace('<span class="count">','<a class="glink" href="#guide">מדריך קטן לנגינה בחלילית, עם אצבועים ↓</a><br><span class="count">',1).replace('<section class="ext"',REC_GUIDE+'<section class="ext"',1).replace('</style>',REC_CSS+'</style>',1))
 print(f'wrote {OUT}/halilit.html',len(REC),'songs')
 # contact page (Mali, 8.12): the list page's frame with a form instead of the songs; messages go to her e-mail through Formspree (her form xaejnjnl)
 FORM='https://formspree.io/f/xaejnjnl'
