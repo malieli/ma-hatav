@@ -154,6 +154,7 @@ def rec_key(s):   # → (key id as on the tabs, Hebrew key name) or None when no
     KS=[v for v in s['vars'] if not v.get('short') and not v.get('mid')]
     sc=[(rec_score(v),i) for i,v in enumerate(KS)];sc=[x for x in sc if x[0] is not None and x[0]<=REC_MAX]
     if not sc:return None
+    if s['t'] in REC_FIX:return next((v['k'] or '') for v in KS if (v['k'] or '')==REC_FIX[s['t']])   # chosen by hand
     v=KS[min(sc)[1]];return v['k'] or ''
 REC_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 4.4L8 16" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M8.9 14.3l1.3 1.3-4.9 5.7-2.6-2.6z" fill="currentColor"/><path d="M18.4 3.2l2.4 2.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="15.6" cy="8.4" r=".8" fill="#fff"/><circle cx="13.4" cy="10.6" r=".8" fill="#fff"/><circle cx="11.2" cy="12.8" r=".8" fill="#fff"/></svg>'
 REC_MARK=f'<span class="rec" data-feature="recorder" title="הסולם שמתאים לחלילית">{REC_ICO}<span class="sr">· מתאים לחלילית</span></span>'
@@ -214,6 +215,7 @@ document.querySelectorAll('.fg.on').forEach(function(x){x.classList.remove('on')
 document.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('.fgs')&&window.AudioContext){var A=window.__ac||(window.__ac=new AudioContext());rload(A)}},{once:true,passive:true});
 </script><style>"""
 REC_NO={'שיר ערש של ברהמס'}   # left out by hand (Mali 12.12: too hard for recorder — low דו / רה in C, high notes in F and G)
+REC_FIX={'יום הולדת שמח':'C'}   # recorder key set by hand (Mali 12.12)
 REC_MAX=8   # above this the song isn't offered for recorder
 def midis(v): return [[MID(n['d'],n['a']),n['b']+n['r']]+([1 if n.get('fe') else 0,upper(v,n) if n.get('tr') else 0,MID(n['gr']['d'],n['gr']['a']) if n.get('gr') else 0] if n.get('fe') or n.get('tr') or n.get('gr') else []) for n in v['notes']]   # a 3rd item 1 = fermata (hold longer when listening); a 4th = a trill's upper note (Mali 11.12)
 ICO_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>'
