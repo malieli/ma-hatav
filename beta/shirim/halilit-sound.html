@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>השוואת צלילי חלילית</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Rubik,system-ui,sans-serif;color:#1f2340;background:#f4f7fb;line-height:1.6}
+main{max-width:640px;margin:0 auto;padding:28px 18px 40px}h1{font-size:26px;margin:0 0 6px}p{margin:0 0 18px;color:#1f2340c4}
+.op{background:#fff;border-radius:14px;box-shadow:0 1px 6px #1f234014;padding:14px 16px;margin:0 0 12px}
+.op h2{font-size:18px;margin:0 0 2px}.op small{display:block;color:#1f2340b8;font-size:13.5px;margin-bottom:10px}
+.op button{font:500 15px Rubik,system-ui,sans-serif;border:0;border-radius:999px;padding:8px 16px;margin:0 0 6px 6px;background:#ffc928;color:#1f2340;cursor:pointer}
+.op button.sec{background:#1f23400d}
+</style></head><body><main>
+<h1>איזה צליל של חלילית?</h1>
+<p>אותם תווים בכל אחת מהאפשרויות. כדאי להאזין באוזניות או ברמקול של הטלפון, כמו שמבקרים באתר ישמעו.</p>
+<div class="op" data-s="rec-msb"><h2>1 · MuseScore – חלילית</h2><small>מתוך MS Basic (רישיון MIT, כמו הפסנתר החדש)</small></div>
+<div class="op" data-s="rec-msx"><h2>2 · MuseScore – חלילית "אקספרסיבית"</h2><small>אותו אוסף, הגרסה עם הנשימה והוויברטו</small></div>
+<div class="op" data-s="rec-fl"><h2>3 · FluidR3 – חלילית</h2><small>אוסף חופשי ותיק (רישיון MIT)</small></div>
+<div class="op" data-s=""><h2>4 · הצליל של היום</h2><small>צליל מחושב (סינוס רך) – מה שיש עכשיו בטבלת האצבועים</small></div>
+</main>
+<script>
+// written notes (סופרן: נשמעת אוקטבה מעל הכתוב)
+const SCALE=[[60,1],[62,1],[64,1],[65,1],[67,1],[69,1],[71,1],[72,2]];
+const ODE=[[64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],[60,1],[60,1],[62,1],[64,1],[64,1.5],[62,.5],[62,2]];
+const LONG=[[67,4],[72,4]];
+let A,SETS={},stopAt=0;
+const ctx=()=>{if(!A){A=new (window.AudioContext||window.webkitAudioContext)();try{navigator.audioSession.type='playback'}catch(e){}}A.resume();return A};
+async function load(n){if(!n)return null;if(SETS[n])return SETS[n];const j=await (await fetch('../../sounds/'+n+'.json')).json();
+  const b=await Promise.all(j.d.map(u=>fetch(u).then(r=>r.arrayBuffer()).then(x=>ctx().decodeAudioData(x))));return SETS[n]={m:j.m,b}}
+function note(S,m,t,d){const a=ctx(),g=a.createGain();g.connect(a.destination);const end=t+d*.95;
+  if(!S){const o=a.createOscillator(),o2=a.createOscillator(),g2=a.createGain(),f=440*Math.pow(2,(m-69)/12);o.type='sine';o.frequency.value=f;o2.type='triangle';o2.frequency.value=f;g2.gain.value=.12;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.06);g.gain.setValueAtTime(.22,end);g.gain.linearRampToValueAtTime(0,end+.12);o.connect(g);o2.connect(g2);g2.connect(g);[o,o2].forEach(x=>{x.start(t);x.stop(end+.2)});return}
+  let i=0;S.m.forEach((x,k)=>{if(Math.abs(x-m)<Math.abs(S.m[i]-m))i=k});const s=a.createBufferSource();s.buffer=S.b[i];s.playbackRate.value=Math.pow(2,(m-S.m[i])/12);
+  g.gain.setValueAtTime(.9,t);g.gain.setValueAtTime(.9,end);g.gain.linearRampToValueAtTime(0,end+.12);s.connect(g);s.start(t);s.stop(end+.2)}
+async function play(n,seq){const S=await load(n),a=ctx();let t=Math.max(a.currentTime+.08,stopAt);const q=60/100;seq.forEach(([m,b])=>{note(S,m+12,t,b*q);t+=b*q});stopAt=t}
+document.querySelectorAll('.op').forEach(o=>{const n=o.dataset.s;
+  [['סולם',SCALE],['שיר השמחה',ODE],['צלילים ארוכים',LONG]].forEach(([l,s],k)=>{const b=document.createElement('button');b.textContent='▶ '+l;if(k)b.className='sec';b.onclick=()=>{stopAt=0;play(n,s)};o.appendChild(b)})});
+</script></body></html>

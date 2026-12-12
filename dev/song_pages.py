@@ -131,7 +131,7 @@ def rec_score(v):
     s+=sum(3 if x%12 in (3,8) else 1 for x in m if x<=RE[1] and x%12 in (1,3,6,8,10))   # sharps/flats: פה♯, סי♭, דו♯5 a fork / easy; סול♯, מי♭5 hard
     return s
 def rec_key(s):   # → (key id as on the tabs, Hebrew key name) or None when no key suits / a piano piece
-    if s.get('pno'):return None
+    if s.get('pno') or s['t'] in REC_NO:return None
     KS=[v for v in s['vars'] if not v.get('short') and not v.get('mid')]
     sc=[(rec_score(v),i) for i,v in enumerate(KS)];sc=[x for x in sc if x[0] is not None and x[0]<=REC_MAX]
     if not sc:return None
@@ -190,6 +190,7 @@ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.06);g.gain.setV
 o.connect(g);o2.connect(g2);g2.connect(g);g.connect(A.destination);o.start(t);o2.start(t);o.stop(t+1.1);o2.stop(t+1.1)}catch(x){}
 document.querySelectorAll('.fg.on').forEach(function(x){x.classList.remove('on')});b.classList.add('on');setTimeout(function(){b.classList.remove('on')},900)});
 </script><style>"""
+REC_NO={'שיר ערש של ברהמס'}   # left out by hand (Mali 12.12: too hard for recorder — low דו / רה in C, high notes in F and G)
 REC_MAX=8   # above this the song isn't offered for recorder
 def midis(v): return [[MID(n['d'],n['a']),n['b']+n['r']]+([1 if n.get('fe') else 0,upper(v,n) if n.get('tr') else 0,MID(n['gr']['d'],n['gr']['a']) if n.get('gr') else 0] if n.get('fe') or n.get('tr') or n.get('gr') else []) for n in v['notes']]   # a 3rd item 1 = fermata (hold longer when listening); a 4th = a trill's upper note (Mali 11.12)
 ICO_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>'
