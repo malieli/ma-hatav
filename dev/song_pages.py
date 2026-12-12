@@ -139,13 +139,16 @@ def rec_level(v,title):
     high=sum(2 if m<=76 else 3 if m<=79 else 4 for m in u if m>RE[1])+10*sum(m>RE[1] for m in ms)/N
     fork=sum(3 if m%12 in (3,8) else 1.5 for m in u if m%12 in (1,3,6,8,10))
     span=max(0,max(ms)-min(ms)-12)/2
+    ks={'C':0,'G':1,'D':2,'A':3,'E':4,'F':-1,'Bb':-2,'Eb':-3,'Ab':-4}.get((v.get('k') or '').rstrip('+-'),KSMAP.get(title,0)) if v.get('k') else KSMAP.get(title,0)
+    tonic=ks*7%12;scale={(tonic+x)%12 for x in (0,2,4,5,7,9,11)}
+    sig=abs(ks)+1.5*len({m%12 for m in u if m%12 not in scale})   # reading: sharps/flats in the key signature + notes outside the key (Mali 12.12: אדון הסליחות, 2 flats + a sharp)
     eighths=sum(b<1 for b in bs)/N;sixteenths=sum(b<.5 for b in bs)/N;dotted=any(abs(b-x)<.01 for b in bs for x in (1.5,.75,.375))
     rhythm=(4 if sixteenths else 0)+(1.5 if eighths else 0)+eighths*5+sixteenths*8+(1 if dotted else 0)
     leap=max([abs(a-b) for a,b in zip(ms,ms[1:])] or [0]);played=len(v.get('seq') or ns)
     read=rhythm+leap/4+played/40+sum(1 for n in ns if n.get('rep'))*1.5+(2 if any(n.get('vo') for n in ns) else 0)
-    sc=round(low+high+fork+span+read,1)
+    sc=round(low+high+fork+span+sig+read,1)
     return sc,('מתחילים' if sc<REC_LV[0] else 'בינוני' if sc<REC_LV[1] else 'מתקדם')
-REC_LV=(9,17)
+REC_LV=(9,18)
 def rec_key(s):   # → (key id as on the tabs, Hebrew key name) or None when no key suits / a piano piece
     if s.get('pno') or s['t'] in REC_NO:return None
     KS=[v for v in s['vars'] if not v.get('short') and not v.get('mid')]
@@ -593,7 +596,8 @@ def index(data,only=None,T=None,hol=None,rec=None):
     if hol is not None:   # a holiday page: the other holiday pages instead of the level buttons (their counts are for all songs)
         T['link']='<nav class="lvls" aria-label="חגים נוספים"><span>עוד:</span>'+''.join(f'<a href="hag-{HOLS[h]}.html" style="--c:{HOL_COL.get(h,"#f28c28")}"><i></i>{"מוזיקה קלאסית" if h.startswith("מוזיקה") else "שירי "+h}</a>' for h in HOLS if h in HOLPAGES and h!=hol)+'<a href="./" class="all">כל השירים</a></nav>'
     if rec is not None:   # recorder page: filter by level inside the page (Mali 12.12 — no extra pages); level = of the recorder key
-        RLV={x:rec_level(next(v for v in data[x]['vars'] if not v.get('short') and not v.get('mid') and (v['k'] or '')==rec[x]),data[x]['t'])[1] for x in rec}
+        RL={x:rec_level(next(v for v in data[x]['vars'] if not v.get('short') and not v.get('mid') and (v['k'] or '')==rec[x]),data[x]['t']) for x in rec}
+        RLV={x:RL[x][1] for x in rec};RSC={x:RL[x][0] for x in rec}
         rc={l:sum(1 for x in rec if RLV[x]==l) for l in LEVELS}
         T['link']=('<nav class="lvls rlv" aria-label="לפי רמה"><span>לפי רמה:</span>'+''.join(f'<a href="?lv={l}" data-lvf="{l}" style="--c:{LEVELS[l][1]}"><i></i>{l}<em>{rc[l]}</em></a>' for l in LEVELS if rc[l])+
           '<a href="halilit.html" data-lvf="" class="all">כל השירים לחלילית</a></nav>'
@@ -617,7 +621,7 @@ def index(data,only=None,T=None,hol=None,rec=None):
         if (not only or level(data[sid])[1]==only) and (hol is None or PAGES[sid].get('holiday','')==hol) and (rec is None or sid in rec): groups.setdefault(PAGES[sid].get('holiday',''),[]).append(sid)
     order=sorted(groups,key=lambda h:h=='')
     if rec is not None:   # recorder page (Mali 12.12): grouped by recorder level, not by holiday
-        groups={l:[x for g in groups.values() for x in g if RLV[x]==l] for l in LEVELS};groups={l:g for l,g in groups.items() if g};order=list(groups)
+        groups={l:sorted([x for g in groups.values() for x in g if RLV[x]==l],key=lambda x:RSC[x]) for l in LEVELS};groups={l:g for l,g in groups.items() if g};order=list(groups)
     COL=lambda h:LEVELS[h][1] if rec is not None else HOL_COL.get(h,"#f28c28")
     HD=lambda h:{'מתחילים':'שירים למתחילים','בינוני':'שירים ברמה בינונית','מתקדם':'שירים למתקדמים'}[h] if rec is not None else (h if h.startswith("מוזיקה") else "שירים ל"+h if h else "שירים נוספים")
     slug=lambda h:'h'+str(order.index(h))

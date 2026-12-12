@@ -337,5 +337,5 @@ rhythm game later.
 - 12.12 Mali chose sound 1 (MuseScore MS Basic recorder): sounds/recorder-ms.json, played by the fingering tables (soft tone until it loads); the comparison page + other two sets deleted; scripts in dev/recorder/. Terms credit now says piano + recorder.
 - 12.12 (Mali: group by level, not holiday; and a second way to score a level for recorder, range weighted higher): rec_level(v,title) in song_pages.py —
   low (low דו +3 / רה +1, + 8 × share of notes under מי4) · high (each distinct note above רה5: +2 מי5, +3 to סול5, +4 above; + 10 × share of notes above רה5) ·
-  forks (פה♯ סי♭ דו♯5 +1.5, סול♯ מי♭5 +3) · span past an octave /2 · reading (rhythm as in level(), leap/4, length/40, repeats). Borders REC_LV=(9,17).
+  forks (פה♯ סי♭ דו♯5 +1.5, סול♯ מי♭5 +3) · span past an octave /2 · reading (rhythm as in level(), leap/4, length/40, repeats). Borders REC_LV=(9,18). + reading the key: sharps/flats in the key signature of the recorder key + 1.5 per note outside the key (Mali: אדון הסליחות). Cards inside each level sorted easiest first.
   The recorder page shows sections מתחילים / בינונית / מתקדמים (by rec_level of the recorder key); cards show the holiday instead of the level; the in-page level filter stays. `--rec` prints both levels.
